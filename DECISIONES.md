@@ -1307,3 +1307,40 @@ Lo que recomendó la investigación (arriba), hecho en main paso a paso, con un 
   comparaciones son justas aunque el ruido cambie. Las tablas comparan cada paso con el anterior medido a la vez.
 - Los scripts fallan si su servidor no arranca (un puerto ocupado por un servidor de otra medición servía otra
   versión sin avisar).
+
+# Investigación: QiYi Clover Cube con jumbling (noche 18, 01–02/12/2026) — pendiente de decidir
+
+Informe completo, con fuentes, cifras y el plan por noches: `docs/investigacion-clover.md`; prototipos en la rama
+`investigacion/clover` (no fusionada, con README de cómo reproducir cada uno). `src/` no cambia.
+
+## Lo que se sabe
+- Fuentes legibles: diseñador Yukang Wu, QiYi MoFangGe, «variante del Curvy Copter» (Rob's Puzzle Page); «un Curvy
+  Copter sin esquinas» (speedsolving). TwistyPuzzles, speedsolving y las tiendas bloquean la lectura automática: solo
+  extractos del buscador. csTimer no tiene Clover (su Curvy Copter: 40 giros de 180° al azar, sin jumbling).
+- Modelo paramétrico (12 esferas de corte con centro en el eje de cada arista), validado: reproduce exactamente el grupo
+  del Helicopter de Jaap. Para el Curvy Copter da el doble que Jaap: su restricción «paridad total de los centros par»
+  ya se deduce de las de cada órbita (cada giro hace una transposición en dos órbitas); comprobado con el prototipo.
+- Hipótesis del Clover: esferas más pequeñas que en el Curvy Copter, **esquinas fijas**; 12 aristas (2 pegatinas) + 24
+  centros (1) + núcleo con las esquinas. Sin jumbling **|G| = 6!⁴·2⁸ = 68.797.071.360.000** (Schreier–Sims).
+- Jumbling: arccos(1/3) = 70,53° (y 109,47°); regla exacta de legalidad: ninguna pieza partida por la esfera del eje.
+  Los algoritmos de Jaap funcionan en el modelo si «+» = 70,53° horario. En forma de cubo con jumbling: 24!·2¹¹ (una
+  órbita de 24 centros). Formas: 589.767 a 7 giros, ×2,7 por giro.
+- Solver sin jumbling: óptimo no viable con tablas pequeñas; Minkwitz ~133 giros; **dos fases** (centros óptimos +
+  tabla de 512 patrones de aristas) ~45 giros, pero la fase 1 tarda 1,4 s de media en Node (hasta ~10 s).
+- Dibujo: teselado con recorte por la superficie implícita, normales de esfera, borde por atributo; capturas en la rama.
+
+## Decisiones pendientes (del usuario)
+1. **Confirmar la geometría con el puzzle físico** (informe, 1.4): ¿esquinas fijas?, ¿giros de cara?, ¿los arcos
+   pasan por el centro de la cara?, radio y centro de un arco, ángulo de jumbling y qué aristas suelta. Sin esto no
+   conviene empezar la noche A.
+2. **Primero sin jumbling** (recomendado): una noche, usable, en Others.
+3. **Scramble**: dos tipos, «sin jumbling» por defecto y «con jumbling» (estado al azar en forma de cubo).
+4. **Solver**: no óptimo (dos fases, ~45 giros) con presupuesto de nodos en móvil; óptimo descartado.
+5. Notación: `UF` (180°), `UF+`/`UF-` (±70,53°); el sentido de «+», a confirmar con el físico.
+
+## Lo que no funcionó
+- IDA* óptimo con tablas de pares de órbitas: > 5 min por estado; búsqueda ponderada (×1,5, ×2, ×3): tampoco (la cota
+  empieza baja y las soluciones son de ~25 giros).
+- BFS de formas «solo si libera algo»: Helicopter y Curvy Copter dan las mismas cifras por profundidad y no se acercan
+  a las de Galla: su criterio de formas es otro (ver la comparación al final del informe).
+

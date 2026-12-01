@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Noche 18 (01/12/2026): investigación del QiYi Clover Cube (sin cambios en la app) — en marcha.
+> Noche 18 (01–02/12/2026), investigación del QiYi Clover Cube (sin cambios en la app): identificación con fuentes (pocas) y un modelo validado contra Jaap ✔ · sin jumbling |G| = 6!⁴·2⁸ ✔ · jumbling a 70,53° y regla de legalidad exacta ✔ · forma de cubo con jumbling 24!·2¹¹; 589.767 formas a 7 giros ✔ · solver en dos fases ~45 giros (óptimo ✘) ✔ · dibujo de superficies curvas con capturas ✔ · plan en 2–3 noches ✔ · geometría física sin confirmar ✘ (medidas en el informe). Informe: `docs/investigacion-clover.md`; prototipos en la rama `investigacion/clover`; decisiones pendientes en DECISIONES.md.
 
 > Progreso de la sesión «carga más rápida» (27–28/11/2026): a · la página y el Worker son el mismo script ✔ · c · registro perezoso, sin Proxy (nada se construye en la portada, ni en la página ni en los Workers) ✔ · primer uso de un puzzle sin esperar dos construcciones seguidas ✔ (3x3 igual que antes; los rápidos, +30–70 ms) · b · fuentes solo con los caracteres que se usan ✔ (Inter con el eje entero: limitarlo cambiaba el suavizado ✘) · e2 · la portada no comprueba WebGL ni lee la maquetación ✔ · mismo aspecto píxel a píxel ✔ · cuatro entornos en Chromium (Pages, artifact, file://, sin Worker; 16 combinaciones) ✔ · **portada con Fast 3G y CPU ×4: 4,04 → 2,15 s; 376 → 231 KB** · build en varios ficheros (d) ✘ (para la noche de la PWA).
 
