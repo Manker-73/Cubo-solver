@@ -1,0 +1,20 @@
+s = 2.5, r = 1.9273; piezas que se mueven: 44 (8 de 3 casquete(s), 12 de 1 casquete(s), 24 de 2 casquete(s)); fija: 1; ocultas (sin pegatinas, no se cuentan): 0
+libres resuelto: UF UR UB UL FR BR BL FL DF DR DB DL
+UF 70.5288°: libres UF UR BR BL FL DR DB DL
+UF 109.4712°: libres UF UL FR BR BL DR DB DL
+UF 180°: libres UF UR UB UL FR BR BL FL DF DR DB DL
+ángulos de alineación de UF en el resuelto (°): 70.5288, 109.4712, 180.0000, 180.0000, 250.5288, 289.4712
+  UF 10°: bloqueados UR UL FR FL
+  UF 45°: bloqueados UR UB UL FR FL DF
+  UF 70.5288°: bloqueados UB UL FR DF
+  UF 109.4712°: bloqueados UR UB FL DF
+  UF 135°: bloqueados UR UB UL FR FL DF
+profundidad 1: 1 formas nuevas (total 2)
+profundidad 2: 12 formas nuevas (total 14)
+profundidad 3: 91 formas nuevas (total 105)
+profundidad 4: 436 formas nuevas (total 541)
+profundidad 5: 1015 formas nuevas (total 1556)
+profundidad 6: 1629 formas nuevas (total 3185)
+profundidad 7: 1707 formas nuevas (total 4892)
+profundidad 8: 2009 formas nuevas (total 6901)
+profundidad 9: 2302 formas nuevas (total 9203)
