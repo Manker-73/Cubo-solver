@@ -1,0 +1,6 @@
+órbitas con J: 6, 12, 6
+con los dos algoritmos de Jaap: 2304854534062080000n ; órbitas 18, 6
+variantes rotadas: 48, legales y en forma de cubo: 48
+grupo completo (centros + aristas), solo 180°: 68797071360000
+grupo completo con jumbling (forma de cubo): 1270678326749674371809280000 = 24!·2^11 ; órbitas de centros: 24
+colocaciones distintas a la vista (4 centros iguales de cada color): 13298362520002560000
