@@ -92,6 +92,7 @@ Nadie estará esperando para aprobar permisos durante la sesión. En los primero
 ### Durante la sesión
 - Trabaja por orden de prioridad del prompt. Si no da tiempo a todo, deja lo hecho funcionando y escribe qué falta.
 - Commit y push tras cada hito: nunca dejes trabajo importante solo en local.
+- Si lanzas algo en segundo plano, no termines tu turno esperando la notificación: comprueba tú cada pocos minutos si ha acabado (o espera en primer plano si es lo único que queda por hacer). Si el turno termina con un proceso en marcha, nadie lo retomará.
 - Mientras trabajas, usa `npm run test:solo -- <área>` para lo que estés tocando y `npm run test:humo` tras cada hito.
 - No esperes respuestas del usuario: toma la decisión más razonable y documéntala en `DECISIONES.md`. Excepción: algo irreversible o destructivo (reescribir el historial de git, borrar ramas o datos, cambiar el formato de enlaces o datos guardados de los usuarios). Ahí, prepara todo, explica la decisión y PARA.
 - Si el usuario tiene cambios propios en el repo (te lo dirá), no los mezcles con los tuyos: van en commits aparte y no se tocan sin preguntar.
