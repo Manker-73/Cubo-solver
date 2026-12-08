@@ -338,4 +338,18 @@ aprender (método por capas con la fase de órbitas), comprobaciones en Chromium
 ## Comparación con Galla (Curvy Copter, formas salvo simetría)
 BFS del modelo Curvy Copter (s = 2,5) con **todos** los ángulos de alineación en cada eje libre y las formas contadas
 salvo las 48 simetrías del cubo (`TODOS=1 CANON=48 node investigacion/clover/jumbling.mjs 2.5 40 2000000`):
-EN_MARCHA
+**27.475 formas**, la BFS se cierra en la profundidad 28 (ninguna forma nueva en la 29; 2 h 25 min en el portátil).
+Por profundidad: 1, 1, 12, 91, 436, 1015, 1629, 1707, 2009, 2302, 2891, 2384, 2454, 2236, 1819, 1229, 506, 245, 243, 263,
+249, 252, 379, 691, 1119, 785, 437, 63, 27. Formas expandidas por número de ejes libres: 1: 768 · 2: 11.347 · 3: 12.007 ·
+4: 2.959 · 5: 165 · 6: 216 · 7: 9 · 8: 3 · 12: 1 (el resuelto).
+
+- **No coincide con Galla**: 27.475 es 1,95 veces sus 14.098 formas salvo simetría y queda a un 2 % de sus 28.055
+  contando las imágenes especulares. Lo más probable es una diferencia de criterio que no he podido aclarar sin la
+  fuente original: qué cuenta como forma distinta (nuestra clave mira solo la geometría de las piezas, y alguna forma
+  quiral puede no fundirse con su imagen) o cuándo se considera alineado un eje. Que la cifra sea finita y del mismo
+  orden es compatible con el modelo de jumbling (ejes libres = ninguna pieza cruza la esfera), pero no lo valida: hay que
+  contrastarlo con el puzzle físico.
+- **Para el Clover**: con el criterio de la tabla de 3.2 (sin reducir por simetría), a profundidad 7 el Clover lleva
+  589.767 formas y el Curvy Copter 17.913 (33 veces menos), y el Clover sigue creciendo ×2,7 por nivel. No se ha podido
+  contar su total; el estado con jumbling no debe ser un índice de formas precalculado sino las posturas de las piezas
+  (sección 3.3).
