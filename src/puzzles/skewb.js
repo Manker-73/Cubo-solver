@@ -260,7 +260,7 @@ export default definirPuzzle({
     return { eje: m[0], clave: m[0] };
   },
   renderizar(estado, opciones = {}) {
-    return svgDePegatinas(geo.pegatinas2D, estado, PALETA_CUBO, opciones);
+    return svgDePegatinas(geo.pegatinas2D, estado, opciones.paleta || PALETA_CUBO, opciones);
   },
   pegatinasEditables: () => geo.resuelto.map((_, i) => i),
   inicializar,

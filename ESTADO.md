@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Sesión «colores personalizados» (09/12/2026): botón «Colores» en cada puzzle (hoja desde abajo, objetivos ≥ 44 px) ✔ · color y nombre de cada cara, guardados por puzzle en localStorage (try/catch; bloqueado → estándar, los cambios valen hasta recargar) ✔ · «Restablecer colores estándar» ✔ · 2D, 3D, «Colocar piezas», pintar, bloqueos y textos (modo aprender, mensajes, leyenda, notas) ✔ · nombres con género y número («las aristas blancas» → «las aristas negras») ✔ · aviso al elegir un color igual o casi igual (ΔE < 12) ✔ · shape mods: color del material ✔ · mismos scrambles y soluciones con la misma semilla ✔ · Chromium (Square-1 negro en 2D y 3D, Mirror Blocks dorado; escritorio/móvil, oscuro/claro) ✔ · HTML +15,6 KB (+4,9 KB gzip).
+
 > Noche 18 (01–02/12/2026), investigación del QiYi Clover Cube (sin cambios en la app): identificación con fuentes (pocas) y un modelo validado contra Jaap ✔ · sin jumbling |G| = 6!⁴·2⁸ ✔ · jumbling a 70,53° y regla de legalidad exacta ✔ · forma de cubo con jumbling 24!·2¹¹; 589.767 formas a 7 giros ✔ · solver en dos fases ~45 giros (óptimo ✘) ✔ · dibujo de superficies curvas con capturas ✔ · plan en 2–3 noches ✔ · geometría física sin confirmar ✘ (medidas en el informe). Informe: `docs/investigacion-clover.md`; prototipos en la rama `investigacion/clover`; decisiones pendientes en DECISIONES.md.
 
 > Progreso de la sesión «carga más rápida» (27–28/11/2026): a · la página y el Worker son el mismo script ✔ · c · registro perezoso, sin Proxy (nada se construye en la portada, ni en la página ni en los Workers) ✔ · primer uso de un puzzle sin esperar dos construcciones seguidas ✔ (3x3 igual que antes; los rápidos, +30–70 ms) · b · fuentes solo con los caracteres que se usan ✔ (Inter con el eje entero: limitarlo cambiaba el suavizado ✘) · e2 · la portada no comprueba WebGL ni lee la maquetación ✔ · mismo aspecto píxel a píxel ✔ · cuatro entornos en Chromium (Pages, artifact, file://, sin Worker; 16 combinaciones) ✔ · **portada con Fast 3G y CPU ×4: 4,04 → 2,15 s; 376 → 231 KB** · build en varios ficheros (d) ✘ (para la noche de la PWA).
@@ -7,6 +9,36 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: colores personalizados por puzzle (09/12/2026)
+
+Por qué y cómo: DECISIONES.md («Sesión: colores personalizados»); cómo está hecho: ARQUITECTURA.md («Interfaz: colores
+personalizados»).
+
+- **Cómo se usa**: junto al selector de puzzles, el botón **Colores** (con las muestras de la paleta actual) abre una hoja
+  desde abajo. Cada cara tiene su muestra (toca para ver 16 colores sugeridos y «Otro», el selector del sistema) y su
+  nombre (campo de texto). Al elegir un color sugerido, el nombre cambia con él salvo que hayas escrito uno propio.
+  Si el color es igual o casi igual al de otra cara, sale un aviso en esa fila al momento. «Restablecer colores
+  estándar» lo borra todo; «Listo», ✕, Escape o tocar fuera la cierran. En los shape mods (un solo color) se elige el
+  color del material.
+- **Dónde se usa**: vistas 2D del scramble y del editor, vista 3D (paleta de la escena), pintar (paleta del editor),
+  «Colocar piezas» (puzzle vacío, bandeja, miniaturas y mensajes), el panel de bloqueos, y los textos: modo aprender
+  (etapas, objetivos, pasos), mensajes de validación, leyenda de notación y nota del scramble. Los vendados usan los
+  colores de su puzzle base (el 3x3 vendado, los del 3x3).
+- **Lo que no cambia**: estados, orientación WCA del scramble, scrambles, soluciones y validación (test con la misma
+  semilla: mismo scramble y misma solución con y sin colores propios).
+- **Tests**: `tests/colores.test.mjs` (área `colores`, también en `app`): guardar/leer/restablecer, localStorage
+  bloqueado, renombrador (género, número, mayúsculas, intercambio de nombres en una pasada), aviso de parecidos,
+  `renderizar` con `opciones.paleta` en 8 puzzles, y en jsdom: panel → recargar → restablecer, modo aprender con
+  «negro», localStorage bloqueado. `test:humo` 59/59 ✔; `test:solo -- colocar shapemods 3d square1 vendado` 134/134 ✔.
+  `test:solo -- app aprender cuboides fto pyraminx skewb megaminx` 141/141 ✔. `npm run tipos` limpio.
+- **`scripts/comprobar-diseno.py`** estaba desfasado desde la noche 15 (probaba `#/cuboids` como sección bloqueada y fallaba
+  también sin estos cambios): ahora prueba `#/others` y encuentra Chrome en Windows. «Todo bien» en las 4 configuraciones.
+- **Chromium** (`python scripts/comprobar-colores.py`): 4 configuraciones (escritorio/móvil 390 px × oscuro/claro),
+  todas las comprobaciones ✔, sin errores de consola ni scroll horizontal, ningún objetivo táctil < 44 px.
+- **Tamaño**: `dist/index.html` 582,9 → 598,5 KB (236,4 → 241,3 KB gzip).
+- **Pendiente / a comprobar con el puzzle físico**: que los nombres que salen en el modo aprender suenen bien con tus
+  colores (el género de los nombres ambiguos, como «verde», se deduce de la palabra anterior).
 
 ## Sesión: carga más rápida (Worker sin duplicar, registro perezoso, fuentes, e2)
 

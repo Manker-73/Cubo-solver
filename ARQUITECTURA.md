@@ -575,6 +575,17 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 - **Respuestas obsoletas**: cada petición lleva un `id` (`motor.pedir(...).id`); `st.gen` cambia en cada selección o "Nuevo scramble" y `st.sel` en cada selección. Una respuesta de otra generación no se muestra; si es un scramble, se guarda como precargado de su puzzle. Lo mismo con "Resolver" y con las tablas (el aviso solo se actualiza si sigue siendo el mismo puzzle).
 - **Motor** (`motor.js`): dos Workers con el mismo código. Cada uno hace una tarea cada vez y la cola está en el hilo principal, ordenada por prioridad (alta = lo que pide el usuario, media = el siguiente del puzzle actual, baja = precargas). El **principal** hace lo que necesita las tablas del solver (inicializar, validar, resolver) y nunca recibe precargas. El **de fondo** hace los scrambles; una precarga solo se le envía si está libre y no espera nada más urgente, y si está ocupado con una precarga cuando el usuario pide un scramble, ese scramble va al principal si está libre. `subirPrioridad(id)` sube una precarga en cola cuando el usuario la necesita. Si un Worker falla, lo pendiente se rehace en el otro; si fallan los dos, en el hilo principal.
 
+## Interfaz: colores personalizados (sesión «colores personalizados», 09/12/2026)
+- `src/app/colores.js` (sin DOM): leer/guardar/borrar ajustes por puzzle en localStorage (try/catch, memoria si falla),
+  `paletaEfectiva(base, ajustes)` (devuelve la misma `base` si no hay cambios), `trasladarPaleta` (para adaptadores con
+  su propia paleta, como el de «Colocar piezas» de los shape mods), `crearRenombrador(base, efectiva)` y `parecidosA`.
+- `src/app/colores-ui.js`: `abrirColores(doc, { id, nombre, paleta, alCambiar, alCerrar })`, la hoja del panel.
+- `main.js` guarda `colores = { id, base, pal, T }` del puzzle actual (`actualizarColores()` al seleccionar). Todo lo que
+  dibuja usa `pal()` y todo texto que viene de un puzzle o de un guion pasa por `T()`. Los puzzles aceptan la paleta en
+  `OpcionesRender.paleta`, `miniatura(valores, { paleta })` y `leyendaNotacion({ paleta })` (`src/core/tipos.d.ts`);
+  sin ella dibujan como siempre. «Colocar piezas» recibe `paleta` y `renombrar`; el panel de bloqueos, `paleta()`.
+- El Worker, los estados, los scrambles y los solvers no saben nada de esto.
+
 ## Interfaz: Deshacer
 `main.js` guarda el estado del editor antes de cada cambio (pintar, herramientas, acciones, *Resetear*, *Cargar scramble*; hasta 200) y *Deshacer* (o Ctrl+Z) lo recupera. No necesita nada de los puzzles salvo `clonar`.
 

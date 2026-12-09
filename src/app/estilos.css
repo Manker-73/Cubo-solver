@@ -476,3 +476,55 @@ html.colocando, html.colocando body { overflow: hidden; }
   .colocar-vistas { padding: 6px 12px 0; }
   .colocar-pie .boton { padding: 0 12px; }
 }
+
+/* ---------- Colores personalizados (sesión «colores personalizados») ----------
+   Botón bajo el selector y una hoja que sube desde abajo (en el móvil, en la zona del pulgar). */
+.cab-colores { display: flex; }
+.cab-colores[hidden], .boton-colores[hidden] { display: none; }
+.boton-colores .muestras { display: inline-flex; gap: 2px; }
+.boton-colores .muestras i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.35); display: block; }
+html.con-hoja, html.con-hoja body { overflow: hidden; }
+.hoja-fondo {
+  position: fixed; inset: 0; z-index: 110; background: rgba(5, 7, 12, 0.55);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.hoja-colores {
+  background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-bottom: 0;
+  border-radius: var(--radio-grande) var(--radio-grande) 0 0; width: min(100%, 560px); max-height: 88vh; max-height: 88dvh;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 0 18px; }
+.hoja-cab h2 { font: 800 1.2rem var(--f-display); margin: 0; }
+.hoja-cab h2:focus { outline: none; }
+.hoja-cab h2:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.hoja-nota { margin: 6px 18px 8px; color: var(--tenue); font-size: 0.86rem; }
+.colores-lista { list-style: none; margin: 0; padding: 4px 12px; overflow-y: auto; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+.color-fila { border-bottom: 1px solid var(--linea); padding: 8px 4px; }
+.color-fila:last-child { border-bottom: 0; }
+.color-linea { display: flex; align-items: center; gap: 12px; }
+.color-muestra {
+  width: 52px; height: 52px; min-width: 52px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--linea); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.color-fila.abierta .color-muestra { border-color: var(--acento); }
+.color-textos { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.color-estandar { font-weight: 600; font-size: 0.88rem; }
+.color-nombre {
+  font: 500 1rem var(--f-texto); min-height: 44px; padding: 0 12px; border-radius: var(--radio);
+  border: 1px solid var(--linea); background: var(--fondo); color: var(--tinta); width: 100%; min-width: 0;
+}
+.color-opciones { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px 64px; }
+.color-opciones[hidden] { display: none; }
+.color-sugerido { width: 44px; height: 44px; border-radius: 10px; cursor: pointer; border: 2px solid var(--linea); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.color-sugerido[aria-pressed="true"] { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
+.color-otro {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px;
+  border: 1px dashed var(--linea); font-size: 0.85rem; cursor: pointer;
+}
+.color-otro input { width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.color-aviso { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; color: var(--tinta); background: var(--error-suave); border: 1px solid var(--error); }
+.hoja-colores > .color-aviso { margin: 0 18px 8px; }
+.hoja-pie { display: flex; gap: 8px; justify-content: space-between; padding: 10px 12px 12px; border-top: 1px solid var(--linea); flex-wrap: wrap; }
+.hoja-pie .boton { flex: 1 1 auto; }
+@media (max-width: 420px) { .color-opciones { padding-left: 0; } }

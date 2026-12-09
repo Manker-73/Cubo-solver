@@ -12,7 +12,7 @@
 import { crearModeloColocar, crearSesionColocar } from '../core/colocar.js';
 import { crearVista3D } from './vista3d.js';
 
-/** @import { Puzzle, EstadoPegatinas, Validacion, MapaPuntos, SesionColocar, ModeloColocar, Vista3D } from '../core/tipos.js' */
+/** @import { Puzzle, EstadoPegatinas, Validacion, MapaPuntos, SesionColocar, ModeloColocar, Vista3D, ColorPaleta } from '../core/tipos.js' */
 
 /**
  * @typedef {{
@@ -26,7 +26,11 @@ import { crearVista3D } from './vista3d.js';
  *   webgl: boolean,
  *   modo?: '2d' | '3d',
  *   alCambiarModo?: (modo: '2d' | '3d') => void,
+ *   paleta?: ColorPaleta[],
+ *   renombrar?: (texto: string) => string,
  * }} OpcionesColocar
+ *   paleta y renombrar (sesión «colores personalizados»): colores con los que se dibuja y nombres de
+ *   color del usuario en los textos; solo presentación.
  * @typedef {{ tipo: 'hueco', h: number } | { tipo: 'grupo', g: number } | { tipo: 'bloque', b: number } | null} Seleccion
  */
 
@@ -47,9 +51,12 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
  */
 export function abrirColocar(doc, op) {
   const M = crearModeloColocar(op.base, { bloques: op.bloques, rotaciones: op.rotaciones });
+  // nombres de color del usuario en los nombres de las piezas (el modelo no cambia)
+  const R = op.renombrar || ((/** @type {string} */ t) => t);
+  for (const x of [...M.piezas, ...M.grupos, ...M.bloques]) x.nombre = R(x.nombre);
   const S = crearSesionColocar(M);
   const p = op.puzzle;
-  const paleta = p.paleta;
+  const paleta = op.paleta || p.paleta;
   const cpz = op.base.colocarPiezas;
   const miniatura = cpz && cpz.miniatura ? cpz.miniatura.bind(cpz) : null;
   /** @type {'2d' | '3d'} */
@@ -279,7 +286,7 @@ export function abrirColocar(doc, op) {
       return;
     }
     c3.hidden = true; c2.hidden = false;
-    c2.innerHTML = p.renderizar(colores, { editable: true, colores, bloqueEnPosicion: enB });
+    c2.innerHTML = p.renderizar(colores, { editable: true, colores, bloqueEnPosicion: enB, paleta });
     const svg = c2.querySelector('svg');
     if (svg) {
       svg.setAttribute('role', 'img');
@@ -295,7 +302,7 @@ export function abrirColocar(doc, op) {
   /** Muestra de colores de una pieza o grupo. @param {number[]} colores */
   const muestra = (colores) => (miniatura
     // shape mods (noche 16): la forma de la pieza en lugar de sus colores
-    ? `<span class="muestra-pieza forma" aria-hidden="true">${miniatura(colores)}</span>`
+    ? `<span class="muestra-pieza forma" aria-hidden="true">${miniatura(colores, { paleta })}</span>`
     : `<span class="muestra-pieza" aria-hidden="true">${colores.map((c) => `<i style="background:${paleta[c] ? paleta[c].hex : '#888'}"></i>`).join('')}</span>`);
 
   function pintarContexto() {
@@ -449,7 +456,7 @@ export function abrirColocar(doc, op) {
     m.hidden = !lineas.length;
     m.className = 'mensaje colocar-mensaje ' + (lineas.some((l) => l.tipo === 'error') ? 'error' : lineas.some((l) => l.tipo === 'aviso') ? 'aviso' : lineas.some((l) => l.tipo === 'ok') ? 'ok' : 'info');
     m.dataset.resultado = S.completo() && !validacion.pendiente ? r : '';
-    m.innerHTML = lineas.map((l) => `<p class="${l.tipo}">${esc(l.texto)}</p>`).join('');
+    m.innerHTML = lineas.map((l) => `<p class="${l.tipo}">${esc(R(l.texto))}</p>`).join('');
     const aplicar = /** @type {HTMLButtonElement} */ ($('colocar-aplicar'));
     aplicar.disabled = !S.completo() || validacion.pendiente || !r || r === 'imposible';
   }

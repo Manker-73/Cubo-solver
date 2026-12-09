@@ -262,7 +262,7 @@ export default definirPuzzle({
   },
   describirLongitud: (movs) => `${movs.length} giros`,
   renderizar(estado, opciones = {}) {
-    return svgDePegatinas(geo.pegatinas2D, estado, PALETA_FTO, opciones);
+    return svgDePegatinas(geo.pegatinas2D, estado, opciones.paleta || PALETA_FTO, opciones);
   },
   pegatinasEditables: () => RESUELTO.map((_, i) => i),
   inicializar: () => inicializarTablas(),

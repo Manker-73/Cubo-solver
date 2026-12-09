@@ -12,8 +12,59 @@ import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloque
 import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe } from './secciones.js';
 import { crearTema } from './tema.js';
 import { abrirColocar, puedeColocar } from './colocar-ui.js';
+import { leerAjustes, paletaEfectiva, crearRenombrador, trasladarPaleta } from './colores.js';
+import { abrirColores } from './colores-ui.js';
 
 const $ = (id) => document.getElementById(id);
+
+// ---------- Colores personalizados (solo presentación; ver colores.js) ----------
+// Para el puzzle actual: la paleta con la que se dibuja y el renombrador de textos. Se recalcula al
+// elegir puzzle y al cambiar los colores; mientras no cambia es el mismo objeto (la vista 3D lo usa
+// para saber si tiene que cambiar de paleta).
+const colores = { id: null, base: null, pal: null, T: (t) => t };
+function actualizarColores() {
+  const p = st.p;
+  if (!p) return;
+  const pal = paletaEfectiva(p.paleta, leerAjustes(p.id));
+  colores.id = p.id; colores.base = p.paleta; colores.pal = pal;
+  colores.T = crearRenombrador(p.paleta, pal);
+}
+/** Paleta con la que se dibuja el puzzle actual. */
+const pal = () => (st.p && colores.id === st.p.id && colores.base === st.p.paleta ? colores.pal : (actualizarColores(), colores.pal || (st.p && st.p.paleta)));
+/** Botón «Colores» con una muestra de la paleta actual. */
+function pintarBotonColores() {
+  const b = $('colores');
+  if (!b) return;
+  b.hidden = !st.p;
+  if (!st.p) return;
+  $('colores-muestras').innerHTML = pal().slice(0, 12).map((c) => `<i style="background:${c.hex}"></i>`).join('');
+  b.setAttribute('aria-label', `Colores de ${st.p.nombre}`);
+}
+/** Tras cambiar los colores: todo lo que se dibuja o se nombra con ellos. */
+function repintarColores() {
+  actualizarColores();
+  pintarBotonColores();
+  pintarPaleta();
+  pintarPrevia();
+  pintarEditor();
+  pintarLeyenda();
+  pintarMetodo();
+  pintarExplicacion();
+  const nota = $('nota-scramble');
+  if (st.p.notaScramble && st.scramble.length) nota.textContent = T(st.p.notaScramble(st.scramble));
+}
+let panelColores = null;
+function abrirPanelColores() {
+  if (!st.p || panelColores) return;
+  const p = st.p;
+  panelColores = abrirColores(document, {
+    id: p.id, nombre: p.nombre, paleta: p.paleta,
+    alCambiar: () => { if (st.p === p) repintarColores(); },
+    alCerrar: () => { panelColores = null; },
+  });
+}
+/** Texto con los nombres de color del usuario. */
+const T = (texto) => { pal(); return texto ? colores.T(texto) : texto; };
 
 const st = {
   p: null,
@@ -107,17 +158,17 @@ function vista3D(cual) {
   if (!st.v3d[cual]) {
     const cont = $(cual === 'previa' ? 'vista3d-scramble' : 'vista3d-editor');
     const v = crearVista3D(cont, {
-      paleta: st.p.paleta,
+      paleta: pal(),
       // tocar en 3D pinta; si había una solución, se sigue editando en 3D
       alTocar: cual === 'editor' ? (peg) => { if (peg.indice == null) return; if (st.sol) st.modo.edicion = '3d'; tocarPegatina(peg.indice); } : null,
     });
     if (!v) { st.webgl = false; pintarModos(); return null; }
     v.alPerder = () => { st.webgl = false; st.v3d = { previa: null, editor: null }; pintarModos(); pintarPrevia(); pintarEditor(); };
-    v._paleta = st.p.paleta;
+    v._paleta = pal();
     st.v3d[cual] = v;
   }
   const v = st.v3d[cual];
-  if (v._paleta !== st.p.paleta) { v.fijarPaleta(st.p.paleta); v._paleta = st.p.paleta; }
+  if (v._paleta !== pal()) { v.fijarPaleta(pal()); v._paleta = pal(); }
   return v;
 }
 function guardarModos() { try { localStorage.setItem('cubo-solver:modo3d', JSON.stringify(st.modo)); } catch { /* */ } }
@@ -198,7 +249,7 @@ function pintarPrevia() {
   $('vista-scramble').hidden = !!v;
   $('vista3d-scramble').hidden = !v;
   if (!estado) $('vista-scramble').innerHTML = '';
-  else if (v) { if (!v.animando) v.mostrar(p.vista3D(estado)); } else $('vista-scramble').innerHTML = p.renderizar(estado, {});
+  else if (v) { if (!v.animando) v.mostrar(p.vista3D(estado)); } else $('vista-scramble').innerHTML = p.renderizar(estado, { paleta: pal() });
   $('paso-scramble').textContent = !n ? '' : k >= n ? `Scramble aplicado (${n} mov.)` : k === 0 ? `Resuelto · 0/${n}` : `${k}/${n} · ${st.scramble[k - 1]}`;
   $('s-play').textContent = repScr.reproduciendo ? '❚❚' : '▶';
   $('s-play').setAttribute('aria-label', repScr.reproduciendo ? 'Pausar el scramble' : 'Reproducir el scramble');
@@ -228,6 +279,7 @@ let motor = null;
 
 const panelBloqueos = crearPanelBloqueos({
   $,
+  paleta: () => pal(),
   base: () => (st.seccion === 'bandaged' ? baseDe(st.p) : null),
   aplicados: () => st.bloqueos,
   puzzleURL: () => st.vendado,
@@ -279,6 +331,9 @@ function abrirEditorColocar() {
   editorColocar = abrirColocar(document, {
     puzzle: adaptador || p,
     base,
+    // colores personalizados: los del puzzle (y, en los shape mods, las marcas con el color del material)
+    paleta: adaptador ? trasladarPaleta(adaptador.paleta, p.paleta, pal()) : pal(),
+    renombrar: T,
     bloques,
     rotaciones,
     webgl: st.webgl,
@@ -376,6 +431,7 @@ async function seleccionar(id) {
   const p = puzzleActivo(id);
   if (!p) return;
   if (editorColocar) editorColocar.cerrar();
+  if (panelColores) panelColores.cerrar();
   // Los dos paneles cambian a la vez y al momento; lo que esté en marcha para el
   // puzzle anterior sigue en el Worker, pero su respuesta ya no se mostrará.
   pararReproduccion();
@@ -399,10 +455,12 @@ async function seleccionar(id) {
   st.historial = [];
   if (CATALOGOS.includes(st.seccion)) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
   pintarSelector();
+  actualizarColores();
+  pintarBotonColores();
   const activo = puedeResolver(p);
   $('editor').classList.toggle('desactivado', !activo);
   $('proximamente').hidden = activo;
-  $('desc-solver').textContent = activo ? (p.descripcion || '') : '';
+  $('desc-solver').textContent = activo ? T(p.descripcion || '') : '';
   // la pista de la vista 3D del editor: en el 4x4 y el 5x5 vendados no se pinta
   const pista = document.querySelector('#vista3d-editor .pista-3d');
   if (pista) pista.textContent = p.avisoPintar ? 'Arrastra para girarlo' : 'Arrastra para girarlo · toca para pintar';
@@ -564,7 +622,7 @@ function mostrarScramble(p, movimientos) {
   $('cargar').disabled = !puedeResolver(p);
   pintarPrevia();
   const nota = $('nota-scramble');
-  nota.textContent = p.notaScramble ? p.notaScramble(st.scramble) : '';
+  nota.textContent = p.notaScramble ? T(p.notaScramble(st.scramble)) : '';
   nota.hidden = !p.notaScramble;
   pintarAvisoScramble();
   seguirScrambleEnEditor(p);
@@ -731,7 +789,7 @@ async function nuevoScramble() {
 // ---------- Editor ----------
 function entradaPaleta(i) {
   const p = st.p;
-  if (i < p.paleta.length) return { tipo: 'color', ...p.paleta[i] };
+  if (i < p.paleta.length) return { tipo: 'color', ...pal()[i] };
   const h = (p.herramientas || [])[i - p.paleta.length];
   return h ? { tipo: 'herramienta', ...h } : null;
 }
@@ -768,7 +826,7 @@ function pintarPaleta() {
       if (ent.usaColor) {
         const m = document.createElement('i');
         m.className = 'muestra';
-        m.style.background = p.paleta[st.ultimoColor].hex;
+        m.style.background = pal()[st.ultimoColor].hex;
         m.setAttribute('aria-hidden', 'true');
         b.appendChild(m);
       }
@@ -883,7 +941,7 @@ function pintarEditor() {
       }
     }
   } else {
-    $('vista-editor').innerHTML = p.renderizar(mostrado, { editable, editables, seleccion: st.seleccion, vista: st.vista, etiquetas: !!st.sol });
+    $('vista-editor').innerHTML = p.renderizar(mostrado, { editable, editables, seleccion: st.seleccion, vista: st.vista, etiquetas: !!st.sol, paleta: pal() });
     const peg = pegatinasResaltadas();
     if (peg) {
       const svg = $('vista-editor').querySelector('svg');
@@ -956,12 +1014,12 @@ function pintarMetodo() {
   for (const o of opciones) {
     const op = document.createElement('option');
     op.value = o.id;
-    op.textContent = o.texto;
+    op.textContent = T(o.texto);
     sel.appendChild(op);
   }
   sel.value = metodoActual(p);
   const m = p.metodosAprender.find((x) => x.id === sel.value);
-  $('desc-solver').textContent = m ? m.descripcion : (p.descripcion || '');
+  $('desc-solver').textContent = T(m ? m.descripcion : (p.descripcion || ''));
 }
 function cambiarMetodo() {
   st.metodos[st.p.id] = $('sel-metodo').value;
@@ -1005,17 +1063,17 @@ function pintarExplicacion() {
   const ie = s.etapas.indexOf(et);
   caja.innerHTML = '';
   const h = document.createElement('h3');
-  h.textContent = st.paso >= n ? `¡Resuelto! Última etapa: ${et.nombre}` : `Etapa ${ie + 1}/${s.etapas.length} · ${et.nombre}`;
+  h.textContent = T(st.paso >= n ? `¡Resuelto! Última etapa: ${et.nombre}` : `Etapa ${ie + 1}/${s.etapas.length} · ${et.nombre}`);
   const obj = document.createElement('p');
   obj.className = 'objetivo';
-  obj.textContent = et.objetivo;
+  obj.textContent = T(et.objetivo);
   const ol = document.createElement('ol');
   for (const b of et.bloques) {
     const li = document.createElement('li');
     if (st.paso >= b.fin) li.classList.add('hecho');
     if (x && x.bloque === b) li.classList.add('actual');
     const t = document.createElement('span');
-    t.textContent = b.texto;
+    t.textContent = T(b.texto);
     li.appendChild(t);
     if (b.algoritmo) {
       const a = document.createElement('span');
@@ -1040,10 +1098,10 @@ function pintarLeyenda() {
   const caja = $('leyenda');
   const p = st.p;
   if (!p.leyendaNotacion || !puedeResolver(p)) { caja.hidden = true; caja.innerHTML = ''; return; }
-  const l = p.leyendaNotacion();
+  const l = p.leyendaNotacion({ paleta: pal() });
   caja.hidden = false;
   caja.open = !!(window.matchMedia && window.matchMedia('(min-width: 700px)').matches);
-  caja.innerHTML = `<summary>Notación: qué cara es cada letra</summary><div class="leyenda-cuerpo"><div class="vista leyenda-red">${l.svg}</div><p>${l.texto}</p></div>`;
+  caja.innerHTML = `<summary>Notación: qué cara es cada letra</summary><div class="leyenda-cuerpo"><div class="vista leyenda-red">${l.svg}</div><p>${T(l.texto)}</p></div>`;
 }
 
 // ---------- Mensajes ----------
@@ -1051,7 +1109,7 @@ function limpiarMensajes() { $('mensajes').innerHTML = ''; }
 function mensaje(tipo, texto) {
   const d = document.createElement('div');
   d.className = 'mensaje ' + tipo;
-  d.textContent = texto;
+  d.textContent = T(texto);
   $('mensajes').appendChild(d);
   return d;
 }
@@ -1390,6 +1448,7 @@ function aplicarRuta({ navegacion = false } = {}) {
   if (herramienta) ordenarPaneles(r.seccion);
   if (!herramienta) {
     if (editorColocar) editorColocar.cerrar();
+  if (panelColores) panelColores.cerrar();
     // fuera de las herramientas: nada se anima en segundo plano
     repSol.cancelar();
     repScr.cancelar();
@@ -1473,6 +1532,7 @@ export function iniciar({ codigoWorker = null } = {}) {
   });
   $('resolver').addEventListener('click', resolver);
   $('colocar-piezas').addEventListener('click', abrirEditorColocar);
+  $('colores').addEventListener('click', abrirPanelColores);
 
   $('sel-metodo').addEventListener('change', cambiarMetodo);
   try { st.metodos = JSON.parse(localStorage.getItem('cubo-solver:metodos') || '{}') || {}; } catch { /* */ }
@@ -1502,6 +1562,9 @@ export function iniciar({ codigoWorker = null } = {}) {
   // Para el modo aprender (y para depurar): vistas 3D y resaltado de piezas
   window.cuboSolver = {
     vista3D: (cual) => st.v3d[cual] || null,
+    // colores personalizados: la paleta con la que se dibuja el puzzle actual y el panel abierto
+    paleta: () => (st.p ? pal() : null),
+    panelColores: () => panelColores,
     resaltarPiezas: (cual, piezas, modo) => { const v = st.v3d[cual]; if (v) v.resaltarPiezas(piezas, modo); },
     estado: () => ({ msScramble: st.scramble ? msGeneracion.get(st.scramble) ?? null : null, seccion: st.seccion, tema: tema.actual(), puzzle: st.p && st.p.id, bloqueos: st.p && st.p.bloqueos ? st.p.bloqueos.length : 0, paso: st.paso, pasoScramble: st.pasoScramble, modo: { ...st.modo }, webgl: st.webgl }),
     editor: () => st.p.clonar(estadoMostrado()),

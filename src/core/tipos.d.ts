@@ -164,6 +164,8 @@ export interface OpcionesRender {
   /** Bloqueos: colores que se dibujan en vez de los del estado (el editor de bloques). */
   colores?: EstadoPegatinas;
   bloqueEnPosicion?: Int16Array;
+  /** (Sesión «colores personalizados») Paleta con la que se dibuja, en vez de la del puzzle: solo presentación. */
+  paleta?: ColorPaleta[];
   [opcion: string]: unknown;
 }
 
@@ -358,7 +360,7 @@ export interface DefinicionPuzzle<E> {
   vistasEditor?: VistaEditor[];
   estadoVistaScramble?(estado: E): E;
   notaScramble?(movs: Movimiento[]): string;
-  leyendaNotacion?(): { svg: string; texto: string };
+  leyendaNotacion?(opciones?: { paleta?: ColorPaleta[] }): { svg: string; texto: string };
   describirLongitud?(movs: Movimiento[]): string;
   tipoScramble?: string;
   descripcion?: string;
@@ -415,7 +417,7 @@ export interface ColocarPiezas {
   /** (noche 16) Nombre de una pieza por sus pegatinas en el resuelto (si no, «tipo + colores»). */
   nombrePieza?(pegatinas: number[]): string;
   /** (noche 16) Miniatura SVG de una pieza (bandeja) por sus valores en el resuelto, en lugar de sus colores. */
-  miniatura?(valores: number[]): string;
+  miniatura?(valores: number[], opciones?: { paleta?: ColorPaleta[] }): string;
   /**
    * (noche 16, shape mods) Puzzle sobre el que se colocan las piezas (estado = array de marcas), si el del
    * puzzle no es un array de pegatinas; `desdeColocar` convierte su estado al del puzzle.

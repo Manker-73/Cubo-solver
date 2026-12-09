@@ -1344,3 +1344,24 @@ Informe completo, con fuentes, cifras y el plan por noches: `docs/investigacion-
 - BFS de formas «solo si libera algo»: Helicopter y Curvy Copter dan las mismas cifras por profundidad y no se acercan
   a las de Galla: su criterio de formas es otro (ver la comparación al final del informe).
 
+
+# Sesión: colores personalizados por puzzle (09/12/2026)
+
+- **Solo presentación**: los estados siguen guardando índices de la paleta de cada puzzle. Los colores propios se
+  aplican al dibujar (`opciones.paleta` en `renderizar`, `miniatura` y `leyendaNotacion`; la paleta de la escena 3D) y
+  al mostrar textos (un renombrador). Así no se toca ni la orientación WCA, ni los scrambles, ni los solvers, ni la
+  validación, y no hay que migrar nada guardado. Descartado: cambiar `p.paleta` del puzzle (lo comparten el Worker,
+  los validadores y las huellas).
+- **Renombrador en una pasada** (`crearRenombrador`): una sola expresión regular con todas las formas (blanco, blanca,
+  blancos, blancas) de los nombres que cambian, de la más larga a la más corta y sin letras alrededor. Una pasada
+  permite intercambiar nombres (blanco ↔ amarillo) sin pisarse. El género de los nombres que no lo marcan («verde»)
+  sale de la palabra anterior (lista corta de femeninas del vocabulario de la app: cara, pieza, arista…). Descartado:
+  reescribir los guiones con marcadores de color (mucho cambio en `src/aprender/` y en cada puzzle para el mismo resultado).
+- **Guardado por id del puzzle** (`cubo-solver:colores:<id>`, `{ v: 1, colores: [{ hex?, nombre? } | null] }`), solo
+  lo que difiere del estándar. Los vendados comparten el id de su puzzle base: es el mismo puzzle físico.
+  localStorage siempre en try/catch; si no se puede, los cambios quedan en memoria hasta recargar y el panel lo dice.
+- **Aviso de parecidos**: distancia CIE76 en Lab, umbral ΔE < 12 («casi igual»; 0 = «el mismo color»). Con la paleta
+  estándar de todos los puzzles registrados no salta (comprobado, también en el Megaminx de 12 colores). Solo avisa (no impide): puede haber puzzles físicos así a propósito.
+- **Hoja desde abajo** con 16 colores sugeridos (incluye negro, dorado, plateado y crema, los que más se ven en puzzles
+  reales) y el selector del sistema como «Otro»; objetivos de 44–52 px, en la zona del pulgar.
+- **Shape mods**: la paleta tiene un solo color, el material; el dibujo lo sombrea por cara, igual que antes con el gris.

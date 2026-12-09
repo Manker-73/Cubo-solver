@@ -38,6 +38,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
 
 * **`src/app/` — Interfaz, WebGL y concurrencia**
   * `main.js`, `motor.js`, `secciones.js`, `reproductor.js`, `bloqueos-ui.js`, `servicio.js`, `tema.js`, `plantilla.html`, `estilos.css`: Lógica de aplicación, controles, temas claro/oscuro y UI de bloqueos.
+  * `colores.js`, `colores-ui.js`: colores personalizados por puzzle (solo presentación: paleta efectiva, renombrador de textos, localStorage) y su panel.
   * `colocar-ui.js`: editor «Colocar piezas» en pantalla completa (puzzle vacío 2D/3D, bandeja, Girar / Siguiente posición, validación en vivo).
   * `vista3d.js`, `escena3d.js`: Motor WebGL nativo a 60 FPS con animaciones de giro, resaltado con transparencia y pintado interactivo.
   * `entrada.js`: punto de entrada del bundle para la página y el Worker (un solo script: la página crea el Worker desde su propio texto, `document.currentScript`).

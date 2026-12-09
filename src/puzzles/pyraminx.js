@@ -278,7 +278,7 @@ export default definirPuzzle({
     return { eje: v.toUpperCase(), clave: v === v.toUpperCase() ? 'capa' : 'punta' };
   },
   renderizar(estado, opciones = {}) {
-    return svgDePegatinas(pegatinas2D, estado, PALETA_PYRA, opciones);
+    return svgDePegatinas(pegatinas2D, estado, opciones.paleta || PALETA_PYRA, opciones);
   },
   pegatinasEditables: () => geo.resuelto.map((_, i) => i),
   inicializar,

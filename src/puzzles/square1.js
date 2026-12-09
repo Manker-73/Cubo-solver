@@ -435,7 +435,9 @@ function aplicarAccion(e, id) {
 
 // ---------- Dibujo ----------
 const RAD = Math.PI / 180;
-const colorHex = (c) => (PALETA[c] ? PALETA[c].hex : '#8a8f9c');
+// paleta con la que se dibuja: la del puzzle o la de opts.paleta mientras dura renderizar (colores personalizados)
+let paletaDibujo = PALETA;
+const colorHex = (c) => (paletaDibujo[c] ? paletaDibujo[c].hex : '#8a8f9c');
 
 /**
  * Polígonos de una capa. Vista de arriba desde arriba y de abajo desde abajo,
@@ -559,6 +561,10 @@ function giro3D(e, mov) {
 }
 
 function renderizar(e, opts = {}) {
+  paletaDibujo = opts.paleta || PALETA;
+  try { return renderizarCon(e, opts); } finally { paletaDibujo = PALETA; }
+}
+function renderizarCon(e, opts) {
   const editable = !!opts.editable;
   const seleccion = opts.seleccion != null && opts.seleccion !== INDICE_MEDIO ? decodificar(opts.seleccion) : null;
   const a = 44;

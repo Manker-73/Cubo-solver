@@ -539,6 +539,7 @@ export function crearShapeMod(def) {
 
   // SVG: proyección del modelo 3D desde delante-arriba-derecha y desde detrás-abajo-izquierda
   function renderizar(entrada, opciones = {}) {
+    const hexMaterial = opciones.paleta && opciones.paleta[0] ? opciones.paleta[0].hex : material.hex;
     const v = vista3D(entrada);
     const cam = v.geometria.camara;
     const vistas = [cam.desde, cam.desde.map((x) => -x)];
@@ -555,7 +556,7 @@ export function crearShapeMod(def) {
       const dx = iv * (W + 0.6);
       for (const c of caras) {
         const pts = c.q.puntos.map((p) => `${(punto(p, x) + dx).toFixed(3)},${(-punto(p, y)).toFixed(3)}`).join(' ');
-        const color = v.colores[c.k] < 0 ? sombrear('#4a5670', c.q.normal, z) : sombrear(material.hex, c.q.normal, z);
+        const color = v.colores[c.k] < 0 ? sombrear('#4a5670', c.q.normal, z) : sombrear(hexMaterial, c.q.normal, z);
         // data-i en todas (al tocar, el editor dice por qué no se pinta); «pegatina» solo en las editables
         const tocable = opciones.editable && c.q.indice != null;
         const editable = tocable && (!opciones.editables || opciones.editables.has(c.q.indice));
@@ -576,7 +577,7 @@ export function crearShapeMod(def) {
   }
 
   /** miniatura SVG de una pieza (bandeja de «Colocar piezas») */
-  function miniatura(k) {
+  function miniatura(k, hexMaterial = material.hex) {
     const P = G.formas[k];
     const pegs = P.caras.map((f) => ({ puntos: f.pts, normal: f.n, centro: centroDe(f.pts) }));
     const c = centroDe(pegs.flatMap((q) => q.puntos));
@@ -584,7 +585,7 @@ export function crearShapeMod(def) {
     const pts2 = pegs.flatMap((q) => q.puntos.map((p) => [punto(p, x) - punto(c, x), -(punto(p, y) - punto(c, y))]));
     const r = Math.max(...pts2.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))) * 1.12;
     const caras = pegs.filter((q) => punto(q.normal, z) > 1e-6).sort((a, b) => punto(a.centro, z) - punto(b.centro, z));
-    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(material.hex, q.normal, z)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
+    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(hexMaterial, q.normal, z)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
     // cada pieza llena su miniatura (las pequeñas del Ghost Cube no se verían); su tamaño real se ve en el puzzle
     const R = r;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" width="40" height="40">${pol}</svg>`;
@@ -620,7 +621,7 @@ export function crearShapeMod(def) {
         return t === 'esquina' ? ['Esquinas', 'esquina'] : t === 'arista' ? ['Aristas', 'arista'] : ['Centros', 'centro'];
       },
       nombrePieza: (pegs) => `${TIPO_HUECO[piezaDePos[pegs[0]]]} de ${NOMBRE_HUECO[piezaDePos[pegs[0]]]}`,
-      miniatura: (valores) => miniatura(piezaDePos[valores[0]]),
+      miniatura: (valores, op = {}) => miniatura(piezaDePos[valores[0]], op.paleta && op.paleta[0] ? op.paleta[0].hex : material.hex),
     },
   });
 

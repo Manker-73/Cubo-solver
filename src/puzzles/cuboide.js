@@ -246,7 +246,7 @@ export function crearCuboide(a, b, c, opciones = {}) {
     // los alias (R en el 3x3x2, R2 en el 3x3x1…) se leen en la notación canónica del puzzle
     parsear: (texto) => texto.trim().split(/\s+/).filter(Boolean).map((m) => G.canonico(m) || m),
     renderizar(estado, opciones = {}) {
-      return svgDePegatinas(G.geo.pegatinas2D, estado, PALETA_CUBO, opciones);
+      return svgDePegatinas(G.geo.pegatinas2D, estado, opciones.paleta || PALETA_CUBO, opciones);
     },
     pegatinasEditables: () => RESUELTO.map((_, i) => i),
     inicializar: () => obtenerSolver().inicializar(),

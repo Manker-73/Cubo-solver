@@ -93,7 +93,8 @@ export function crearPanelBloqueos(ctx) {
   }
   function paletaExtendida(base) {
     // 0..5 colores del cubo, 6..11 los mismos apagados, 12.. colores de los bloques
-    return base.paleta.concat(base.paleta.map((c) => ({ nombre: c.nombre, hex: aclarar(c.hex, 0.55) })))
+    const paleta = ctx.paleta ? ctx.paleta() : base.paleta; // colores personalizados (solo presentación)
+    return paleta.concat(paleta.map((c) => ({ nombre: c.nombre, hex: aclarar(c.hex, 0.55) })))
       .concat(COLORES_BLOQUE.map((hex, i) => ({ nombre: `bloque ${i + 1}`, hex })));
   }
   /** Dibuja el borrador (cubo resuelto con los bloques coloreados). */

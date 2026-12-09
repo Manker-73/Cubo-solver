@@ -28,6 +28,13 @@ Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda 
 3. **Resolver** (un clic basta; si las tablas aún se están generando, se ve "Generando tablas… X s" y la solución aparece al terminar): pinta el estado de tu puzzle eligiendo un color de la paleta y tocando las pegatinas, **colócalo pieza a pieza con *Colocar piezas*** (ver abajo) o pulsa *Cargar scramble actual*, y luego *Resolver*. Puedes sujetar el puzzle en cualquier orientación: la solución sale para como lo tengas. *Rellenar cara* (cubos grandes y Megaminx) pinta una cara entera de un toque y *Deshacer* (o Ctrl+Z) deshace el último cambio. Si el estado es imposible, la app dice qué pieza falla. Resolver un 4x4–7x7 tarda 1–7 s de media (hasta ~13 s en el peor caso medido); un Megaminx, unos 2,5–3 s (prueba muchas orientaciones y se queda con la solución más corta); un FTO, ~1 s (las tablas, la primera vez, ~2 s en un ordenador y ~8–9 s en un móvil lento).
 4. Recorre la solución con los botones de reproducción (paso a paso, play y velocidad); *Copiar* copia los movimientos. En los puzzles con etapas (cubos grandes, Megaminx) la barra de fases muestra en qué etapa está cada tramo.
 
+### Los colores de tu puzzle
+Si tu puzzle no tiene los colores estándar (por ejemplo, negro en lugar de blanco), pulsa **Colores** junto al selector
+de puzzles: elige el color de cada cara y cómo se llama. La app lo dibuja así en 2D, 3D, al pintar y en «Colocar piezas»,
+y los textos (modo aprender, mensajes) usan tus nombres («las aristas negras»). Se guarda para cada puzzle en este
+navegador; *Restablecer colores estándar* vuelve al esquema de siempre. Si eliges un color igual o casi igual al de otra
+cara, te avisa. En los shape mods, eliges el color del material. Los scrambles y las soluciones no cambian.
+
 ### Introducir el estado de tu cubo físico: «Colocar piezas» (noche 14)
 En lugar de pintar pegatinas, puedes **colocar las piezas** de tu puzzle una a una, como si lo montaras.
 Funciona en todos los puzzles de WCA Puzzles salvo el Square-1 (2x2–7x7, Pyraminx, Skewb, Megaminx, FTO) y en
@@ -183,6 +190,7 @@ python3 scripts/comprobar-aprender.py        # modo aprender
 python3 scripts/comprobar-cambios.py         # cambios rápidos de puzzle
 python3 scripts/comprobar-primer-resolver.py # un clic en Resolver nada más cargar
 python3 scripts/comprobar-fto.py             # FTO: tiempos (CPU ×4) y recorrido completo en 4 modos
+python3 scripts/comprobar-colores.py         # colores personalizados: Square-1 negro (2D/3D), aprender, aviso, Mirror dorado; 4 configuraciones
 python3 scripts/comprobar-colocar.py         # «Colocar piezas» en pantalla completa: WCA y Bandaged 3x3/4x4, escritorio/móvil, oscuro/claro, 2D/3D
 PUZZLES=cuboids python3 scripts/comprobar-colocar.py  # «Colocar piezas» en los tres cuboides, las 8 combinaciones
 python3 scripts/comprobar-cuboides.py        # Cuboids: portada → cada cuboide → scramble → resolver → reproducir (8 combinaciones)

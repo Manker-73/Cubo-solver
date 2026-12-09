@@ -151,14 +151,14 @@ const claro = (hex) => {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150;
 };
 /** Letra de cada cara sobre su centro (texto SVG; no capta los toques). */
-function etiquetasCentros(estado, solo) {
+function etiquetasCentros(estado, solo, paleta = PALETA_MEGA) {
   const tam = (CAJA_RED.x1 - CAJA_RED.x0) * 0.036;
   let txt = '';
   CENTROS.forEach((i, f) => {
     if (solo && !solo.includes(i)) return;
     const pol = geo.pegatinas2D[i].poligono;
     const x = pol.reduce((a, q) => a + q[0], 0) / pol.length, y = pol.reduce((a, q) => a + q[1], 0) / pol.length;
-    const col = PALETA_MEGA[estado[i]];
+    const col = paleta[estado[i]];
     const fill = !col || claro(col.hex) ? '#111' : '#fff';
     txt += `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${tam.toFixed(3)}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" fill="${fill}" pointer-events="none">${CARAS[f]}</text>`;
   });
@@ -167,14 +167,15 @@ function etiquetasCentros(estado, solo) {
 
 function renderizar(estado, opciones = {}) {
   const solo = SOLO[opciones.vista] || null;
-  const svg = svgDePegatinas(geo.pegatinas2D, estado, PALETA_MEGA, { ...opciones, solo, margen: solo ? 0.04 : 0.06, grosor: 0.5 });
-  return opciones.etiquetas ? svg.replace('</svg>', etiquetasCentros(estado, solo) + '</svg>') : svg;
+  const paleta = opciones.paleta || PALETA_MEGA;
+  const svg = svgDePegatinas(geo.pegatinas2D, estado, paleta, { ...opciones, solo, margen: solo ? 0.04 : 0.06, grosor: 0.5 });
+  return opciones.etiquetas ? svg.replace('</svg>', etiquetasCentros(estado, solo, paleta) + '</svg>') : svg;
 }
 
 /** Red con el nombre de cada cara en su centro (leyenda de la notación). */
-function leyendaNotacion() {
+function leyendaNotacion(opciones = {}) {
   return {
-    svg: renderizar(geo.resuelto, { etiquetas: true }),
+    svg: renderizar(geo.resuelto, { etiquetas: true, paleta: opciones.paleta }),
     texto: 'Cada letra es una cara: la del centro con esa letra (a la izquierda, U y las de su alrededor vistas desde arriba; a la derecha, D y las suyas vistas desde abajo). '
       + 'R = 72° en sentido horario mirando la cara R de frente; R\' = 72° antihorario; R2 = 144° horario; R2\' = 144° antihorario. Cada giro cuenta 1. '
       + 'Arriba: U; a su alrededor, en sentido horario: F (delante), R, BR, BL, L. Abajo: D; a su alrededor: DR (bajo F y R), DBR, B (detrás, opuesta a F), DBL, DL. '
