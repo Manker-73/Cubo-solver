@@ -77,7 +77,7 @@ async def main():
     resumen = {}
     fallos = []
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'),
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), '/usr/bin/google-chrome'),
                                     args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         for disp, opts in DISPOSITIVOS:
             for tema in ('oscuro', 'claro'):
@@ -113,10 +113,10 @@ async def main():
                 await pg.wait_for_timeout(200)
                 if await pg.evaluate("window.cuboSolver.estado().seccion") != 'portada':
                     fallos.append(f'{clave}: un clic en una sección bloqueada navega')
-                await pg.goto(BASE + '#/cuboids')
+                await pg.goto(BASE + '#/others')
                 await pg.wait_for_timeout(300)
                 if await pg.evaluate("location.hash") != '#/':
-                    fallos.append(f'{clave}: #/cuboids no redirige a la portada')
+                    fallos.append(f'{clave}: #/others (bloqueada) no redirige a la portada')
                 # foco visible con el teclado
                 await pg.keyboard.press('Tab')
                 await pg.keyboard.press('Tab')
