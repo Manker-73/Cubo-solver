@@ -378,8 +378,12 @@ export function crearPanelBloqueos(ctx) {
       pintar();
     },
     fijarAnalisis(a) { analisis = a || null; if (a) marcha = null; pintar(); },
-    /** Progreso del análisis (o cancelado); null = nada en marcha. */
-    fijarMarcha(m) { const cambia = !marcha !== !m || (marcha && m && !!marcha.cancelado !== !!m.cancelado); marcha = m; if (cambia) pintarAnalisis(); else pintarMarcha(); },
+    /**
+     * Progreso del análisis (o cancelado); null = nada en marcha. Con el mismo texto (mismo segundo y misma
+     * fase) no se toca la página: repintarla 10 veces por segundo, con el 3D dibujado por software, le quitaba
+     * al Worker la CPU que necesitan las tablas que van por tiempo (soluciones el triple de largas).
+     */
+    fijarMarcha(m) { if (marcha && m && marcha.texto === m.texto && !!marcha.cancelado === !!m.cancelado) return; const cambia = !marcha !== !m || (marcha && m && !!marcha.cancelado !== !!m.cancelado); marcha = m; if (cambia) pintarAnalisis(); else pintarMarcha(); },
     /** Estrategia elegida para resolver ('' = la más corta, 'A' o 'B'). */
     estrategia: () => $('bloq-estrategia').value,
   };

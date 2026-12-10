@@ -1441,5 +1441,10 @@ mezclado baja de 6.237 a 226 giros.
 - A* con peso y las bases de patrones: fallaba a menudo donde el haz llega siempre.
 - Más productos al azar en Minkwitz: las soluciones no se acortan de forma fiable.
 - Bajar el tope del haz a 500.000 nodos: no ganaba tiempo y cambiaba scrambles.
+- **Refrescar el panel de progreso cada 100 ms** (así se hizo primero). Con la vista 3D dibujada por software (sin GPU), repintar la
+  página 10 veces por segundo le quitaba CPU al Worker. Las configuraciones cuyas geometrías caben en la tabla siguen
+  haciendo sus tablas de Minkwitz con 3 s de *reloj*, y salían peores: en la barra del 5x5, soluciones de 997–1.731 giros en
+  vez de 455–545. Lo encontró `comprobar-bloqueos.py`. Ahora se refresca una vez por segundo o al cambiar de fase
+  (472–539). Pasar también esas tablas a presupuesto en pasos lo evitaría de raíz, pero cambiaría sus resultados: no se ha hecho.
 - Contrastar con el vídeo: solo se pudo leer la ficha (título, descripción y capítulos; subtítulos vacíos). Habla de un par de
   meses de diseño y cuatro de resolución, sin cifras de formas ni de estados. No se ha contrastado lo que se dice hablando.

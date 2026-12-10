@@ -1211,6 +1211,8 @@ test('app: el análisis de los bloques muestra la fase, se puede cancelar a mita
     // fase y progreso (paso 2 o posterior: a mitad del análisis)
     await hasta(() => !ver('analisis-marcha').hidden && /paso [2-5] de 5/.test(ver('analisis-fase').textContent));
     assert.equal(boton.textContent, 'Cancelar');
+    // en segundos enteros: con décimas, la página se repintaba 10 veces por segundo y frenaba al Worker
+    assert.match(ver('analisis-fase').textContent, /^Analizando \(\d+ s\): /);
     assert.ok(Number(ver('analisis-progreso').value) >= 10);
     // se pueden seguir editando bloques mientras tanto
     ver('bloq-nuevo').click();

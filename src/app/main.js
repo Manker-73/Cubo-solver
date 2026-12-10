@@ -556,7 +556,7 @@ async function generarTablas(p) {
     const t = textoSegundos(performance.now() - t0);
     const pr = p.bloqueos ? progresos.get(k) : null;
     aviso.textContent = pr ? `Analizando los bloques${dondeTxt()}: ${pr.texto}… ${t}` : `${base}${dondeTxt()} ${t}`;
-    if (p.bloqueos && p.bloqueos.length) panelBloqueos.fijarMarcha({ texto: `Analizando (${t}): ${pr ? pr.texto : 'empezando'}…`, fraccion: pr ? pr.fraccion : 0, cancelable: motor.modo() === 'worker' });
+    if (p.bloqueos && p.bloqueos.length) panelBloqueos.fijarMarcha({ texto: `Analizando (${Math.floor((performance.now() - t0) / 1000)} s): ${pr ? pr.texto : 'empezando'}…`, fraccion: pr ? pr.fraccion : 0, cancelable: motor.modo() === 'worker' });
   }, 100);
   try {
     if (!tablasEnCamino.has(k)) tablasEnCamino.set(k, motor.pedir('inicializar', p.id, datosDe(p)).finally(() => tablasEnCamino.delete(k)));
