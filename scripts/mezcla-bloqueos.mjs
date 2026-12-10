@@ -47,7 +47,7 @@ function muestras(A, rng, T, n) {
     const w = paseoAleatorio(A, rng, 0, T, { pasosFijos: true });
     lon += w.length;
     for (const m of w) S = mod.aplicar(S, m);
-    const d = A.distGeo.get(mod.claveG(mod.geometriaDe(S)));
+    const d = A.geo.dist[A.geo.indiceDe(mod.geometriaDe(S))];
     dist.set(d, (dist.get(d) || 0) + 1);
     for (let j = 0; j < mod.nS; j++) pos[j].set(S[j], (pos[j].get(S[j]) || 0) + 1);
     let c = 0;
@@ -70,8 +70,8 @@ for (const [id, def] of CONFIGS) {
   const A = crearAnalisisBloqueos(soporte, def, { msMinkwitz: 0 });
   // distribución exacta de la distancia a la geometría resuelta (estado uniforme)
   const exacta = new Map();
-  for (const n of A.geo.nodos) exacta.set(n.d, (exacta.get(n.d) || 0) + 1);
-  const nG = A.geo.nodos.length;
+  for (let i = 0; i < A.geo.n; i++) exacta.set(A.geo.dist[i], (exacta.get(A.geo.dist[i]) || 0) + 1);
+  const nG = A.geo.n;
   const rng = rngConSemilla(7);
   const ref = muestras(A, rng, REF, N), ref2 = muestras(A, rng, REF, N);
   const ruido = tvPiezas(ref, ref2);

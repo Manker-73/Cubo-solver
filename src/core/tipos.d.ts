@@ -397,7 +397,8 @@ export interface Puzzle<E> extends DefinicionPuzzle<E> {
   formatear(movs: Movimiento[]): string;
   buscarRedundancia(movs: Movimiento[]): string | null;
   buscarRedundanciaSolucion(movs: Movimiento[]): string | null;
-  inicializar(): { ms: number; yaEstaba?: boolean };
+  /** alProgreso: fase y lo que lleva (0–1); solo lo usan los vendados (los demás no avisan). */
+  inicializar(opciones?: { alProgreso?: (fase: FaseAnalisis, fraccion: number) => void }): { ms: number; yaEstaba?: boolean };
   estaInicializado(): boolean;
   pegatinasEditables(estado?: E): number[];
   pintar(estado: E, i: number, color: number): E;
@@ -648,6 +649,16 @@ export interface OpcionesBusquedaRapida {
 }
 
 /** Análisis de una configuración (`puzzleVendado.analisis()`). */
+/** Fases del análisis de un vendado, en orden (la interfaz les pone nombre). */
+export type FaseAnalisis = 'geometrias' | 'grupo' | 'tablas' | 'permutaciones' | 'mezcla';
+
+export type CalidadPractico = {
+  mezcla: number; muestras: number; longitudMedia?: number;
+  distanciaMedia?: number; distanciaExacta?: number; hasta10?: number; hasta10Exacta?: number;
+  /** Las geometrías no caben: frente a paseos muy largos, no frente a la distribución exacta. */
+  estimada?: boolean;
+};
+
 export interface InfoBloqueos {
   errores: string[];
   avisos: string[];
@@ -696,6 +707,17 @@ export interface InfoBloqueos {
   permutacionesBloques?: number;
   lazosAlAzar?: number;
   grupoFase2Exacto?: boolean;
+  /**
+   * (Sesión «análisis que no acaba».) geometriaDificil: el buscador de siempre no vuelve a la bola desde
+   * una geometría mezclada (se usan bases de patrones y lazos cortos); cotaRefinada: tipo de pieza con
+   * el que se afinó la cota; lazosAgotados: se paró por el presupuesto (grupo sin demostrar entero).
+   */
+  geometriaDificil?: boolean;
+  cotaRefinada?: string;
+  lazosAgotados?: boolean;
+  nodosLazos?: number;
+  /** El práctico va hacia una forma al azar por un camino corto, en vez de dar giros al azar. */
+  practicoDirigido?: boolean;
   msCota?: number;
   /** Pasos del paseo de la geometría en los scrambles de estado aleatorio de la fase 2 (si el BFS no cabe). */
   pasosGeometria?: number;
@@ -713,7 +735,7 @@ export interface InfoBloqueos {
    * Calidad medida de cada longitud (sesión «longitud del práctico»): distancia de la forma al
    * resuelto frente a la distribución exacta; mezcla = 1 − TV, en %. Solo de las configuraciones medidas.
    */
-  calidadPractico?: Record<string, { mezcla: number; distanciaMedia: number; distanciaExacta: number; hasta10: number; hasta10Exacta: number; muestras: number; longitudMedia?: number }>;
+  calidadPractico?: Record<string, CalidadPractico>;
   longitudMezclado?: number;
   msLongitudMezclado?: number;
   /** Cómo se hacen los scrambles: 'bfs' (estado uniforme), 'paseo' (paseo fijo) o 'fase2' (estado aleatorio de la fase 2 + paseo). */
@@ -796,4 +818,6 @@ export type MensajeAlWorker = Peticion & { id: number };
 /** Mensaje del Worker a la app. */
 export type MensajeDelWorker =
   | { id: number; ok: true; resultado: Respuesta; ms: number }
-  | { id: number; ok: false; error: string };
+  | { id: number; ok: false; error: string }
+  /** Aviso del análisis de un vendado, antes de la respuesta. */
+  | { id: number; progreso: { fase: FaseAnalisis; fraccion: number } };

@@ -827,3 +827,99 @@ test('bloqueos grandes: scramble práctico por defecto (longitud WCA, palabra re
   chico.inicializar();
   assert.equal(!!chico.analisis().scramblePractico, false);
 });
+
+// ===========================================================================
+// Sesión «análisis que no acaba» (10/12/2026): el 5x5 de TheMaoiSha («Bandaged 555 RUF 2»). Antes, el
+// análisis pasaba más de 20 min en los lazos al azar: su cota superior del grupo no se alcanza nunca.
+// Nada de esto mira el reloj: se comprueban presupuestos en nodos y con el reloj acelerado.
+// ===========================================================================
+const MAOISHA = 'B.B23.BL-B13.BL3-B31.B32.B33.BL1-D.D21.DL-D11.DL3-D31.D32.D33.DL1-DB.DB1.DB3.DBL.DBR-F.F21.FL-F11.F12.F13.FL3.L13.U31.U32.U33.UF.UF1.UF3.UFL.UL3-F31.FL1-FR1.R31.R32-R13.R23.UR1-U.U21.UL-U11.UL1'
+  .split('-').map((b) => b.split('.'));
+/** Estado y vuelta: scramble legal giro a giro, solución legal giro a giro que deja el cubo resuelto. */
+const idaYVuelta = (p, rng, opciones, que) => {
+  const s = p.generarScramble(rng, opciones);
+  const e = aplicarComprobando(p, p.estadoResuelto(), s, `${que}, scramble`);
+  const r = p.resolver(e);
+  assert.ok(r.ok, `${que}: ${JSON.stringify(r.errores)}`);
+  assert.ok(p.estaResuelto(aplicarComprobando(p, e, r.movimientos, `${que}, solución`)), `${que}: no queda resuelto`);
+  return { s, e, solucion: r.movimientos };
+};
+
+test('bloqueos difíciles: el 5x5 de TheMaoiSha se analiza entero con un presupuesto fijo, mezcla y se resuelve', { timeout: 900000 }, () => {
+  /** @type {Array<[string, number]>} */
+  const avisos = [];
+  const p = crearNxNVendado(5, MAOISHA);
+  p.inicializar({ alProgreso: (fase, f) => avisos.push([fase, f]) });
+  const info = p.analisis();
+  assert.equal(info.geometriasExacto, false);
+  assert.equal(info.geometriaDificil, true);
+  // el grupo, demostrado: la cota fina (esquinas: 20 permutaciones, no 120) se alcanza
+  assert.equal(info.cotaRefinada, 'esquina');
+  assert.equal(info.grupoFase2Exacto, true);
+  assert.equal(info.grupoFase2, '2142406668435698976030720000000');
+  // sin los lazos al azar, que eran los que no acababan
+  assert.ok(info.nodosLazos <= moduloBloqueos.PRESUPUESTO_LAZOS, `${info.nodosLazos} nodos`);
+  assert.equal(info.lazosAlAzar, 0);
+  assert.equal(info.minkwitz.completo, true);
+  // progreso: las cinco fases, en orden, y sin retroceder dentro de cada una
+  assert.deepEqual([...new Set(avisos.map(([f]) => f))], ['geometrias', 'grupo', 'tablas', 'permutaciones', 'mezcla']);
+  avisos.forEach(([f, x], i) => { assert.ok(x >= 0 && x <= 1, `${f}: ${x}`); if (i && avisos[i - 1][0] === f) assert.ok(x >= avisos[i - 1][1], `${f}: ${avisos[i - 1][1]} → ${x}`); });
+  // práctico (60 por defecto, 30 y 100) y mezclado
+  assert.equal(info.scramblePractico, true);
+  assert.equal(info.practicoDirigido, true);
+  for (const k of ['30', '60', '100', 'mezclado']) assert.ok(info.calidadPractico[k].estimada, `calidad de ${k}`);
+  const rng = rngConSemilla(41);
+  for (const giros of [undefined, 30, 100]) {
+    const { s } = idaYVuelta(p, rng, giros ? { giros } : {}, `práctico de ${giros ?? 60}`);
+    assert.equal(s.length, giros ?? 60);
+    assert.equal(p.buscarRedundancia(s), null, 'palabra reducida');
+  }
+  idaYVuelta(p, rng, { modo: 'mezclado' }, 'mezclado');
+});
+
+test('bloqueos difíciles: el mismo scramble con la misma semilla aunque la máquina sea lenta', { timeout: 900000 }, () => {
+  const maquina = (/** @type {number} */ factor, /** @type {number} */ semilla) => {
+    if (factor > 1) moduloBloqueos.fijarRelojBloqueos(() => performance.now() * factor);
+    try {
+      const p = crearNxNVendado(5, MAOISHA, { rng: rngConSemilla(semilla) });
+      p.inicializar();
+      return [{}, { giros: 30 }, { giros: 100 }, { modo: 'mezclado' }].flatMap((o) => [0, 1].map((i) => p.generarScramble(rngConSemilla(700 + i), o).join(' ')));
+    } finally { moduloBloqueos.fijarRelojBloqueos(null); }
+  };
+  assert.deepEqual(maquina(200, 4242), maquina(1, 7));
+});
+
+test('bloqueos difíciles: una cota que no se alcanza no deja el análisis sin final: resultado parcial, y se dice', { timeout: 900000 }, () => {
+  // soloLazosAlAzar: como antes de esta sesión (sin lazos cortos ni cota fina), pero con los topes
+  const p = crearNxNVendado(5, MAOISHA, { soloLazosAlAzar: true });
+  p.inicializar();
+  const info = p.analisis();
+  assert.equal(info.lazosAgotados, true);
+  assert.equal(info.grupoFase2Exacto, false, 'parcial, y marcado como tal');
+  // como mucho el tope más la última búsqueda (que puede empezar justo antes de llegar a él)
+  assert.ok(info.nodosLazos <= 2 * moduloBloqueos.PRESUPUESTO_LAZOS, `${info.nodosLazos} nodos`);
+  const s = p.generarScramble(rngConSemilla(43));
+  const e = aplicarComprobando(p, p.estadoResuelto(), s, 'parcial');
+  assert.equal(p.validar(e, { secuencia: s }).resultado, 'valido');
+});
+
+test('bloqueos difíciles: el práctico dirigido aleja la forma más que los giros al azar', { timeout: 900000 }, () => {
+  const p = crearNxNVendado(5, MAOISHA);
+  p.inicializar();
+  const A = p.analisisInterno(), { mod, geo } = A;
+  const patrones = A.buscador.patrones();
+  const media = (/** @type {boolean} */ dirigido) => {
+    A.info.practicoDirigido = dirigido;
+    const rng = rngConSemilla(77);
+    let t = 0;
+    for (let i = 0; i < 40; i++) {
+      let S = mod.resuelto;
+      for (const m of moduloBloqueos.scrambleBloqueos(A, rng, { giros: 60 })) S = mod.aplicar(S, m);
+      t += patrones.suma(geo.cod.codificar(mod.geometriaDe(S)), 0);
+    }
+    return t / 40;
+  };
+  const azar = media(false), dirigido = media(true);
+  // medido con 200: 13,8 al azar, 16,7 dirigido y 18,3 en formas al azar
+  assert.ok(dirigido > azar + 1.5, `al azar ${azar}, dirigido ${dirigido}`);
+});

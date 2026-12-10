@@ -8,7 +8,14 @@ self.onmessage = async (ev) => {
   const { id, ...msg } = ev.data || {};
   const t0 = (self.performance || Date).now();
   try {
-    const resultado = await atender(msg);
+    // avisos del análisis de un vendado: como mucho uno cada 100 ms (y siempre al cambiar de fase)
+    let ultimo = 0, fase = '';
+    const resultado = await atender(msg, (f, fraccion) => {
+      const t = (self.performance || Date).now();
+      if (f === fase && t - ultimo < 100) return;
+      fase = f; ultimo = t;
+      self.postMessage({ id, progreso: { fase: f, fraccion } });
+    });
     self.postMessage({ id, ok: true, resultado, ms: (self.performance || Date).now() - t0 });
   } catch (err) {
     self.postMessage({ id, ok: false, error: String((err && err.message) || err) });

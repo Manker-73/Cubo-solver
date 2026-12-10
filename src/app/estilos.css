@@ -393,6 +393,12 @@ main:focus { outline: none; }
 .bloq-analisis p { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; } /* números de 50–90 cifras (4x4, 5x5) */
 .bloq-analisis .tenue, .bloq-mas .tenue { color: var(--tenue); font-size: 0.82rem; }
 .bloq-analisis .cargando { color: var(--tenue); }
+.analisis-marcha { background: var(--fondo); border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.analisis-marcha[hidden] { display: none; }
+.analisis-marcha p { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.analisis-marcha .tenue { color: var(--tenue); font-size: 0.82rem; }
+.analisis-marcha progress { width: 100%; height: 8px; accent-color: var(--acento); }
+.analisis-marcha .boton { min-height: 44px; }
 .bloq-mas { display: flex; flex-direction: column; gap: 8px; }
 .bloq-mas summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .bloq-mas[open] > * + * { margin-top: 8px; }

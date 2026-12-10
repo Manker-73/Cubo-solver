@@ -61,6 +61,7 @@ export function crearPanelBloqueos(ctx) {
   let actual = -1;     // grupo que se edita
   let editando = false;
   let analisis = null; // del Worker
+  let marcha = null;   // análisis en marcha: { texto, fraccion, cancelable } | { cancelado: true }
   let guardadas = [];
   try { guardadas = JSON.parse(localStorage.getItem(CLAVE_GUARDADAS) || '[]') || []; } catch { guardadas = []; }
   const borradores = new Map(); // clave -> puzzle con bloqueos (para dibujar el borrador)
@@ -226,11 +227,31 @@ export function crearPanelBloqueos(ctx) {
     pintarAnalisis();
   }
 
+  /** Análisis en marcha: fase, progreso aproximado y «Cancelar» (o «Analizar», si se ha cancelado). */
+  function pintarMarcha() {
+    const caja = $('analisis-marcha');
+    caja.hidden = !marcha || !ctx.aplicados().length || !!analisis;
+    if (caja.hidden) return;
+    const cancelado = !!marcha.cancelado;
+    $('analisis-fase').textContent = cancelado ? 'Análisis cancelado: sin él no hay scramble ni solución de esta configuración.' : marcha.texto;
+    const barra = $('analisis-progreso');
+    barra.hidden = cancelado;
+    if (!cancelado) barra.value = Math.round(100 * marcha.fraccion);
+    const pista = $('analisis-pista');
+    pista.hidden = cancelado || !marcha.cancelable;
+    pista.textContent = 'Mientras tanto puedes seguir editando bloques o cambiar de sección.';
+    const b = $('analisis-boton');
+    b.hidden = !cancelado && !marcha.cancelable;
+    b.textContent = cancelado ? 'Analizar' : 'Cancelar';
+    b.dataset.accion = cancelado ? 'analizar' : 'cancelar';
+  }
+
   function pintarAnalisis() {
+    pintarMarcha();
     const caja = $('bloq-analisis');
     const aplicados = ctx.aplicados();
     caja.innerHTML = '';
-    if (!aplicados.length) { caja.hidden = true; return; }
+    if (!aplicados.length || (!analisis && marcha)) { caja.hidden = true; return; }
     caja.hidden = false;
     const fila = (t, cls = '') => { const p = document.createElement('p'); p.textContent = t; if (cls) p.className = cls; caja.appendChild(p); };
     if (!analisis) { fila('Analizando la configuración y generando las tablas…', 'cargando'); return; }
@@ -243,6 +264,7 @@ export function crearPanelBloqueos(ctx) {
       // Sesión «validador con muchas geometrías»: el BFS de geometrías no cabe. Lo que se sabe:
       // más de N geometrías y el grupo de la fase 2 (exacto si llega a su cota superior).
       fila(`Alcanzables: más de ${formatearNumero(a.geometrias)} geometrías (demasiadas para tenerlas todas en la tabla: las que faltan se buscan cuando hacen falta) y, en cada una, ${formatearNumero(a.grupoFase2)} estados${a.grupoFase2Exacto ? '' : ' o más'}${a.estadosDistinguibles ? ' (contando como distintos los centros del mismo color)' : ''}.`);
+      if (!a.grupoFase2Exacto) fila('Resultado parcial: no se ha podido comprobar que no haya más estados (se agotó el presupuesto de búsqueda). Los scrambles y las soluciones se comprueban giro a giro igualmente, pero puede haber estados que no salgan en los scrambles o que no se sepan resolver.', 'mensaje aviso');
     } else if (a.estadosDistinguibles) {
       // 4x4, 5x5: los estados que se ven distintos (los centros iguales no se distinguen)
       fila(`Alcanzables: ${formatearNumero(a.geometrias)} geometrías${a.geometriasExacto ? '' : ' (o más)'} y ${formatearNumero(a.estadosDistinguibles)} estados distinguibles${a.distinguiblesExacto ? '' : ' (aprox.)'} (${formatearNumero(a.estados)} si los centros del mismo color se contaran como distintos).`);
@@ -274,7 +296,7 @@ export function crearPanelBloqueos(ctx) {
     const c = comprobarBloqueos(ctx.base().soporteBloqueos, def);
     if (c.errores.length) { pintar(); return; }
     terminarEdicion();
-    if (claveBloqueos(def) !== claveBloqueos(ctx.aplicados())) analisis = null;
+    if (claveBloqueos(def) !== claveBloqueos(ctx.aplicados())) { analisis = null; marcha = null; }
     try { localStorage.setItem(claveActual(urlPuzzle()), JSON.stringify(def)); } catch { /* sin almacenamiento */ }
     ctx.aplicar(def);
     pintar();
@@ -337,6 +359,7 @@ export function crearPanelBloqueos(ctx) {
       try { await navigator.clipboard.writeText($('bloq-firma-actual').textContent); b.textContent = 'Copiada'; } catch { b.textContent = 'No se pudo copiar'; }
       setTimeout(() => { b.textContent = 'Copiar'; }, 1400);
     });
+    $('analisis-boton').addEventListener('click', (ev) => { if (ev.currentTarget.dataset.accion === 'analizar') ctx.analizar(); else ctx.cancelarAnalisis(); });
     cargarBorrador(ctx.aplicados());
   }
 
@@ -354,7 +377,9 @@ export function crearPanelBloqueos(ctx) {
       if (ctx.base() && ctx.base().soporteBloqueos) pintarConfigs();
       pintar();
     },
-    fijarAnalisis(a) { analisis = a || null; pintar(); },
+    fijarAnalisis(a) { analisis = a || null; if (a) marcha = null; pintar(); },
+    /** Progreso del análisis (o cancelado); null = nada en marcha. */
+    fijarMarcha(m) { const cambia = !marcha !== !m || (marcha && m && !!marcha.cancelado !== !!m.cancelado); marcha = m; if (cambia) pintarAnalisis(); else pintarMarcha(); },
     /** Estrategia elegida para resolver ('' = la más corta, 'A' o 'B'). */
     estrategia: () => $('bloq-estrategia').value,
   };

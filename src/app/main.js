@@ -297,6 +297,8 @@ const panelBloqueos = crearPanelBloqueos({
   vistaEditor: () => vista3D('editor'),
   contenedor2D: 'vista-editor',
   vistaCara: () => st.vista,
+  cancelarAnalisis: () => cancelarAnalisis(st.p),
+  analizar: () => nuevoScramble(),
 });
 
 function puedeResolver(p) {
@@ -432,6 +434,9 @@ async function seleccionar(id) {
   if (!p) return;
   if (editorColocar) editorColocar.cerrar();
   if (panelColores) panelColores.cerrar();
+  // Otra configuración de bloques: el análisis de la anterior, si sigue en marcha, ya no interesa
+  const anterior = st.p;
+  if (anterior && anterior.bloqueos && p.bloqueos && claveP(anterior) !== claveP(p) && avisoEnCamino.has(claveP(anterior))) cancelarAnalisis(anterior, { avisar: false });
   // Los dos paneles cambian a la vez y al momento; lo que esté en marcha para el
   // puzzle anterior sigue en el Worker, pero su respuesta ya no se mostrará.
   pararReproduccion();
@@ -477,8 +482,16 @@ async function seleccionar(id) {
   pintarEditor();
   $('aviso-tablas').hidden = true;
   const r = nuevoScramble();
-  asegurarTablas().catch((err) => { if (st.p === p) mensaje('error', `No se pudieron generar las tablas: ${err.message}`); });
+  pedirTablas(p);
   await r;
+}
+/** Las tablas de p en camino; un fallo se dice (que se haya cancelado no es un fallo). */
+function pedirTablas(p) {
+  asegurarTablas().catch((err) => {
+    if (err.cancelado || st.p !== p) return;
+    if (p.bloqueos) { cancelados.add(claveP(p)); panelBloqueos.fijarMarcha({ cancelado: true }); }
+    mensaje('error', `No se pudieron generar las tablas: ${err.message}`);
+  });
 }
 
 // ---------- Tablas (en el Worker o en el hilo principal) ----------
@@ -487,6 +500,37 @@ function textoSegundos(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + '
 const tablasEnCamino = new Map(); // puzzle -> promesa de 'inicializar' (una sola petición por puzzle)
 const avisoEnCamino = new Map(); // puzzle -> promesa de asegurarTablas (un solo aviso con su reloj)
 const inicioTablas = new Map();  // puzzle -> instante en que se empezaron a generar sus tablas
+// Análisis de los vendados (sesión «análisis que no acaba»): fases, con su parte aproximada del total
+const FASES_ANALISIS = {
+  geometrias: { n: 1, desde: 0, hasta: 0.1, texto: 'buscando las formas a las que se puede llegar' },
+  grupo: { n: 2, desde: 0.1, hasta: 0.5, texto: 'calculando cómo se pueden recolocar las piezas' },
+  tablas: { n: 3, desde: 0.5, hasta: 0.55, texto: 'generando tablas de búsqueda' },
+  permutaciones: { n: 4, desde: 0.55, hasta: 0.85, texto: 'buscando secuencias cortas para cada pieza' },
+  mezcla: { n: 5, desde: 0.85, hasta: 1, texto: 'probando cuánto cuesta mezclarlo' },
+};
+const cancelados = new Set(); // vendados cuyo análisis ha cancelado el usuario
+const progresos = new Map(); // clave del vendado -> { texto, fraccion }
+function alProgresoAnalisis(peticion, { fase, fraccion }) {
+  const f = FASES_ANALISIS[fase];
+  if (!f || !peticion.bloqueos) return;
+  progresos.set(`${peticion.puzzle}#${claveBloqueos(peticion.bloqueos)}`, { texto: `paso ${f.n} de 5, ${f.texto}`, fraccion: f.desde + (f.hasta - f.desde) * Math.max(0, Math.min(1, fraccion)) });
+}
+/** Para de verdad el análisis de p (mata su Worker) y deja la app lista para otra cosa. */
+function cancelarAnalisis(p, { avisar = true } = {}) {
+  if (!p || !p.bloqueos) return;
+  const k = claveP(p);
+  const r = motor.cancelar((m) => !!m.bloqueos && `${m.puzzle}#${claveBloqueos(m.bloqueos)}` === k);
+  // con el Worker se van las tablas que tuviera (las de los otros vendados; si era el principal, todas)
+  if (r.perdidas.length) for (const l of [...st.listos]) if (l.includes('#') || r.perdidas.includes('principal')) st.listos.delete(l);
+  progresos.delete(k);
+  if (!avisar || st.p !== p) return;
+  cancelados.add(k);
+  panelBloqueos.fijarMarcha({ cancelado: true });
+  const aviso = $('aviso-tablas');
+  aviso.hidden = false;
+  aviso.classList.remove('cargando');
+  aviso.textContent = 'Análisis cancelado. Pulsa «Nuevo scramble» para volver a analizar la configuración.';
+}
 function asegurarTablas() {
   const p = st.p;
   const k = claveP(p);
@@ -509,7 +553,10 @@ async function generarTablas(p) {
     if (st.p !== p) return;
     aviso.hidden = false;
     aviso.classList.add('cargando');
-    aviso.textContent = `${base}${dondeTxt()} ${textoSegundos(performance.now() - t0)}`;
+    const t = textoSegundos(performance.now() - t0);
+    const pr = p.bloqueos ? progresos.get(k) : null;
+    aviso.textContent = pr ? `Analizando los bloques${dondeTxt()}: ${pr.texto}… ${t}` : `${base}${dondeTxt()} ${t}`;
+    if (p.bloqueos && p.bloqueos.length) panelBloqueos.fijarMarcha({ texto: `Analizando (${t}): ${pr ? pr.texto : 'empezando'}…`, fraccion: pr ? pr.fraccion : 0, cancelable: motor.modo() === 'worker' });
   }, 100);
   try {
     if (!tablasEnCamino.has(k)) tablasEnCamino.set(k, motor.pedir('inicializar', p.id, datosDe(p)).finally(() => tablasEnCamino.delete(k)));
@@ -528,6 +575,7 @@ async function generarTablas(p) {
     if (st.p === p) aviso.textContent = `Tablas de ${p.nombre} generadas en ${ms} ms ${motor.modo() === 'worker' ? 'en un Web Worker (la página no se bloquea)' : 'en el hilo principal'}.`;
   } finally {
     clearInterval(reloj);
+    progresos.delete(k);
     if (st.p === p) aviso.classList.remove('cargando');
   }
 }
@@ -678,7 +726,7 @@ function pintarAvisoScramble() {
   const mezclado = actual === 'mezclado';
   $('aviso-scramble-texto').textContent = mezclado
     ? `Scramble de estado mezclado: la inversa de una solución comprobada de un estado bien mezclado (${fmt(a.pasosMezcla)} pasos de un paseo al azar). Es largo: unos ${fmt(lonMezclado)} giros.`
-    : `Configuración muy restringida: scramble práctico de giros al azar, no de estado aleatorio. Mezclar de verdad necesita unos ${fmt(a.pasosMezcla)} pasos de un paseo al azar.`;
+    : `Configuración muy restringida: scramble práctico ${a.practicoDirigido ? 'que lleva los bloques hacia una forma al azar' : 'de giros al azar'}, no de estado aleatorio. Mezclar de verdad necesita unos ${fmt(a.pasosMezcla)} pasos de un paseo al azar.`;
   // selector: 30 · WCA (por defecto) · 100 · Mezclado
   const sel = $('longitud-practico');
   sel.innerHTML = '';
@@ -691,7 +739,7 @@ function pintarAvisoScramble() {
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(o.n === actual));
     b.textContent = o.n === 'mezclado' ? `Mezclado (unos ${fmt(lonMezclado)})` : o.n === a.girosPractico ? `${o.n} (WCA)` : String(o.n);
-    b.title = o.n === 'mezclado' ? 'Inversa de una solución comprobada de un estado bien mezclado' : `${o.n} giros legales al azar`;
+    b.title = o.n === 'mezclado' ? 'Inversa de una solución comprobada de un estado bien mezclado' : a.practicoDirigido ? `${o.n} giros legales hacia una forma al azar` : `${o.n} giros legales al azar`;
     b.addEventListener('click', () => {
       if (o.n === actual) return;
       fijarEleccionScramble(o.valor);
@@ -703,7 +751,8 @@ function pintarAvisoScramble() {
   const c = a.calidadPractico && a.calidadPractico[String(actual)];
   const calidad = $('calidad-practico');
   calidad.hidden = !c;
-  if (c) calidad.textContent = `Mezcla de la forma: ${c.mezcla} % (distancia media de la forma al resuelto ${fmt(c.distanciaMedia)}, frente a ${fmt(c.distanciaExacta)} en un estado al azar)`;
+  if (c && c.estimada) calidad.textContent = `Mezcla de la forma: ${c.mezcla} % (estimada: esta configuración tiene demasiadas formas para contarlas)`;
+  else if (c) calidad.textContent = `Mezcla de la forma: ${c.mezcla} % (distancia media de la forma al resuelto ${fmt(c.distanciaMedia)}, frente a ${fmt(c.distanciaExacta)} en un estado al azar)`;
 }
 
 /** Huella de un estado para compararlos (arrays, typed arrays u objetos). */
@@ -742,9 +791,18 @@ function cargarScrambleEnEditor(p) {
   st.editorCargado = st.estadoScramble ? { clave: claveP(p), scramble: st.scramble, huella: huellaEstado(st.editor) } : null;
 }
 
+function scrambleFallido(err) {
+  const el = $('scramble');
+  el.classList.remove('generando');
+  if (err.cancelado) { el.textContent = 'Sin scramble: se canceló el análisis de los bloques.'; return; }
+  mensaje('error', `No se pudo generar el scramble: ${err.message}`);
+}
+
 async function nuevoScramble() {
   const p = st.p;
   const gen = ++st.gen;
+  // tras cancelar el análisis, pedir un scramble lo vuelve a empezar (con su progreso a la vista)
+  if (cancelados.delete(claveP(p))) pedirTablas(p);
   // Scramble de estado mezclado pedido a mano (vendados con mezcla extrema: bloque 3 de la sesión
   // «509 giros…»): no sale de las precargas (que son prácticas), se pide aparte
   const opcionesPedidas = opcionesScramble(p);
@@ -752,7 +810,7 @@ async function nuevoScramble() {
     mostrarGenerando(p);
     let r;
     try { r = await motor.pedir('scramble', p.id, datosDe(p, { opciones: opcionesPedidas }), { prioridad: 'alta' }); } catch (err) {
-      if (gen === st.gen) mensaje('error', `No se pudo generar el scramble: ${err.message}`);
+      if (gen === st.gen) scrambleFallido(err);
       return;
     }
     msGeneracion.set(r.movimientos, r.ms);
@@ -774,7 +832,7 @@ async function nuevoScramble() {
   try {
     movs = await prom;
   } catch (err) {
-    if (gen === st.gen) mensaje('error', `No se pudo generar el scramble: ${err.message}`);
+    if (gen === st.gen) scrambleFallido(err);
     return;
   }
   if (gen !== st.gen || st.p !== p) {
@@ -1181,6 +1239,7 @@ async function resolver() {
   } catch (err) {
     if (!vigente()) return;
     limpiarMensajes();
+    if (err.cancelado) { mensaje('info', 'Se canceló el análisis: no hay solución.'); return; }
     mensaje('error', `Error al resolver: ${err.message}`);
   } finally {
     if (reloj) clearInterval(reloj);
@@ -1504,6 +1563,7 @@ function aplicarRuta({ navegacion = false } = {}) {
 export function iniciar({ codigoWorker = null } = {}) {
   motor = crearMotor({
     codigoWorker,
+    alProgreso: alProgresoAnalisis,
     alCambiarModo: (modo, motivo) => {
       const el = $('modo-calculo');
       if (!el) return;

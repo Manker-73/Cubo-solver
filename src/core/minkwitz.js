@@ -30,10 +30,11 @@ import { permProducto as producto, permInversa as inversa, crearCadena, completa
 /**
  * @param {{ puntos: number, base: number[], generadores: Generador[], inverso: (m: number) => number,
  *   reducir?: (palabra: number[]) => number[], rng: Rng, msMax?: number, longitudMax?: number, todos?: boolean,
- *   presupuesto?: { productos: number, mejoras: number } | null }} opciones
+ *   presupuesto?: { productos: number, mejoras: number } | null, alProgreso?: (fraccion: number) => void, generanGrupo?: Generador[] }} opciones
+ *   generanGrupo: algunos generadores que ya generan el mismo grupo (si hay miles, para las órbitas);
  *   inverso: índice del giro inverso; reducir: simplifica una palabra (U U -> U2…) sin cambiar el elemento.
  */
-export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, reducir = (w) => w, rng, msMax = 3000, longitudMax = 3000, todos = false, presupuesto = null }) {
+export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, reducir = (w) => w, rng, msMax = 3000, longitudMax = 3000, todos = false, presupuesto = null, alProgreso = () => {}, generanGrupo = generadores }) {
   // presupuesto (sesión «509 giros, determinismo…»): { productos, mejoras } en pasos en vez de
   // msMax en milisegundos: las tablas salen iguales en cualquier máquina (más lenta = más tiempo).
   const t0 = Date.now();
@@ -46,7 +47,7 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   // Órbitas que hay que cubrir: las de una cadena con esta base (Schreier–Sims aleatorio)
   const cadena = crearCadena(P, { prefijo: base, sinSchreier: true });
   // (todos: ver completarAleatorio; solo en las configuraciones cuyo BFS de geometrías no cabe)
-  completarAleatorio(cadena, generadores.map((g) => g.perm), rng, todos ? { seguidas: 40, todos } : { seguidas: 40 });
+  completarAleatorio(cadena, generanGrupo.map((g) => g.perm), rng, todos ? { seguidas: 40, todos } : { seguidas: 40 });
   const orbita = base.map((_, k) => cadena.niveles[k].rep.size);
   if (cadena.niveles.length > n) throw new Error('Minkwitz: la base no es una base del grupo');
 
@@ -118,13 +119,14 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   const conInv = generadores.concat(generadores.map((s) => ({ perm: inversa(s.perm), palabra: invPalabra(s.palabra) })));
   let pasos = 0;
   const limiteFase = msMax * 0.6;
-  let largo = 4;
+  let largo = 4, vueltas = 0;
   // (si al acabar faltan entradas, se sigue en modo rescate, hasta 2·msMax: se admiten palabras
   // largas en los niveles que faltan)
   const enFase = () => (presupuesto ? pasos < presupuesto.productos * 0.6 : Date.now() - t0 < limiteFase);
   const enRescate = () => llenas < n && (presupuesto ? pasos < 2 * presupuesto.productos : Date.now() - t0 < 2 * msMax);
   while (enFase() || enRescate()) {
     rescate = !enFase();
+    if (presupuesto && (++vueltas & 255) === 0) alProgreso(Math.min(0.6, pasos / (2 * presupuesto.productos)));
     let g = id, w = /** @type {number[]} */ ([]);
     for (let i = 0; i < largo; i++) {
       const s = conInv[Math.floor(rng() * 2 * nG)];
@@ -147,7 +149,7 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
     const a = elegir(), b = elegir();
     if (rng() < 0.5) cribar(producto(a.perm, b.perm), unir(a.palabra, b.palabra));
     else cribar(producto(a.perm, b.inv), unir(a.palabra, b.palabraInv));
-    if (++ronda % 5000 === 0) recoger();
+    if (++ronda % 5000 === 0) { recoger(); if (presupuesto) alProgreso(0.6 + 0.4 * ronda / presupuesto.mejoras); }
   }
 
   /**

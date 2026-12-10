@@ -31,12 +31,14 @@ import { crearTablaEstados } from './tabla-estados.js';
 import { crearTablasMinkwitz } from './minkwitz.js';
 import { rngConSemilla } from './rng.js';
 import { CALIDAD_PRACTICO } from './calidad-practico.js';
+import { crearCodigoGeometria, bfsColocaciones, buscarCaminoABola, buscarCaminoEnHaz, crearPatrones, girarColocaciones, paseoGeometria } from './bloqueos-geo.js';
+import { lazosCortos, refinarCota, esGeometriaDificil } from './bloqueos-dificil.js';
 
 /**
  * Tipos de los contratos (soporte, definición, análisis, puzzle vendado) en ./tipos.d.ts;
  * aquí, los internos (mínimos: es código numérico). Un giro de búsqueda es su índice en mod.movs.
  * @import { SoporteBloqueos, DefinicionBloqueos, InfoBloqueos, Puzzle, PuzzleVendado, Movimiento, Rng, ResultadoResolver,
- *   OpcionesResolver, Fase, Vista3D, OpcionesRender, Identificacion, EstadoPegatinas, ResolverOk } from './tipos.js'
+ *   OpcionesResolver, Fase, FaseAnalisis, Vista3D, OpcionesRender, Identificacion, EstadoPegatinas, ResolverOk } from './tipos.js'
  * @typedef {SoporteBloqueos<unknown>} Soporte
  * @typedef {{ piezas: number[], puntos: number[], clase: number }} Bloque  piezas (índices) y punto seguido de cada una
  * @typedef {{ id: number, rep: Bloque, bloques: number[] }} ClaseBloques  bloques congruentes (misma forma por una rotación)
@@ -46,14 +48,17 @@ import { CALIDAD_PRACTICO } from './calidad-practico.js';
  * @typedef {NonNullable<ReturnType<typeof bfsEstados>>} BFSEstados
  * @typedef {ReturnType<typeof tablasProyeccion>} Proyecciones
  * @typedef {ReturnType<typeof tablasFase2>} TablasMinkwitz
- * @typedef {{ mod: ModeloBloqueos, info: InfoBloqueos, ok: true, geo: Geometrias, distGeo: Map<string, number>, g2: GrupoFase2,
+ * @typedef {{ mod: ModeloBloqueos, info: InfoBloqueos, ok: true, geo: Geometrias, g2: GrupoFase2,
  *   bfs: BFSEstados | null, proy: Proyecciones | null, mink?: TablasMinkwitz | null, objetivos?: Int16Array[] | null,
- *   buscador?: BuscadorGeometria | null }} Analisis  análisis de una configuración válida
+ *   buscador?: BuscadorGeometria | null, lazos?: number[][] | null }} Analisis  análisis de una configuración válida
  * @typedef {ReturnType<typeof crearBuscadorGeometria>} BuscadorGeometria
  * @typedef {{ movs: number[], optima?: boolean, metodo: string, ms?: number, fase1?: number, fase2?: number }} SolucionEstrategia
  * @typedef {{ rng?: Rng, limiteGeometrias?: number, limiteEstados?: number, msMinkwitz?: number,
- *   girosPractico?: number, tamano?: number }} OpcionesAnalisis  girosPractico: longitud por defecto del
- *   scramble práctico (la WCA del tamaño); tamano: N (para la tabla de calidad del práctico)
+ *   girosPractico?: number, tamano?: number, soloLazosAlAzar?: boolean,
+ *   alProgreso?: (fase: FaseAnalisis, fraccion: number) => void }} OpcionesAnalisis  girosPractico: longitud por defecto del
+ *   scramble práctico (la WCA del tamaño); tamano: N (para la tabla de calidad del práctico);
+ *   soloLazosAlAzar: sin lazos cortos ni cota fina (para los tests: una cota que no se alcanza nunca);
+ *   alProgreso: se llama con la fase y lo que lleva (0–1, aproximado)
  */
 
 /** Pasos del paseo de cada lazo al azar (configuraciones que no caben; ver lazosAlAzar). */
@@ -80,8 +85,22 @@ export const LONGITUDES_PRACTICO = [30, 100];
 const SEMILLA_GRANDES = 20261126;
 /** Presupuesto de las tablas de Minkwitz en esas configuraciones: en pasos, no en milisegundos. */
 const PRESUPUESTO_MINKWITZ_GRANDE = { productos: 100000, mejoras: 60000 };
+/** Con miles de lazos cortos y distintos hacen falta menos productos al azar (medido). */
+const PRESUPUESTO_MINKWITZ_DIFICIL = { productos: 40000, mejoras: 10000 };
 /** Nodos máximos del buscador de geometría cuando no puede tener límite de tiempo. */
 const NODOS_BUSCADOR_GRANDE = 2000000;
+/** Anchuras del haz del buscador en las geometrías difíciles (la primera, solo con límite de tiempo). */
+const ANCHOS_HAZ = [200, 1000, 4000];
+/**
+ * Topes de los lazos al azar (sesión «análisis que no acaba»): vueltas seguidas sin que el grupo crezca
+ * y geometrías vistas por el buscador en total. Antes solo se paraba al llegar a la cota superior, y
+ * una cota que no se puede alcanzar dejaba 40 vueltas cada vez más caras (más de 20 minutos).
+ */
+const LAZOS_SIN_CRECER = 6;
+/** Lazos cortos (distintos, sin la identidad) que se toman de la bola en las geometrías difíciles. */
+const LAZOS_CORTOS = 3000;
+const CORTOS_GRUPO = 300;
+export const PRESUPUESTO_LAZOS = 4000000;
 /** Prefijos al azar que prueba Minkwitz al escribir un scramble mezclado (se queda con el más corto). */
 const INTENTOS_MEZCLADO = 20;
 export const PASOS_PASEO_GRANDE = 409600;
@@ -502,39 +521,32 @@ const ahora = () => (reloj ? reloj() : (globalThis.performance || Date).now());
  */
 export function fijarRelojBloqueos(f) { reloj = f; }
 
-/** BFS sobre las geometrías desde la resuelta. @param {ModeloBloqueos} mod @param {number} limite */
-function bfsGeometrias(mod, limite) {
-  const G0 = mod.geometriaDe(mod.resuelto);
-  const nodos = [{ G: G0, d: 0, padre: -1, mov: -1 }];
-  const indice = new Map([[mod.claveG(G0), 0]]);
-  // [u, m, v] de las aristas que no son del árbol, en un Int32Array que crece (con cientos de miles
-  // de geometrías son decenas de millones de números: un array normal tardaba y ocupaba el doble)
-  let aristas = new Int32Array(3 * 1024), nAr = 0;
-  let completo = true;
-  // Al llegar al límite se para del todo (sesión «validador con muchas geometrías»): antes se
-  // seguían recorriendo los giros de los 400.000 nodos solo para anotar aristas, que es el 75 % del
-  // tiempo (20 s en el 5x5 de 16 bloques) y no hace falta: las geometrías que faltan se buscan
-  // cuando hacen falta (caminoAGeometriaResuelta). Solo cambia en las configuraciones que no caben.
-  expandir: for (let i = 0; i < nodos.length; i++) {
-    const { G, d } = nodos[i];
-    for (let m = 0; m < mod.nM; m++) {
-      if (!mod.legalG(G, m)) continue;
-      const H = mod.aplicarG(G, m);
-      const k = mod.claveG(H);
-      const j = indice.get(k);
-      if (j === undefined) {
-        if (nodos.length >= limite) { completo = false; break expandir; }
-        indice.set(k, nodos.length);
-        nodos.push({ G: H, d: d + 1, padre: i, mov: m });
-      } else if (!(nodos[j].padre === i && nodos[j].mov === m)) {
-        if (nAr + 3 > aristas.length) { const a = new Int32Array(2 * aristas.length); a.set(aristas); aristas = a; }
-        aristas[nAr++] = i; aristas[nAr++] = m; aristas[nAr++] = j;
-      }
-    }
-  }
-  let diametro = 0;
-  for (const n of nodos) diametro = Math.max(diametro, n.d);
-  return { nodos, indice, aristas: aristas.subarray(0, nAr), completo, diametro };
+/**
+ * BFS sobre las geometrías desde la resuelta (bloqueos-geo.js: colocaciones en arrays tipados). Al
+ * llegar al límite se para del todo: las geometrías que faltan se buscan cuando hacen falta
+ * (crearBuscadorGeometria). aristas = [u, m, v] de las que no son del árbol.
+ * @param {ModeloBloqueos} mod @param {number} limite @param {(n: number) => void} [alProgreso]
+ */
+function bfsGeometrias(mod, limite, alProgreso) {
+  const cod = crearCodigoGeometria(mod);
+  const t = bfsColocaciones(cod, limite, { aristas: true, alProgreso });
+  const P = mod.soporte.puntos;
+  const id = new Int16Array(P); for (let i = 0; i < P; i++) id[i] = i;
+  // camino del árbol de cada geometría, como permutación de los puntos y como palabra: se calculan
+  // cuando se piden (de las 400.000 geometrías de las que no caben solo se usan unos miles)
+  /** @type {Int16Array[]} */
+  const caminos = [id];
+  /** @type {number[][]} */
+  const palabras = [[]];
+  /** @param {number} i @returns {Int16Array} */
+  const camino = (i) => caminos[i] || (caminos[i] = permProducto(camino(t.padre[i]), mod.MAPA[t.mov[i]]));
+  /** @param {number} i @returns {number[]} */
+  const palabra = (i) => palabras[i] || (palabras[i] = palabra(t.padre[i]).concat([t.mov[i]]));
+  return {
+    ...t, cod, camino, palabra,
+    /** Nodo de la geometría G, o -1 si no está en la tabla. @param {Int16Array} G */
+    indiceDe(G) { const x = cod.codificar(G); return x ? t.buscar(x, 0) : -1; },
+  };
 }
 
 /**
@@ -565,15 +577,9 @@ function ordenarPorLongitud(n, lon) {
 function grupoFase2(mod, geo, rng) {
   const P = mod.soporte.puntos;
   const MAPA = mod.MAPA;
-  const nodos = geo.nodos;
-  // mapa del camino del árbol de cada geometría (puntos)
-  /** @type {Int16Array[]} */
-  const camino = new Array(nodos.length);
-  const id = new Int16Array(P); for (let i = 0; i < P; i++) id[i] = i;
-  camino[0] = id;
-  for (let i = 1; i < nodos.length; i++) camino[i] = permProducto(camino[nodos[i].padre], MAPA[nodos[i].mov]);
+  const { camino } = geo;
   const nA = geo.aristas.length / 3;
-  if (mod.hayIguales) return grupoFase2Aleatorio(mod, geo, rng, camino);
+  if (mod.hayIguales) return grupoFase2Aleatorio(mod, geo, rng);
   const cadena = crearCadena(P);
   let orden = [...Array(nA).keys()];
   let exacto = true;
@@ -585,7 +591,7 @@ function grupoFase2(mod, geo, rng) {
   let sinAmpliar = 0, usados = 0;
   for (const a of orden) {
     const u = geo.aristas[3 * a], m = geo.aristas[3 * a + 1], v = geo.aristas[3 * a + 2];
-    const lazo = permProducto(permProducto(camino[u], MAPA[m]), permInversa(camino[v]));
+    const lazo = permProducto(permProducto(camino(u), MAPA[m]), permInversa(camino(v)));
     usados++;
     if (cadena.incluir(lazo)) sinAmpliar = 0; else sinAmpliar++;
     if (!exacto && sinAmpliar >= 2000) break;
@@ -605,9 +611,9 @@ function grupoFase2(mod, geo, rng) {
  * @param {ModeloBloqueos} mod
  * @param {Geometrias} geo
  * @param {Rng} rng
- * @param {Int16Array[]} camino
  */
-function grupoFase2Aleatorio(mod, geo, rng, camino) {
+function grupoFase2Aleatorio(mod, geo, rng) {
+  const { camino } = geo;
   const sop = mod.soporte;
   const P = sop.puntos;
   // puntos de las piezas iguales que no están en ningún bloque ("libres")
@@ -620,12 +626,12 @@ function grupoFase2Aleatorio(mod, geo, rng, camino) {
   /** @param {number} a */
   const lazo = (a) => {
     const u = geo.aristas[3 * a], m = geo.aristas[3 * a + 1], v = geo.aristas[3 * a + 2];
-    return permProducto(permProducto(camino[u], mod.MAPA[m]), permInversa(camino[v]));
+    return permProducto(permProducto(camino(u), mod.MAPA[m]), permInversa(camino(v)));
   };
   // Lazos del más corto al más largo hasta que 3.000 seguidos no amplían el grupo (con pocas
   // geometrías, todos); luego elementos al azar del grupo hasta que 50 seguidos no lo amplían, y
   // por último 5.000 lazos más al azar tienen que estar todos dentro (si no, se sigue con ellos).
-  const lon = (/** @type {number} */ a) => geo.nodos[geo.aristas[3 * a]].d + geo.nodos[geo.aristas[3 * a + 2]].d;
+  const lon = (/** @type {number} */ a) => geo.dist[geo.aristas[3 * a]] + geo.dist[geo.aristas[3 * a + 2]];
   const orden = ordenarPorLongitud(nA, lon);
   // BFS de geometrías incompleto (sesión «validador con muchas geometrías»): los lazos de la bola no
   // bastan para generar el grupo y cribarlos era el 45 % del análisis (10 s en el 5x5 de 16 bloques);
@@ -778,10 +784,10 @@ function contarSimetriaIguales(mod, geo, g2, rng) {
         const donde = ident.slice();
         for (const [k, k2] of h) sop.piezas[k].puntos.forEach((p, j) => { donde[p] = sop.piezas[k2].puntos[j]; });
         const S = mod.SDesdeDonde(donde);
-        const gi = geo.indice.get(mod.claveG(mod.geometriaDe(S)));
-        if (gi === undefined) return false;
+        const gi = geo.indiceDe(mod.geometriaDe(S));
+        if (gi < 0) return false;
         // transportar a la geometría resuelta y cribar por los niveles del prefijo
-        const cam = g2.camino[gi];
+        const cam = g2.camino(gi);
         const inv = new Int16Array(P); cam.forEach((x, i2) => { inv[x] = i2; });
         let x = new Int16Array(P);
         for (let p = 0; p < P; p++) x[p] = inv[donde[p]];
@@ -847,7 +853,7 @@ export function formatearNumero(n) {
 // ---------------------------------------------------------------------------
 
 /** Tablas de poda por proyecciones (grupos de ≤ 4 piezas móviles), respetando la legalidad. @param {ModeloBloqueos} mod */
-function tablasProyeccion(mod, msMax = 4000) {
+function tablasProyeccion(mod, msMax = 4000, tamanoMax = 12e6) {
   const t0 = ahora();
   // grupos de piezas: por tipo, de 4 en 4 (o menos)
   /** @type {Map<string, number[]>} */
@@ -866,11 +872,9 @@ function tablasProyeccion(mod, msMax = 4000) {
     if (ahora() - t0 > msMax) break;
     const R = g.map((i) => mod.codigos[i].size);
     const total = R.reduce((a, b) => a * b, 1);
-    if (total > 12e6) continue;
+    if (total > tamanoMax) continue;
     const dist = new Int8Array(total).fill(-1);
     const cod = g.map((i) => mod.codigoArr[i]);
-    /** @param {ArrayLike<number>} pos */
-    const idx = (pos) => { let x = 0; for (let j = 0; j < g.length; j++) x = x * R[j] + cod[j][pos[j]]; return x; };
     // estado proyectado: posiciones de las piezas del grupo; legalidad relajada:
     // un bloque es un problema solo si sus piezas conocidas (del grupo o fijas) se separan
     const conocidas = new Set(g);
@@ -880,8 +884,13 @@ function tablasProyeccion(mod, msMax = 4000) {
       if (i < 0) return { fija: b.puntos[j] };
       return conocidas.has(i) ? { i: g.indexOf(i) } : null;
     }).filter(Boolean))).filter((x) => x.length >= 2);
-    /** @param {number[]} pos @param {number} m */
-    const legalRel = (pos, m) => {
+    // (sesión «análisis que no acaba») BFS por niveles sobre los índices de la tabla, sin un array por
+    // estado: da las mismas distancias y tarda la tercera parte.
+    const n = g.length;
+    const posDe = g.map((i) => { const a = new Int16Array(mod.codigos[i].size); for (const [p, c] of mod.codigos[i]) a[c] = p; return a; });
+    const pos = new Int16Array(n);
+    /** @param {number} m */
+    const legalRel = (m) => {
       const C = mod.CAPA[m];
       for (const b of bloquesRel) {
         // (una ranura tiene fija o i: ver arriba)
@@ -890,23 +899,20 @@ function tablasProyeccion(mod, msMax = 4000) {
       }
       return true;
     };
-    const ini = g.map((i) => mod.resuelto[i]);
-    let frontera = [ini];
-    dist[idx(ini)] = 0;
-    let d = 0;
-    while (frontera.length) {
-      /** @type {number[][]} */
-      const sig = [];
-      for (const pos of frontera) {
-        for (let m = 0; m < mod.nM; m++) {
-          if (!legalRel(pos, m)) continue;
-          const M = mod.MAPA[m];
-          const q = pos.map((p) => M[p]);
-          const x = idx(q);
-          if (dist[x] === -1) { dist[x] = d + 1; sig.push(q); }
-        }
+    let ini = 0;
+    for (let j = 0; j < n; j++) ini = ini * R[j] + cod[j][mod.resuelto[g[j]]];
+    const cola = new Int32Array(total);
+    cola[0] = ini; dist[ini] = 0;
+    for (let q = 0, fin = 1; q < fin; q++) {
+      const e = cola[q], d = dist[e] + 1;
+      for (let j = n - 1, resto = e; j >= 0; j--) { const c = resto % R[j]; resto = (resto - c) / R[j]; pos[j] = posDe[j][c]; }
+      for (let m = 0; m < mod.nM; m++) {
+        if (!legalRel(m)) continue;
+        const M = mod.MAPA[m];
+        let x = 0;
+        for (let j = 0; j < n; j++) x = x * R[j] + cod[j][M[pos[j]]];
+        if (dist[x] === -1) { dist[x] = d; cola[fin++] = x; }
       }
-      frontera = sig; d++;
     }
     tablas.push({ g, dist, R, cod });
   }
@@ -944,6 +950,8 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   const info = { errores: mod.errores.slice(), avisos: mod.avisos.slice(), bloques: mod.bloques.length };
   if (info.errores.length) return { mod, info, ok: false };
   const rngInterno = opciones.rng || (() => Math.random());
+  const progreso = opciones.alProgreso || (() => {});
+  progreso('geometrias', 0);
 
   // legalidad en el resuelto
   /** @type {Movimiento[]} */
@@ -959,16 +967,15 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
 
   // Geometrías
   const tg = ahora();
-  const geo = bfsGeometrias(mod, opciones.limiteGeometrias || LIMITES.geometrias);
-  info.geometrias = geo.nodos.length;
+  const limiteG = opciones.limiteGeometrias || LIMITES.geometrias;
+  const geo = bfsGeometrias(mod, limiteG, (n) => progreso('geometrias', n / limiteG));
+  info.geometrias = geo.n;
   info.geometriasExacto = geo.completo;
   info.diametroGeometria = geo.diametro;
   info.msGeometrias = Math.round(ahora() - tg);
   // 4x4, 5x5: más pasos (medido con scripts/mezcla-bloqueos.mjs; ver longitudScramble)
   if (mod.hayIguales) info.pisoScramble = 200;
   info.pasosScramble = longitudScramble({ info });
-  const distGeo = new Map();
-  for (const [k, i] of geo.indice) distGeo.set(k, geo.nodos[i].d);
 
   // Grupo de la fase 2 y número de estados
   const tf = ahora();
@@ -977,6 +984,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // presupuestos contados en pasos, no en tiempo: la misma semilla del scramble da el mismo
   // scramble en cualquier máquina. (En las configuraciones que caben, todo como antes.)
   const rngG = geo.completo ? rngInterno : rngConSemilla(SEMILLA_GRANDES);
+  progreso('grupo', 0);
   const g2 = grupoFase2(mod, geo, rngG);
   // BFS de geometrías incompleto (sesión «validador con muchas geometrías»): buscador de caminos,
   // lazos al azar hasta que el grupo de la fase 2 llega a su cota superior (o se agotan los intentos)
@@ -984,36 +992,70 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   let buscador = null;
   /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */
   let lazosExtra = [];
+  /** @type {Array<{ perm: Int16Array, palabra: number[] }> | null} */
+  let cortos = null; // geometrías difíciles: los lazos cortos de la bola, sin la identidad ni repetidos
+  /** @type {number[][] | null} */
+  let palabrasCortas = null; // las de los primeros, para el práctico
   if (!geo.completo) {
     buscador = crearBuscadorGeometria(mod, geo);
     const tc = ahora();
+    info.geometriaDificil = esGeometriaDificil(geo.cod, geo, PASOS_GEOMETRIA_GRANDE);
+    if (info.geometriaDificil) buscador.usarPatrones(crearPatrones(mod, geo.cod));
+    progreso('grupo', 0.3);
     const cota = cotaGrupoFase2(mod, rngG);
-    if (cota) { info.cotaGrupoFase2 = cota.cota.toString(); info.permutacionesBloques = cota.R; }
+    let tope = cota ? cota.cota : null; // cota superior vigente
+    if (cota) info.permutacionesBloques = cota.R;
     const ampliar = (/** @type {Int16Array[]} */ perms) => {
       if (mod.hayIguales) completarAleatorio(g2.cadena, perms, rngG, { seguidas: 50, todos: true });
       else for (const x of perms) g2.cadena.incluir(x);
     };
     ampliar([]);
+    const refinar = () => {
+      if (!cota || g2.cadena.orden() === tope) return;
+      const f = refinarCota(mod, geo.cod, cota, g2.cadena.niveles.length ? g2.cadena.niveles[0].gens : [], g2.cadena.orden(), rngG);
+      if (f) { tope = f.cota; info.cotaRefinada = f.tipo; }
+    };
+    const tomarCortos = () => {
+      cortos = lazosCortos(mod, geo, ordenarPorLongitud(geo.aristas.length / 3, (a) => geo.dist[geo.aristas[3 * a]] + geo.dist[geo.aristas[3 * a + 2]]), LAZOS_CORTOS);
+      // los más cortos suelen bastar para generar el grupo; los demás, solo si no llega a la cota
+      ampliar(cortos.slice(0, CORTOS_GRUPO).map((l) => l.perm));
+      refinar();
+      palabrasCortas = cortos.slice(0, CORTOS_GRUPO).map((l) => l.palabra);
+      if (g2.cadena.orden() !== tope) { ampliar(cortos.slice(CORTOS_GRUPO).map((l) => l.perm)); refinar(); }
+    };
+    if (info.geometriaDificil && !opciones.soloLazosAlAzar) tomarCortos();
+    progreso('grupo', 0.6);
     // los paseos se alargan en cada vuelta (400, 800, … hasta 25.600 pasos): los cortos dan lazos
     // cortos (mejores generadores para Minkwitz), pero algunas permutaciones de bloques solo salen con
-    // paseos largos (medido: con 12 vueltas de 400 pasos, a veces el grupo se quedaba 6 veces corto)
-    for (let vuelta = 0; vuelta < 40 && !(cota && g2.cadena.orden() === cota.cota); vuelta++) {
-      const nuevos = lazosAlAzar(mod, buscador, rngG, 40, PASOS_LAZOS * 2 ** Math.min(6, vuelta >> 1));
+    // paseos largos (medido: con 12 vueltas de 400 pasos, a veces el grupo se quedaba 6 veces corto).
+    // Con tope (sesión «análisis que no acaba»): vueltas seguidas sin crecer y nodos del buscador.
+    const gasto = { nodos: 0 };
+    let orden = g2.cadena.orden(), sinCrecer = 0;
+    for (let vuelta = 0; vuelta < 40 && orden !== tope; vuelta++) {
+      if (sinCrecer >= LAZOS_SIN_CRECER || gasto.nodos > PRESUPUESTO_LAZOS) { info.lazosAgotados = true; break; }
+      progreso('grupo', 0.6 + 0.4 * Math.max(sinCrecer / LAZOS_SIN_CRECER, Math.min(1, gasto.nodos / PRESUPUESTO_LAZOS)));
+      const nuevos = lazosAlAzar(mod, buscador, rngG, 40, PASOS_LAZOS * 2 ** Math.min(6, vuelta >> 1), gasto);
       lazosExtra = lazosExtra.concat(nuevos);
       ampliar(nuevos.map((l) => l.perm));
+      const antes = orden;
+      orden = g2.cadena.orden();
+      sinCrecer = orden === antes ? sinCrecer + 1 : 0;
     }
+    if (info.lazosAgotados && !opciones.soloLazosAlAzar) { if (!cortos) tomarCortos(); else refinar(); }
     g2.orden = g2.cadena.orden();
+    info.nodosLazos = gasto.nodos;
     info.lazosAlAzar = lazosExtra.length;
-    info.grupoFase2Exacto = !!cota && g2.orden === cota.cota;
+    if (tope !== null) info.cotaGrupoFase2 = tope.toString();
+    info.grupoFase2Exacto = tope !== null && g2.orden === tope;
     info.msCota = Math.round(ahora() - tc);
   }
   info.grupoFase2 = g2.orden.toString();
-  info.estados = (g2.orden * BigInt(geo.nodos.length)).toString();
+  info.estados = (g2.orden * BigInt(geo.n)).toString();
   info.estadosExacto = g2.exacto;
   if (mod.hayIguales) {
     // estados distinguibles por colores (piezas iguales): estados / |K|
     const sim = contarSimetriaIguales(mod, geo, g2, rngInterno);
-    const total = g2.orden * BigInt(geo.nodos.length);
+    const total = g2.orden * BigInt(geo.n);
     info.simetriaIguales = sim.K.toString();
     info.estadosDistinguibles = (total / sim.K).toString();
     info.distinguiblesExacto = sim.exacto && (total % sim.K === 0n);
@@ -1022,8 +1064,9 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   info.msGrupo = Math.round(ahora() - tf);
 
   // BFS completo si cabe
+  progreso('tablas', 0);
   let bfs = null;
-  const nEst = g2.orden * BigInt(geo.nodos.length);
+  const nEst = g2.orden * BigInt(geo.n);
   const limiteBFS = opciones.limiteEstados ?? LIMITES.estadosBFS;
   if (geo.completo && nEst <= BigInt(limiteBFS)) {
     const tb = ahora();
@@ -1061,7 +1104,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // Tablas de poda por proyecciones (IDA* de las estrategias A y B en espacios grandes)
   let proy = null;
   if (!bfs) {
-    proy = tablasProyeccion(mod, mod.hayIguales ? 1000 : 4000);
+    proy = info.geometriaDificil ? tablasProyeccion(mod, 200, 1e6) : tablasProyeccion(mod, mod.hayIguales ? 1000 : 4000);
     info.msProyecciones = Math.round(proy.ms);
     info.tablasProyeccion = proy.tablas.length;
   }
@@ -1070,17 +1113,18 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   let mink = null;
   if (!bfs && mod.hayIguales && (opciones.msMinkwitz ?? 3000) > 0) {
     const tm = ahora();
+    progreso('permutaciones', 0);
     mink = geo.completo
       ? tablasFase2(mod, geo, rngInterno, opciones.msMinkwitz ?? 3000, g2.orden, lazosExtra)
-      : tablasFase2(mod, geo, rngG, 0, g2.orden, lazosExtra, PRESUPUESTO_MINKWITZ_GRANDE);
+      : tablasFase2(mod, geo, rngG, 0, g2.orden, lazosExtra, cortos ? PRESUPUESTO_MINKWITZ_DIFICIL : PRESUPUESTO_MINKWITZ_GRANDE, cortos, (f) => progreso('permutaciones', f));
     info.msMinkwitz = Math.round(ahora() - tm);
     info.minkwitz = mink.info;
   }
 
   // Avisos
   const total = mod.nM;
-  if (legalesResuelto.length <= total / 3 || geo.nodos.length > 1 && nEst < 100000n) {
-    info.avisos.push(`El cubo queda muy limitado: ${formatearNumero(geo.nodos.length)} geometrías y ${formatearNumero(nEst)} estados alcanzables.`);
+  if (legalesResuelto.length <= total / 3 || geo.n > 1 && nEst < 100000n) {
+    info.avisos.push(`El cubo queda muy limitado: ${formatearNumero(geo.n)} geometrías y ${formatearNumero(nEst)} estados alcanzables.`);
   }
   // Cómo se hacen los scrambles (lo dice el análisis en la interfaz)
   if (bfs) info.tipoScramble = 'bfs';
@@ -1092,18 +1136,19 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // ({ modo: 'mezclado' }). Con el BFS completo los pasos son max(80, 4·d²) (≤ 2.304 en todas las
   // configuraciones probadas): esas no cambian.
   info.pasosMezcla = bfs ? 0 : geo.completo ? (info.pasosScramble ?? 0) : PASOS_GEOMETRIA_GRANDE;
-  const res = { mod, info, ok: true, geo, distGeo, g2, bfs, proy, mink, objetivos, buscador };
+  const res = { mod, info, ok: true, geo, g2, bfs, proy, mink, objetivos, buscador, lazos: palabrasCortas };
   if (info.pasosMezcla > UMBRAL_PRACTICO) {
     // longitud esperada del mezclado (para decírsela al usuario antes de pedirlo): media de 3 con semilla fija
     const tm = ahora();
     const r = rngConSemilla(SEMILLA_GRANDES + 1);
-    const lon = [0, 1, 2].map(() => scrambleBloqueos(/** @type {Analisis} */ (res), r, { modo: 'mezclado' }).length);
+    const lon = [0, 1, 2].map((i) => (progreso('mezcla', i / 3), scrambleBloqueos(/** @type {Analisis} */ (res), r, { modo: 'mezclado' }).length));
     info.longitudMezclado = Math.round(lon.reduce((a, b) => a + b, 0) / lon.length);
     info.msLongitudMezclado = Math.round(ahora() - tm);
     // si el mezclado ya es corto (el 2x4x4: ~100 giros), no hace falta el práctico: es peor y no más corto
     info.scramblePractico = info.longitudMezclado > UMBRAL_LONGITUD_MEZCLADO;
     if (info.scramblePractico) {
       info.girosPractico = opciones.girosPractico ?? 25;
+      if (info.geometriaDificil) info.practicoDirigido = true;
       info.longitudesPractico = [...new Set([LONGITUDES_PRACTICO[0], info.girosPractico, ...LONGITUDES_PRACTICO.slice(1)])].sort((a, b) => a - b);
       const cal = opciones.tamano ? CALIDAD_PRACTICO[`${opciones.tamano}:${claveBloqueos(definicion)}`] : undefined;
       if (cal) info.calidadPractico = cal;
@@ -1140,38 +1185,31 @@ function reetiquetadoMasCercano(A, S) {
  * centros).
  * @param {ModeloBloqueos} mod @param {Geometrias} geo @param {Rng} rng @param {number} msMax
  */
-function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */ ([]), presupuesto = /** @type {{ productos: number, mejoras: number } | null} */ (null)) {
+function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */ ([]), presupuesto = /** @type {{ productos: number, mejoras: number } | null} */ (null), cortos = /** @type {Array<{ perm: Int16Array, palabra: number[] }> | null} */ (null), alProgreso = /** @type {((f: number) => void) | undefined} */ (undefined)) {
   // extra (sesión «validador con muchas geometrías»): lazos que no salen de las aristas del BFS
   // (paseo al azar + vuelta), solo cuando el BFS de geometrías no cabe; con ellos, las cadenas
   // se completan con subproductos de todos los generadores (completarAleatorio, `todos`).
-  const todos = extra.length > 0;
-  const nodos = geo.nodos;
-  /** @type {number[][]} */
-  const palabra = new Array(nodos.length);
-  palabra[0] = [];
-  for (let i = 1; i < nodos.length; i++) palabra[i] = palabra[nodos[i].padre].concat([nodos[i].mov]);
+  // cortos (sesión «análisis que no acaba»): generadores ya elegidos (lazos cortos distintos de la
+  // bola); los al azar, solo si sin ellos no se llega al grupo entero.
+  const todos = extra.length > 0 || !!cortos;
+  const { camino, palabra } = geo;
   /** @param {number[]} w */
   const inv = (w) => w.slice().reverse().map((m) => mod.inversoMov[m]);
   const P = mod.soporte.puntos;
-  /** @type {Int16Array[]} */
-  const camino = new Array(nodos.length);
-  const id = new Int16Array(P); for (let i = 0; i < P; i++) id[i] = i;
-  camino[0] = id;
-  for (let i = 1; i < nodos.length; i++) camino[i] = permProducto(camino[nodos[i].padre], mod.MAPA[nodos[i].mov]);
   // Generadores: los lazos más cortos que generan todo el grupo de la fase 2. Con muchas geometrías
   // hay cientos de miles de lazos, la mayoría largos (hasta 2·diámetro + 1 giros), y con
   // generadores largos las palabras de las tablas salen largas. Se ordenan por longitud y se toman
   // 200, 400, 800… hasta que el grupo que generan tiene el orden de la fase 2.
   const nA = geo.aristas.length / 3;
   /** @param {number} a */
-  const lon = (a) => nodos[geo.aristas[3 * a]].d + 1 + nodos[geo.aristas[3 * a + 2]].d;
+  const lon = (a) => geo.dist[geo.aristas[3 * a]] + 1 + geo.dist[geo.aristas[3 * a + 2]];
   const orden = ordenarPorLongitud(nA, lon);
   /** @param {number} a */
   const lazo = (a) => {
     const u = geo.aristas[3 * a], m = geo.aristas[3 * a + 1], v = geo.aristas[3 * a + 2];
     return {
-      perm: permProducto(permProducto(camino[u], mod.MAPA[m]), permInversa(camino[v])),
-      palabra: mod.reducirPalabra(palabra[u].concat([m], inv(palabra[v]))),
+      perm: permProducto(permProducto(camino(u), mod.MAPA[m]), permInversa(camino(v))),
+      palabra: mod.reducirPalabra(palabra(u).concat([m], inv(palabra(v)))),
     };
   };
   let generadores = /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */ ([]);
@@ -1182,7 +1220,14 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
     completarAleatorio(cad, gs.map((g) => g.perm), rng, todos ? { seguidas: 30, todos } : { seguidas: 30 });
     return cad.orden() === ordenG2;
   };
-  if (todos) {
+  /** @type {Array<{ perm: Int16Array, palabra: number[] }> | undefined} */
+  let generanGrupo; // unos pocos que ya generan todo (para las órbitas de las tablas)
+  if (cortos) {
+    if (ordenG2 && generaG2(cortos.slice(0, CORTOS_GRUPO))) generanGrupo = cortos.slice(0, CORTOS_GRUPO);
+    let k = generanGrupo ? 0 : extraOrdenados.length && ordenG2 && !generaG2(cortos) ? 1 : 0;
+    while (k && k < extraOrdenados.length && !generaG2(cortos.concat(extraOrdenados.slice(0, k)))) k *= 2;
+    generadores = cortos.concat(extraOrdenados.slice(0, k));
+  } else if (todos) {
     // (sesión «509 giros…») Con los lazos al azar, solo los más cortos que hagan falta: los 200 lazos
     // más cortos de la bola y, de los al azar (ordenados por longitud), el primer bloque de 2^k que
     // completa el grupo. Con todos (277, algunos de cientos de giros) los scrambles mezclados y las
@@ -1208,7 +1253,7 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
   const rango = (i) => { const r = ORDEN_TIPOS.indexOf(mod.piezas[mod.moviles[i]].tipo); return r < 0 ? ORDEN_TIPOS.length : r; };
   const idx = mod.moviles.map((k, i) => i).sort((a, b) => rango(a) - rango(b) || a - b);
   const base = idx.map((i) => mod.resuelto[i]);
-  const t = crearTablasMinkwitz({ puntos: P, base, generadores, inverso: (m) => mod.inversoMov[m], reducir: mod.reducirPalabra, rng, msMax, todos, ...(presupuesto ? { presupuesto } : {}) });
+  const t = crearTablasMinkwitz({ puntos: P, base, generadores, inverso: (m) => mod.inversoMov[m], reducir: mod.reducirPalabra, rng, msMax, todos, ...(presupuesto ? { presupuesto } : {}), alProgreso, generanGrupo });
   // nivel k de la base = pieza móvil idx[k]; centros iguales sueltos: su clase (vale cualquiera)
   const clase = idx.map((i) => (mod.claseMovil[i] >= 0 && mod.enBloque[mod.moviles[i]] < 0 ? mod.claseMovil[i] : -1));
   // Prefijos para varios intentos: los generadores y entradas de las tablas más cortos (lazos:
@@ -1269,103 +1314,58 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
  * @param {ModeloBloqueos} mod @param {Geometrias} geo
  */
 function crearBuscadorGeometria(mod, geo) {
-  const { bloques, clases, MAPA, CAPA, nM } = mod;
-  /** @type {number[]} */
-  const ini = [0];
-  for (const b of bloques) ini.push(ini[ini.length - 1] + b.piezas.length);
-  const G0 = mod.geometriaDe(mod.resuelto);
-  const tablas = clases.map((cl) => {
-    const L = ini[cl.bloques[0] + 1] - ini[cl.bloques[0]];
-    /** @type {Map<string, number>} */
-    const dist = new Map();
-    /** @type {number[][]} */
-    let cola = [];
-    for (const b of cl.bloques) {
-      const t = Array.from(G0.subarray(ini[b], ini[b] + L));
-      const k = t.join(',');
-      if (!dist.has(k)) { dist.set(k, 0); cola.push(t); }
-    }
-    for (let d = 0; cola.length; d++) {
-      /** @type {number[][]} */
-      const nueva = [];
-      for (const t of cola) {
-        for (let m = 0; m < nM; m++) {
-          const C = CAPA[m], v = C[t[0]];
-          if (t.some((p) => C[p] !== v)) continue;
-          const u = t.map((p) => MAPA[m][p]);
-          const k = u.join(',');
-          if (!dist.has(k)) { dist.set(k, d + 1); nueva.push(u); }
-        }
-      }
-      cola = nueva;
-    }
-    return { L, dist };
-  });
-  /** @param {Int16Array} G */
-  const h = (G) => {
-    let s = 0;
-    for (const cl of clases) {
-      const T = tablas[cl.id];
-      for (const b of cl.bloques) s += T.dist.get(Array.from(G.subarray(ini[b], ini[b] + T.L)).join(',')) ?? 0;
-    }
-    return s;
-  };
+  const { cod } = geo;
+  /** @type {ReturnType<typeof crearPatrones> | null} */
+  let patrones = null;
   /**
    * Giros desde la geometría G hasta una geometría de la tabla (la bola), o null si no se encuentra
    * en msMax ms o maxNodos nodos. También devuelve en qué nodo de la tabla acaba.
-   * @param {Int16Array} G @param {{ msMax?: number, maxNodos?: number }} [opciones]
+   * @param {Int16Array} G
+   * @param {{ msMax?: number, maxNodos?: number, gasto?: { nodos: number } }} [opciones]
    * @returns {{ movs: number[], nodo: number, nodos: number } | null}
    */
-  function caminoABola(G, { msMax = 2000, maxNodos = 2000000 } = {}) {
+  function caminoABola(G, opciones = {}) {
+    const x = cod.codificar(G);
+    return x ? desdeColocaciones(x, opciones) : null; // (null: un bloque donde no puede estar)
+  }
+  /** @param {Uint8Array} x @param {{ msMax?: number, maxNodos?: number, gasto?: { nodos: number } }} opciones */
+  function desdeColocaciones(x, { msMax = 2000, maxNodos = NODOS_BUSCADOR_GRANDE, gasto } = {}) {
     const t0 = ahora();
-    const k0 = mod.claveG(G);
-    if (geo.indice.has(k0)) return { movs: [], nodo: /** @type {number} */ (geo.indice.get(k0)), nodos: 0 };
-    /** @type {Map<string, { padre: string | null, m: number, G: Int16Array, g: number }>} */
-    const vistos = new Map([[k0, { padre: null, m: -1, G, g: 0 }]]);
-    /** @type {string[][]} */
-    const cubos = [];
-    /** @param {number} f @param {string} k */
-    const meter = (f, k) => { (cubos[f] || (cubos[f] = [])).push(k); };
+    const cortar = msMax === Infinity ? undefined : () => ahora() - t0 > msMax;
     // prioridad f = g + 2·h (A* con peso: medido, de ~63 giros de media con la voraz pura, f = h,
     // a ~20 con este peso, y más rápida; la distancia exacta media es 14,5)
-    meter(2 * h(G), k0);
-    let f = 0, nodos = 0;
-    for (;;) {
-      while (f < cubos.length && !(cubos[f] && cubos[f].length)) f++;
-      if (f >= cubos.length) return null; // (componente entera recorrida: no debería pasar)
-      if ((++nodos & 255) === 0 && (ahora() - t0 > msMax || vistos.size > maxNodos)) return null;
-      const k = /** @type {string} */ (cubos[f].pop());
-      const nd = /** @type {{ padre: string | null, m: number, G: Int16Array, g: number }} */ (vistos.get(k));
-      for (let m = 0; m < nM; m++) {
-        if (!mod.legalG(nd.G, m)) continue;
-        const H = mod.aplicarG(nd.G, m);
-        const kh = mod.claveG(H);
-        if (vistos.has(kh)) continue;
-        vistos.set(kh, { padre: k, m, G: H, g: nd.g + 1 });
-        const gi = geo.indice.get(kh);
-        if (gi !== undefined) {
-          /** @type {number[]} */
-          const movs = [];
-          for (let x = /** @type {string | null} */ (kh); x !== null;) { const v = /** @type {{ padre: string | null, m: number }} */ (vistos.get(x)); if (v.padre === null) break; movs.push(v.m); x = v.padre; }
-          return { movs: movs.reverse(), nodo: gi, nodos };
-        }
-        const fh = nd.g + 1 + 2 * h(H);
-        if (fh < f) f = fh;
-        meter(fh, kh);
-      }
+    if (!patrones) return buscarCaminoABola(cod, geo, x, cod.sumaBloques, { peso: 2, maxNodos, cortar, gasto });
+    // Geometría difícil (esGeometriaDificil): búsqueda en haz con las bases de patrones, cada vez más
+    // ancha. Con límite de tiempo se empieza por una estrecha (camino más largo, pero en 0,2 s).
+    let queda = maxNodos;
+    const mio = { nodos: 0 };
+    for (const ancho of msMax === Infinity ? ANCHOS_HAZ.slice(1) : ANCHOS_HAZ) {
+      const antes = mio.nodos;
+      const c = buscarCaminoEnHaz(cod, geo, x, patrones.suma, { ancho, maxNodos: queda, cortar, gasto: mio });
+      queda -= mio.nodos - antes;
+      if (c || queda <= 0 || (cortar && cortar())) { if (gasto) gasto.nodos += mio.nodos; return c; }
     }
+    if (gasto) gasto.nodos += mio.nodos;
+    return null;
   }
   /** Giros del nodo i de la tabla a la geometría resuelta (el camino del árbol, al revés). @param {number} i */
-  const vueltaArbol = (i) => { /** @type {number[]} */ const w = []; for (let n = i; n > 0; n = geo.nodos[n].padre) w.push(mod.inversoMov[geo.nodos[n].mov]); return w; };
+  const vueltaArbol = (i) => { /** @type {number[]} */ const w = []; for (let n = i; n > 0; n = geo.padre[n]) w.push(mod.inversoMov[geo.mov[n]]); return w; };
   /**
    * Giros legales de S a un estado con la geometría resuelta (no necesariamente los menos), o null.
-   * @param {Int16Array} S @param {{ msMax?: number, maxNodos?: number }} [opciones]
+   * @param {Int16Array} S @param {{ msMax?: number, maxNodos?: number, gasto?: { nodos: number } }} [opciones]
    */
   function caminoAResuelta(S, opciones = {}) {
     const c = caminoABola(mod.geometriaDe(S), opciones);
     return c ? c.movs.concat(vueltaArbol(c.nodo)) : null;
   }
-  return { caminoABola, caminoAResuelta, vueltaArbol, h };
+  return {
+    caminoABola, caminoAResuelta, vueltaArbol,
+    /** Como caminoAResuelta, desde una geometría en colocaciones. @param {Uint8Array} x @param {{ msMax?: number }} [opciones] */
+    caminoDesdeColocaciones(x, opciones) { const c = desdeColocaciones(x, opciones); return c ? c.movs.concat(vueltaArbol(c.nodo)) : null; },
+    /** Pasa a buscar con bases de patrones (geometrías difíciles). @param {ReturnType<typeof crearPatrones>} p */
+    usarPatrones(p) { patrones = p; },
+    patrones: () => patrones,
+  };
 }
 
 /**
@@ -1375,9 +1375,10 @@ function crearBuscadorGeometria(mod, geo) {
  * de la bola.
  * @param {ModeloBloqueos} mod @param {ReturnType<typeof crearBuscadorGeometria>} buscador @param {Rng} rng
  * @param {number} cuantos @param {number} pasos
+ * @param {{ nodos: number }} [gasto] geometrías vistas por el buscador (se para a mitad si pasa de PRESUPUESTO_LAZOS)
  * @returns {Array<{ perm: Int16Array, palabra: number[] }>}
  */
-function lazosAlAzar(mod, buscador, rng, cuantos, pasos) {
+function lazosAlAzar(mod, buscador, rng, cuantos, pasos, gasto = { nodos: 0 }) {
   const P = mod.soporte.puntos;
   const claveRes = mod.claveG(mod.geometriaDe(mod.resuelto));
   /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */
@@ -1386,7 +1387,8 @@ function lazosAlAzar(mod, buscador, rng, cuantos, pasos) {
     const ida = paseoAleatorio({ mod }, rng, 0, pasos, { pasosFijos: true });
     let S = mod.resuelto;
     for (const m of ida) S = mod.aplicar(S, m);
-    const vuelta = buscador.caminoAResuelta(S, { msMax: Infinity, maxNodos: NODOS_BUSCADOR_GRANDE });
+    const vuelta = buscador.caminoAResuelta(S, { msMax: Infinity, maxNodos: NODOS_BUSCADOR_GRANDE, gasto });
+    if (gasto.nodos > PRESUPUESTO_LAZOS) break;
     if (!vuelta) continue;
     const palabra = mod.reducirPalabra(ida.concat(vuelta));
     // se comprueba giro a giro (legal y de vuelta en la geometría resuelta)
@@ -1407,9 +1409,9 @@ function lazosAlAzar(mod, buscador, rng, cuantos, pasos) {
  * cadena con la base empezando por las ranuras; R se cuenta con un recorrido con poda que criba la
  * imagen de las ranuras nivel a nivel. Si el grupo de la fase 2 encontrado tiene este orden, es el
  * grupo entero (demostrado, con la misma salvedad que el Schreier–Sims aleatorio: 2⁻⁵⁰).
- * Devuelve null si contar R cuesta demasiado (ver maxNodos).
+ * Devuelve null si contar R cuesta demasiado (ver maxNodos). gens: generadores de H0 (refinarCota).
  * @param {ModeloBloqueos} mod @param {Rng} rng
- * @returns {{ cota: bigint, R: number, H0: bigint } | null}
+ * @returns {{ cota: bigint, R: number, H0: bigint, gens: Int16Array[] } | null}
  */
 function cotaGrupoFase2(mod, rng) {
   const P = mod.soporte.puntos;
@@ -1486,13 +1488,13 @@ function cotaGrupoFase2(mod, rng) {
       W = /** @type {Int16Array} */ (colocar(b, b, W));
     }
   } catch { return null; } // demasiada búsqueda (más de maxNodos nodos): sin cota
-  return { cota: R * H0, R: Number(R), H0 };
+  return { cota: R * H0, R: Number(R), H0, gens: niv.length > nR ? niv[nR].gens : [] };
 }
 
 /** Distancia a la geometría resuelta (exacta, de la tabla). @param {Analisis} A @param {Int16Array} S */
 function dGeo(A, S) {
-  const d = A.distGeo.get(A.mod.claveG(A.mod.geometriaDe(S)));
-  return d === undefined ? 99 : d;
+  const i = A.geo.indiceDe(A.mod.geometriaDe(S));
+  return i < 0 ? 99 : A.geo.dist[i];
 }
 
 /**
@@ -1539,33 +1541,34 @@ function caminoBFS(A, S, previos = [-1, -1]) {
 
 /** Soluciones de la fase 1 (geometría): las más cortas y algo más largas. @param {Analisis} A @param {Int16Array} S @returns {number[][]} */
 export function solucionesFase1(A, S, { maxSol = 12, holgura = 2, msMax = 300 } = {}) {
-  const { mod } = A;
-  const G = mod.geometriaDe(S);
-  const d0 = A.distGeo.get(mod.claveG(G));
-  if (d0 === undefined) return [];
+  const { mod, geo } = A;
+  const x0 = geo.cod.codificar(mod.geometriaDe(S));
+  const i0 = x0 ? geo.buscar(x0, 0) : -1;
+  if (!x0 || i0 < 0) return [];
+  const d0 = geo.dist[i0];
   /** @type {number[][]} */
   const sols = [];
   const t0 = ahora();
   /** @type {number[]} */
   const cam = [];
-  /** @param {Int16Array} G @param {number} togo @param {number} ultima */
-  function dfs(G, togo, ultima) {
+  /** @param {Uint8Array} x (colocaciones) @param {number} togo @param {number} ultima */
+  function dfs(x, togo, ultima) {
     if (sols.length >= maxSol || ahora() - t0 > msMax) return;
-    if (togo === 0) { if (A.distGeo.get(mod.claveG(G)) === 0) sols.push(cam.slice()); return; }
+    if (togo === 0) { if (geo.buscar(x, 0) === 0) sols.push(cam.slice()); return; }
     for (let m = 0; m < mod.nM; m++) {
       if (mod.prohibido(m, ultima)) continue;
-      if (!mod.legalG(G, m)) continue;
-      const H = mod.aplicarG(G, m);
-      const d = A.distGeo.get(mod.claveG(H));
-      if (d === undefined || d > togo - 1) continue;
+      const y = girarColocaciones(geo.cod, x, m);
+      if (!y) continue;
+      const i = geo.buscar(y, 0);
+      if (i < 0 || geo.dist[i] > togo - 1) continue;
       cam.push(m);
-      dfs(H, togo - 1, m);
+      dfs(y, togo - 1, m);
       cam.pop();
     }
   }
   // con la geometría ya resuelta, la fase 1 es vacía (los lazos no aportan nada)
   const hasta = d0 === 0 ? 0 : d0 + holgura;
-  for (let L = d0; L <= hasta && sols.length < maxSol; L++) dfs(G, L, -1);
+  for (let L = d0; L <= hasta && sols.length < maxSol; L++) dfs(x0, L, -1);
   return sols;
 }
 
@@ -1761,7 +1764,10 @@ export function vueltasAGeometria(A, S, movs) {
  */
 export function scrambleBloqueos(A, rng, opciones = {}) {
   const { mod } = A;
-  if (A.info.scramblePractico && opciones.modo !== 'mezclado' && opciones.pasos === undefined) return scramblePractico(A, rng, opciones.giros ?? A.info.girosPractico ?? PRACTICO_GIROS);
+  if (A.info.scramblePractico && opciones.modo !== 'mezclado' && opciones.pasos === undefined) {
+    const giros = opciones.giros ?? A.info.girosPractico ?? PRACTICO_GIROS;
+    return A.info.practicoDirigido ? practicoDirigido(A, rng, giros) : scramblePractico(A, rng, giros);
+  }
   if (A.bfs) {
     const n = A.bfs.tabla.tamano;
     if (n <= 1) return [];
@@ -1801,14 +1807,15 @@ export function scrambleBloqueos(A, rng, opciones = {}) {
  * reducida (sin cancelaciones ni dos giros seguidos que se junten en uno: se reduce en cada paso y
  * se sigue hasta que la palabra reducida tiene PRACTICO_GIROS giros). No es un estado aleatorio: lo
  * dice la interfaz. Determinista con la semilla.
- * @param {Analisis} A @param {Rng} rng @param {number} [giros]
+ * inicio: palabra reducida y legal con la que empieza (practicoDirigido).
+ * @param {Analisis} A @param {Rng} rng @param {number} [giros] @param {number[]} [inicio]
  * @returns {number[]}
  */
-function scramblePractico(A, rng, giros = PRACTICO_GIROS) {
+function scramblePractico(A, rng, giros = PRACTICO_GIROS, inicio = []) {
   const { mod } = A;
-  /** @type {number[]} */
-  let w = [];
+  let w = inicio;
   let S = mod.resuelto;
+  for (const m of w) S = mod.aplicar(S, m);
   /** @type {number[]} */
   const legales = [];
   for (let intento = 0; w.length < giros && intento < 100 * giros; intento++) {
@@ -1824,6 +1831,33 @@ function scramblePractico(A, rng, giros = PRACTICO_GIROS) {
     for (const x of w) S = mod.aplicar(S, x);
   }
   return w;
+}
+
+/**
+ * Scramble práctico de las geometrías difíciles (sesión «análisis que no acaba»). Al azar, los giros
+ * vuelven una y otra vez cerca de la forma resuelta: con 60 se deshacía la forma en 15 giros. Aquí se
+ * elige una forma al azar de verdad (un paseo de PASOS_GEOMETRIA_GRANDE pasos) y se va hacia ella por
+ * un camino corto (el del buscador, al revés). Si el camino es más largo que lo pedido, se queda a
+ * medias, ya lejos; si es más corto, delante van lazos cortos al azar (vuelven a la forma resuelta:
+ * revuelven las piezas) y detrás, giros legales al azar hasta la longitud pedida. No es un estado
+ * aleatorio (las piezas no son uniformes). Determinista con la semilla.
+ * @param {Analisis} A @param {Rng} rng @param {number} giros
+ * @returns {number[]}
+ */
+function practicoDirigido(A, rng, giros) {
+  const { mod, geo } = A, { cod } = geo;
+  const x = paseoGeometria(cod, cod.x0, rng, PASOS_GEOMETRIA_GRANDE);
+  const c = A.buscador ? A.buscador.caminoDesdeColocaciones(x, { msMax: Infinity }) : null;
+  if (!c) return scramblePractico(A, rng, giros); // (no debería pasar)
+  const ida = mod.reducirPalabra(invertirSecuencia(mod, c));
+  if (ida.length >= giros) return ida.slice(0, giros);
+  let w = ida;
+  const lazos = A.lazos || [];
+  for (let intento = 0; intento < 20 && lazos.length; intento++) {
+    const t = mod.reducirPalabra(lazos[Math.floor(rng() * lazos.length)].concat(w));
+    if (t.length <= giros && t.length > w.length) w = t;
+  }
+  return scramblePractico(A, rng, giros, w);
 }
 
 /**
@@ -1844,7 +1878,7 @@ function scrambleFase2(A, rng) {
   // legalidad solo depende de la geometría, y h tiene la resuelta). Si no se sabe si el grupo
   // encontrado es el entero, sin h: el paseo solo (409.600 pasos también mezclan las piezas: medido
   // en DECISIONES.md), escrito igualmente como la inversa de una solución.
-  let X = mod.resuelto;
+  let X = mod.resuelto.slice();
   if (A.info.grupoFase2Exacto) {
     const h = A.g2.cadena.aleatorio(rng);
     X = new Int16Array(mod.nS);
@@ -1852,9 +1886,16 @@ function scrambleFase2(A, rng) {
   }
   // paseo perezoso de pasos fijos (solo hace falta el estado final, no la palabra: el scramble es
   // la inversa de una solución)
+  const { cod } = A.geo;
+  const x = /** @type {Uint8Array} */ (cod.codificar(mod.geometriaDe(X)));
   for (let paso = 0; paso < PASOS_GEOMETRIA_GRANDE; paso++) {
-    const m = Math.floor(rng() * mod.nM);
-    if (mod.legal(X, m)) X = mod.aplicar(X, m);
+    const m = Math.floor(rng() * mod.nM), desde = m * cod.ancho;
+    let b = 0;
+    while (b < cod.nB && cod.giro[b][desde + x[b]] >= 0) b++;
+    if (b < cod.nB) continue;
+    for (b = 0; b < cod.nB; b++) x[b] = cod.giro[b][desde + x[b]];
+    const M = mod.MAPA[m];
+    for (let i = 0; i < mod.nS; i++) X[i] = M[X[i]];
   }
   // el scramble: la inversa de una solución rápida de ese estado (camino de geometría + Minkwitz,
   // como la estrategia B). Escribir el estado como «palabra de h + paseo» daba ~1.000 giros; así,
@@ -2243,7 +2284,8 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
   // Sin ningún bloque (y sin errores) el puzzle es el de siempre: se delega todo en él
   const sinBloques = mod.bloques.length === 0 && mod.errores.length === 0;
 
-  function inicializar() {
+  /** @param {{ alProgreso?: OpcionesAnalisis['alProgreso'] }} [opciones] */
+  function inicializar({ alProgreso } = {}) {
     if (A) return { ms: 0 };
     const t0 = ahora();
     if (sinBloques) {
@@ -2259,7 +2301,7 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
     // 5x5; 25 en el 3x3) y el tamaño para la tabla de calidad (sesión «longitud del práctico»)
     const wca = /** @type {{ longitudScramble?: number }} */ (puzzle).longitudScramble;
     const N = /** @type {{ N?: number }} */ (sop).N ?? 3;
-    A = crearAnalisisBloqueos(sop, definicion, { girosPractico: wca ?? 25, tamano: N, ...opcionesAnalisis });
+    A = crearAnalisisBloqueos(sop, definicion, { girosPractico: wca ?? 25, tamano: N, ...(alProgreso ? { alProgreso } : {}), ...opcionesAnalisis });
     msBase.tablas = ahora() - t0;
     A.info.msTablas = Math.round(msBase.tablas);
     return { ms: msBase.tablas };
@@ -2401,10 +2443,10 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
     // Un scramble de la app sin tocar: alcanzable por construcción
     if (opciones.secuencia && vieneDeSecuencia(estado, opciones.secuencia)) return { valido: true, resultado: 'valido', errores: [], S, r: n.r, porSecuencia: true };
     const G = A.mod.geometriaDe(S);
-    let gi = A.geo.indice.get(A.mod.claveG(G));
+    let gi = A.geo.indiceDe(G);
     // Lo que falta para llegar a la geometría de la tabla gi (si la geometría no está en ella)
     let prefijo = /** @type {number[]} */ ([]);
-    if (gi === undefined) {
+    if (gi < 0) {
       if (A.info.geometriasExacto) return imposible(['Con estos bloques no se puede llegar a esta forma (los bloques no pueden quedar colocados así).']);
       // BFS incompleto: buscar un camino de giros legales hasta una geometría de la tabla
       const c = A.buscador ? A.buscador.caminoABola(G, { msMax: opciones.msMax ?? 3000 }) : null;
@@ -2421,7 +2463,7 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
     // geometría resuelta). x = donde · prefijo · camino(gi)⁻¹
     let d = n.donde;
     for (const m of prefijo) { const M = A.mod.MAPA[m]; const d2 = new Int16Array(d.length); for (let p = 0; p < d.length; p++) d2[p] = M[d[p]]; d = d2; }
-    const cam = A.g2.camino[gi];
+    const cam = A.g2.camino(gi);
     const inv = new Int16Array(cam.length); cam.forEach((x, i) => { inv[x] = i; });
     const x = new Int16Array(d.length);
     for (let p = 0; p < x.length; p++) x[p] = inv[d[p]];

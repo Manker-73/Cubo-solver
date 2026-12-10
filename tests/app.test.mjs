@@ -471,7 +471,7 @@ function instalarWorker(window, registro) {
       const listo = new Int32Array(new SharedArrayBuffer(4));
       this.pendientes = new Set();
       this.w = new NodeWorker(shim + codigo + fin, { eval: true, workerData: listo.buffer });
-      this.w.on('message', (m) => { registro.respuestas++; if (m && m.id != null) this.pendientes.delete(m.id); if (this.onmessage) this.onmessage({ data: m }); });
+      this.w.on('message', (m) => { if (m && m.progreso) { if (registro.alProgreso) registro.alProgreso(m); if (this.onmessage) this.onmessage({ data: m }); return; } registro.respuestas++; if (m && m.id != null) this.pendientes.delete(m.id); if (this.onmessage) this.onmessage({ data: m }); });
       this.w.on('error', (e) => { this.pendientes.clear(); if (this.onerror) this.onerror({ message: e.message }); });
       // En un navegador el Worker arranca en paralelo y el ping de la app (PING_MS = 4 s) solo mide
       // la ida y vuelta. Aquí arrancar es evaluar el bundle entero en worker_threads, que en una
@@ -1193,6 +1193,52 @@ test('app: enlaces con puzzle= (4x4 y 5x5) y enlaces antiguos sin puzzle (3x3)',
     else assert.doesNotMatch(w.location.hash, /puzzle=/, url);
     if (n) await hasta(() => /geometrías/.test(doc.getElementById('bloq-analisis').textContent), 120000);
     assert.deepEqual(ctx.errores, []);
+    w.close();
+  }
+});
+
+// Sesión «análisis que no acaba»: progreso a la vista y cancelar de verdad (se mata el Worker de los vendados)
+const MAOISHA_APP = 'B.B23.BL-B13.BL3-B31.B32.B33.BL1-D.D21.DL-D11.DL3-D31.D32.D33.DL1-DB.DB1.DB3.DBL.DBR-F.F21.FL-F11.F12.F13.FL3.L13.U31.U32.U33.UF.UF1.UF3.UFL.UL3-F31.FL1-FR1.R31.R32-R13.R23.UR1-U.U21.UL-U11.UL1';
+test('app: el análisis de los bloques muestra la fase, se puede cancelar a mitad y la app sigue usable', { timeout: 900000 }, async (t) => {
+  const reg = { workers: [], peticiones: [], respuestas: 0, progresos: 0, alProgreso() { reg.progresos++; } };
+  const ctx = await abrir(t, { url: 'https://localhost/#/bandaged?puzzle=5x5&bloqueos=' + MAOISHA_APP, esperarHerramienta: false, beforeParse: (win) => instalarWorker(win, reg) });
+  if (!ctx) return;
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  const boton = ver('analisis-boton');
+  const listo = () => ver('scramble').textContent.length > 0 && !ver('scramble').classList.contains('generando');
+  try {
+    // fase y progreso (paso 2 o posterior: a mitad del análisis)
+    await hasta(() => !ver('analisis-marcha').hidden && /paso [2-5] de 5/.test(ver('analisis-fase').textContent));
+    assert.equal(boton.textContent, 'Cancelar');
+    assert.ok(Number(ver('analisis-progreso').value) >= 10);
+    // se pueden seguir editando bloques mientras tanto
+    ver('bloq-nuevo').click();
+    assert.equal(ver('analisis-marcha').hidden, false);
+    // cancelar: ese Worker muere sin haber respondido, y los otros dos siguen
+    const antes = reg.workers.length, respuestas = reg.respuestas;
+    const suyo = reg.workers[antes - 1];
+    boton.click();
+    assert.equal(suyo.pendientes.size, 0);
+    await new Promise((r) => { if (suyo.w.threadId === -1) r(); else suyo.w.once('exit', r); });
+    assert.equal(w.__peticionesPendientes(), 0, 'no queda nada calculándose');
+    await hasta(() => /canceló/.test(ver('scramble').textContent));
+    assert.match(ver('analisis-fase').textContent, /cancelado/);
+    assert.equal(boton.textContent, 'Analizar');
+    assert.equal(doc.querySelectorAll('#mensajes .error').length, 0, 'cancelar no es un error');
+    // otro puzzle, con sus Workers de siempre
+    w.location.hash = '#/wca/3x3';
+    await hasta(() => w.cuboSolver.estado().puzzle === '3x3' && w.cuboSolver.estado().seccion === 'wca' && listo());
+    assert.equal(reg.workers.length, antes, 'cancelar no toca los otros Workers');
+    assert.equal(reg.respuestas > respuestas, true);
+    // y otra configuración de bloques se analiza en un Worker nuevo
+    w.location.hash = '#/bandaged?puzzle=3x3&bloqueos=UFR.UF';
+    await hasta(() => /24 geometrías/.test(ver('bloq-analisis').textContent) && listo());
+    assert.equal(reg.workers.length, antes + 1);
+    assert.equal(ver('analisis-marcha').hidden, true);
+    assert.deepEqual(errores, []);
+  } finally {
+    reg.workers.forEach((x) => x.terminate());
     w.close();
   }
 });

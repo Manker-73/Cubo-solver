@@ -10,7 +10,7 @@ import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 /**
  * Mensajes con el Worker: Peticion, RespuestasPorOperacion, MensajeAlWorker y MensajeDelWorker
  * en src/core/tipos.d.ts.
- * @import { Peticion, Respuesta, PuzzleServicio, PuzzleVendado, Puzzle, EstadoPegatinas } from '../core/tipos.js'
+ * @import { Peticion, Respuesta, PuzzleServicio, PuzzleVendado, Puzzle, EstadoPegatinas, FaseAnalisis } from '../core/tipos.js'
  */
 
 const rng = rngSeguro();
@@ -56,19 +56,23 @@ export async function puzzleDePeticion(msg) {
  *   resolver  (estado)        -> { ok, movimientos, errores, ms, fases }
  *   aprender  (estado, opciones.metodo) -> guion del método humano (ver src/aprender/guion.js)
  * (Tipos de cada petición y su respuesta: Peticion y RespuestasPorOperacion en src/core/tipos.d.ts.)
+ * alProgreso: avisos del análisis de un vendado (fase y fracción), sea cual sea la petición que lo provoca.
  * @param {Peticion} msg
+ * @param {(fase: FaseAnalisis, fraccion: number) => void} [alProgreso]
  * @returns {Promise<Respuesta>}
  */
-export async function atender(msg) {
+export async function atender(msg, alProgreso) {
   if (msg.op === 'ping') return 'ok';
   if (msg.op === 'construidos') return puzzlesConstruidos();
   const p = await puzzleDePeticion(msg);
+  // (el scramble de un vendado suele llegar antes que su 'inicializar': el análisis se hace aquí, con avisos)
+  if (msg.bloqueos && msg.op !== 'inicializar' && alProgreso && !p.estaInicializado()) p.inicializar({ alProgreso });
   switch (msg.op) {
     case 'inicializar': {
       const analisis = () => (p.analisis ? p.analisis() : undefined);
       if (p.estaInicializado()) return { ms: 0, yaEstaba: true, analisis: analisis() };
       const t0 = ahora();
-      const r = p.inicializar();
+      const r = p.inicializar(alProgreso ? { alProgreso } : undefined);
       return { ms: Math.round(r && r.ms ? r.ms : ahora() - t0), yaEstaba: false, analisis: analisis() };
     }
     case 'scramble': {

@@ -2,13 +2,17 @@
 // desde un blob. Si no hay Worker (o no arranca, o falla), todo sigue funcionando en
 // el hilo principal con el mismo servicio.
 //
-// Dos Workers con el mismo código:
+// Workers con el mismo código:
 //   - "principal": lo que pide el usuario y necesita las tablas del solver
 //     (inicializar, validar, resolver). Nunca recibe trabajo de fondo.
 //   - "fondo": los scrambles. Los que pide el usuario (prioridad alta) van primero; los
 //     precargados (prioridad baja) solo se envían cuando este Worker está libre y no
 //     espera nada más. Si el de fondo está ocupado con una precarga y el principal está
 //     libre, un scramble pedido por el usuario va al principal: nunca espera a una precarga.
+//   - "vendado" (sesión «análisis que no acaba»): todo lo de los cubos vendados. Se crea la primera
+//     vez que hace falta. Su análisis puede tardar, y así ni bloquea a los demás puzzles ni, al
+//     cancelarlo (se mata el Worker: el cálculo es síncrono y no hay otra forma de pararlo de
+//     verdad), se pierden las tablas de los otros.
 // Cada Worker hace una tarea cada vez (la cola está aquí, no en el Worker), así una
 // petición del usuario solo puede esperar a la tarea que ya está en marcha.
 // Cada petición lleva un identificador (`id`) que se devuelve con la respuesta.
@@ -19,17 +23,20 @@ const PING_MS = 4000;
 const PRIORIDAD = { alta: 0, media: 1, baja: 2 };
 
 /**
- * crearMotor({ codigoWorker, alCambiarModo, dosWorkers })
+ * crearMotor({ codigoWorker, alCambiarModo, alProgreso, dosWorkers })
+ *   alProgreso(peticion, { fase, fraccion }): avisos del análisis de un vendado
  * Devuelve { pedir(op, puzzle, datos, { prioridad }) -> Promise, modo(), listo, ocupado(), estadisticas() }.
  * La promesa de pedir lleva `.id` (identificador de la petición).
  */
-export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosWorkers = true } = {}) {
+export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, alProgreso = () => {}, dosWorkers = true } = {}) {
   let modo = 'local';
   let siguienteId = 1;
   const trabajadores = []; // { nombre, w, tarea, vivo }
   const cola = [];         // { id, msg, prioridad, destino, resolver, rechazar, orden }
   let orden = 0;
   let localOcupado = false;
+  let urlWorker = null;      // para crear el de los vendados (o rehacer uno cancelado)
+  let vendadoFallido = false; // falló al arrancar o en marcha: sus tareas van al principal
   const registro = { enviadas: [] }; // para los tests: { id, op, puzzle, prioridad, a }
 
   const local = async (msg) => {
@@ -41,9 +48,10 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
   function crearTrabajador(nombre, url) {
     const t = { nombre, w: new Worker(url), tarea: null, vivo: true };
     t.w.onmessage = (ev) => {
-      const { id, ok, resultado, error } = ev.data || {};
+      const { id, ok, resultado, error, progreso } = ev.data || {};
       const tarea = t.tarea;
-      if (!tarea || tarea.id !== id) return;
+      if (!tarea || tarea.id !== id || !t.vivo) return;
+      if (progreso) { alProgreso(tarea.msg, progreso); return; }
       t.tarea = null;
       if (ok) tarea.resolver(resultado); else tarea.rechazar(new Error(error));
       despachar();
@@ -58,6 +66,7 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
   function caido(t, motivo) {
     if (!t.vivo) return;
     t.vivo = false;
+    if (t.nombre === 'vendado') vendadoFallido = true;
     try { t.w.terminate(); } catch { /* nada */ }
     const pendiente = t.tarea;
     t.tarea = null;
@@ -71,11 +80,41 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
 
   const vivo = (nombre) => trabajadores.find((t) => t.vivo && t.nombre === nombre);
   const libre = (t) => t && !t.tarea;
+  /** El Worker de los vendados (se crea al pedirlo), o null si no puede ser. */
+  function deVendados() {
+    const t = vivo('vendado');
+    if (t || vendadoFallido || !urlWorker) return t || null;
+    try { const nuevo = crearTrabajador('vendado', urlWorker); trabajadores.push(nuevo); return nuevo; } catch { vendadoFallido = true; return null; }
+  }
+  /**
+   * Cancela las peticiones que cumplen el filtro: las que esperan se quitan y, si una está en marcha en
+   * un Worker, se mata y se deja libre (el de los vendados se vuelve a crear cuando haga falta; otro, al
+   * momento). Sus promesas se rechazan con un error con `cancelado: true`. En el hilo principal, lo que
+   * está en marcha no se puede parar. Devuelve cuántas se han cancelado y si se han perdido las tablas.
+   */
+  function cancelar(filtro) {
+    const fuera = cola.filter((x) => filtro(x.msg));
+    for (const x of fuera) cola.splice(cola.indexOf(x), 1);
+    const perdidas = [];
+    for (const t of trabajadores.slice()) {
+      if (!t.vivo || !t.tarea || !filtro(t.tarea.msg)) continue;
+      fuera.push(t.tarea);
+      t.tarea = null; t.vivo = false;
+      try { t.w.terminate(); } catch { /* nada */ }
+      trabajadores.splice(trabajadores.indexOf(t), 1);
+      perdidas.push(t.nombre);
+      if (t.nombre !== 'vendado') { try { trabajadores.push(crearTrabajador(t.nombre, urlWorker)); } catch { /* sin él */ } }
+    }
+    for (const x of fuera) { const e = new Error('Cancelado.'); e.cancelado = true; x.rechazar(e); }
+    if (perdidas.length && !trabajadores.some((x) => x.vivo)) { modo = 'local'; alCambiarModo(modo, 'no se pudo volver a crear el Worker'); }
+    despachar();
+    return { canceladas: fuera.length, perdidas };
+  }
 
   let listo = Promise.resolve();
   if (codigoWorker && typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
     try {
-      const url = URL.createObjectURL(new Blob([codigoWorker], { type: 'text/javascript' }));
+      const url = urlWorker = URL.createObjectURL(new Blob([codigoWorker], { type: 'text/javascript' }));
       trabajadores.push(crearTrabajador('principal', url));
       modo = 'worker';
       if (dosWorkers) {
@@ -89,6 +128,7 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
     } catch (err) {
       for (const t of trabajadores) { try { t.w.terminate(); } catch { /* */ } }
       trabajadores.length = 0;
+      urlWorker = null;
       modo = 'local';
     }
   }
@@ -107,7 +147,7 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
         t = vivo(tarea.destino) || principal || fondo;
         if (!libre(t)) continue;
       } else if (tarea.msg.op === 'scramble' && !tarea.msg.bloqueos) {
-        // (los de un cubo vendado necesitan sus tablas: van con lo demás, al principal)
+        // (los de un cubo vendado necesitan sus tablas: van con lo demás, a su Worker)
         if (tarea.prioridad === 'baja') {
           // precarga: solo en el Worker de fondo libre y sin nada más urgente esperando
           // (si no hay Worker de fondo, en el principal libre y sin nada esperando)
@@ -120,7 +160,7 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
           if (!t) continue;
         }
       } else {
-        t = principal || fondo;
+        t = (tarea.msg.bloqueos && deVendados()) || principal || fondo;
         if (!libre(t)) continue;
       }
       cola.splice(i, 1);
@@ -159,6 +199,7 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, dosW
     pedir: (op, puzzle, datos = {}, { prioridad = 'alta' } = {}) => encolar({ op, puzzle, ...datos }, prioridad),
     modo: () => modo,
     listo,
+    cancelar,
     /** Sube la prioridad de una petición que aún espera (p. ej. una precarga que ahora pide el usuario). */
     subirPrioridad(id, prioridad) {
       const t = cola.find((x) => x.id === id);
