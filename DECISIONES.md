@@ -1365,3 +1365,81 @@ Informe completo, con fuentes, cifras y el plan por noches: `docs/investigacion-
 - **Hoja desde abajo** con 16 colores sugeridos (incluye negro, dorado, plateado y crema, los que más se ven en puzzles
   reales) y el selector del sistema como «Otro»; objetivos de 44–52 px, en la zona del pulgar.
 - **Shape mods**: la paleta tiene un solo color, el material; el dibujo lo sombrea por cara, igual que antes con el gris.
+
+# Sesión: análisis que no acaba (10/12/2026)
+
+El caso: un 5x5 vendado de TheMaoiSha («RUBIK BANDAGED 555 RUF 2», https://youtu.be/p8F3ApBOzqE; 14 bloques, uno de 13
+piezas) que llevaba más de 20 minutos analizándose, sin decir en qué fase iba ni poder cancelarlo.
+
+## Diagnóstico (código anterior, Node)
+
+| Fase | Tiempo |
+|---|---|
+| Geometrías (BFS hasta 400.000; llega a distancia 12) | 4,7 s |
+| Grupo de la fase 2 con los lazos de la bola | 0,7 s (orden **1**) |
+| Cota superior del grupo | 0,3 s |
+| **Lazos al azar hasta llegar a la cota** | **1.282 s y seguía (vuelta 27 de 40); parado a mano, ~2,5 GB** |
+| Scramble mezclado (detrás, sin llegar a verse) | 14–50 s cada uno, sin resultado |
+
+- El bucle solo acababa al alcanzar la cota o tras 40 vueltas, con paseos de hasta 25.600 pasos y búsquedas de hasta 2
+  millones de nodos: presupuestos en pasos que no suponían ningún tope real.
+- **Por qué lo dispara esta configuración**: la cota mira qué elementos del 5x5 *sin bloques* dejan los bloques en su sitio,
+  no si se llega a ellos con giros legales. Las 5 esquinas sueltas solo se mueven con un grupo de 20 permutaciones
+  (AGL(1,5), como las esquinas con solo R y U), no con las 120: la cota era 6 veces el grupo real y no se alcanza nunca.
+- Además, los 300 lazos más cortos son la identidad (giros que conmutan), y el buscador de formas de siempre no encuentra
+  la vuelta desde una forma bien mezclada. Más de 60 millones de formas hasta distancia 18 (×1,83 por nivel): no se pueden
+  enumerar.
+
+## Decisiones
+- **Formas como colocaciones** (`bloqueos-geo.js`): cada bloque rígido tiene pocas posiciones; una forma son unos bytes y un
+  giro, una consulta por bloque. El BFS pasa de 4,7 a 0,7 s.
+- **Cota fina** (`refinarCota`): quitando los bloques sin piezas de un tipo O queda un problema con menos restricciones que
+  se enumera entero; si V es su grupo, |G| ≤ |V sobre O| · |U| / |U sobre O|. Con las esquinas, la cota coincide con el grupo
+  encontrado, así que queda **demostrado**: 2.142.406.668.435.698.976.030.720.000.000.
+- **Lazos cortos que hacen algo** (`lazosCortos`): los de la bola sin la identidad ni repetidos. Los 200 primeros ya generan
+  el grupo entero. Se usan en las geometrías difíciles y, en las demás, si las tablas de permutaciones no se llenan.
+- **Bases de patrones y búsqueda en haz**: distancias exactas con solo algunos bloques; su suma guía un haz de 1.000 formas.
+  30 de 30 vueltas encontradas, 60 giros de media.
+- **Topes de verdad**: vueltas sin crecer (6) y nodos (1,5 M) para los lazos; *trabajo* (elementos procesados), no pasos, para
+  el rescate de Minkwitz. Si el grupo no se demuestra entero, el resultado es **parcial** y la app lo dice.
+- **Sin mezclado imposible**: si no se puede escribir un estado mezclado (tablas incompletas o buscador que no llega), no se
+  ofrece. Antes se escribía el paseo entero, miles de giros.
+- **Práctico dirigido**, solo en geometrías difíciles: se elige una forma al azar (paseo de 409.600 pasos) y se va hacia ella
+  por un camino corto; si sobran giros, lazos cortos delante y giros al azar detrás. Sigue sin ser de estado aleatorio.
+- **Cancelar = matar el Worker**: el cálculo es síncrono y no hay otra forma de pararlo de verdad. Por eso los vendados tienen
+  Worker propio: los demás puzzles no pierden sus tablas. Sin Worker no se puede cancelar, y la app no enseña el botón.
+- **Análisis guardado en IndexedDB** (ocupa ~10 MB: no cabe en localStorage). La versión es la huella del bundle, no un número
+  que haya que acordarse de subir. Se guardan los 6 últimos. Las pequeñas (BFS completo) no: se analizan en menos de 2 s.
+- **BFS completo de estados** (configuraciones pequeñas): giros legales por geometría y claves tabuladas. El 3x3 de Meffert
+  pasa de 13 s a 1,7 s, con los mismos estados en el mismo orden (test).
+
+## Calidad del scramble (200 por fila, semilla 77; `scripts/calidad-dificil.mjs`)
+
+Las formas no se pueden contar, así que es una **estimación**: se compara la suma de las bases de patrones con la de 1.500
+paseos de 1.638.400 pasos. «Vuelta» son los giros que encuentra el buscador hasta la forma resuelta, no la distancia.
+
+| Giros | Mezcla, al azar (antes) | Mezcla, dirigido | Vuelta, antes → ahora | Piezas en su sitio, antes → ahora |
+|---|---|---|---|---|
+| 30 | 26 % | 46 % | 13 → 28 | 26,0 → 23,7 |
+| 60 (por defecto) | 35 % | 80 % | 16 → 47 | 22,7 → 17,1 |
+| 100 | 47 % | 84 % | 21 → 57 | 21,7 → 16,5 |
+| Mezclado (910 de media) | no salía | 90 % | → 57 | → 15,0 |
+
+Con 200 muestras el ruido hace que ni el mezclado llegue al 100 %. 409.600 pasos bastan: con 1,6 y 6,5 millones la suma media
+no sube de forma apreciable (18,1; 18,5; 18,3).
+
+## Otras configuraciones
+Con 37 configuraciones al azar (bloques de las difíciles y parejas sueltas) aparecieron más casos lentos, hasta 164 s. Tras los
+topes, la peor tarda unos 20 s en Node y la mayoría, 10 s o menos. **Las peores no cumplen el objetivo de 10 s**: acaban, se
+ve el progreso y se pueden cancelar. En unas pocas (grupo parcial o tablas incompletas) el solver se rinde a los 30 s y lo dice.
+
+De las 26 de referencia, 25 dan los mismos análisis, scrambles y soluciones con la misma semilla. Cambia el **3x4x4 simulado en
+el 4x4**: sus tablas se llenaban por el rescate con palabras de 271 giros de media; con los lazos cortos son de 8,5, y el
+mezclado baja de 6.237 a 226 giros.
+
+## Lo que no funcionó
+- A* con peso y las bases de patrones: fallaba a menudo donde el haz llega siempre.
+- Más productos al azar en Minkwitz: las soluciones no se acortan de forma fiable.
+- Bajar el tope del haz a 500.000 nodos: no ganaba tiempo y cambiaba scrambles.
+- Contrastar con el vídeo: solo se pudo leer la ficha (título, descripción y capítulos; subtítulos vacíos). Habla de un par de
+  meses de diseño y cuatro de resolución, sin cifras de formas ni de estados. No se ha contrastado lo que se dice hablando.

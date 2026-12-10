@@ -21,6 +21,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
   * `perm.js`, `grupo.js`, `schreier.js`, `minkwitz.js`, `simetria.js`: Álgebra de grupos, permutaciones, paridades, índices de Lehmer, algoritmos de Schreier–Sims y Minkwitz, y simetrías.
   * `geometria.js`, `geopuzzle.js`, `modelo3d.js`, `render.js`: Modelado 3D genérico de poliedros mediante planos de corte, pegatinas, centroides, rotaciones y redes desplegadas en 2D.
   * `bloqueos.js`, `tabla-estados.js`, `calidad-practico.js`: Motor de restricciones y configuraciones *bandaged* (piezas pegadas o giros bloqueados).
+  * `bloqueos-geo.js`, `bloqueos-dificil.js`: geometrías de los vendados como colocaciones de bloques (BFS, bases de patrones, buscadores) y lo que usan las difíciles de deshacer (lazos cortos, cota fina del grupo). Todo análisis debe tener topes de **trabajo real** (nodos, elementos), no solo de pasos, y decir si el resultado es parcial.
   * `puzzle.js`, `piezas.js`, `scramble.js`, `rng.js`, `tipos.d.ts`: Contratos base de puzles, generación de mezclas y definiciones de tipos.
   * `colocar.js`: «Colocar piezas» genérico (noche 14): huecos, órbitas de cada pieza, bandeja por grupos de piezas iguales, bloques rígidos y la sesión con las acciones del usuario.
 
@@ -42,6 +43,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
   * `colocar-ui.js`: editor «Colocar piezas» en pantalla completa (puzzle vacío 2D/3D, bandeja, Girar / Siguiente posición, validación en vivo).
   * `vista3d.js`, `escena3d.js`: Motor WebGL nativo a 60 FPS con animaciones de giro, resaltado con transparencia y pintado interactivo.
   * `entrada.js`: punto de entrada del bundle para la página y el Worker (un solo script: la página crea el Worker desde su propio texto, `document.currentScript`).
+  * `analisis-guardado.js`: análisis de los vendados en IndexedDB (versión = huella del bundle).
   * `worker.js`: Web Worker dedicado para tablas de poda y búsquedas IDA* sin bloquear el hilo principal.
   * `fuentes/`: Tipografías `.woff2` locales incrustadas en el build.
 

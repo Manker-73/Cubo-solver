@@ -19,6 +19,8 @@ src/
     modelo3d.js     vista 3D sin dibujar: modelo de pegatinas 3D, piezas, comprobación de giros
     grupo.js        orden de un grupo de permutaciones (Schreier–Sims), para demostrar invariantes
     bloqueos.js     BLOQUEOS (puzzles vendados), genérico: legalidad, geometrías, grupo de la fase 2, BFS, scramble, estrategias A y B, envoltorio puzzleConBloqueos
+    bloqueos-geo.js      geometrías de los vendados como colocaciones de bloques: BFS, bases de patrones, buscadores (A* con peso y en haz)
+    bloqueos-dificil.js  geometrías difíciles: sonda, lazos cortos que hacen algo, cota fina del grupo
     schreier.js     cadena de estabilizadores con arrays tipados (orden, pertenencia, elemento al azar)
     tabla-estados.js  tabla hash de estados empaquetados (BFS completo de los espacios pequeños)
     colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario
@@ -114,6 +116,9 @@ scripts/
   comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (8 combinaciones)
   comprobar-shapemods.py Shape Mods en Chromium real: Mirror y Ghost: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
   bfs-cuboide.mjs        BFS completo del 3x3x2 (406.425.600 posiciones, un byte cada una): número de Dios y distribución
+  comprobar-analisis.py  análisis del 5x5 difícil en Chromium real: fase, progreso, cancelar, resolver, reabrir el enlace
+  medir-analisis.py      tiempo del análisis de varias configuraciones, CPU ×1 y ×4 (y de un build anterior, para comparar)
+  calidad-dificil.mjs    cuánto mezclan los scrambles de ese 5x5 (estimación)
   mezcla-bloqueos.mjs    cuánto hay que mezclar un cubo vendado con giros al azar (criterio de la longitud del scramble)
 ```
 
@@ -462,6 +467,16 @@ Con más de `LIMITES.geometrias` (400.000) geometrías la tabla es solo una bola
   inversa de una solución comprobada). Si no: paseo perezoso de `PASOS_PASEO_GRANDE` pasos.
 - `resolverBloqueos`: si la geometría no está en la tabla, la fase 1 empieza con `caminoABola`.
 
+### Geometrías difíciles y topes (sesión «análisis que no acaba»)
+- Las geometrías son filas de bytes (la colocación de cada bloque); `geo.buscar`, `geo.fila(i)`, `geo.camino(i)`.
+- `info.geometriaDificil` (sonda con semilla propia): `buscador.usarPatrones`, lazos cortos, `refinarCota`
+  (`info.cotaRefinada`) y `practicoDirigido`. Los lazos al azar tienen topes (`PRESUPUESTO_LAZOS`); si se agotan,
+  `info.lazosAgotados` y, si el grupo no llega a la cota, `grupoFase2Exacto: false`: resultado parcial, y la interfaz lo dice.
+- `info.sinMezclado`: no se puede escribir un estado mezclado; la interfaz no lo ofrece.
+- `opciones.alProgreso(fase, fracción)`: fases `geometrias`, `grupo`, `tablas`, `permutaciones` y `mezcla`.
+- `datosDeAnalisis(A)` / `analisisDesdeDatos(...)`: el análisis como datos puros y al revés. Se guarda también cuántos
+  números se habían pedido al generador con semilla, para que las soluciones sigan siendo las mismas.
+
 ### Validación: tres resultados
 `validar(estado, { secuencia })` → `{ valido, errores, resultado: 'valido' | 'imposible' | 'sin-comprobar', avisos }`.
 'valido' e 'imposible' están demostrados; 'sin-comprobar' (no se encontró a tiempo un camino de geometría, o el
@@ -476,7 +491,12 @@ pasa las opciones y el resultado; `Validacion` y `OpcionesValidar` en `tipos.d.t
   y las bases del modo vendado, `BANDAGED` en `src/puzzles/index.js`).
 - Bandaged Cubes (noche 13): selector 3x3 / 4x4 / 5x5 (`BANDAGED`), `#/bandaged?puzzle=4x4&bloqueos=…`
   (sin `puzzle`, el 3x3), bloques aplicados y guardados por puzzle, firmas solo en el 3x3. `inicializar` devuelve además el análisis. Los
-  scrambles de un puzzle vendado van al Worker principal (el que tiene las tablas).
+  scrambles de un puzzle vendado van a su Worker (el que tiene las tablas).
+- Worker «vendado» (`motor.js`): se crea la primera vez que hace falta. Durante el análisis manda `{ id, progreso }`;
+  `motor.cancelar(filtro)` mata el Worker con la tarea en marcha y rechaza sus promesas con `cancelado: true`. Cambiar
+  de configuración cancela el análisis de la anterior.
+- `analisis-guardado.js` (IndexedDB, desde el Worker): `servicio.js` lo lee antes de analizar y lo escribe después de
+  responder. La versión la pone `construir.mjs` (huella del bundle); sin build no se guarda nada.
 - `main.js`: con bloques aplicados, `st.p` es el puzzle envuelto y las cachés (scrambles precargados,
   tablas) usan `id#bloques` como clave. `bloqueos-ui.js` lleva la sección "Bloqueos" y, mientras se
   editan, el editor (2D o 3D) enseña el cubo resuelto con cada bloque de un color.
