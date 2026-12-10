@@ -1187,7 +1187,9 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // Avisos
   const total = mod.nM;
   if (legalesResuelto.length <= total / 3 || geo.n > 1 && nEst < 100000n) {
-    info.avisos.push(`El cubo queda muy limitado: ${formatearNumero(geo.n)} geometrías y ${formatearNumero(nEst)} estados alcanzables.`);
+    info.avisos.push(geo.completo
+      ? `El cubo queda muy limitado: ${formatearNumero(geo.n)} geometrías y ${formatearNumero(nEst)} estados alcanzables.`
+      : 'El cubo queda muy limitado: con el cubo resuelto, pocos giros son posibles.');
   }
   // Cómo se hacen los scrambles (lo dice el análisis en la interfaz)
   if (bfs) info.tipoScramble = 'bfs';

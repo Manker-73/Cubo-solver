@@ -853,6 +853,8 @@ test('bloqueos difíciles: el 5x5 de TheMaoiSha se analiza entero con un presupu
   const info = p.analisis();
   assert.equal(info.geometriasExacto, false);
   assert.equal(info.geometriaDificil, true);
+  // (400.000 es el tope de la tabla, no las geometrías que hay: ningún aviso puede darlo como total)
+  assert.ok(info.avisos.every((a) => !/400\.000/.test(a)), info.avisos.join(' '));
   // el grupo, demostrado: la cota fina (esquinas: 20 permutaciones, no 120) se alcanza
   assert.equal(info.cotaRefinada, 'esquina');
   assert.equal(info.grupoFase2Exacto, true);
