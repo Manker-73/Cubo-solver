@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «análisis que no acaba» (10/12/2026): en curso. 5x5 vendado de TheMaoiSha: el análisis pasa de 20 minutos.
+> Sesión «análisis que no acaba» (10/12/2026): **en pausa** (a petición del usuario). Diagnóstico ✔ · el análisis siempre acaba (5x5 de TheMaoiSha: de > 20 min a ~7 s) ✔ · práctico dirigido ✔ · fase, progreso y «Cancelar» ✔ · análisis guardado en el navegador ✘ · DECISIONES/ARQUITECTURA/README/CLAUDE ✘ · artifact sin republicar ✘. Ver la sección de abajo.
 
 > Sesión «colores personalizados» (09/12/2026): botón «Colores» en cada puzzle (hoja desde abajo, objetivos ≥ 44 px) ✔ · color y nombre de cada cara, guardados por puzzle en localStorage (try/catch; bloqueado → estándar, los cambios valen hasta recargar) ✔ · «Restablecer colores estándar» ✔ · 2D, 3D, «Colocar piezas», pintar, bloqueos y textos (modo aprender, mensajes, leyenda, notas) ✔ · nombres con género y número («las aristas blancas» → «las aristas negras») ✔ · aviso al elegir un color igual o casi igual (ΔE < 12) ✔ · shape mods: color del material ✔ · mismos scrambles y soluciones con la misma semilla ✔ · Chromium (Square-1 negro en 2D y 3D, Mirror Blocks dorado; escritorio/móvil, oscuro/claro) ✔ · HTML +15,6 KB (+4,9 KB gzip). Action «Tests (rápido)» ✔ y Pages ✔ (e816462); artifact republicado.
 
@@ -11,6 +11,47 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: análisis que no acaba (10/12/2026) — en pausa
+
+Todo el código está en `4b97948`. Configuración: el 5x5 de TheMaoiSha (14 bloques, «Bandaged 555 RUF 2»).
+
+**Cuello de botella**: el bucle de lazos al azar que completa el grupo de la fase 2. Solo paraba al llegar a la cota
+superior del grupo o tras 40 vueltas cada vez más largas, sin tope real (medido: 1.282 s y seguía en la vuelta 27). Aquí la
+cota no se puede alcanzar: queda 6 veces alta, porque las 5 esquinas sueltas solo admiten 20 permutaciones, no 120. Además,
+los 300 lazos más cortos son todos la identidad, hay más de 60 millones de formas (la tabla se corta en 400.000) y el
+buscador de formas fallaba desde una forma bien mezclada (cada scramble mezclado, 14–50 s y sin resultado).
+
+**Hecho**: geometrías como colocaciones de bloques (`bloqueos-geo.js`); sonda, lazos cortos distintos y cota fina
+(`bloqueos-dificil.js`); bases de patrones con búsqueda en haz; topes en nodos (si se agotan, resultado parcial y se dice);
+práctico dirigido; Worker propio para los vendados, con progreso y «Cancelar».
+
+| Medido | Resultado |
+|---|---|
+| Análisis (Chromium, escritorio) | 6,8–7,6 s; antes, > 20 min |
+| Análisis con CPU ×4 (sin Worker, para frenarlo de verdad) | 28,9 s (objetivo < 30 s: va justo) |
+| Resultado | grupo completo y demostrado (2.142.406.668.435.698.976.030.720.000.000); de las formas solo se sabe que son más de 400.000 |
+| Mezcla de la forma, estimada (30 / 60 / 100 giros) | 46 / 80 / 84 %; antes, 26 / 35 / 47 % |
+| Scramble mezclado | 90 %, 910 giros de media |
+| Solver | resuelve todos los probados, en ~2 s; 298–1.168 giros en Chromium |
+
+Las 26 configuraciones de referencia (3x3, 4x4, 5x5, 16 barras, 2x4x4, 3x4x4) dan los mismos análisis, scrambles y
+soluciones con la misma semilla.
+
+**Comprobado**: tipos, `test:humo` (59/59) y `comprobar-analisis.py` (escritorio y móvil, oscuro y claro, sin errores de
+consola). `test:solo -- vendado` dio 51 de 52; el que falló (recuento sin bloques) está arreglado y pasa suelto, pero el área
+no se ha repetido entera. Pages desplegado.
+**Sin acabar de comprobar**: `test:solo -- app` se paró a medias por la pausa (9 tests pasados, ninguno fallado; el de
+cancelar pasó suelto) y la Action «Tests (rápido)» de `4b97948` seguía en marcha.
+
+**Siguiente**:
+1. Resultado de la Action de `4b97948` (si falla, arreglarlo primero) y suite `completo` en GitHub (se tocó el solver).
+2. Tiempos antes/después de las configuraciones de siempre en Chromium, CPU ×1 y ×4 (solo están en Node).
+3. DECISIONES.md, ARQUITECTURA.md, README.md y CLAUDE.md (ficheros nuevos `bloqueos-geo.js` y `bloqueos-dificil.js`).
+4. Republicar `dist/artifact.html` en el artifact de siempre.
+5. Si queda tiempo, objetivo 5: guardar el análisis en el navegador (no empezado).
+
+Vídeo de TheMaoiSha: solo se pudo leer la ficha (título, descripción y capítulos), sin cifras que contrastar.
 
 ## Sesión: colores personalizados por puzzle (09/12/2026)
 
