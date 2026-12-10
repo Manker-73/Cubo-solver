@@ -957,3 +957,54 @@ test('bloqueos: un análisis guardado y vuelto a cargar da los mismos scrambles,
   chico.inicializar();
   assert.equal(chico.datosAnalisis(), null);
 });
+
+test('bloqueos: el BFS completo da los mismos estados, distancias y orden que recorrerlos giro a giro', () => {
+  // (del orden salen los scrambles de los espacios pequeños: no puede cambiar)
+  for (const def of [bloquesDesdeFirma('E0400B43FC5A1'), [['UFR', 'UF', 'UR', 'FR', 'U', 'F', 'R'], ['D', 'DL', 'L']], bloquesDesdeFirma('22006F100000C6')]) {
+    const p = crear3x3Vendado(def, { rng: rngConSemilla(7) });
+    p.inicializar();
+    const { mod, bfs } = p.analisisInterno();
+    const clave = (S) => [...mod.empaquetar(S, new Uint32Array(mod.palabras))].join(',');
+    const vistos = new Set([clave(mod.resuelto)]);
+    const cola = [{ S: mod.resuelto, d: 0 }];
+    const k = new Uint32Array(mod.palabras);
+    const tope = Math.min(bfs.tabla.tamano, 20000);
+    for (let i = 0; i < cola.length && i < tope; i++) {
+      assert.equal(bfs.tabla.nesimo(i, k), cola[i].d);
+      assert.equal([...k].join(','), clave(cola[i].S), `estado ${i}`);
+      for (let m = 0; m < mod.nM && cola.length < tope; m++) {
+        if (!mod.legal(cola[i].S, m)) continue;
+        const T = mod.aplicar(cola[i].S, m), c = clave(T);
+        if (!vistos.has(c)) { vistos.add(c); cola.push({ S: T, d: cola[i].d + 1 }); }
+      }
+    }
+    assert.equal(cola.length, tope);
+  }
+});
+
+// Encontradas con configuraciones al azar: antes tardaban 2–3 minutos (las tablas de permutaciones no se
+// llenaban y el «rescate», contado en pasos, seguía con palabras de miles de giros)
+test('bloqueos difíciles: tablas de permutaciones que no se llenaban (diez parejas en el 4x4)', { timeout: 900000 }, () => {
+  const def = 'B12.BL2-L21.DL1-FL2.L12-L22.FL1-UB1.UB2-UL1.L11-R11.R21-B21.DB2-R12.BR2-UL2.U21'.split('-').map((b) => b.split('.'));
+  const p = crearNxNVendado(4, def, { rng: rngConSemilla(7) });
+  p.inicializar();
+  assert.equal(p.analisis().minkwitz.completo, true);
+  assert.ok(!p.analisis().sinMezclado);
+  idaYVuelta(p, rngConSemilla(3), {}, 'práctico');
+  idaYVuelta(p, rngConSemilla(4), { modo: 'mezclado' }, 'mezclado');
+});
+
+test('bloqueos difíciles: si no se puede escribir un estado mezclado, se dice y no se ofrece', { timeout: 900000 }, () => {
+  const def = 'DBR.DR1-U11.UL1-B22.B12-F21.F22-UF1.F11-DBL.DB1-L11.L21-FR1.DFR-DF1.D11-L12.UL2-D22.DB2-R11.FR2-B21.BR1'.split('-').map((b) => b.split('.'));
+  const p = crearNxNVendado(4, def, { rng: rngConSemilla(7) });
+  p.inicializar();
+  const info = p.analisis();
+  assert.equal(info.minkwitz.completo, false);
+  assert.equal(info.sinMezclado, true);
+  assert.equal(info.scramblePractico, true);
+  assert.equal(info.longitudMezclado, undefined);
+  // pedirlo igualmente da el práctico, no un paseo de miles de giros
+  const s = p.generarScramble(rngConSemilla(5), { modo: 'mezclado' });
+  assert.equal(s.length, 40);
+  aplicarComprobando(p, p.estadoResuelto(), s, 'práctico');
+});

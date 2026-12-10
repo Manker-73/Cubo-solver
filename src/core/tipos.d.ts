@@ -718,6 +718,8 @@ export interface InfoBloqueos {
   nodosLazos?: number;
   /** El práctico va hacia una forma al azar por un camino corto, en vez de dar giros al azar. */
   practicoDirigido?: boolean;
+  /** No se puede escribir un scramble de estado mezclado (tablas incompletas o el buscador no llega). */
+  sinMezclado?: boolean;
   /** Salió de un análisis guardado en el navegador (msTablas: lo que tardó en cargarse). */
   guardado?: boolean;
   msCota?: number;

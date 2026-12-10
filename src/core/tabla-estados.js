@@ -20,15 +20,16 @@ export function crearTablaEstados(palabras, capacidadInicial = 1 << 16) {
     }
     return h >>> 0;
   }
+  /** Posición de la clave k[o..] en la tabla (≥ 0) o, si no está, −1 − (el hueco donde iría). */
   function buscarHueco(k, o = 0) {
     const mask = cap - 1;
     let i = hash(k, o) & mask;
     for (;;) {
-      if (!ocupado[i]) return { i, existe: false };
+      if (!ocupado[i]) return -1 - i;
       let igual = true;
       const b = i * palabras;
       for (let j = 0; j < palabras; j++) if (claves[b + j] !== k[o + j]) { igual = false; break; }
-      if (igual) return { i, existe: true };
+      if (igual) return i;
       i = (i + 1) & mask;
     }
   }
@@ -42,7 +43,7 @@ export function crearTablaEstados(palabras, capacidadInicial = 1 << 16) {
     let m = 0;
     for (let t = 0; t < n; t++) {
       const i = lista[t];
-      const { i: j } = buscarHueco(viejas, i * palabras);
+      const j = -1 - buscarHueco(viejas, i * palabras);
       claves.set(viejas.subarray(i * palabras, (i + 1) * palabras), j * palabras);
       ocupado[j] = 1;
       dist[j] = viejaDist[i];
@@ -58,9 +59,10 @@ export function crearTablaEstados(palabras, capacidadInicial = 1 << 16) {
     /** Inserta la clave con distancia d si no estaba. Devuelve true si es nueva. */
     insertar(k, d) {
       if ((n + 1) * 2 > cap) crecer();
-      const { i, existe } = buscarHueco(k);
-      if (existe) return false;
-      claves.set(k, i * palabras);
+      const h = buscarHueco(k);
+      if (h >= 0) return false;
+      const i = -1 - h;
+      for (let j = 0, b = i * palabras; j < palabras; j++) claves[b + j] = k[j];
       ocupado[i] = 1;
       dist[i] = d;
       if (n >= lista.length) { const l = new Int32Array(lista.length * 2); l.set(lista); lista = l; }
@@ -69,8 +71,8 @@ export function crearTablaEstados(palabras, capacidadInicial = 1 << 16) {
     },
     /** Distancia de la clave, o -1 si no está. */
     distancia(k) {
-      const { i, existe } = buscarHueco(k);
-      return existe ? dist[i] : -1;
+      const i = buscarHueco(k);
+      return i >= 0 ? dist[i] : -1;
     },
     /** Clave y distancia del t-ésimo estado insertado (t en [0, tamano)). */
     nesimo(t, destino) {

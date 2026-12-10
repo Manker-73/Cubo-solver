@@ -47,7 +47,7 @@ import { lazosCortos, refinarCota, esGeometriaDificil } from './bloqueos-dificil
  * @typedef {ReturnType<typeof grupoFase2>} GrupoFase2
  * @typedef {NonNullable<ReturnType<typeof bfsEstados>>} BFSEstados
  * @typedef {ReturnType<typeof tablasProyeccion>} Proyecciones
- * @typedef {ReturnType<typeof tablasFase2>} TablasMinkwitz
+ * @typedef {NonNullable<ReturnType<typeof tablasFase2>>} TablasMinkwitz
  * @typedef {{ mod: ModeloBloqueos, info: InfoBloqueos, ok: true, geo: Geometrias, g2: GrupoFase2,
  *   bfs: BFSEstados | null, proy: Proyecciones | null, mink?: TablasMinkwitz | null, objetivos?: Int16Array[] | null,
  *   buscador?: BuscadorGeometria | null, lazos?: number[][] | null, usados?: () => number }} Analisis  análisis de una configuración válida
@@ -84,11 +84,17 @@ export const LONGITUDES_PRACTICO = [30, 100];
 /** Semilla fija del análisis de las configuraciones que no caben (ver crearAnalisisBloqueos). */
 const SEMILLA_GRANDES = 20261126;
 /** Presupuesto de las tablas de Minkwitz en esas configuraciones: en pasos, no en milisegundos. */
-const PRESUPUESTO_MINKWITZ_GRANDE = { productos: 100000, mejoras: 60000 };
+const PRESUPUESTO_MINKWITZ_GRANDE = { productos: 100000, mejoras: 60000, costeRescate: 20e6, soloCompletas: true };
 /** Con miles de lazos cortos y distintos hacen falta menos productos al azar (medido). */
-const PRESUPUESTO_MINKWITZ_DIFICIL = { productos: 40000, mejoras: 10000 };
+const PRESUPUESTO_MINKWITZ_DIFICIL = { productos: 40000, mejoras: 10000, costeRescate: 120e6 };
+/** Con menos generadores que estos (los lazos cortos de la bola son la identidad) las tablas no se llenan. */
+const MIN_GENERADORES = 50;
 /** Nodos máximos del buscador de geometría cuando no puede tener límite de tiempo. */
 const NODOS_BUSCADOR_GRANDE = 2000000;
+/** Lo mismo con la búsqueda en haz (geometrías difíciles): si con esto no llega, casi nunca llega con más. */
+const NODOS_HAZ = 800000;
+/** Y para un lazo al azar: si cuesta más, mejor probar con otro. */
+const NODOS_LAZO = 200000;
 /** Anchuras del haz del buscador en las geometrías difíciles (la primera, solo con límite de tiempo). */
 const ANCHOS_HAZ = [200, 1000, 4000];
 /**
@@ -100,7 +106,7 @@ const LAZOS_SIN_CRECER = 6;
 /** Lazos cortos (distintos, sin la identidad) que se toman de la bola en las geometrías difíciles. */
 const LAZOS_CORTOS = 3000;
 const CORTOS_GRUPO = 300;
-export const PRESUPUESTO_LAZOS = 4000000;
+export const PRESUPUESTO_LAZOS = 1500000;
 /** Prefijos al azar que prueba Minkwitz al escribir un scramble mezclado (se queda con el más corto). */
 const INTENTOS_MEZCLADO = 20;
 export const PASOS_PASEO_GRANDE = 409600;
@@ -502,7 +508,7 @@ export function crearModeloBloqueos(soporte, definicion) {
     moviles, nS, resuelto, palabras, codigos: codigo, codigoArr, puntoAPieza, seguido, enBloque, idxMovil,
     hayIguales, claseMovil, casasClase, resueltoColores, pareceResuelto,
     aplicar, aplicarEn, legal, esResuelto, geometriaDe, claveG, legalG, aplicarG, canonica,
-    SDesdeDonde, dondeDesdeS, empaquetar, desempaquetar,
+    SDesdeDonde, dondeDesdeS, empaquetar, desempaquetar, bits,
   };
 }
 
@@ -820,27 +826,70 @@ function contarSimetriaIguales(mod, geo, g2, rng) {
   return { K, exacto: exacto && g2.exacto, Klibres, nBloq, detalle: detalle.join('; ') };
 }
 
-/** BFS completo de los estados (solo si caben). @param {ModeloBloqueos} mod @param {number} limite */
-function bfsEstados(mod, limite) {
-  const tabla = crearTablaEstados(mod.palabras, 1 << 12);
-  const k = new Uint32Array(mod.palabras);
+/**
+ * BFS completo de los estados (solo si caben). `esperados`: cuántos hay (|geometrías| · |fase 2|), para dar
+ * a la tabla su tamaño final desde el principio.
+ * (Sesión «análisis que no acaba»: los giros legales se sacan de la geometría, que tiene pocas; las claves,
+ * de una tabla por pieza y posición; y se saltan los giros de la misma capa que el último, que no dan nada
+ * nuevo. El orden en que salen los estados, del que dependen los scrambles, es el de siempre.)
+ * @param {ModeloBloqueos} mod @param {Geometrias} geo @param {number} esperados @param {number} limite
+ * @param {(hechos: number) => void} [alProgreso]
+ */
+function bfsEstados(mod, geo, esperados, limite, alProgreso = () => {}) {
+  const { nS, nM, palabras, MAPA } = mod;
+  const P = mod.soporte.puntos;
+  let capacidad = 1 << 12;
+  while (capacidad < esperados) capacidad *= 2;
+  const tabla = crearTablaEstados(palabras, capacidad);
+  const k = new Uint32Array(palabras + 1);
+  // clave: lo que suma cada pieza i en la posición p a las palabras pal[i] y pal[i] + 1 (ver empaquetar)
+  const pal = new Int32Array(nS), bajo = new Uint32Array(nS * P), alto = new Uint32Array(nS * P);
+  let bit = 0;
+  for (let i = 0; i < nS; i++) {
+    const b = bit & 31;
+    pal[i] = bit >> 5;
+    for (const [p, c] of mod.codigos[i]) { bajo[i * P + p] = c << b; if (b) alto[i * P + p] = c >>> (32 - b); }
+    bit += mod.bits[i];
+  }
+  // giros legales de cada geometría (de menor a mayor) y a qué geometría llevan
+  const familia = mod.caraDe;
+  const giros = Array.from({ length: geo.n }, (_, g) => {
+    const x = geo.fila(g).slice(), r = [];
+    for (let m = 0; m < nM; m++) { const y = girarColocaciones(geo.cod, x, m); if (y) r.push({ m, M: MAPA[m], fam: familia[m], g: geo.buscar(y, 0) }); }
+    return r;
+  });
   tabla.insertar(mod.empaquetar(mod.resuelto, k), 0);
-  const tmp = new Int16Array(mod.nS);
-  let d = 0, frontera = /** @type {Int16Array[]} */ ([mod.resuelto]);
-  while (frontera.length) {
-    /** @type {Int16Array[]} */
-    const sig = [];
-    for (const S of frontera) {
-      for (let m = 0; m < mod.nM; m++) {
-        if (!mod.legal(S, m)) continue;
-        mod.aplicarEn(S, m, tmp);
-        if (tabla.insertar(mod.empaquetar(tmp, k), d + 1)) {
+  // frontera: posiciones de las piezas de cada estado (nS por fila), su geometría y el último giro
+  let n = 1, S = Int16Array.from(mod.resuelto), G = new Int32Array(1), F = [''];
+  let d = 0;
+  while (n) {
+    let cap = 1024, n2 = 0, S2 = new Int16Array(cap * nS), G2 = new Int32Array(cap);
+    /** @type {string[]} */
+    const F2 = [];
+    for (let e = 0; e < n; e++) {
+      if ((e & 4095) === 0) alProgreso(tabla.tamano);
+      const o = e * nS, ultima = F[e];
+      for (const t of giros[G[e]]) {
+        if (t.fam === ultima) continue;
+        if (n2 === cap) {
+          cap *= 2;
+          const a = new Int16Array(cap * nS); a.set(S2); S2 = a;
+          const b = new Int32Array(cap); b.set(G2); G2 = b;
+        }
+        const { M } = t, o2 = n2 * nS;
+        k.fill(0);
+        for (let i = 0; i < nS; i++) {
+          const p = M[S[o + i]], q = i * P + p, w = pal[i];
+          S2[o2 + i] = p;
+          k[w] |= bajo[q]; k[w + 1] |= alto[q];
+        }
+        if (tabla.insertar(k, d + 1)) {
           if (tabla.tamano > limite) return null;
-          sig.push(Int16Array.from(tmp));
+          G2[n2] = t.g; F2.push(t.fam); n2++;
         }
       }
     }
-    frontera = sig;
+    n = n2; S = S2; G = G2; F = F2;
     d++;
   }
   return { tabla, diametro: d - 1 };
@@ -1001,6 +1050,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   let lazosExtra = [];
   /** @type {Array<{ perm: Int16Array, palabra: number[] }> | null} */
   let cortos = null; // geometrías difíciles: los lazos cortos de la bola, sin la identidad ni repetidos
+  const lazosCortosDeBola = () => lazosCortos(mod, geo, ordenarPorLongitud(geo.aristas.length / 3, (a) => geo.dist[geo.aristas[3 * a]] + geo.dist[geo.aristas[3 * a + 2]]), LAZOS_CORTOS);
   /** @type {number[][] | null} */
   let palabrasCortas = null; // las de los primeros, para el práctico
   if (!geo.completo) {
@@ -1023,7 +1073,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
       if (f) { tope = f.cota; info.cotaRefinada = f.tipo; }
     };
     const tomarCortos = () => {
-      cortos = lazosCortos(mod, geo, ordenarPorLongitud(geo.aristas.length / 3, (a) => geo.dist[geo.aristas[3 * a]] + geo.dist[geo.aristas[3 * a + 2]]), LAZOS_CORTOS);
+      cortos = lazosCortosDeBola();
       // los más cortos suelen bastar para generar el grupo; los demás, solo si no llega a la cota
       ampliar(cortos.slice(0, CORTOS_GRUPO).map((l) => l.perm));
       refinar();
@@ -1077,7 +1127,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   const limiteBFS = opciones.limiteEstados ?? LIMITES.estadosBFS;
   if (geo.completo && nEst <= BigInt(limiteBFS)) {
     const tb = ahora();
-    bfs = bfsEstados(mod, limiteBFS);
+    bfs = bfsEstados(mod, geo, Number(nEst), limiteBFS, (n) => progreso('tablas', n / Number(nEst)));
     info.msBFS = Math.round(ahora() - tb);
     if (bfs) {
       info.diametro = bfs.diametro;
@@ -1121,11 +1171,17 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   if (!bfs && mod.hayIguales && (opciones.msMinkwitz ?? 3000) > 0) {
     const tm = ahora();
     progreso('permutaciones', 0);
-    mink = geo.completo
-      ? tablasFase2(mod, geo, rngInterno, opciones.msMinkwitz ?? 3000, g2.orden, lazosExtra)
-      : tablasFase2(mod, geo, rngG, 0, g2.orden, lazosExtra, cortos ? PRESUPUESTO_MINKWITZ_DIFICIL : PRESUPUESTO_MINKWITZ_GRANDE, cortos, (f) => progreso('permutaciones', f));
+    if (geo.completo) mink = tablasFase2(mod, geo, rngInterno, opciones.msMinkwitz ?? 3000, g2.orden, lazosExtra);
+    else {
+      mink = cortos ? null : tablasFase2(mod, geo, rngG, 0, g2.orden, lazosExtra, PRESUPUESTO_MINKWITZ_GRANDE, null, (f) => progreso('permutaciones', f / 2), MIN_GENERADORES);
+      // sin llenar (o casi sin generadores): con los lazos cortos que sí hacen algo
+      if (!mink) {
+        if (!cortos) cortos = lazosCortosDeBola();
+        mink = tablasFase2(mod, geo, rngG, 0, g2.orden, lazosExtra, PRESUPUESTO_MINKWITZ_DIFICIL, cortos, (f) => progreso('permutaciones', 0.5 + f / 2));
+      }
+    }
     info.msMinkwitz = Math.round(ahora() - tm);
-    info.minkwitz = mink.info;
+    if (mink) info.minkwitz = mink.info;
   }
 
   // Avisos
@@ -1148,14 +1204,27 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
     // longitud esperada del mezclado (para decírsela al usuario antes de pedirlo): media de 3 con semilla fija
     const tm = ahora();
     const r = rngConSemilla(SEMILLA_GRANDES + 1);
-    const lon = [0, 1, 2].map((i) => (progreso('mezcla', i / 3), scrambleBloqueos(/** @type {Analisis} */ (res), r, { modo: 'mezclado' }).length));
-    info.longitudMezclado = Math.round(lon.reduce((a, b) => a + b, 0) / lon.length);
+    // Si no sale (tablas de permutaciones incompletas, o el buscador no llega desde una forma mezclada), no
+    // se ofrece: antes se escribía el paseo entero, miles de giros que tardaban medio minuto
+    /** @type {number[]} */
+    const lon = [];
+    if (geo.completo || (mink && mink.completo)) {
+      for (let i = 0; i < 3; i++) {
+        progreso('mezcla', i / 3);
+        const w = geo.completo ? scrambleBloqueos(/** @type {Analisis} */ (res), r, { modo: 'mezclado' }) : scrambleFase2(/** @type {Analisis} */ (res), r);
+        if (!w) break;
+        lon.push(w.length);
+      }
+    }
+    if (lon.length === 3) info.longitudMezclado = Math.round(lon.reduce((a, b) => a + b, 0) / lon.length);
+    else info.sinMezclado = true;
     info.msLongitudMezclado = Math.round(ahora() - tm);
     // si el mezclado ya es corto (el 2x4x4: ~100 giros), no hace falta el práctico: es peor y no más corto
-    info.scramblePractico = info.longitudMezclado > UMBRAL_LONGITUD_MEZCLADO;
+    info.scramblePractico = info.longitudMezclado === undefined || info.longitudMezclado > UMBRAL_LONGITUD_MEZCLADO;
     if (info.scramblePractico) {
       info.girosPractico = opciones.girosPractico ?? 25;
-      if (info.geometriaDificil) info.practicoDirigido = true;
+      // (dirigido solo si el buscador llega: lo dicen las pruebas de arriba o, sin tablas, una propia)
+      if (info.geometriaDificil && (lon.length === 3 || !(mink && mink.completo) && !!formaMezclada(/** @type {Analisis} */ (res), r))) info.practicoDirigido = true;
       info.longitudesPractico = [...new Set([LONGITUDES_PRACTICO[0], info.girosPractico, ...LONGITUDES_PRACTICO.slice(1)])].sort((a, b) => a - b);
       const cal = opciones.tamano ? CALIDAD_PRACTICO[`${opciones.tamano}:${claveBloqueos(definicion)}`] : undefined;
       if (cal) info.calidadPractico = cal;
@@ -1249,7 +1318,7 @@ function reetiquetadoMasCercano(A, S) {
  * centros).
  * @param {ModeloBloqueos} mod @param {Geometrias} geo @param {Rng} rng @param {number} msMax
  */
-function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */ ([]), presupuesto = /** @type {{ productos: number, mejoras: number } | null} */ (null), cortos = /** @type {Array<{ perm: Int16Array, palabra: number[] }> | null} */ (null), alProgreso = /** @type {((f: number) => void) | undefined} */ (undefined)) {
+function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Array<{ perm: Int16Array, palabra: number[] }>} */ ([]), presupuesto = /** @type {{ productos: number, mejoras: number, costeRescate?: number, soloCompletas?: boolean } | null} */ (null), cortos = /** @type {Array<{ perm: Int16Array, palabra: number[] }> | null} */ (null), alProgreso = /** @type {((f: number) => void) | undefined} */ (undefined), minGeneradores = 0) {
   // extra (sesión «validador con muchas geometrías»): lazos que no salen de las aristas del BFS
   // (paseo al azar + vuelta), solo cuando el BFS de geometrías no cabe; con ellos, las cadenas
   // se completan con subproductos de todos los generadores (completarAleatorio, `todos`).
@@ -1307,6 +1376,7 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
       if (generaG2(generadores)) break;
     }
   }
+  if (generadores.length < minGeneradores) return null;
   // Orden de la base (qué piezas se colocan primero). Al final van las que tienen 3-ciclos puros
   // cortos (wings, centros en X), porque las últimas tablas solo admiten elementos que no mueven
   // nada más. Medido (DECISIONES.md, noche 13): en el 5x5, con las aristas centrales y los centros
@@ -1318,6 +1388,7 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
   const idx = mod.moviles.map((k, i) => i).sort((a, b) => rango(a) - rango(b) || a - b);
   const base = idx.map((i) => mod.resuelto[i]);
   const t = crearTablasMinkwitz({ puntos: P, base, generadores, inverso: (m) => mod.inversoMov[m], reducir: mod.reducirPalabra, rng, msMax, todos, ...(presupuesto ? { presupuesto } : {}), alProgreso, generanGrupo });
+  if (!t) return null;
   // nivel k de la base = pieza móvil idx[k]; centros iguales sueltos: su clase (vale cualquiera)
   const clase = idx.map((i) => (mod.claseMovil[i] >= 0 && mod.enBloque[mod.moviles[i]] < 0 ? mod.claseMovil[i] : -1));
   // Prefijos para varios intentos: los generadores y entradas de las tablas más cortos (lazos:
@@ -1412,7 +1483,7 @@ function crearBuscadorGeometria(mod, geo) {
     if (!patrones) return buscarCaminoABola(cod, geo, x, cod.sumaBloques, { peso: 2, maxNodos, cortar, gasto });
     // Geometría difícil (esGeometriaDificil): búsqueda en haz con las bases de patrones, cada vez más
     // ancha. Con límite de tiempo se empieza por una estrecha (camino más largo, pero en 0,2 s).
-    let queda = maxNodos;
+    let queda = Math.min(maxNodos, NODOS_HAZ);
     const mio = { nodos: 0 };
     for (const ancho of msMax === Infinity ? ANCHOS_HAZ.slice(1) : ANCHOS_HAZ) {
       const antes = mio.nodos;
@@ -1462,7 +1533,7 @@ function lazosAlAzar(mod, buscador, rng, cuantos, pasos, gasto = { nodos: 0 }) {
     const ida = paseoAleatorio({ mod }, rng, 0, pasos, { pasosFijos: true });
     let S = mod.resuelto;
     for (const m of ida) S = mod.aplicar(S, m);
-    const vuelta = buscador.caminoAResuelta(S, { msMax: Infinity, maxNodos: NODOS_BUSCADOR_GRANDE, gasto });
+    const vuelta = buscador.caminoAResuelta(S, { msMax: Infinity, maxNodos: buscador.patrones() ? NODOS_LAZO : NODOS_BUSCADOR_GRANDE, gasto });
     if (gasto.nodos > PRESUPUESTO_LAZOS) break;
     if (!vuelta) continue;
     const palabra = mod.reducirPalabra(ida.concat(vuelta));
@@ -1839,7 +1910,7 @@ export function vueltasAGeometria(A, S, movs) {
  */
 export function scrambleBloqueos(A, rng, opciones = {}) {
   const { mod } = A;
-  if (A.info.scramblePractico && opciones.modo !== 'mezclado' && opciones.pasos === undefined) {
+  if (A.info.scramblePractico && (opciones.modo !== 'mezclado' || A.info.sinMezclado) && opciones.pasos === undefined) {
     const giros = opciones.giros ?? A.info.girosPractico ?? PRACTICO_GIROS;
     return A.info.practicoDirigido ? practicoDirigido(A, rng, giros) : scramblePractico(A, rng, giros);
   }
@@ -1920,10 +1991,9 @@ function scramblePractico(A, rng, giros = PRACTICO_GIROS, inicio = []) {
  * @returns {number[]}
  */
 function practicoDirigido(A, rng, giros) {
-  const { mod, geo } = A, { cod } = geo;
-  const x = paseoGeometria(cod, cod.x0, rng, PASOS_GEOMETRIA_GRANDE);
-  const c = A.buscador ? A.buscador.caminoDesdeColocaciones(x, { msMax: Infinity }) : null;
-  if (!c) return scramblePractico(A, rng, giros); // (no debería pasar)
+  const { mod } = A;
+  const c = formaMezclada(A, rng);
+  if (!c) return scramblePractico(A, rng, giros); // (raro: el análisis ha comprobado que suele llegar)
   const ida = mod.reducirPalabra(invertirSecuencia(mod, c));
   if (ida.length >= giros) return ida.slice(0, giros);
   let w = ida;
@@ -1933,6 +2003,13 @@ function practicoDirigido(A, rng, giros) {
     if (t.length <= giros && t.length > w.length) w = t;
   }
   return scramblePractico(A, rng, giros, w);
+}
+
+/** Giros que llevan de una forma bien mezclada (paseo largo) a la resuelta, o null. @param {Analisis} A @param {Rng} rng */
+function formaMezclada(A, rng) {
+  const { cod } = A.geo;
+  const x = paseoGeometria(cod, cod.x0, rng, PASOS_GEOMETRIA_GRANDE);
+  return A.buscador ? A.buscador.caminoDesdeColocaciones(x, { msMax: Infinity }) : null;
 }
 
 /**

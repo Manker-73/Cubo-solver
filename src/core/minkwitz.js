@@ -24,13 +24,15 @@ import { permProducto as producto, permInversa as inversa, crearCadena, completa
  * @import { Rng } from './tipos.js'
  * @typedef {{ perm: Int16Array, palabra: number[] }} Generador
  * @typedef {{ perm: Int16Array, inv: Int16Array, palabra: number[], palabraInv: number[] }} Entrada  u y u⁻¹, palabras de u y u⁻¹
- * @typedef {ReturnType<typeof crearTablasMinkwitz>} TablasMinkwitz
+ * @typedef {NonNullable<ReturnType<typeof crearTablasMinkwitz>>} TablasMinkwitz
  */
 
 /**
  * @param {{ puntos: number, base: number[], generadores: Generador[], inverso: (m: number) => number,
  *   reducir?: (palabra: number[]) => number[], rng: Rng, msMax?: number, longitudMax?: number, todos?: boolean,
- *   presupuesto?: { productos: number, mejoras: number } | null, alProgreso?: (fraccion: number) => void, generanGrupo?: Generador[] }} opciones
+ *   presupuesto?: { productos: number, mejoras: number, costeRescate?: number, soloCompletas?: boolean } | null, alProgreso?: (fraccion: number) => void, generanGrupo?: Generador[] }} opciones
+ *   presupuesto.costeRescate: trabajo máximo del rescate; soloCompletas: si las tablas no se llenan, null
+ *   (se van a hacer de otra manera);
  *   generanGrupo: algunos generadores que ya generan el mismo grupo (si hay miles, para las órbitas);
  *   inverso: índice del giro inverso; reducir: simplifica una palabra (U U -> U2…) sin cambiar el elemento.
  */
@@ -38,11 +40,16 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   // presupuesto (sesión «509 giros, determinismo…»): { productos, mejoras } en pasos en vez de
   // msMax en milisegundos: las tablas salen iguales en cualquier máquina (más lenta = más tiempo).
   const t0 = Date.now();
+  // coste (sesión «análisis que no acaba»): elementos de permutaciones y letras de palabras procesados.
+  // Un paso del rescate, con palabras de hasta longitudMax giros, cuesta cientos de veces más que uno
+  // normal: contar solo pasos dejaba minutos de cálculo cuando las tablas no se llenaban.
+  let coste = 0;
+  let costeMax = Infinity;
   const n = base.length;
   /** @param {number[]} w */
   const invPalabra = (w) => { const r = new Array(w.length); for (let i = 0; i < w.length; i++) r[i] = inverso(w[w.length - 1 - i]); return r; };
   /** @param {number[]} a @param {number[]} b */
-  const unir = (a, b) => reducir(a.concat(b));
+  const unir = (a, b) => { coste += a.length + b.length + 20; return reducir(a.concat(b)); };
 
   // Órbitas que hay que cubrir: las de una cadena con esta base (Schreier–Sims aleatorio)
   const cadena = crearCadena(P, { prefijo: base, sinSchreier: true });
@@ -83,7 +90,7 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   function cribar(g, w, k = 0) {
     for (let j = k; j < n; j++) img[j] = g[base[j]];
     factores.length = 0;
-    const entero = () => { for (const f of factores) g = producto(g, f); factores.length = 0; return g; };
+    const entero = () => { coste += P * factores.length; for (const f of factores) g = producto(g, f); factores.length = 0; return g; };
     for (; k < n; k++) {
       if (w.length > (rescate && k <= ultimaIncompleta ? longitudMax : limite)) return;
       const q = img[k];
@@ -123,18 +130,19 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   // (si al acabar faltan entradas, se sigue en modo rescate, hasta 2·msMax: se admiten palabras
   // largas en los niveles que faltan)
   const enFase = () => (presupuesto ? pasos < presupuesto.productos * 0.6 : Date.now() - t0 < limiteFase);
-  const enRescate = () => llenas < n && (presupuesto ? pasos < 2 * presupuesto.productos : Date.now() - t0 < 2 * msMax);
+  const enRescate = () => llenas < n && (presupuesto ? pasos < 2 * presupuesto.productos && coste < costeMax : Date.now() - t0 < 2 * msMax);
   while (enFase() || enRescate()) {
-    rescate = !enFase();
+    if (!rescate && !enFase()) { rescate = true; costeMax = coste + (presupuesto?.costeRescate ?? Infinity); }
     if (presupuesto && (++vueltas & 255) === 0) alProgreso(Math.min(0.6, pasos / (2 * presupuesto.productos)));
     let g = id, w = /** @type {number[]} */ ([]);
     for (let i = 0; i < largo; i++) {
       const s = conInv[Math.floor(rng() * 2 * nG)];
-      g = producto(g, s.perm); w = unir(w, s.palabra);
+      g = producto(g, s.perm); coste += P; w = unir(w, s.palabra);
       cribar(g, w);
       pasos++;
     }
   }
+  if (presupuesto?.soloCompletas && llenas < n) return null;
   const rescatadas = rescate;
   rescate = false;
   // 3) mejorar: productos de dos entradas de las tablas (como en el artículo)
@@ -144,7 +152,8 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
   const recoger = () => { todas = []; for (const T of tablas) for (const e of T) if (e && e.palabra.length) todas.push(e); todas.sort((x, y) => x.palabra.length - y.palabra.length); };
   recoger();
   let ronda = 0;
-  while ((presupuesto ? ronda < presupuesto.mejoras : Date.now() - t0 < msMax) && todas.length) {
+  // (incompletas con presupuesto: no se van a usar para mezclar, no merece la pena mejorarlas)
+  while ((presupuesto ? llenas === n && ronda < presupuesto.mejoras : Date.now() - t0 < msMax) && todas.length) {
     const elegir = () => todas[Math.floor(rng() * rng() * todas.length)];
     const a = elegir(), b = elegir();
     if (rng() < 0.5) cribar(producto(a.perm, b.perm), unir(a.palabra, b.palabra));

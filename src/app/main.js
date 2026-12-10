@@ -687,7 +687,7 @@ const analisisDe = (p) => (p && p.bloqueos && st.analisisBloqueos && st.analisis
 function opcionesScramble(p) {
   const a = analisisDe(p);
   if (!a || !a.scramblePractico || !st.eleccionScramble) return null;
-  if (st.eleccionScramble === 'mezclado') return { modo: 'mezclado' };
+  if (st.eleccionScramble === 'mezclado') return a.sinMezclado ? null : { modo: 'mezclado' };
   const n = Number(st.eleccionScramble);
   if (n === a.girosPractico || !(a.longitudesPractico || []).includes(n)) return null;
   return { giros: n };
@@ -726,11 +726,11 @@ function pintarAvisoScramble() {
   const mezclado = actual === 'mezclado';
   $('aviso-scramble-texto').textContent = mezclado
     ? `Scramble de estado mezclado: la inversa de una solución comprobada de un estado bien mezclado (${fmt(a.pasosMezcla)} pasos de un paseo al azar). Es largo: unos ${fmt(lonMezclado)} giros.`
-    : `Configuración muy restringida: scramble práctico ${a.practicoDirigido ? 'que lleva los bloques hacia una forma al azar' : 'de giros al azar'}, no de estado aleatorio. Mezclar de verdad necesita unos ${fmt(a.pasosMezcla)} pasos de un paseo al azar.`;
+    : `Configuración muy restringida: scramble práctico ${a.practicoDirigido ? 'que lleva los bloques hacia una forma al azar' : 'de giros al azar'}, no de estado aleatorio. Mezclar de verdad necesita unos ${fmt(a.pasosMezcla)} pasos de un paseo al azar${a.sinMezclado ? ', y en esta configuración no se ha encontrado cómo escribir ese estado con un scramble' : ''}.`;
   // selector: 30 · WCA (por defecto) · 100 · Mezclado
   const sel = $('longitud-practico');
   sel.innerHTML = '';
-  const opciones = [...(a.longitudesPractico || [a.girosPractico]).map((n) => ({ valor: String(n), n })), { valor: 'mezclado', n: 'mezclado' }];
+  const opciones = [...(a.longitudesPractico || [a.girosPractico]).map((n) => ({ valor: String(n), n })), ...(a.sinMezclado ? [] : [{ valor: 'mezclado', n: 'mezclado' }])];
   for (const o of opciones) {
     const b = document.createElement('button');
     b.type = 'button';
