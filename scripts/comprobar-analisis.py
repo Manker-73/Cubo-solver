@@ -6,7 +6,7 @@
 #   - la fase y el progreso se ven, y avanzan; «Cancelar» para el análisis y la app sigue usable
 #     (se pide un scramble de otro puzzle); volver a analizar acaba.
 #   - mientras analiza se puede editar un bloque.
-#   - scramble, cargar y resolver. Botón ≥ 44 px, sin scroll horizontal, sin errores de consola.
+#   - scramble, cargar y resolver; al recargar, el análisis sale guardado del navegador. Botón ≥ 44 px, sin scroll horizontal, sin errores de consola.
 # Los tiempos se imprimen, no se exigen. Capturas en docs/capturas/analisis/ (no se suben a git).
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
@@ -97,6 +97,18 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     assert ancho <= 0, f'{cfg}: scroll horizontal de {ancho}px'
     await pg.locator('#aviso-scramble').scroll_into_view_if_needed()
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-resuelto.png'))
+    # recargar: el análisis sale guardado del navegador, sin repetirlo (y sirve para otro scramble y resolver)
+    await pg.wait_for_timeout(1500)
+    await pg.reload()
+    t = time.time()
+    await pg.wait_for_function("/Análisis guardado/.test(document.getElementById('bloq-analisis').textContent)", timeout=60000)
+    await pg.wait_for_function(SCRAMBLE_LISTO, timeout=60000)
+    fila['reabrir el enlace: análisis y scramble (s)'] = round(time.time() - t, 1)
+    fila['guardado'] = await pg.inner_text('#bloq-analisis .tenue')
+    await pg.click('#cargar')
+    await pg.click('#resolver')
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')", timeout=180000)
+    assert not await pg.query_selector('#mensajes .error'), await pg.text_content('#mensajes')
     res.append(fila)
     print(json.dumps(fila, ensure_ascii=False, indent=1), flush=True)
     await ctx.close()

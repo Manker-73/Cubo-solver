@@ -97,6 +97,7 @@ export function crearCadena(n, opciones = {}) {
   }
 
   for (const p of opciones.prefijo || []) nuevoNivel(p);
+  if (opciones.niveles) niveles.push(...opciones.niveles); // (una cadena guardada: bloqueos.js, analisisDesdeDatos)
 
   return {
     incluir,

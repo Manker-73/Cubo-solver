@@ -274,7 +274,7 @@ export function crearPanelBloqueos(ctx) {
     else if (a.tipoScramble === 'fase2') fila(`Espacio grande: scramble de estado aleatorio (estado uniforme de las permutaciones con la forma resuelta y ${formatearNumero(a.pasosGeometria || 0)} pasos de un paseo al azar para la forma), escrito como la inversa de una solución; solución en dos fases: geometría (búsqueda) y permutación con tablas de Minkwitz${a.minkwitz && !a.minkwitz.completo ? ' (INCOMPLETAS: puede que algún estado no se resuelva)' : ''}. Las soluciones son largas (cientos de giros) pero siempre se comprueban giro a giro.`);
     else if (a.minkwitz) fila(`Espacio grande: scramble de giros legales al azar (${formatearNumero(a.pasosScramble || 0)} pasos de un paseo al azar); solución en dos fases: geometría (búsqueda) y permutación con tablas de Minkwitz (${a.minkwitz.completo ? 'completas' : 'INCOMPLETAS: puede que algún estado no se resuelva'}). Las soluciones son largas (cientos de giros) pero siempre se comprueban giro a giro.`);
     else fila(`Espacio grande: scramble de giros legales al azar (${formatearNumero(a.pasosScramble || 0)} pasos de un paseo al azar, suficientes para mezclar geometría y piezas); solución por búsqueda directa y por dos fases (geometría y permutación), la más corta.`);
-    if (a.msTablas != null) fila(`Tablas generadas en ${formatearNumero(a.msTablas)} ms${a.mbBFS ? ` (${a.mbBFS} MB)` : ''}.`, 'tenue');
+    if (a.msTablas != null) fila(a.guardado ? `Análisis guardado en este navegador, cargado en ${formatearNumero(a.msTablas)} ms.` : `Tablas generadas en ${formatearNumero(a.msTablas)} ms${a.mbBFS ? ` (${a.mbBFS} MB)` : ''}.`, 'tenue');
     for (const e of a.avisos || []) fila(e, 'mensaje info');
   }
 

@@ -6,6 +6,7 @@
 import { cargarPuzzle, existePuzzle, puzzlesConstruidos } from '../puzzles/index.js';
 import { rngSeguro } from '../core/rng.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
+import { leerAnalisis, guardarAnalisis } from './analisis-guardado.js';
 
 /**
  * Mensajes con el Worker: Peticion, RespuestasPorOperacion, MensajeAlWorker y MensajeDelWorker
@@ -65,14 +66,29 @@ export async function atender(msg, alProgreso) {
   if (msg.op === 'ping') return 'ok';
   if (msg.op === 'construidos') return puzzlesConstruidos();
   const p = await puzzleDePeticion(msg);
-  // (el scramble de un vendado suele llegar antes que su 'inicializar': el análisis se hace aquí, con avisos)
-  if (msg.bloqueos && msg.op !== 'inicializar' && alProgreso && !p.estaInicializado()) p.inicializar({ alProgreso });
+  // El análisis de un vendado se hace aquí, con avisos (su scramble suele llegar antes que su
+  // 'inicializar'), salvo que esté guardado en el navegador
+  let ms = 0;
+  if (p.analisis && p.cargarAnalisis && p.datosAnalisis && msg.bloqueos && !p.estaInicializado()) {
+    const t0 = ahora(), k = `${msg.puzzle}#${claveBloqueos(msg.bloqueos)}`;
+    const datos = await leerAnalisis(k);
+    // (mientras se leía, otra petición puede haberlo analizado: sin Worker van en el mismo hilo)
+    if (!p.estaInicializado()) {
+      if (datos) try { p.cargarAnalisis(datos); } catch { /* guardado a medias o estropeado: se analiza */ }
+      if (!p.estaInicializado()) {
+        p.inicializar(alProgreso ? { alProgreso } : undefined);
+        const nuevo = p.datosAnalisis();
+        if (nuevo) setTimeout(() => guardarAnalisis(k, nuevo), 0); // después de responder
+      }
+      ms = Math.round(ahora() - t0);
+    }
+  }
   switch (msg.op) {
     case 'inicializar': {
       const analisis = () => (p.analisis ? p.analisis() : undefined);
-      if (p.estaInicializado()) return { ms: 0, yaEstaba: true, analisis: analisis() };
+      if (p.estaInicializado()) return { ms, yaEstaba: !ms, analisis: analisis() };
       const t0 = ahora();
-      const r = p.inicializar(alProgreso ? { alProgreso } : undefined);
+      const r = p.inicializar();
       return { ms: Math.round(r && r.ms ? r.ms : ahora() - t0), yaEstaba: false, analisis: analisis() };
     }
     case 'scramble': {

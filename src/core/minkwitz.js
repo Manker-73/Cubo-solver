@@ -152,6 +152,24 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
     if (++ronda % 5000 === 0) { recoger(); if (presupuesto) alProgreso(0.6 + 0.4 * ronda / presupuesto.mejoras); }
   }
 
+  const completo = llenas === n;
+  let suma = 0, entradas = 0;
+  for (const T of tablas) for (const e of T) if (e) { suma += e.palabra.length; entradas++; }
+  return usarTablasMinkwitz({
+    base, tablas, orbita, completo,
+    info: { niveles: n, entradas, longitudMedia: entradas ? +(suma / entradas).toFixed(1) : 0, completo, ms: Date.now() - t0, pasos, rescate: rescatadas },
+  }, reducir);
+}
+
+/**
+ * El resolvedor de unas tablas ya hechas (recién calculadas o guardadas en el navegador).
+ * @param {{ base: number[], tablas: Array<Array<Entrada | undefined>>, orbita: number[], completo: boolean,
+ *   info: { niveles: number, entradas: number, longitudMedia: number, completo: boolean, ms: number, pasos: number, rescate: boolean } }} datos
+ * @param {(palabra: number[]) => number[]} reducir
+ */
+export function usarTablasMinkwitz(datos, reducir) {
+  const { base, tablas } = datos;
+  const n = base.length;
   /**
    * @param {number[] | Int16Array} posiciones
    * @param {Int16Array | number[] | null} clase
@@ -184,12 +202,8 @@ export function crearTablasMinkwitz({ puntos: P, base, generadores, inverso, red
     return reducir(res);
   }
 
-  const completo = llenas === n;
-  let suma = 0, entradas = 0;
-  for (const T of tablas) for (const e of T) if (e) { suma += e.palabra.length; entradas++; }
   return {
-    base, tablas, orbita, completo,
-    info: { niveles: n, entradas, longitudMedia: entradas ? +(suma / entradas).toFixed(1) : 0, completo, ms: Date.now() - t0, pasos, rescate: rescatadas },
+    ...datos,
     /**
      * Palabra que resuelve un estado: posiciones[k] = dónde está ahora el punto base[k] (la pieza
      * k). null si falta alguna entrada.

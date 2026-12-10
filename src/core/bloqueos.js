@@ -28,10 +28,10 @@
 
 import { crearCadena, permProducto, permInversa, completarAleatorio } from './schreier.js';
 import { crearTablaEstados } from './tabla-estados.js';
-import { crearTablasMinkwitz } from './minkwitz.js';
+import { crearTablasMinkwitz, usarTablasMinkwitz } from './minkwitz.js';
 import { rngConSemilla } from './rng.js';
 import { CALIDAD_PRACTICO } from './calidad-practico.js';
-import { crearCodigoGeometria, bfsColocaciones, buscarCaminoABola, buscarCaminoEnHaz, crearPatrones, girarColocaciones, paseoGeometria } from './bloqueos-geo.js';
+import { crearCodigoGeometria, bfsColocaciones, buscarCaminoABola, buscarCaminoEnHaz, crearPatrones, girarColocaciones, paseoGeometria, datosDeTabla, tablaDesdeDatos, usarTablasPatrones } from './bloqueos-geo.js';
 import { lazosCortos, refinarCota, esGeometriaDificil } from './bloqueos-dificil.js';
 
 /**
@@ -50,7 +50,7 @@ import { lazosCortos, refinarCota, esGeometriaDificil } from './bloqueos-dificil
  * @typedef {ReturnType<typeof tablasFase2>} TablasMinkwitz
  * @typedef {{ mod: ModeloBloqueos, info: InfoBloqueos, ok: true, geo: Geometrias, g2: GrupoFase2,
  *   bfs: BFSEstados | null, proy: Proyecciones | null, mink?: TablasMinkwitz | null, objetivos?: Int16Array[] | null,
- *   buscador?: BuscadorGeometria | null, lazos?: number[][] | null }} Analisis  análisis de una configuración válida
+ *   buscador?: BuscadorGeometria | null, lazos?: number[][] | null, usados?: () => number }} Analisis  análisis de una configuración válida
  * @typedef {ReturnType<typeof crearBuscadorGeometria>} BuscadorGeometria
  * @typedef {{ movs: number[], optima?: boolean, metodo: string, ms?: number, fase1?: number, fase2?: number }} SolucionEstrategia
  * @typedef {{ rng?: Rng, limiteGeometrias?: number, limiteEstados?: number, msMinkwitz?: number,
@@ -529,7 +529,11 @@ export function fijarRelojBloqueos(f) { reloj = f; }
  */
 function bfsGeometrias(mod, limite, alProgreso) {
   const cod = crearCodigoGeometria(mod);
-  const t = bfsColocaciones(cod, limite, { aristas: true, alProgreso });
+  return conCaminos(mod, cod, bfsColocaciones(cod, limite, { aristas: true, alProgreso }));
+}
+
+/** @param {ModeloBloqueos} mod @param {ReturnType<typeof crearCodigoGeometria>} cod @param {ReturnType<typeof bfsColocaciones>} t */
+function conCaminos(mod, cod, t) {
   const P = mod.soporte.puntos;
   const id = new Int16Array(P); for (let i = 0; i < P; i++) id[i] = i;
   // camino del árbol de cada geometría, como permutación de los puntos y como palabra: se calculan
@@ -983,7 +987,10 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // scrambles (grupo de la fase 2, lazos al azar, tablas de Minkwitz) sale de una semilla fija y de
   // presupuestos contados en pasos, no en tiempo: la misma semilla del scramble da el mismo
   // scramble en cualquier máquina. (En las configuraciones que caben, todo como antes.)
-  const rngG = geo.completo ? rngInterno : rngConSemilla(SEMILLA_GRANDES);
+  // (se cuentan los números que se le piden: las soluciones siguen con él, y un análisis guardado en
+  // el navegador tiene que seguir por el mismo sitio)
+  const contado = rngContado(SEMILLA_GRANDES);
+  const rngG = geo.completo ? rngInterno : contado.rng;
   progreso('grupo', 0);
   const g2 = grupoFase2(mod, geo, rngG);
   // BFS de geometrías incompleto (sesión «validador con muchas geometrías»): buscador de caminos,
@@ -1136,7 +1143,7 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   // ({ modo: 'mezclado' }). Con el BFS completo los pasos son max(80, 4·d²) (≤ 2.304 en todas las
   // configuraciones probadas): esas no cambian.
   info.pasosMezcla = bfs ? 0 : geo.completo ? (info.pasosScramble ?? 0) : PASOS_GEOMETRIA_GRANDE;
-  const res = { mod, info, ok: true, geo, g2, bfs, proy, mink, objetivos, buscador, lazos: palabrasCortas };
+  const res = { mod, info, ok: true, geo, g2, bfs, proy, mink, objetivos, buscador, lazos: palabrasCortas, usados: contado.usados };
   if (info.pasosMezcla > UMBRAL_PRACTICO) {
     // longitud esperada del mezclado (para decírsela al usuario antes de pedirlo): media de 3 con semilla fija
     const tm = ahora();
@@ -1156,6 +1163,63 @@ export function crearAnalisisBloqueos(soporte, definicion, opciones = {}) {
   }
   info.msTotal = Math.round(ahora() - t0);
   return res;
+}
+
+/** Generador con semilla que sabe cuántos números ha dado. @param {number} semilla @param {number} [saltar] los que ya se dieron */
+function rngContado(semilla, saltar = 0) {
+  const r = rngConSemilla(semilla);
+  let n = 0;
+  const rng = () => { n++; return r(); };
+  while (n < saltar) rng();
+  return { rng, usados: () => n };
+}
+
+/**
+ * Lo que hay que guardar de un análisis para no repetirlo (sesión «análisis que no acaba»): solo datos
+ * (arrays tipados, Map, BigInt: lo que admite structuredClone, que es como guarda IndexedDB). null si no
+ * merece la pena: las configuraciones pequeñas (BFS completo) se analizan enseguida.
+ * @param {Analisis} A
+ */
+export function datosDeAnalisis(A) {
+  if (!A.ok || A.bfs || !A.geo) return null;
+  const { cadena, camino, ...g2 } = A.g2;
+  const patrones = A.buscador && A.buscador.patrones();
+  const d = {
+    info: A.info,
+    geo: datosDeTabla(A.geo),
+    patrones: patrones ? patrones.tablas.map(datosDeTabla) : null,
+    g2, niveles: cadena.niveles,
+    proy: A.proy,
+    mink: A.mink ? { base: A.mink.base, tablas: A.mink.tablas, orbita: A.mink.orbita, completo: A.mink.completo, info: A.mink.info } : null,
+    orden: A.mink ? A.mink.orden : null,
+    lazos: A.lazos || null,
+    usados: A.usados ? A.usados() : 0,
+  };
+  // tamaño aproximado: lo grande (geometrías, patrones y proyecciones)
+  const tablas = [d.geo, ...(d.patrones || [])];
+  const bytes = tablas.reduce((s, t) => s + t.X.length + 6 * t.n, 0) + (A.proy ? A.proy.tablas.reduce((s, t) => s + t.dist.length, 0) : 0);
+  return { ...d, bytes };
+}
+/** @typedef {NonNullable<ReturnType<typeof datosDeAnalisis>>} DatosAnalisis */
+
+/**
+ * El análisis de unos datos guardados por datosDeAnalisis con la misma configuración: da los mismos
+ * scrambles y soluciones que el original.
+ * @param {Soporte} soporte @param {DefinicionBloqueos} definicion @param {DatosAnalisis} d
+ * @returns {Analisis}
+ */
+export function analisisDesdeDatos(soporte, definicion, d) {
+  const mod = crearModeloBloqueos(soporte, definicion);
+  const geo = conCaminos(mod, crearCodigoGeometria(mod), tablaDesdeDatos(d.geo));
+  const cadena = crearCadena(soporte.puntos, { sinSchreier: d.g2.aleatorio, niveles: d.niveles });
+  let buscador = null;
+  if (!geo.completo) {
+    buscador = crearBuscadorGeometria(mod, geo);
+    if (d.patrones) buscador.usarPatrones(usarTablasPatrones(geo.cod, d.patrones.map(tablaDesdeDatos)));
+  }
+  const contado = rngContado(SEMILLA_GRANDES, d.usados);
+  const mink = d.mink && d.orden ? usarTablasFase2(mod, usarTablasMinkwitz(d.mink, mod.reducirPalabra), d.orden, geo.completo ? Math.random : contado.rng) : null;
+  return { mod, info: { ...d.info, guardado: true }, ok: true, geo, g2: { ...d.g2, cadena, camino: geo.camino }, bfs: null, proy: d.proy, mink, objetivos: null, buscador, lazos: d.lazos, usados: contado.usados };
 }
 
 /**
@@ -1267,8 +1331,19 @@ function tablasFase2(mod, geo, rng, msMax, ordenG2 = 0n, extra = /** @type {Arra
     if (!vistos.has(k)) { vistos.add(k); prefijos.push(w); }
   }
   prefijos.sort((a, b) => a.length - b.length);
+  return usarTablasFase2(mod, t, { idx, clase, prefijos }, rng);
+}
+
+/**
+ * La fase 2 con unas tablas ya hechas (recién calculadas o guardadas en el navegador).
+ * @param {ModeloBloqueos} mod @param {ReturnType<typeof usarTablasMinkwitz>} t
+ * @param {{ idx: number[], clase: number[], prefijos: number[][] }} orden @param {Rng} rng
+ */
+function usarTablasFase2(mod, t, orden, rng) {
+  const { idx, clase, prefijos } = orden;
   return {
     ...t,
+    orden,
     prefijos: prefijos.length,
     /**
      * Palabra que resuelve S (desde la geometría resuelta) o null. Con `intentos`, prueba también
@@ -2704,5 +2779,13 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
     avisosBloqueos: mod.avisos,
     modeloBloqueos: mod,
     analisisInterno: () => A,
+    /** Para guardarlo en el navegador (null: no merece la pena). */
+    datosAnalisis: () => (A && A.ok && !sinBloques ? datosDeAnalisis(A) : null),
+    /** Pone un análisis guardado en lugar de hacerlo. @param {DatosAnalisis} datos */
+    cargarAnalisis(datos) {
+      const t0 = ahora();
+      A = analisisDesdeDatos(sop, definicion, datos);
+      A.info.msTablas = Math.round(ahora() - t0);
+    },
   });
 }

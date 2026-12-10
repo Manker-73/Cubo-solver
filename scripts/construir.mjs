@@ -1,4 +1,5 @@
 // Funciones de empaquetado (las usan scripts/build.mjs y los tests).
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ export const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 // tsconfig.json es solo para comprobar tipos (npm run tipos). esbuild lo leería por su cuenta
 // (con "strict" añadiría "use strict" al IIFE y cambiaría lo que se ejecuta): se le pasa uno vacío.
 const tsconfigRaw = '{}';
+const MARCA_VERSION = '@@VERSION_CALCULO@@';
 
 /**
  * Código de la app (texto): un solo script para la página y el Web Worker (src/app/entrada.js).
@@ -17,6 +19,9 @@ export async function construirApp() {
   const r = await build({
     entryPoints: [path.join(raiz, 'src/app/entrada.js')],
     bundle: true, format: 'iife', minify: true, target: ['es2020'], write: false, legalComments: 'none', tsconfigRaw,
+    define: { __VERSION_CALCULO__: JSON.stringify(MARCA_VERSION) },
   });
-  return { app: r.outputFiles[0].text };
+  // versión de los análisis guardados en el navegador (src/app/analisis-guardado.js): la huella del código
+  const texto = r.outputFiles[0].text;
+  return { app: texto.replaceAll(MARCA_VERSION, createHash('sha256').update(texto).digest('hex').slice(0, 12)) };
 }

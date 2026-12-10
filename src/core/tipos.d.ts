@@ -6,7 +6,7 @@
 // y `npm run tipos` (tsc --noEmit) comprueba que el código los cumple.
 // Lo explica ARQUITECTURA.md, "Tipos" (y la tabla de la interfaz común, de la que sale esto).
 
-import type { ModeloBloqueos } from './bloqueos.js';
+import type { ModeloBloqueos, DatosAnalisis } from './bloqueos.js';
 
 // ---------------------------------------------------------------------------
 // Básicos
@@ -718,6 +718,8 @@ export interface InfoBloqueos {
   nodosLazos?: number;
   /** El práctico va hacia una forma al azar por un camino corto, en vez de dar giros al azar. */
   practicoDirigido?: boolean;
+  /** Salió de un análisis guardado en el navegador (msTablas: lo que tardó en cargarse). */
+  guardado?: boolean;
   msCota?: number;
   /** Pasos del paseo de la geometría en los scrambles de estado aleatorio de la fase 2 (si el BFS no cabe). */
   pasosGeometria?: number;
@@ -763,6 +765,9 @@ export interface PuzzleVendado<E> extends Puzzle<E> {
   avisosBloqueos: string[];
   modeloBloqueos: ModeloBloqueos;
   analisisInterno(): unknown;
+  /** Datos del análisis para guardarlo en el navegador, y al revés (src/app/analisis-guardado.js). */
+  datosAnalisis(): DatosAnalisis | null;
+  cargarAnalisis(datos: DatosAnalisis): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -810,7 +815,7 @@ export type RespuestaResolver = Omit<ResolverOk, 'ok' | 'movimientos' | 'errores
 };
 
 /** El puzzle con el que trabaja el servicio: uno del registro o su versión vendada (con `analisis`). */
-export type PuzzleServicio = Puzzle<unknown> & { analisis?(): InfoBloqueos };
+export type PuzzleServicio = Puzzle<unknown> & { analisis?(): InfoBloqueos; datosAnalisis?(): DatosAnalisis | null; cargarAnalisis?(datos: DatosAnalisis): void };
 
 /** Mensaje de la app al Worker: la petición con su identificador. */
 export type MensajeAlWorker = Peticion & { id: number };

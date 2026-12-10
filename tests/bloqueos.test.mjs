@@ -923,3 +923,37 @@ test('bloqueos difíciles: el práctico dirigido aleja la forma más que los gir
   // medido con 200: 13,8 al azar, 16,7 dirigido y 18,3 en formas al azar
   assert.ok(dirigido > azar + 1.5, `al azar ${azar}, dirigido ${dirigido}`);
 });
+
+// Guardado en el navegador (src/app/analisis-guardado.js): IndexedDB copia con structuredClone, como aquí
+test('bloqueos: un análisis guardado y vuelto a cargar da los mismos scrambles, validaciones y soluciones', { timeout: 900000 }, () => {
+  const casos = [
+    { nombre: '5x5 de TheMaoiSha', N: 5, def: MAOISHA, modos: [{}, { modo: 'mezclado' }] },
+    { nombre: '5x5 de 16 barras', N: 5, def: CONFIGS_GRANDES[0].def, modos: [{}, { modo: 'mezclado' }] },
+    { nombre: '5x5 con una pareja', N: 5, def: EJEMPLOS_NXN[5][0].bloques, modos: [{}] },
+    { nombre: '3x3 con una pareja', N: 3, def: [['UFR', 'UF']], modos: [{}] },
+  ];
+  for (const { nombre, N, def, modos } of casos) {
+    const crear = () => (N === 3 ? crear3x3Vendado(def, { rng: rngConSemilla(7) }) : crearNxNVendado(N, def, { rng: rngConSemilla(7) }));
+    const a = crear();
+    a.inicializar();
+    const datos = structuredClone(a.datosAnalisis());
+    const b = crear();
+    b.cargarAnalisis(datos);
+    assert.ok(b.estaInicializado(), nombre);
+    assert.equal(b.analisis().guardado, true);
+    for (const k of ['geometrias', 'grupoFase2', 'estados', 'estadosDistinguibles', 'grupoFase2Exacto']) assert.equal(b.analisis()[k], a.analisis()[k], `${nombre}: ${k}`);
+    for (const o of modos) {
+      const s = a.generarScramble(rngConSemilla(51), o);
+      assert.deepEqual(b.generarScramble(rngConSemilla(51), o), s, `${nombre}: otro scramble`);
+      const e = aplicarComprobando(b, b.estadoResuelto(), s, nombre);
+      assert.equal(b.validar(e).resultado, a.validar(e).resultado, nombre);
+      const r = b.resolver(e);
+      assert.ok(r.ok, nombre);
+      assert.ok(b.estaResuelto(aplicarComprobando(b, e, r.movimientos, nombre)));
+    }
+  }
+  // las pequeñas (BFS completo) no se guardan: se analizan enseguida
+  const chico = crear3x3Vendado([['UFR', 'UF', 'UR', 'FR', 'U', 'F', 'R'], ['D', 'DL', 'L']]);
+  chico.inicializar();
+  assert.equal(chico.datosAnalisis(), null);
+});

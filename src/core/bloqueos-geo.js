@@ -239,13 +239,37 @@ export function bfsColocaciones(cod, limite, { bloques = cod.x0.reduce((a, _, i)
       }
     }
   }
+  return envolverTabla(T, { n: T.tam, completo, bloques, dist, padre, mov, diametro: dist[T.tam - 1], aristas: aristas.subarray(0, nAr) });
+}
+
+/**
+ * @param {ReturnType<typeof crearTablaFilas>} T
+ * @param {{ n: number, completo: boolean, bloques: number[], dist: Uint8Array, padre: Int32Array, mov: Int8Array, diametro: number, aristas: Int32Array }} datos
+ */
+function envolverTabla(T, datos) {
+  const n = datos.bloques.length;
   return {
-    n: T.tam, completo, bloques, dist, padre, mov, diametro: dist[T.tam - 1], aristas: aristas.subarray(0, nAr),
+    ...datos,
     /** Índice de las colocaciones A[o..] (ya reducidas a `bloques`), o -1. @param {Uint8Array} A @param {number} o */
     buscar: (A, o) => T.buscar(A, o),
     /** Las colocaciones del nodo i. @param {number} i */
     fila: (i) => T.X.subarray(i * n, i * n + n),
   };
+}
+
+/** Lo que hay que guardar de una tabla (sin las aristas, que solo hacen falta al analizar). @param {TablaColocaciones} t */
+export function datosDeTabla(t) {
+  const f = t.bloques.length, X = new Uint8Array(t.n * f);
+  for (let i = 0; i < t.n; i++) X.set(t.fila(i), i * f);
+  return { n: t.n, completo: t.completo, bloques: t.bloques, diametro: t.diametro, X, dist: t.dist.slice(0, t.n), padre: t.padre.slice(0, t.n), mov: t.mov.slice(0, t.n) };
+}
+/** La tabla de unos datos guardados. @param {ReturnType<typeof datosDeTabla>} d @returns {TablaColocaciones} */
+export function tablaDesdeDatos({ X, ...d }) {
+  let cap = 1 << 12;
+  while (cap < d.n) cap *= 2;
+  const f = d.bloques.length, T = crearTablaFilas(f, cap);
+  for (let i = 0; i < d.n; i++) T.anadir(X, i * f);
+  return envolverTabla(T, { ...d, aristas: new Int32Array(0) });
 }
 
 /**
@@ -278,6 +302,11 @@ export function crearPatrones(mod, cod, { limite = 80000, maximo = 4 } = {}) {
     dentro.forEach((c) => cubiertas.add(c));
     tablas.push(tabla);
   }
+  return usarTablasPatrones(cod, tablas);
+}
+
+/** Las heurísticas de unas tablas de patrones ya hechas. @param {CodigoGeometria} cod @param {TablaColocaciones[]} tablas */
+export function usarTablasPatrones(cod, tablas) {
   const tmp = new Uint8Array(cod.nB);
   /** @param {TablaColocaciones} t @param {Uint8Array} X @param {number} o */
   const distancia = (t, X, o) => {
