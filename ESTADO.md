@@ -37,6 +37,13 @@ Tiempo del análisis en Chromium (`scripts/medir-analisis.py`, sin Worker para q
 
 El freno ×4 de Chromium varía mucho entre ejecuciones: el mismo análisis difícil ha dado entre 13 y 29 s.
 
+**Comprobado**:
+- Suite completa en GitHub: ✔ 323 de 323 (2 h 26 min), sobre `30073c0`. Lo posterior solo toca un aviso y el panel de progreso.
+- «Tests (rápido)» ✔ (23 min) y Pages ✔ sobre `7498912`, el último commit con cambios en la app.
+- En Chromium: `comprobar-analisis.py`, `comprobar-bloqueos.py` y `comprobar-diseno.py` sin fallos ni errores de consola. El de
+  bloqueos encontró una regresión de esta sesión, ya arreglada: el panel de progreso le quitaba CPU al análisis cuando el 3D
+  se dibuja sin GPU (DECISIONES.md, «Lo que no funcionó»).
+
 **Pendiente**:
 - Configuraciones al azar muy enredadas: hasta ~20 s en Node, por encima del objetivo. En algunas el grupo queda parcial o las
   tablas incompletas, y el solver se rinde a los 30 s diciéndolo.
