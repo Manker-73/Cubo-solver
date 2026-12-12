@@ -268,10 +268,11 @@ export function crearShapeMod(def) {
   /**
    * Representante canónico (noche 17): las piezas cuya orientación no se ve, sin girar; si eso rompe la suma de
    * giros de las esquinas o de volteos de las aristas, la arregla la primera de ellas (así el estado es uno
-   * del mecanismo). Sin piezas así (Mirror, Ghost), una copia.
+   * del mecanismo); el giro de cada centro, módulo su periodo. En Mirror y Ghost, una copia.
    */
   function canonico(e) {
-    const r = { ...e, co: e.co.slice(), eo: e.eo.slice() };
+    // (los centros, módulo su periodo: un giro que no se ve no cuenta)
+    const r = { ...e, co: e.co.slice(), eo: e.eo.slice(), ct: e.ct.map((x, i) => ((x % periodos[i]) + periodos[i]) % periodos[i]) };
     if (esqInvisible) {
       e.cp.forEach((k, i) => { if (invisible[k]) r.co[i] = 0; });
       const s = r.co.reduce((a, x) => a + x, 0) % 3;

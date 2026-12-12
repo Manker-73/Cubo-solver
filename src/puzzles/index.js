@@ -113,6 +113,7 @@ export const REGISTRO = conCategoria('wca', [
  *  - Windmill: atan(1/2) ≈ 26,57° alrededor de U (cubesimulator: «~26,6°»); los cortes pasan por las aristas
  *    verticales del cuerpo (c = h/√5: cada lateral enseña 6 piezas, como describe ruwix).
  *  - Axis: 60° alrededor de la diagonal (1, 1, 1), cortes a ±0,5 con semilado 1,5 (jstar0/axis-cube-solver).
+ * @param {string} id @param {string} nombre @param {number[]} eje @param {number} grados @param {number} corte @param {number} semilado
  */
 function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
   return {
