@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «Shape Mods con colores» (12/12/2026): Fisher, Windmill y Axis, cada uno una línea del registro sobre el modelo genérico (cuerpo girado; colores por cara) ✔ · geometría con fuentes (Axis: código de jstar0; Fisher y Windmill: ruwix y cubesimulator; supuestos documentados) y piezas iguales a las publicadas ✔ · orientaciones que se ven deducidas de la forma y los colores (también de esquinas y aristas) ✔ · grupo demostrado: Fisher 3x3×32, Windmill 3x3×256, Axis = supercubo (publicado) ✔ · validador con un rechazo por restricción ✔ · pintar sobre la forma que se ve ✔ · «Colocar piezas» con colores ✔ · solver 1000/1000 en los tres (con el puzzle reorientado) ✔ · scramble exacto ✔ · 3D/2D con plástico en los cortes ✔ · portada y sección ✔ · Mirror y Ghost, mismos scrambles y soluciones ✔ · Chromium (5 shape mods × 8 combinaciones, colocar, colores personalizados) ✔ · HTML +6,3 KB.
+> Sesión «Shape Mods con colores» (12/12/2026): Fisher, Windmill y Axis, cada uno una línea del registro sobre el modelo genérico (cuerpo girado; colores por cara) ✔ · geometría con fuentes (Axis: código de jstar0; Fisher y Windmill: ruwix y cubesimulator; supuestos documentados) y piezas iguales a las publicadas ✔ · orientaciones que se ven deducidas de la forma y los colores (también de esquinas y aristas) ✔ · grupo demostrado: Fisher 3x3×32, Windmill 3x3×256, Axis = supercubo (publicado) ✔ · validador con un rechazo por restricción ✔ · pintar sobre la forma que se ve ✔ · «Colocar piezas» con colores ✔ · solver 1000/1000 en los tres (con el puzzle reorientado) ✔ · scramble exacto ✔ · 3D/2D con plástico en los cortes ✔ · portada y sección ✔ · Mirror y Ghost, mismos scrambles y soluciones ✔ · Chromium (5 shape mods × 8 combinaciones, colocar, colores personalizados) ✔ · HTML +6,3 KB · Action «Tests (rápido)» ✔ (998d61a) · Pages ✔ · artifact republicado ✔.
 
 > Sesión «análisis que no acaba» (10/12/2026): diagnóstico ✔ · el 5x5 de TheMaoiSha, de > 20 min sin acabar a ~7–8 s, con el grupo demostrado ✔ · topes de trabajo en todo el análisis (al azar, la peor ~20 s: **por encima de los 10 s pedidos** ✘) ✔ · práctico dirigido (mezcla de la forma con 60 giros: 35 → 80 %) ✔ · fase, progreso y «Cancelar» ✔ · análisis guardado en el navegador (reabrir: < 1 s) ✔ · 3x3 de Meffert, de 13 a 1,7 s ✔
 
@@ -53,6 +53,9 @@ Ninguna tabla nueva: en móvil, lo mismo que el 3x3 (Kociemba). HTML: 619,3 → 
 - **Fisher**: ¿los laterales se ven como una rejilla con la columna del medio más ancha (cortes a 1/3 del mecanismo, supuesto)? R = la arista vertical delantera derecha con el verde delante.
 - **Windmill**: ¿cada lateral tiene dos columnas de la misma anchura (los cortes pasan por las aristas verticales)? ¿El molinillo de arriba gira en el mismo sentido que en la captura? Si es el espejo, es cambiar el signo del ángulo.
 - En los tres: que la notación (la del mecanismo) gira lo que esperas, y que los centros que la app dice que no cuentan (Fisher: blanco y amarillo y los cuatro de un color del medio; Windmill: blanco y amarillo) de verdad se ven igual girados.
+
+### Comprobación limpia
+- Action «Tests (rápido)» sobre `998d61a`: ✔ (run 48979663946). Pages: ✔. Artifact republicado (misma URL, versión 1797082002-0805).
 
 ### Pendiente / limitaciones
 - Medidas exactas del Fisher (cortes) y del Windmill (sentido del molinillo): no publicadas.
