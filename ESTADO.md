@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Sesión «Shape Mods con colores» (12/12/2026): Fisher, Windmill y Axis, cada uno una línea del registro sobre el modelo genérico (cuerpo girado; colores por cara) ✔ · geometría con fuentes (Axis: código de jstar0; Fisher y Windmill: ruwix y cubesimulator; supuestos documentados) y piezas iguales a las publicadas ✔ · orientaciones que se ven deducidas de la forma y los colores (también de esquinas y aristas) ✔ · grupo demostrado: Fisher 3x3×32, Windmill 3x3×256, Axis = supercubo (publicado) ✔ · validador con un rechazo por restricción ✔ · pintar sobre la forma que se ve ✔ · «Colocar piezas» con colores ✔ · solver 1000/1000 en los tres (con el puzzle reorientado) ✔ · scramble exacto ✔ · 3D/2D con plástico en los cortes ✔ · portada y sección ✔ · Mirror y Ghost, mismos scrambles y soluciones ✔ · Chromium (5 shape mods × 8 combinaciones, colocar, colores personalizados) ✔ · HTML +6,3 KB.
+
 > Sesión «análisis que no acaba» (10/12/2026): diagnóstico ✔ · el 5x5 de TheMaoiSha, de > 20 min sin acabar a ~7–8 s, con el grupo demostrado ✔ · topes de trabajo en todo el análisis (al azar, la peor ~20 s: **por encima de los 10 s pedidos** ✘) ✔ · práctico dirigido (mezcla de la forma con 60 giros: 35 → 80 %) ✔ · fase, progreso y «Cancelar» ✔ · análisis guardado en el navegador (reabrir: < 1 s) ✔ · 3x3 de Meffert, de 13 a 1,7 s ✔
 
 > Sesión «colores personalizados» (09/12/2026): botón «Colores» en cada puzzle (hoja desde abajo, objetivos ≥ 44 px) ✔ · color y nombre de cada cara, guardados por puzzle en localStorage (try/catch; bloqueado → estándar, los cambios valen hasta recargar) ✔ · «Restablecer colores estándar» ✔ · 2D, 3D, «Colocar piezas», pintar, bloqueos y textos (modo aprender, mensajes, leyenda, notas) ✔ · nombres con género y número («las aristas blancas» → «las aristas negras») ✔ · aviso al elegir un color igual o casi igual (ΔE < 12) ✔ · shape mods: color del material ✔ · mismos scrambles y soluciones con la misma semilla ✔ · Chromium (Square-1 negro en 2D y 3D, Mirror Blocks dorado; escritorio/móvil, oscuro/claro) ✔ · HTML +15,6 KB (+4,9 KB gzip). Action «Tests (rápido)» ✔ y Pages ✔ (e816462); artifact republicado.
@@ -11,6 +13,52 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: Shape Mods con colores (Fisher, Windmill, Axis; 12/12/2026)
+
+Cómo se usa: README.md («Shape Mods con colores»). Fuentes, supuestos, demostraciones y lo que no funcionó: DECISIONES.md («Sesión: Shape Mods con colores»). Cómo está hecho: ARQUITECTURA.md («Shape mods», «Con colores»).
+
+### Qué hay
+- Registro: `shapeModGirado(id, nombre, eje, grados, corte, semilado)` → `crearShapeMod({ cortes: { …, ejes: cuboGirado(eje, ángulo), colores: true } })`. Fisher: 45° alrededor de U, cortes a 1/3 (supuesto). Windmill: atan(1/2) alrededor de U, cortes por las aristas verticales (c = h/√5, deducido de ruwix). Axis: 60° alrededor de (1,1,1), cortes a 1/3 (jstar0).
+- Modelo genérico (sin cambiar Mirror ni Ghost): colores de las caras, `mismaPieza` (forma + colores), `oriInvisible` (esquinas, aristas y centros), `canonico`, pintar (`pintura` sobre la forma que se ve, `reconocer`), plástico en los cortes (`sinPegatina`), «Colocar piezas» con colores (`Vista3D.valores`, `valorVisible`), marcas de centro uniformes, miniaturas mirando a las caras de color.
+- Portada / sección: los tres disponibles; «más pronto» genérico (chip «Más shape mods · pronto»).
+- Tests: `tests/shapemods-colores.test.mjs` (13), y los tres en `colocar`, `registro` (19 entradas), `vista3d`, `humo` (huellas nuevas; sabotaje: invertir R en los de colores → «Fisher Cube: el giro R no deja el estado de siempre»; deshecho) y la app (test nuevo: scramble, pintar → rechazo → deshacer, resolver, reproducir, colocar). Chromium: `comprobar-shapemods.py` (los cinco), `comprobar-colocar.py` (`PUZZLES=fisher,windmill,axis` o `shapemods`) y `comprobar-colores.py` (Fisher con negro).
+
+### Grupo y orientaciones (demostrado en los tests)
+| | Orientación que NO se ve (y por qué) | Restricciones que quedan | Estados distinguibles | Publicado |
+|---|---|---|---|---|
+| Fisher | centros U y D (cuadrados girados 45°, un color: simetría de 90°) y las 4 aristas del medio (un cuadrado de un color centrado en un lateral: simétrico por la media vuelta que las voltea) | giro de esquinas, paridad | **1.384.064.104.783.675.392.000** (3x3 × 32) | no encontrado (ruwix: 16 orientaciones de centros se ven resueltas, coincide) |
+| Windmill | centros U y D (cuadrados girados atan ½, un color) | giro de esquinas, volteo de aristas, paridad | **11.072.512.838.269.403.136.000** (3x3 × 256) | no encontrado |
+| Axis | ninguna (las pirámides son simétricas de forma, pero tienen tres colores) | las del supercubo (+ un centro a un cuarto de vuelta) | **88.580.102.706.155.225.088.000** | = supercubo ✔ |
+
+(|G| del mecanismo = supercubo en los tres, por Schreier–Sims; distinguibles = |G| / |cambios invisibles que están en G|: 64, 8 y 1.)
+
+### Resultados (`CASOS=1000 tests/shapemods-colores.test.mjs`: 13/13 ✔; Node, un hilo, con otros procesos a la vez)
+| | Scramble (giros: media, mín–máx) | Solución (media / máx) | Tiempo de solución (medio / máx) | Tablas | Scramble exacto | Sujetado |
+|---|---|---|---|---|---|---|
+| Fisher | 28,78 (19–43) | 28,72 / 42 | 135 ms / 1,03 s | las de Kociemba (1,36 s) + < 5 ms | 200/200 | 8 rotaciones |
+| Windmill | 29,04 (18–43) | 28,74 / 42 | 135 ms / 515 ms | ídem | 200/200 | 4 |
+| Axis | 33,78 (22–54) | 34,08 / 54 | 179 ms / 724 ms | ídem | 200/200 | 6 |
+
+Ninguna tabla nueva: en móvil, lo mismo que el 3x3 (Kociemba). HTML: 619,3 → 625,6 KB (+6,3 KB).
+- **Mirror y Ghost**: 50/50 scrambles y soluciones idénticos a los de antes con la misma semilla (también reorientados), comparados con el `src/` de `abd5b0c`. `CASOS=100` del área `shapemods`: 25 + 17 ✔.
+- **Chromium real** (`npm run build`; Chrome, WebGL por software):
+  - `python scripts/comprobar-shapemods.py`: los cinco en 8/8 combinaciones (escritorio 1280 / móvil 390 táctil × oscuro / claro × 3D / 2D); en los de colores, paleta de 6, pintar una cara (2D y 3D) → Resolver dice «no hay ninguna pieza con esa forma y esos colores» → Deshacer; resolver 0,2–0,8 s desde el clic; bandeja con colores; 0 errores de consola, sin scroll horizontal.
+  - `PUZZLES=fisher,windmill,axis python scripts/comprobar-colocar.py`: 12/12 (62–74 toques), 0 errores.
+  - `python scripts/comprobar-colores.py`: 4/4 (Fisher con negro en lugar de blanco en 2D, 3D y la bandeja).
+  - **Capturas revisadas**: resueltos, el Fisher tiene la X en arriba y los laterales en rejilla, el Windmill el molinillo y dos columnas por lateral, el Axis el patrón diagonal (una línea de esquina a esquina y dos a los puntos medios); mezclados, las formas típicas con el plástico negro en los cortes; la bandeja enseña cada pieza con su forma y sus colores.
+
+### Qué comprobar con tus shape mods físicos
+- **Colores**: blanco arriba, verde delante, rojo a la derecha (esquema occidental). En el **Axis**, las dos esquinas de tres colores (blanco-verde-rojo y amarillo-azul-naranja) tienen que estar en las puntas del eje del giro de 60°; si tu Axis es de otro esquema (hay uno con morado), dímelo.
+- **Fisher**: ¿los laterales se ven como una rejilla con la columna del medio más ancha (cortes a 1/3 del mecanismo, supuesto)? R = la arista vertical delantera derecha con el verde delante.
+- **Windmill**: ¿cada lateral tiene dos columnas de la misma anchura (los cortes pasan por las aristas verticales)? ¿El molinillo de arriba gira en el mismo sentido que en la captura? Si es el espejo, es cambiar el signo del ángulo.
+- En los tres: que la notación (la del mecanismo) gira lo que esperas, y que los centros que la app dice que no cuentan (Fisher: blanco y amarillo y los cuatro de un color del medio; Windmill: blanco y amarillo) de verdad se ven igual girados.
+
+### Pendiente / limitaciones
+- Medidas exactas del Fisher (cortes) y del Windmill (sentido del molinillo): no publicadas.
+- Soluciones de ~29–34 giros (Kociemba + fase de centros, como el Ghost); una búsqueda con los centros dentro las bajaría.
+- Pintar no cambia la forma (para eso, girar o «Colocar piezas»). Un color del usuario igual al plástico (negro) se confunde con los cortes en las miniaturas.
+- Modo aprender de los shape mods: no hecho (no se pidió).
 
 ## Sesión: análisis que no acaba (10/12/2026)
 

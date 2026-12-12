@@ -22,7 +22,7 @@
     }
   },
   "casos": 1000,
-  "fecha": "2026-12-12T13:00:37.020Z",
+  "fecha": "2026-12-12T13:17:24.687Z",
   "fisher": {
     "periodosCentros": [
       1,
@@ -103,6 +103,36 @@
     "longitudMaxSolucion": 42,
     "msMedioSolucion": 134.81,
     "msMaxSolucion": 1029.8,
+    "msInicializacion": 1362,
+    "scramblesExactos": 200,
+    "msTablas": 0
+  },
+  "windmillSolver": {
+    "scrambles": 1000,
+    "longitudMedia": 29.04,
+    "longitudMin": 18,
+    "longitudMax": 43,
+    "msPorScramble": 134.9,
+    "resueltos": "1000/1000 (100.0%)",
+    "longitudMediaSolucion": 28.74,
+    "longitudMaxSolucion": 42,
+    "msMedioSolucion": 134.74,
+    "msMaxSolucion": 515.4,
+    "msInicializacion": 1362,
+    "scramblesExactos": 200,
+    "msTablas": 0
+  },
+  "axisSolver": {
+    "scrambles": 1000,
+    "longitudMedia": 33.78,
+    "longitudMin": 22,
+    "longitudMax": 54,
+    "msPorScramble": 165.7,
+    "resueltos": "1000/1000 (100.0%)",
+    "longitudMediaSolucion": 34.08,
+    "longitudMaxSolucion": 54,
+    "msMedioSolucion": 179.27,
+    "msMaxSolucion": 723.9,
     "msInicializacion": 1362,
     "scramblesExactos": 200,
     "msTablas": 0
