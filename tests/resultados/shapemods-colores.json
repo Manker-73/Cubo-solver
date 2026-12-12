@@ -1,0 +1,110 @@
+{
+  "piezasPorTipoYColores": {
+    "fisher": {
+      "esquina:2": 8,
+      "arista:3": 8,
+      "arista:1": 4,
+      "centro:1": 2,
+      "centro:2": 4
+    },
+    "windmill": {
+      "esquina:2": 8,
+      "arista:2": 8,
+      "arista:1": 4,
+      "centro:1": 6
+    },
+    "axis": {
+      "esquina:3": 2,
+      "esquina:1": 6,
+      "arista:1": 6,
+      "arista:2": 6,
+      "centro:2": 6
+    }
+  },
+  "casos": 1000,
+  "fecha": "2026-12-12T13:00:37.020Z",
+  "fisher": {
+    "periodosCentros": [
+      1,
+      4,
+      4,
+      1,
+      4,
+      4
+    ],
+    "orientacionInvisible": [
+      "FR",
+      "FL",
+      "BL",
+      "BR",
+      "U",
+      "D"
+    ],
+    "grupoMecanismo": "88580102706155225088000",
+    "seVenResueltos": 64,
+    "distinguibles": "1384064104783675392000"
+  },
+  "windmill": {
+    "periodosCentros": [
+      1,
+      4,
+      4,
+      1,
+      4,
+      4
+    ],
+    "orientacionInvisible": [
+      "U",
+      "D"
+    ],
+    "grupoMecanismo": "88580102706155225088000",
+    "seVenResueltos": 8,
+    "distinguibles": "11072512838269403136000"
+  },
+  "axis": {
+    "periodosCentros": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "orientacionInvisible": [],
+    "grupoMecanismo": "88580102706155225088000",
+    "seVenResueltos": 1,
+    "distinguibles": "88580102706155225088000"
+  },
+  "pintar": {
+    "fisher": {
+      "intercambiosEsquinas": 28,
+      "intercambiosAristas": 52,
+      "cicloPintado": "URF→UFL→ULB"
+    },
+    "windmill": {
+      "intercambiosEsquinas": 12,
+      "intercambiosAristas": 18,
+      "cicloPintado": "URF→UFL→ULB"
+    },
+    "axis": {
+      "intercambiosEsquinas": 24,
+      "intercambiosAristas": 39,
+      "cicloPintado": "UFL→ULB→UBR"
+    }
+  },
+  "fisherSolver": {
+    "scrambles": 1000,
+    "longitudMedia": 28.78,
+    "longitudMin": 19,
+    "longitudMax": 43,
+    "msPorScramble": 133.1,
+    "resueltos": "1000/1000 (100.0%)",
+    "longitudMediaSolucion": 28.72,
+    "longitudMaxSolucion": 42,
+    "msMedioSolucion": 134.81,
+    "msMaxSolucion": 1029.8,
+    "msInicializacion": 1362,
+    "scramblesExactos": 200,
+    "msTablas": 0
+  }
+}

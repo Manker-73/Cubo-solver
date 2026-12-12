@@ -7,7 +7,7 @@ Aplicación web en un único HTML, sin servidor.
 - **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D y modo aprender de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
 - **Bandaged Cubes** (`#/bandaged`): el 3x3, el 4x4 y el 5x5 vendados con tus bloques, y las firmas de la comunidad (3x3).
 - **Cuboids** (`#/cuboids`, y `#/cuboids/<puzzle>`: `#/cuboids/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; 2x2x4, 3x3x4 y 3x3x5, anunciados.
-- **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) con scramble de estado aleatorio, validador colocando piezas (con su forma), solución y vista 3D; Fisher, Windmill y Axis, anunciados.
+- **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16 y sesión «Shape Mods con colores»): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) y Fisher, Windmill y Axis (con los seis colores), con scramble de estado aleatorio, validador (pintando —los de colores— o colocando piezas, con su forma), solución y vista 3D.
 - *Others*: próximamente (se ve bloqueada en la portada).
 
 Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda en el navegador). Funciona sin conexión: las fuentes van dentro del HTML y no se pide nada a la red.
@@ -114,6 +114,13 @@ En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima d
 - **Ghost Cube**: resuelto es un 3x3 «a mitad de giro»: las capas de arriba y abajo de un eje (U y D en la notación) están giradas un ángulo cualquiera. Con la forma de cubo solo giran U y D; **`A`** alinea esas dos capas (entonces se puede girar cualquier cara, y deja de ser un cubo) y **`A'`** las devuelve a la forma de cubo. Las soluciones empiezan con `A` y acaban con `A'`. Los seis centros se ven girados (es como un supercubo): la solución los deja bien (~35 giros de media; la última parte son algoritmos que solo giran centros). «Colocar piezas» en el Ghost: con las capas alineadas.
 - Medidas y lo que se ha supuesto: DECISIONES.md («Noche 16»).
 
+### Shape Mods con colores: Fisher, Windmill y Axis
+- Un 3x3 por dentro y un cubo por fuera **girado**: **Fisher**, 45° alrededor de U; **Windmill**, ~26,6° alrededor de U (el molinillo de arriba y abajo); **Axis**, 60° alrededor de una diagonal del cubo. Cada cara, con su color del 3x3 (blanco arriba, verde delante, rojo a la derecha). Cambian de forma al girarlos.
+- **Notación** = la del mecanismo (la del 3x3): en el Fisher, con el verde delante, R gira la arista vertical delantera derecha, F la delantera izquierda, L y B las de detrás; en el Windmill, cada letra gira la capa que más se parece a esa cara; en el Axis, la del 3x3 antes de girar el cuerpo (las dos esquinas blanco-verde-rojo y amarillo-azul-naranja están en el eje del giro).
+- **Pintar**: se pinta sobre la forma que ves (cada pieza se reconoce por su forma y sus colores; si unos colores no son de ninguna pieza con esa forma, la app lo dice). Para cambiar la forma, gira o usa **«Colocar piezas»** (la bandeja enseña cada pieza con su forma y sus colores). Los colores personalizados funcionan igual que en los demás puzzles.
+- **Qué orientaciones cuentan** (deducido de la forma y los colores de cada pieza): en el Fisher no se ven las de los centros blanco y amarillo ni las de las cuatro piezas de un color del medio; en el Windmill, las de los centros blanco y amarillo; en el Axis se ven todas. Resuelto = se ve como el cubo resuelto.
+- Solución: Kociemba + una fase de centros (~29 giros de media en el Fisher, ~28 en el Windmill y ~34 en el Axis). Fuentes y supuestos: DECISIONES.md («Sesión: Shape Mods con colores»).
+
 ### Vista 3D
 - La vista previa del scramble y la reproducción de la solución se ven en **3D**, con los giros animados: arrastra con el ratón o el dedo para girar el puzzle (*Vista inicial* lo devuelve a su sitio). Los botones **2D / 3D** cambian entre el modelo 3D y la red plana.
 - Bajo la vista previa hay un reproductor del scramble: ⇤ lo deja resuelto, ▶ lo aplica movimiento a movimiento (velocidad ×1…×8, pausa, paso atrás). En el Megaminx, al acabar, el puzzle gira entero hasta la orientación de referencia, como indica la nota.
@@ -195,7 +202,7 @@ python3 scripts/comprobar-colores.py         # colores personalizados: Square-1 
 python3 scripts/comprobar-colocar.py         # «Colocar piezas» en pantalla completa: WCA y Bandaged 3x3/4x4, escritorio/móvil, oscuro/claro, 2D/3D
 PUZZLES=cuboids python3 scripts/comprobar-colocar.py  # «Colocar piezas» en los tres cuboides, las 8 combinaciones
 python3 scripts/comprobar-cuboides.py        # Cuboids: portada → cada cuboide → scramble → resolver → reproducir (8 combinaciones)
-python3 scripts/comprobar-shapemods.py       # Shape Mods: Mirror y Ghost: scramble → resolver → a mitad de giro → final → colocar (8 combinaciones, capturas)
+python3 scripts/comprobar-shapemods.py       # Shape Mods (los cinco): scramble → (pintar y deshacer, los de colores) → resolver → a mitad de giro → final → colocar (8 combinaciones, capturas)
 python3 scripts/comprobar-entornos.py        # GitHub Pages, artifact (iframe con sandbox), file:// y sin Worker: portada → un puzzle por sección → scramble → resolver → reproducir
 python3 scripts/comprobar-fuentes.py inventario   # pesos y caracteres de cada fuente que se ven; «comparar A B»: capturas píxel a píxel de dos builds
 python3 scripts/medir-carga.py               # KB y tiempo de la portada (Fast/Slow 3G, CPU ×1/×4, con y sin caché); varias versiones intercaladas con --dir/--etiqueta

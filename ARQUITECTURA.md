@@ -250,6 +250,17 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
 - `kociemba.js`: ganchos opcionales `aceptar(sol)` y `filtroFase1(cam, n1)` en `resolverKociemba` (sin ellos, nada cambia).
 - Genérico nuevo: `colocarPiezas.{adaptador, desdeColocar, nombrePieza, miniatura}` (colocar.js / colocar-ui.js /
   main.js), `avisoPintar` en los tipos, `Geometria3D.material` (shader de vista3d.js; hueco vacío más oscuro en escena3d.js).
+- **Con colores** (sesión «Shape Mods con colores»: Fisher, Windmill, Axis): `cortes.colores = true`. Las caras
+  exteriores llevan `color` (la cara del cuerpo: `ejes[0]` R/L, `ejes[1]` U/D, `ejes[2]` F/B → paleta del 3x3); las
+  de corte que quedan a la vista son plástico (`Pegatina3D.sinPegatina`: escena3d.js no dibuja la pegatina).
+  `mismaPieza` (forma + colores) decide `periodos` de los centros y `oriInvisible` de esquinas y aristas;
+  `canonico` lleva cada estado a su representante (orientaciones invisibles a 0, sumas arregladas, centros módulo
+  su periodo). Pintar: índice fijo por (pieza, cara) que viaja con la pieza; estado pintado = piezas + `pintura`;
+  `reconocer` busca en cada hueco la pieza/orientación con esa forma y esos colores. «Colocar piezas»: la vista del
+  adaptador da `colores` (dibujo: paleta del adaptador = marcas + 6 colores + plástico) y `Vista3D.valores`
+  (identidades sin la orientación que no se ve, `valorVisible`), que `colocar.js` prefiere. Marcas de centro: tantas
+  por casilla como el mayor periodo. Registro: `shapeModGirado(id, nombre, eje, grados, corte, semilado)` con
+  `cuboGirado` (shapemod-geo.js).
 
 ### Megaminx (cómo está hecho)
 - `megaminx-geo.js`: el motor geométrico da las 132 pegatinas, la red (dos flores), los 48 giros de cara (`R`, `R'`, `R2`, `R2'`…), los de Pochmann (`R++`, `D--`, `U`) y las 60 rotaciones. `megaminx-piezas.js` agrupa las pegatinas en piezas por las capas en las que están y crea el modelo de piezas; los centros pintados dan la orientación (se reetiquetan los colores).

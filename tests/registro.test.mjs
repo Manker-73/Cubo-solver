@@ -14,7 +14,7 @@ test('registro: importarlo no construye ningún puzzle (ni ejecuta sus módulos)
     console.log(JSON.stringify({ construidos: m.puzzlesConstruidos(), entradas: m.REGISTRO.length }));`;
   const r = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' }));
   assert.deepEqual(r.construidos, []);
-  assert.equal(r.entradas, 16);
+  assert.equal(r.entradas, 19); // (sesión «Shape Mods con colores»: + Fisher, Windmill y Axis)
 });
 
 // los demás tests de este fichero recorren todos los puzzles, construidos
@@ -91,7 +91,7 @@ const EXTRAS = {
   // shape mods (noche 16): geometría, conversiones (marcas ↔ piezas), movimientos legales y scramble con el estado
   mirror: ['shapeMod'],
   ghost: ['shapeMod'],
-  // (noche 17) shape mods con colores
+  // (sesión «shape mods con colores») shape mods con colores
   fisher: ['shapeMod'],
   windmill: ['shapeMod'],
   axis: ['shapeMod'],

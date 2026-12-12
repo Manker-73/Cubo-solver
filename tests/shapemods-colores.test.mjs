@@ -1,4 +1,4 @@
-// Shape mods con colores (noche 17): Fisher Cube, Windmill Cube y Axis Cube.
+// Shape mods con colores (sesión «shape mods con colores»): Fisher Cube, Windmill Cube y Axis Cube.
 //  - Geometría: en el resuelto las piezas encajan sin huecos ni solapes y forman el cubo; cada cara del cubo,
 //    entera y de su color; tras cualquier secuencia cada pieza conserva su forma. Piezas como las publicadas.
 //  - Qué orientaciones se ven (simetría de la forma y los colores de cada pieza), restricciones y tamaño del

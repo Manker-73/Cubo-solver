@@ -1448,3 +1448,95 @@ mezclado baja de 6.237 a 226 giros.
   (472–539). Pasar también esas tablas a presupuesto en pasos lo evitaría de raíz, pero cambiaría sus resultados: no se ha hecho.
 - Contrastar con el vídeo: solo se pudo leer la ficha (título, descripción y capítulos; subtítulos vacíos). Habla de un par de
   meses de diseño y cuatro de resolución, sin cifras de formas ni de estados. No se ha contrastado lo que se dice hablando.
+
+# Sesión: Shape Mods con colores — Fisher, Windmill y Axis (12/12/2026)
+
+## Geometría (fuentes y supuestos)
+Los tres son un 3x3 por dentro y un cubo por fuera **girado** respecto al mecanismo, centrado, con los seis colores
+del 3x3 (cada cara del cuerpo, la de su cara del 3x3; paleta `PALETA_CUBO`). En el registro son una línea cada uno
+(`shapeModGirado(id, nombre, eje, grados, corte, semilado)` en `src/puzzles/index.js`; `cuboGirado` en
+`shapemod-geo.js` da los ejes del cuerpo). Fuentes leídas (twistypuzzles, speedsolving y la web de Jaap dieron
+403/404 o no tienen página de estos puzzles):
+- **Axis Cube**: cuerpo = el cubo girado **60° alrededor de la diagonal (1, 1, 1)**, cortes a ±0,5 con semilado 1,5
+  (1/3), sin desplazamiento: código publicado de `jstar0/axis-cube-solver` (`src/geometry.js`: `R = Rot((1,1,1), 60°)`,
+  `HALF = 1.5`, `CUT = 0.5`, colores rojo +x, blanco +y, verde +z…); cubesimulator.com/axis («the mechanism is a
+  completely standard 3×3×3 core - only the cuts are tilted»). La notación es la del mecanismo antes de girarlo
+  (como en jstar0). **Comprobado**: las piezas salen exactamente como las enumera su README (dos pirámides de tres
+  colores en la diagonal —blanco-verde-rojo y amarillo-azul-naranja—, seis triángulos de un color, seis aristas de
+  un color y seis de dos, seis centros de dos colores).
+- **Fisher Cube**: cuerpo girado **45° alrededor de U** (ruwix: «a Rubik's Cube twisted 45º around a central axis»;
+  cubesimulator.com/fisher: las caras laterales apuntan a las aristas verticales). **Supuesto**: cortes a 1/3 del
+  semilado (como el Axis publicado y el Ghost; ninguna fuente da la medida). Orientación: el cuerpo con F entre las
+  caras R y F del mecanismo, así R gira la arista vertical delantera derecha, F la delantera izquierda, L y B las de
+  detrás (la notación de cubesimulator: U, E, D horizontales; R, L, F, B, los lados a 45°). **Comprobado** con
+  ruwix: esquinas = triángulos de dos colores, aristas de arriba y abajo = «casas» de tres colores, las cuatro del
+  medio = centros de un color, los cuatro centros del medio = piezas de dos colores «que parecen aristas».
+- **Windmill Cube**: cuerpo girado **atan(1/2) ≈ 26,57° alrededor de U** (cubesimulator.com/windmill: «~26.6°»).
+  **Deducido** (no publicado): los cortes pasan exactamente por las aristas verticales del cuerpo (c = h·(cos θ −
+  sen θ) = h/√5): es lo único que da lo que describe ruwix («the sides only have six distinct pieces: the center, the
+  two edges above and below it, and the edge and two corners to the side of one of the center rows»; «corners and
+  edges show one colour besides white»); con cortes a 1/3 cada lateral tendría nueve piezas, una de ellas una tira
+  finísima. En U, cada corte va de una esquina al punto medio del lado opuesto (el molinillo clásico, centro de área
+  1/5). **Supuesto**: el sentido de giro del molinillo (θ positivo alrededor de y); el espejo es otro puzzle.
+
+## Lo que se ve: deducido de la forma Y los colores de cada pieza
+- Una orientación de una pieza no se ve si la pieza (forma y colores) es igual girada en su casa
+  (`mismaPieza` = mismo poliedro y cada cara de color en el mismo sitio con el mismo color). Antes solo se miraba
+  en los centros; ahora también en esquinas y aristas (`G.oriInvisible`), porque en el Fisher las cuatro aristas
+  del medio son un cuadrado de un color centrado en un lateral, simétrico por la media vuelta que las voltea.
+- Resultado: Fisher, centros U y D (cuadrados girados 45° de un color) y las 4 aristas del medio; Windmill, centros
+  U y D; Axis, nada (las pirámides tienen la forma simétrica de 120°, pero tres colores). Los centros laterales del
+  Fisher y del Windmill y los seis del Axis tienen periodo 4. Coincide con lo publicado: ruwix, Fisher: «the four
+  middle-layer centres have to be orientated correctly» y «with a Fisher Cube there are only 16 [solved states], as
+  two of the centres still don't have an orientation»; Windmill: «a supercube»; jstar0, Axis: los centros
+  «are then turned upright, because on this puzzle their orientation is visible».
+- **Representante canónico** (`canonico`): las piezas de orientación invisible, sin girar, y si eso rompe una suma
+  (giros de esquinas, volteos de aristas) la arregla la primera de ellas; el giro de cada centro, módulo su periodo.
+  Así el estado que llega a Kociemba es uno del mecanismo y «resuelto» = se ve resuelto. En Mirror y Ghost (sin
+  piezas así) es una copia: sus scrambles y soluciones no cambian (comprobado: 50/50 idénticos a los de antes con la
+  misma semilla, también con el puzzle reorientado).
+- **Restricciones**: la de la suma de volteos desaparece si hay una arista de volteo invisible (Fisher: voltear una
+  arista que se ve vale, la compensa una del medio), y la de la paridad de los centros, si algún centro no tiene
+  periodo par (Fisher y Windmill: el giro de U o D, que no se ve, la compensa). Quedan: Fisher, giro de esquinas y
+  paridad de la permutación; Windmill, además el volteo de aristas; Axis, además un centro a un cuarto de vuelta.
+
+## Tamaño del grupo (demostrado en los tests)
+|G| con Schreier–Sims sobre las marcas (pegatinas del 3x3 + 4 marcas por centro) = 3x3 × 4⁶/2 (el supercubo) en los
+tres. Estados distinguibles = |G| / |H ∩ G|, con H = los cambios que solo tocan orientaciones que no se ven
+(enumerados y cribados con la cadena: `crearCadena(…).contiene`). Coincide con la fórmula (orientaciones que se ven,
+restricciones que quedan):
+| | Se ven resueltos (del mecanismo) | Distinguibles | Publicado |
+|---|---|---|---|
+| Fisher | 64 | 3x3 × 32 = **1.384.064.104.783.675.392.000** | no encontrado (ruwix: 16 orientaciones de centros que se ven resueltas, sin contar paridades) |
+| Windmill | 8 | 3x3 × 256 = **11.072.512.838.269.403.136.000** | no encontrado |
+| Axis | 1 | 3x3 × 2048 = **88.580.102.706.155.225.088.000** | = supercubo |
+
+## Pintar sobre la forma que se ve
+Con colores, pintar sí tiene sentido, pero un shape mod cambia de forma: no hay una red fija de pegatinas. Decidido:
+se pinta **sobre la forma que se ve** (la del estado del editor). Cada cara de color de cada pieza tiene un índice
+fijo (pieza × 16 + cara) que viaja con la pieza al girar; el estado pintado = el de piezas + `pintura` ({ índice:
+color }). Al validar, en cada hueco se busca qué pieza y orientación tienen esa forma y esos colores (`reconocer`);
+si ninguna, «En el hueco X no hay ninguna pieza con esa forma y esos colores»; si una sale dos veces, se dice. Para
+cambiar la forma: girar o «Colocar piezas». Alternativas descartadas: pintar sobre el cubo resuelto (no
+representaría un puzzle mezclado) o desactivar pintar (el prompt lo pide).
+
+## «Colocar piezas» con colores
+El adaptador de marcas no cambia (identidades), pero la vista devuelve dos cosas: `colores` (lo que se dibuja: los
+seis colores y el plástico, detrás de las marcas en la paleta del adaptador, así `trasladarPaleta` les pone los
+colores del usuario) y `valores` (la identidad de cada cara; `colocar.js` usa `valores ?? colores`). En `valores`, la
+parte de la orientación que no se ve se quita (`valorVisible`), así «Girar» no ofrece giros que no cambian nada.
+Las marcas de los centros: todas las casillas de centro tienen tantas como el mayor periodo (con periodos distintos,
+como en el Fisher, un giro del puzzle entero lleva un centro de periodo 4 a la casilla de U, que antes no tenía).
+
+## Reorientación en los tests
+«Con el puzzle reorientado al azar (solo rotaciones que conserven la forma)»: de las 24 rotaciones del mecanismo, las
+que dejan el cubo exterior igual: Fisher 8 (D4), Windmill 4 (solo los giros de U: el molinillo tiene sentido) y
+Axis 6 (D3: 120° alrededor de la diagonal y medias vueltas perpendiculares). (Mirror y Ghost se siguen probando con
+las 24, como en la noche 16.)
+
+## Lo que no funcionó / descartado
+- Comprobar en los tests un intercambio doble (dos esquinas y dos aristas iguales de forma) pintado: en el Axis no
+  existe ninguno válido con la forma de cubo (con sus seis centros de periodo 4, la paridad pediría girar un centro
+  un cuarto de vuelta, y eso cambia la forma). Se usa un ciclo de tres esquinas iguales de forma.
+- `HUELLAS=actualizar` rehace también la secuencia del Square-1 (su scramble depende del tiempo): se restauraron sus
+  líneas para que el diff de `tests/huellas.json` solo traiga los tres nuevos.

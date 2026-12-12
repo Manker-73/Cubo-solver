@@ -48,8 +48,12 @@ PUZZLES = {
     # Shape Mods (noche 16): PUZZLES=shapemods, las 8 combinaciones de cada uno (estado como marcas)
     'mirror': ('#/shapemods/mirror', 'Mirror Blocks'),
     'ghost': ('#/shapemods/ghost', 'Ghost Cube'),
+    # (sesión «shape mods con colores») con colores
+    'fisher': ('#/shapemods/fisher', 'Fisher Cube'),
+    'windmill': ('#/shapemods/windmill', 'Windmill Cube'),
+    'axis': ('#/shapemods/axis', 'Axis Cube'),
 }
-SHAPEMODS = ['mirror', 'ghost']
+SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']
 REPETIDOS = [0]  # toques 2D que cayeron en otro hueco y se repitieron (ver tocar_pegatina)
 CUBOIDS = ['cub331', 'cub332', 'cub223']
 RESTO = ['wca2', 'wca5', 'pyraminx', 'skewb', 'megaminx', 'fto', 'band5']

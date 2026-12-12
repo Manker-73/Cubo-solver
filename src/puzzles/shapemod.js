@@ -63,7 +63,7 @@ export function crearShapeMod(def) {
   // restricción de los centros que se ven: si todos tienen periodo par, Σ giros ≡ paridad de las esquinas (mod 2)
   const restriccionCentros = periodos.every((p) => p % 2 === 0);
   const material = def.material || { nombre: 'plateado', hex: '#c9ced6' };
-  // (noche 17) con colores (Fisher, Windmill, Axis): cada cara del cuerpo con el color de su cara del 3x3; las
+  // (sesión «shape mods con colores») con colores (Fisher, Windmill, Axis): cada cara del cuerpo con el color de su cara del 3x3; las
   // caras de corte que queden a la vista son plástico negro. Sin colores (Mirror, Ghost): todo como en la noche 16.
   const conColores = !!def.cortes.colores;
   const PALETA = conColores ? PALETA_CUBO : [material];
@@ -266,7 +266,7 @@ export function crearShapeMod(def) {
   }
 
   /**
-   * Representante canónico (noche 17): las piezas cuya orientación no se ve, sin girar; si eso rompe la suma de
+   * Representante canónico (sesión «shape mods con colores»): las piezas cuya orientación no se ve, sin girar; si eso rompe la suma de
    * giros de las esquinas o de volteos de las aristas, la arregla la primera de ellas (así el estado es uno
    * del mecanismo); el giro de cada centro, módulo su periodo. En Mirror y Ghost, una copia.
    */
@@ -316,7 +316,7 @@ export function crearShapeMod(def) {
     return !e || !ok(e.cp, 8) || !ok(e.ep, 12) || !Array.isArray(e.co) || !Array.isArray(e.eo) || !Array.isArray(e.ct) || e.ct.length !== 6 ? ['Estado mal formado.'] : [];
   }
 
-  // ---------- pintar (noche 17, shape mods con colores) ----------
+  // ---------- pintar (sesión «shape mods con colores», shape mods con colores) ----------
   // Se pinta sobre la forma que se ve: cada cara de color de cada pieza tiene un índice fijo (pieza, cara), que
   // viaja con la pieza al girar. El estado pintado = el de piezas + `pintura` ({ índice: color }); al validar,
   // en cada hueco se busca la pieza (y orientación) con ESA forma y esos colores.
@@ -742,9 +742,11 @@ export function crearShapeMod(def) {
   const cruzar = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = (a) => { const n = Math.hypot(a[0], a[1], a[2]); return a.map((t) => t / n); };
   const LUZ = norm([0.35, 0.8, 0.5]);
-  function sombrear(hex, n, z) {
+  /** área de un polígono plano */
+  const areaDe = (pts) => { let a = [0, 0, 0]; for (let i = 0; i < pts.length; i++) { const u = pts[i], v = pts[(i + 1) % pts.length]; a = [a[0] + u[1] * v[2] - u[2] * v[1], a[1] + u[2] * v[0] - u[0] * v[2], a[2] + u[0] * v[1] - u[1] * v[0]]; } return Math.hypot(...a) / 2; };
+  function sombrear(hex, n, z, luz = LUZ) {
     const base = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-    const l = 0.38 + 0.5 * Math.max(0, punto(n, LUZ)) + 0.22 * Math.max(0, punto(n, z));
+    const l = 0.38 + 0.5 * Math.max(0, punto(n, luz)) + 0.22 * Math.max(0, punto(n, z));
     return '#' + base.map((c) => Math.max(0, Math.min(255, Math.round(c * l))).toString(16).padStart(2, '0')).join('');
   }
 
@@ -754,12 +756,24 @@ export function crearShapeMod(def) {
     const P = G.formas[k];
     const pegs = P.caras.map((f) => ({ puntos: f.pts, normal: f.n, centro: centroDe(f.pts), color: f.color }));
     const c = centroDe(pegs.flatMap((q) => q.puntos));
-    const z = norm(camara.desde), x = norm(cruzar(camara.arriba, z)), y = cruzar(z, x);
+    // con colores: se mira la pieza desde sus caras de color (la cámara del puzzle dejaría muchas de espaldas, negras)
+    let z = norm(camara.desde), arriba = camara.arriba;
+    if (paletaColores) {
+      const suma = pegs.filter((q) => q.color != null).reduce((a, q) => { const w = areaDe(q.puntos); return [a[0] + q.normal[0] * w, a[1] + q.normal[1] * w, a[2] + q.normal[2] * w]; }, [0, 0, 0]);
+      if (Math.hypot(...suma) > 1e-9) {
+        const d = norm(suma);
+        z = norm([d[0] + 0.45 * z[0], d[1] + 0.45 * z[1], d[2] + 0.45 * z[2]]);
+        if (Math.abs(punto(arriba, z)) > 0.95) arriba = Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1];
+      }
+    }
+    const x = norm(cruzar(arriba, z)), y = cruzar(z, x);
+    // (luz que acompaña a la cámara: así ninguna miniatura queda a oscuras)
+    const luz = paletaColores ? norm([z[0] + 0.5 * y[0] + 0.3 * x[0], z[1] + 0.5 * y[1] + 0.3 * x[1], z[2] + 0.5 * y[2] + 0.3 * x[2]]) : LUZ;
     const pts2 = pegs.flatMap((q) => q.puntos.map((p) => [punto(p, x) - punto(c, x), -(punto(p, y) - punto(c, y))]));
     const r = Math.max(...pts2.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))) * 1.12;
     const caras = pegs.filter((q) => punto(q.normal, z) > 1e-6).sort((a, b) => punto(a.centro, z) - punto(b.centro, z));
     const hexDe = (q) => (!paletaColores ? hexMaterial : q.color == null ? PLASTICO : paletaColores[q.color].hex);
-    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(hexDe(q), q.normal, z)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
+    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(hexDe(q), q.normal, z, luz)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
     // cada pieza llena su miniatura (las pequeñas del Ghost Cube no se verían); su tamaño real se ve en el puzzle
     const R = r;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" width="40" height="40">${pol}</svg>`;

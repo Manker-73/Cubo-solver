@@ -7,7 +7,9 @@
 #   - para Mirror Blocks y Ghost Cube: elegir el chip (#/shapemods/<id>), Nuevo scramble, Cargar, Resolver,
 #     un giro a mitad de animación, hasta «Resuelto»; la solución deja el puzzle resuelto;
 #   - «Colocar piezas»: se abre en pantalla completa con la forma de cada pieza en la bandeja; Cancelar;
-#   - tocar el puzzle para pintar explica que no se pinta;
+#   - Mirror y Ghost: tocar el puzzle para pintar explica que no se pinta; Fisher, Windmill y Axis (sesión «shape mods con colores»): seis
+#     colores en la paleta, pintar una cara (2D y 3D) cambia el estado y Resolver dice qué pieza no existe;
+#     Deshacer lo devuelve;
 #   - sin errores de consola ni scroll horizontal, tema pedido de verdad (data-theme).
 # Capturas en docs/capturas/shapemods-*.jpg: resuelto, mezclado, a mitad de un giro y colocar piezas.
 import asyncio, json, os, sys, time
@@ -22,7 +24,8 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
-PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube')]
+PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube')]
+CON_COLORES = {'fisher', 'windmill', 'axis'}  # (sesión «shape mods con colores») se pintan
 LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
 
 
@@ -54,7 +57,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/shapemods"]');
       return { texto: a.textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
-    if 'más pronto' not in tarjeta['texto'] or 'Ghost' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
+    if 'más pronto' not in tarjeta['texto'] or 'Ghost' not in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Shape Mods' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Shape Mods sigue bloqueada')
     if modo == '3d':
         await pg.screenshot(path=f'{OUT}/shapemods-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
@@ -77,8 +80,43 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         await pulsar(pg, '#cargar', tactil)
         await pg.wait_for_timeout(300)
         await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-mezclado')
+        # (sesión «shape mods con colores») con colores: pintar una cara con otro color, Resolver lo rechaza, Deshacer
+        if pid in CON_COLORES:
+            ncol = await pg.evaluate("document.querySelectorAll('#paleta button.color').length")
+            if ncol != 6: fallos.append(f'{clave}/{pid}: paleta de {ncol} colores')
+            pintado = False
+            for k in range(6):
+                await pulsar(pg, f'#paleta button.color >> nth={k}', tactil)
+                if modo == '2d':
+                    loc = pg.locator('#vista-editor .pegatina').last
+                    await loc.scroll_into_view_if_needed()
+                    if tactil: await loc.tap()
+                    else: await loc.click()
+                else:
+                    # (varios puntos: uno puede caer en el plástico de un corte, que no se pinta)
+                    lienzo = pg.locator('#vista3d-editor canvas').first
+                    await lienzo.scroll_into_view_if_needed()
+                    caja = await lienzo.bounding_box()
+                    fx, fy = [(0.5, 0.42), (0.4, 0.5), (0.6, 0.55), (0.5, 0.3), (0.45, 0.62), (0.55, 0.45)][k]
+                    pos = {'x': caja['width'] * fx, 'y': caja['height'] * fy}
+                    if tactil: await lienzo.tap(position=pos)
+                    else: await lienzo.click(position=pos)
+                await pg.wait_for_timeout(200)
+                if await pg.evaluate('!!window.cuboSolver.editor().pintura'):
+                    pintado = True
+                    break
+            if not pintado: fallos.append(f'{clave}/{pid}: tocar el puzzle no pinta')
+            else:
+                await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-pintado')
+                await pulsar(pg, '#resolver', tactil)
+                await pg.wait_for_function("document.querySelector('#mensajes .mensaje.error')", timeout=60000)
+                msg = await pg.text_content('#mensajes')
+                if 'ninguna pieza' not in msg and 'dos veces' not in msg: fallos.append(f'{clave}/{pid}: mensaje al pintar mal: {msg}')
+                await pulsar(pg, '#deshacer', tactil)
+                await pg.wait_for_timeout(200)
+                if await pg.evaluate('!!window.cuboSolver.editor().pintura'): fallos.append(f'{clave}/{pid}: Deshacer no quita la pintura')
         # tocar el puzzle: no se pinta y se dice por qué
-        if modo == '2d':
+        elif modo == '2d':
             # (el último polígono es el de delante: el dibujo 2D se pinta de atrás hacia delante)
             loc = pg.locator('#vista-editor [data-i]').last
             await loc.scroll_into_view_if_needed()
@@ -108,6 +146,10 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         await pg.wait_for_selector('#colocar')
         formas = await pg.evaluate("document.querySelectorAll('#colocar-bandeja .muestra-pieza.forma svg').length")
         if formas < 20: fallos.append(f'{clave}/{pid}: la bandeja no enseña las formas ({formas})')
+        if pid in CON_COLORES:
+            # las miniaturas, con los colores de cada pieza (más de 3 colores distintos en la bandeja)
+            nfill = await pg.evaluate(r"new Set([...document.querySelectorAll('#colocar-bandeja .muestra-pieza.forma svg polygon')].map((x) => x.getAttribute('fill'))).size")
+            if nfill < 12: fallos.append(f'{clave}/{pid}: la bandeja no enseña colores ({nfill} tonos)')
         await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{OUT}/shapemods-{pid}-{dispositivo}-{tema}-{modo}-colocar.jpg', quality=70, type='jpeg')
         await pulsar(pg, '#colocar-cancelar', tactil)

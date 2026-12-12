@@ -58,7 +58,7 @@ export function crearModeloColocar(puzzle, opciones = {}) {
   const porPieza = new Map();
   v.geometria.pegatinas.forEach((q, k) => {
     if (q.indice == null) return;
-    // (shape mods con colores, noche 17: `valores` = identidad de cada cara; `colores`, lo que se dibuja)
+    // (shape mods con colores: `valores` = identidad de cada cara; `colores`, lo que se dibuja)
     color[q.indice] = (v.valores || v.colores)[k];
     const clave = String(q.pieza);
     if (!porPieza.has(clave)) porPieza.set(clave, []);

@@ -81,7 +81,7 @@ export function cuboInclinado(arriba, giroMedio, centro) {
 }
 
 /**
- * (noche 17) Cuerpo = el cubo del 3x3 girado `ang` radianes alrededor de `eje` (en el marco del mecanismo): filas =
+ * (sesión «shape mods con colores») Cuerpo = el cubo del 3x3 girado `ang` radianes alrededor de `eje` (en el marco del mecanismo): filas =
  * direcciones de sus caras R, U y F (las columnas de la matriz de giro). Fisher: 45° alrededor de y; Windmill:
  * atan(1/2) alrededor de y; Axis: 60° alrededor de (1, 1, 1).
  */
@@ -274,7 +274,7 @@ export function crearGeoShapeMod(def) {
     return 4;
   });
   /**
-   * (noche 17) Esquinas y aristas cuya orientación no se ve: la pieza (forma y colores) es igual girada en su
+   * (sesión «shape mods con colores») Esquinas y aristas cuya orientación no se ve: la pieza (forma y colores) es igual girada en su
    * casa. Con una así, la orientación de esa pieza no cuenta en ningún hueco (girarla = girar su casa).
    */
   const oriInvisible = formas.map((P, k) => {

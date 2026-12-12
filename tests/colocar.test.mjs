@@ -91,7 +91,7 @@ function colocarComoUsuario(M, S, e) {
 }
 
 /** Ida y vuelta de un puzzle; estados(rng) da estados alcanzables. */
-/** `visible` (shape mods con colores, noche 17): quita la orientación que no se ve antes de comparar estados. */
+/** `visible` (shape mods con colores, sesión «shape mods con colores»): quita la orientación que no se ve antes de comparar estados. */
 function idaYVuelta(nombre, p, base, estados, n, visible = (x) => x) {
   const rng = rngConSemilla(14);
   const { M } = preparar(p, base);
@@ -168,7 +168,7 @@ for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) {
       if (p.shapeMod.posForma >= 0) m[p.shapeMod.posForma] = -1; // la forma no se coloca
       return p.shapeMod.permutar(m, p.shapeMod.permRotacion(Math.floor(rng() * 24)));
     };
-    // (noche 17, con colores) la orientación que no se ve (Fisher: aristas del medio y centros U/D; Windmill:
+    // (shape mods con colores) la orientación que no se ve (Fisher: aristas del medio y centros U/D; Windmill:
     // centros U/D) no se coloca: se compara sin ella
     const visible = p.shapeMod.conColores ? (e) => e.map(p.shapeMod.valorVisible) : undefined;
     const r = idaYVuelta(`Shape Mods ${id}`, ad, ad, estados, N_CASOS, visible);
@@ -203,7 +203,7 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
     // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
     mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
-    // (noche 17) con colores
+    // (sesión «shape mods con colores») con colores
     fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
   };
   for (let p of PUZZLES) {

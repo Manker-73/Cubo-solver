@@ -131,6 +131,33 @@ async def probar(b, cfg, opts, tema, errores, res):
     await pg.click('#modo-editor button[data-modo="2d"]')
     svg = await pg.inner_html('#vista-editor')
     fila['mirror_2d_distinto'] = 'c9ced6' not in svg.lower() and '<polygon' in svg
+    await sin_scroll(pg, cfg)
+
+    # ---- Fisher Cube (sesión «shape mods con colores», shape mod con colores): negro en lugar de blanco, en 2D, 3D y «Colocar piezas» ----
+    await pg.goto(URL + '#/shapemods/fisher')
+    await listo(pg)
+    svg_antes = await pg.inner_html('#vista-editor')
+    await pg.click('#colocar-piezas')
+    await pg.wait_for_selector('#colocar')
+    mini_antes = await pg.inner_html('#colocar-bandeja')
+    await pg.click('#colocar-cancelar')
+    await pg.wait_for_function("!document.getElementById('colocar')", timeout=10000)
+    await pg.click('#colores')
+    await pg.click('#hoja-colores li[data-i="0"] .color-muestra')
+    await pg.click(f'#hoja-colores li[data-i="0"] .color-sugerido[data-hex="{NEGRO}"]')
+    await pg.click('#hoja-colores .hoja-pie .principal')
+    pal = await pg.evaluate('cuboSolver.paleta()')
+    fila['fisher_blanco_a_negro'] = pal[0]['hex'] == NEGRO
+    svg = await pg.inner_html('#vista-editor')
+    fila['fisher_2d_distinto'] = svg != svg_antes and '<polygon' in svg
+    await pg.click('#colocar-piezas')
+    await pg.wait_for_selector('#colocar')
+    mini = await pg.inner_html('#colocar-bandeja')
+    fila['fisher_bandeja_cambia'] = mini != mini_antes and '<polygon' in mini
+    await pg.screenshot(path=f'{OUT}/{cfg}-fisher-colocar-negro.png', full_page=False)
+    await pg.click('#colocar-cancelar')
+    await pg.wait_for_function("!document.getElementById('colocar')", timeout=10000)
+    await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-fisher-negro.png')
     await pg.screenshot(path=f'{OUT}/{cfg}-mirror-dorado.png', full_page=False)
     await pg.locator('#panel-scramble').screenshot(path=f'{OUT}/{cfg}-mirror-3d.png')
     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-mirror-2d.png')

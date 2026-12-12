@@ -1663,7 +1663,7 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
   assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube', 'Fisher Cube', 'Windmill Cube', 'Axis Cube']);
-  // (noche 17) Fisher, Windmill y Axis ya están: queda un anuncio genérico
+  // (sesión «shape mods con colores») Fisher, Windmill y Axis ya están: queda un anuncio genérico
   assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
   assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
   const MOVS = /^([URFDLB]['2]?|A'?)$/;
@@ -1725,7 +1725,7 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   w.close();
 });
 
-// Shape Mods con colores (noche 17): Fisher, Windmill y Axis. Pintar sí tiene sentido: se pinta sobre la forma
+// Shape Mods con colores (sesión «shape mods con colores»): Fisher, Windmill y Axis. Pintar sí tiene sentido: se pinta sobre la forma
 // que se ve y cada pieza se reconoce por su forma y sus colores.
 test('app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/fisher', esperarHerramienta: false });

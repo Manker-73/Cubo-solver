@@ -98,16 +98,16 @@ export const REGISTRO = conCategoria('wca', [
       });
     },
   },
-  // Noche 17: tres shape mods con los seis colores del 3x3 (cada cara del cuerpo, la de su cara del 3x3). El cuerpo
+  // Sesión «Shape Mods con colores»: tres shape mods con los seis colores del 3x3 (cada cara del cuerpo, la de su cara del 3x3). El cuerpo
   // es el cubo girado respecto al mecanismo; los colores y las orientaciones que se ven salen de la geometría.
-  // Fuentes y supuestos: DECISIONES.md («Noche 17»).
+  // Fuentes y supuestos: DECISIONES.md («Sesión «Shape Mods con colores»»).
   shapeModGirado('fisher', 'Fisher Cube', [0, 1, 0], 45, 1 / 3, 1),
   shapeModGirado('windmill', 'Windmill Cube', [0, 1, 0], (Math.atan(1 / 2) * 180) / Math.PI, 1 / Math.sqrt(5), 1),
   shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
 ]));
 
 /**
- * Shape mod con colores (noche 17): cuerpo = cubo de semilado h girado `grados` alrededor de `eje` respecto al
+ * Shape mod con colores: cuerpo = cubo de semilado h girado `grados` alrededor de `eje` respecto al
  * mecanismo (planos de corte a ±corte); centrado.
  *  - Fisher: 45° alrededor de U (twistypuzzles, ruwix); cortes a 1/3 (supuesto).
  *  - Windmill: atan(1/2) ≈ 26,57° alrededor de U (cubesimulator: «~26,6°»); los cortes pasan por las aristas
@@ -131,7 +131,7 @@ export const PUZZLES_PRONTO = [
   { id: '2x2x4', nombre: '2x2x4', categoria: 'cuboids' },
   { id: '3x3x4', nombre: '3x3x4', categoria: 'cuboids' },
   { id: '3x3x5', nombre: '3x3x5', categoria: 'cuboids' },
-  // (noche 17: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
+  // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
 ];
 
