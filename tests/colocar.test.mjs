@@ -91,7 +91,8 @@ function colocarComoUsuario(M, S, e) {
 }
 
 /** Ida y vuelta de un puzzle; estados(rng) da estados alcanzables. */
-function idaYVuelta(nombre, p, base, estados, n) {
+/** `visible` (shape mods con colores, noche 17): quita la orientación que no se ve antes de comparar estados. */
+function idaYVuelta(nombre, p, base, estados, n, visible = (x) => x) {
   const rng = rngConSemilla(14);
   const { M } = preparar(p, base);
   let toques = 0, maxT = 0, minT = Infinity, porIguales = 0;
@@ -113,7 +114,7 @@ function idaYVuelta(nombre, p, base, estados, n) {
       if (p.bloqueEnPosicion) assert.deepEqual([...p.bloqueEnPosicion(v.estado)], [...p.bloqueEnPosicion(e)]);
     } else if (!p.bloqueos || !p.bloqueos.length || base === cubo3) {
       // sin piezas iguales que elegir, el estado es exactamente el de partida (colores)
-      assert.deepEqual(e2, e, `${nombre}, caso ${k}: el estado no es el mismo`);
+      assert.deepEqual(visible(e2), visible(e), `${nombre}, caso ${k}: el estado no es el mismo`);
     }
   }
   const r = { casos: n, toquesMedia: +(toques / n).toFixed(1), toquesMin: minT, toquesMax: maxT, identidadesElegidas: porIguales };
@@ -156,7 +157,7 @@ for (const id of ['3x3x1', '3x3x2', '2x2x3']) {
 
 // Shape Mods (noche 16): se colocan piezas sobre el adaptador (estado = marcas); estados al azar (también los
 // centros que se ven) y sujetados de cualquier forma (una de las 24 rotaciones). Ghost Cube: con las capas alineadas.
-for (const id of ['mirror', 'ghost']) {
+for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) {
   test(`colocar: ida y vuelta, Shape Mods ${id} (también sujetado de cualquier forma)`, { timeout: 600000 }, () => {
     const p = wca(id);
     const ad = p.colocarPiezas.adaptador;
@@ -167,7 +168,10 @@ for (const id of ['mirror', 'ghost']) {
       if (p.shapeMod.posForma >= 0) m[p.shapeMod.posForma] = -1; // la forma no se coloca
       return p.shapeMod.permutar(m, p.shapeMod.permRotacion(Math.floor(rng() * 24)));
     };
-    const r = idaYVuelta(`Shape Mods ${id}`, ad, ad, estados, N_CASOS);
+    // (noche 17, con colores) la orientación que no se ve (Fisher: aristas del medio y centros U/D; Windmill:
+    // centros U/D) no se coloca: se compara sin ella
+    const visible = p.shapeMod.conColores ? (e) => e.map(p.shapeMod.valorVisible) : undefined;
+    const r = idaYVuelta(`Shape Mods ${id}`, ad, ad, estados, N_CASOS, visible);
     assert.ok(r.toquesMedia > 0);
   });
 }
@@ -199,6 +203,8 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
     // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
     mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
+    // (noche 17) con colores
+    fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
   };
   for (let p of PUZZLES) {
     if (!esperado[p.id]) { assert.equal(p.colocarPiezas, undefined, `${p.id} no debería ofrecer colocar piezas`); continue; }

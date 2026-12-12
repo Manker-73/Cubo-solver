@@ -91,6 +91,10 @@ const EXTRAS = {
   // shape mods (noche 16): geometría, conversiones (marcas ↔ piezas), movimientos legales y scramble con el estado
   mirror: ['shapeMod'],
   ghost: ['shapeMod'],
+  // (noche 17) shape mods con colores
+  fisher: ['shapeMod'],
+  windmill: ['shapeMod'],
+  axis: ['shapeMod'],
 };
 /** Campos de `p` que no son de la interfaz ni están permitidos. */
 const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).filter((k) => !CAMPOS_INTERFAZ.has(k) && !extras.includes(k));

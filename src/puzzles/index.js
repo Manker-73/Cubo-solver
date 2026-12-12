@@ -98,7 +98,31 @@ export const REGISTRO = conCategoria('wca', [
       });
     },
   },
+  // Noche 17: tres shape mods con los seis colores del 3x3 (cada cara del cuerpo, la de su cara del 3x3). El cuerpo
+  // es el cubo girado respecto al mecanismo; los colores y las orientaciones que se ven salen de la geometría.
+  // Fuentes y supuestos: DECISIONES.md («Noche 17»).
+  shapeModGirado('fisher', 'Fisher Cube', [0, 1, 0], 45, 1 / 3, 1),
+  shapeModGirado('windmill', 'Windmill Cube', [0, 1, 0], (Math.atan(1 / 2) * 180) / Math.PI, 1 / Math.sqrt(5), 1),
+  shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
 ]));
+
+/**
+ * Shape mod con colores (noche 17): cuerpo = cubo de semilado h girado `grados` alrededor de `eje` respecto al
+ * mecanismo (planos de corte a ±corte); centrado.
+ *  - Fisher: 45° alrededor de U (twistypuzzles, ruwix); cortes a 1/3 (supuesto).
+ *  - Windmill: atan(1/2) ≈ 26,57° alrededor de U (cubesimulator: «~26,6°»); los cortes pasan por las aristas
+ *    verticales del cuerpo (c = h/√5: cada lateral enseña 6 piezas, como describe ruwix).
+ *  - Axis: 60° alrededor de la diagonal (1, 1, 1), cortes a ±0,5 con semilado 1,5 (jstar0/axis-cube-solver).
+ */
+function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
+  return {
+    id, nombre, costeScramble: 900, capacidades: TODAS,
+    crear: async () => {
+      const [{ crearShapeMod }, { cuboGirado }] = await Promise.all([import('./shapemod.js'), import('./shapemod-geo.js')]);
+      return crearShapeMod({ id, nombre, cortes: { corte, semilado, centro: [0, 0, 0], ejes: cuboGirado(eje, (grados * Math.PI) / 180), colores: true } });
+    },
+  };
+}
 
 /** Puzzles anunciados que aún no existen: el selector los muestra bloqueados ("pronto"). */
 /** @type {PuzzlePronto[]} */
@@ -106,9 +130,8 @@ export const PUZZLES_PRONTO = [
   { id: '2x2x4', nombre: '2x2x4', categoria: 'cuboids' },
   { id: '3x3x4', nombre: '3x3x4', categoria: 'cuboids' },
   { id: '3x3x5', nombre: '3x3x5', categoria: 'cuboids' },
-  { id: 'fisher', nombre: 'Fisher Cube', categoria: 'shapemods' },
-  { id: 'windmill', nombre: 'Windmill Cube', categoria: 'shapemods' },
-  { id: 'axis', nombre: 'Axis Cube', categoria: 'shapemods' },
+  // (noche 17: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
+  { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
 ];
 
 /**

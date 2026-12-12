@@ -265,7 +265,7 @@ test('3D: orientación de referencia del estado resuelto (colores por dirección
 });
 
 test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', () => {
-  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, mirror: 26, ghost: 26 };
+  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26 };
   for (const p of PUZZLES) {
     const v = p.vista3D(p.estadoResuelto());
     const piezas = new Set(v.geometria.pegatinas.map((q) => q.pieza));

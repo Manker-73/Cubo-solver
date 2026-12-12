@@ -1650,7 +1650,8 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, res
 // Shape Mods (noche 16): Mirror Blocks y Ghost Cube
 // ---------------------------------------------------------------------------
 import { cargarPuzzle } from '../src/puzzles/index.js';
-const SHAPE_MODS = { mirror: await cargarPuzzle('mirror'), ghost: await cargarPuzzle('ghost') };
+const SHAPE_MODS = {};
+for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) SHAPE_MODS[id] = await cargarPuzzle(id);
 const puzzleDelRegistro = (id) => SHAPE_MODS[id];
 
 test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
@@ -1661,9 +1662,10 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   await herramientaLista(ctx, 'shapemods', 'mirror');
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube']);
-  assert.ok(doc.querySelectorAll('#selector .chip-pronto').length >= 3);
-  assert.match(doc.getElementById('selector').textContent, /Fisher.*pronto/);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube', 'Fisher Cube', 'Windmill Cube', 'Axis Cube']);
+  // (noche 17) Fisher, Windmill y Axis ya están: queda un anuncio genérico
+  assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
+  assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
   const MOVS = /^([URFDLB]['2]?|A'?)$/;
   const toques = {};
   for (const [id, nombre] of [['mirror', 'Mirror Blocks'], ['ghost', 'Ghost Cube']]) {
@@ -1719,6 +1721,63 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   w.location.hash = '#/wca/3x3';
   await herramientaLista(ctx, 'wca', '3x3');
   assert.ok(!chipDe(doc, 'Mirror Blocks'), 'los shape mods no salen en WCA Puzzles');
+  assert.deepEqual(errores, []);
+  w.close();
+});
+
+// Shape Mods con colores (noche 17): Fisher, Windmill y Axis. Pintar sí tiene sentido: se pinta sobre la forma
+// que se ve y cada pieza se reconoce por su forma y sus colores.
+test('app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/fisher', esperarHerramienta: false });
+  if (!ctx) return;
+  const { w, doc, hasta, errores } = ctx;
+  const MOVS = /^[URFDLB]['2]?$/;
+  for (const [id, nombre] of [['fisher', 'Fisher Cube'], ['windmill', 'Windmill Cube'], ['axis', 'Axis Cube']]) {
+    const p = puzzleDelRegistro(id);
+    if (id !== 'fisher') chipDe(doc, nombre).click();
+    await herramientaLista(ctx, 'shapemods', id);
+    assert.equal(w.location.hash, `#/shapemods/${id}`);
+    // paleta de pintar: los seis colores (no el aviso de «un solo color»)
+    assert.equal(doc.querySelectorAll('#paleta button.color').length, 6, `${id}: paleta`);
+    assert.equal(doc.querySelector('#paleta .aviso-pintar'), null);
+    await hasta(() => !doc.getElementById('cargar').disabled, 120000);
+    const scr = doc.getElementById('scramble').textContent.trim().split(/\s+/);
+    assert.ok(scr.length >= 10 && scr.every((m) => MOVS.test(m)), `${id}: ${scr.join(' ')}`);
+    const e = await estadoDelScramble(ctx);
+    doc.getElementById('cargar').click();
+    // pintar una cara con otro color: el estado deja de ser válido (ninguna pieza con esa forma y esos colores)
+    const peg = doc.querySelector('#vista-editor .pegatina');
+    assert.ok(peg, `${id}: no hay caras que pintar`);
+    const i = +peg.getAttribute('data-i');
+    const vista = p.vista3D(w.cuboSolver.editor());
+    const actual = vista.colores[vista.geometria.pegatinas.findIndex((q) => q.indice === i)];
+    doc.querySelectorAll('#paleta button.color')[(actual + 1) % 6].click();
+    peg.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+    assert.ok(w.cuboSolver.editor().pintura, `${id}: pintar no cambió el estado`);
+    doc.getElementById('resolver').click();
+    await hasta(() => doc.querySelector('#mensajes .mensaje.error'), 120000);
+    assert.match(doc.getElementById('mensajes').textContent, /ninguna pieza con esa forma|dos veces/);
+    doc.getElementById('deshacer').click();
+    assert.equal(w.cuboSolver.editor().pintura, undefined, `${id}: deshacer no quitó la pintura`);
+    doc.getElementById('resolver').click();
+    await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('#mensajes .mensaje.error'), 120000);
+    assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, doc.getElementById('mensajes').textContent);
+    await reproducirHastaElFinal(ctx, id);
+    // colocar piezas (con colores en la bandeja) el estado del scramble
+    const vis = (m) => m.map(p.shapeMod.valorVisible);
+    const objetivo = p.shapeMod.aMarcas(e);
+    doc.getElementById('colocar-piezas').click();
+    assert.ok(doc.getElementById('colocar'));
+    const mini = doc.querySelector('#colocar-bandeja .muestra-pieza.forma svg');
+    assert.ok(mini && /fill="#(?!1b1c20)/.test(mini.innerHTML), `${id}: la bandeja no enseña colores`);
+    await colocarPulsando(ctx, objetivo);
+    assert.equal(doc.getElementById('colocar-mensaje').dataset.resultado, 'valido', `${id}: ${doc.getElementById('colocar-mensaje').textContent}`);
+    doc.getElementById('colocar-aplicar').click();
+    assert.deepEqual(vis(p.shapeMod.aMarcas(w.cuboSolver.editor())), vis(objetivo), `${id}: el estado aplicado no es el colocado`);
+    doc.getElementById('resolver').click();
+    await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('#mensajes .mensaje.error'), 120000);
+    assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, doc.getElementById('mensajes').textContent);
+  }
   assert.deepEqual(errores, []);
   w.close();
 });

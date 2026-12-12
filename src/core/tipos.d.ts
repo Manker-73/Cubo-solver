@@ -187,6 +187,8 @@ export interface Pegatina3D {
   pieza: string | null;
   /** Bloqueos: lados que llegan hasta el borde (sin el hueco negro). */
   expandir?: boolean[];
+  /** (noche 17) Cara sin pegatina (shape mods con colores: el plástico de un corte que queda a la vista). */
+  sinPegatina?: boolean;
 }
 
 export interface Camara3D {
@@ -221,6 +223,8 @@ export interface Vista3D {
   geometria: Geometria3D;
   /** Color (índice de la paleta, −1 sin pintar) de cada pegatina de la geometría. */
   colores: number[];
+  /** (noche 17) Identidad de cada pegatina si no es su color («Colocar piezas» de los shape mods con colores). */
+  valores?: number[];
 }
 
 /** Parte que gira en un movimiento (radianes, regla de la mano derecha). */

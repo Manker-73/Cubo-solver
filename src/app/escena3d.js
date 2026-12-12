@@ -46,7 +46,8 @@ export function crearEscena3D(paleta) {
       }
       for (let i = 1; i + 1 < p.puntos.length; i++) {
         tri.push({ k, cuerpo: true, v: [p.puntos[0], p.puntos[i], p.puntos[i + 1]] });
-        tri.push({ k, cuerpo: false, v: [peg[0], peg[i], peg[i + 1]] });
+        // (shape mods con colores: las caras de corte que se ven son plástico, sin pegatina)
+        if (!p.sinPegatina) tri.push({ k, cuerpo: false, v: [peg[0], peg[i], peg[i + 1]] });
       }
     });
     return tri;

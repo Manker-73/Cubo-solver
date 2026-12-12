@@ -26,9 +26,10 @@ import {
   kociembaListo, msTablasKociemba, paridad8,
 } from './kociemba.js';
 import {
-  crearGeoShapeMod, CARAS, DIR, CARAS_HUECO, NOMBRE_HUECO, TIPO_HUECO, matRot, mv, mm, ID3, transformar, volumen,
+  crearGeoShapeMod, CARAS, DIR, CARAS_HUECO, NOMBRE_HUECO, TIPO_HUECO, matRot, mv, mm, ID3, transformar, volumen, mismoPoliedro,
 } from './shapemod-geo.js';
 import { crearTablaCentros } from './shapemod-centros.js';
+import { PALETA_CUBO } from './nxn.js';
 
 const OPUESTA = { U: 'D', D: 'U', R: 'L', L: 'R', F: 'B', B: 'F' };
 const EJE_CARA = { U: 'UD', D: 'UD', R: 'RL', L: 'RL', F: 'FB', B: 'FB' };
@@ -62,6 +63,15 @@ export function crearShapeMod(def) {
   // restricción de los centros que se ven: si todos tienen periodo par, Σ giros ≡ paridad de las esquinas (mod 2)
   const restriccionCentros = periodos.every((p) => p % 2 === 0);
   const material = def.material || { nombre: 'plateado', hex: '#c9ced6' };
+  // (noche 17) con colores (Fisher, Windmill, Axis): cada cara del cuerpo con el color de su cara del 3x3; las
+  // caras de corte que queden a la vista son plástico negro. Sin colores (Mirror, Ghost): todo como en la noche 16.
+  const conColores = !!def.cortes.colores;
+  const PALETA = conColores ? PALETA_CUBO : [material];
+  const PLASTICO = '#1b1c20';
+  // esquinas / aristas cuya orientación no se ve (su forma y sus colores son iguales giradas en su casa)
+  const invisible = G.oriInvisible;
+  const esqInvisible = invisible.slice(0, 8).some(Boolean);
+  const ariInvisible = invisible.slice(8, 20).some(Boolean);
 
   // ---------- estado por piezas ----------
   const resueltoPiezas = () => ({ ...cuboResuelto(), ct: [0, 0, 0, 0, 0, 0], ...(desfasado ? { cubo: true } : {}) });
@@ -89,7 +99,7 @@ export function crearShapeMod(def) {
     const f = CARAS.indexOf(d.cara);
     const ct = e.ct.slice();
     ct[f] = (ct[f] + d.q) % periodos[f];
-    return { ...c, ct, ...(desfasado ? { cubo: !!e.cubo } : {}) };
+    return { ...c, ct, ...(desfasado ? { cubo: !!e.cubo } : {}), ...(e.pintura ? { pintura: e.pintura } : {}) };
   }
 
   // ---------- marcas (entrada del usuario y «Colocar piezas») ----------
@@ -98,18 +108,22 @@ export function crearShapeMod(def) {
   // final con la forma (1 = forma de cubo, 0 / −1 = alineadas).
   const offHueco = CARAS_HUECO.map((_, s) => (s < 8 ? 3 * s : s < 20 ? 24 + 2 * (s - 8) : 48 + (s - 20)));
   const REF = { U: [0, 0, 1], D: [0, 0, 1], R: [0, 1, 0], L: [0, 1, 0], F: [0, 1, 0], B: [0, 1, 0] };
+  // marcas por hueco de centro: las del mayor periodo (con periodos distintos —Fisher: U y D sin orientación que se
+  // vea, los laterales con 4— un giro del puzzle entero lleva un centro a otro hueco: todos tienen que tener
+  // las mismas; las de un centro de periodo menor guardan su orientación en el mecanismo, que no se ve)
+  const PM = Math.max(...periodos);
   const offMarca = [];
   let nMarcas = 54;
-  CARAS.forEach((f, i) => { offMarca[i] = periodos[i] > 1 ? nMarcas : -1; if (periodos[i] > 1) nMarcas += periodos[i]; });
+  CARAS.forEach((f, i) => { offMarca[i] = PM > 1 ? nMarcas : -1; if (PM > 1) nMarcas += PM; });
   const POS_FORMA = desfasado ? nMarcas : -1;
   const N_POS = nMarcas + (desfasado ? 1 : 0);
   /** vector de la marca k del centro de la cara f */
   const vecMarca = (fi, k) => mv(matRot(DIR[CARAS[fi]], (-Math.PI / 2) * k), REF[CARAS[fi]]);
   /** marca k' del centro fi cuyo vector es v (con periodo 2, v y −v son la misma) */
   function marcaDe(fi, v) {
-    for (let k = 0; k < periodos[fi]; k++) {
+    for (let k = 0; k < PM; k++) {
       const m = vecMarca(fi, k);
-      if (iguales(m, v) || (periodos[fi] === 2 && iguales(m, v.map((x) => -x)))) return k;
+      if (iguales(m, v) || (PM === 2 && iguales(m, v.map((x) => -x)))) return k;
     }
     throw new Error('marca de centro imposible');
   }
@@ -125,9 +139,9 @@ export function crearShapeMod(def) {
         const j2 = CARAS_HUECO[s2].findIndex((g) => iguales(DIR[g], d2));
         destino[offHueco[s] + j] = offHueco[s2] + j2;
       });
-      if (s >= 20 && periodos[s - 20] > 1) {
+      if (s >= 20 && PM > 1) {
         const fi = s - 20, fi2 = s2 - 20;
-        for (let k = 0; k < periodos[fi]; k++) destino[offMarca[fi] + k] = offMarca[fi2] + marcaDe(fi2, mv(R, vecMarca(fi, k)));
+        for (let k = 0; k < PM; k++) destino[offMarca[fi] + k] = offMarca[fi2] + marcaDe(fi2, mv(R, vecMarca(fi, k)));
       }
     }
     return destino;
@@ -156,9 +170,9 @@ export function crearShapeMod(def) {
         const j2 = CARAS_HUECO[s].findIndex((g) => iguales(DIR[g], d2));
         arr[offHueco[s] + j2] = offHueco[k] + j;
       });
-      if (s >= 20 && periodos[s - 20] > 1) {
+      if (s >= 20 && PM > 1) {
         const fi = s - 20;
-        for (let k2 = 0; k2 < periodos[fi]; k2++) arr[offMarca[fi] + marcaDe(fi, mv(R, vecMarca(fi, k2)))] = offMarca[fi] + k2;
+        for (let k2 = 0; k2 < PM; k2++) arr[offMarca[fi] + marcaDe(fi, mv(R, vecMarca(fi, k2)))] = offMarca[fi] + k2;
       }
     });
     if (desfasado) arr[POS_FORMA] = e.cubo ? 1 : 0;
@@ -169,8 +183,13 @@ export function crearShapeMod(def) {
   const piezaDePos = [], pegDePos = [];
   CARAS_HUECO.forEach((cs, s) => cs.forEach((_, j) => { piezaDePos[offHueco[s] + j] = s; pegDePos[offHueco[s] + j] = j; }));
   // (las marcas de orientación son del centro de su cara; no son una pegatina)
-  CARAS.forEach((_, fi) => { for (let k = 0; k < periodos[fi]; k++) if (offMarca[fi] >= 0) { piezaDePos[offMarca[fi] + k] = 20 + fi; pegDePos[offMarca[fi] + k] = -1; } });
-  const nombrePieza = (k) => `${TIPO_HUECO[k] === 'centro' ? 'el centro' : TIPO_HUECO[k] === 'arista' ? 'la arista' : 'la esquina'} ${NOMBRE_HUECO[k]}`;
+  CARAS.forEach((_, fi) => { for (let k = 0; k < PM; k++) if (offMarca[fi] >= 0) { piezaDePos[offMarca[fi] + k] = 20 + fi; pegDePos[offMarca[fi] + k] = -1; } });
+  /** colores de la pieza k (nombres de la paleta, en el orden de sus caras) */
+  const coloresPieza = (k) => [...new Set(G.formas[k].caras.filter((f) => f.color != null).map((f) => f.color))];
+  /** «blanco», «blanco y verde», «rojo, blanco y verde» */
+  const nombreColores = (k) => { const n = coloresPieza(k).map((c) => PALETA[c].nombre); return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : n[0]; };
+  // con colores, cada pieza se nombra por sus colores (su hueco del mecanismo no dice cómo es)
+  const nombrePieza = (k) => `${TIPO_HUECO[k] === 'centro' ? 'el centro' : TIPO_HUECO[k] === 'arista' ? 'la arista' : 'la esquina'} ${conColores ? `de color${coloresPieza(k).length > 1 ? 'es' : ''} ${nombreColores(k)}` : NOMBRE_HUECO[k]}`;
 
   /**
    * Marcas (con el puzzle sujetado de cualquier forma) -> { estado, Q } o { errores }.
@@ -216,11 +235,11 @@ export function crearShapeMod(def) {
       e.eo[i] = vals.findIndex((v) => pegDePos[v] === 0);
     }
     for (let fi = 0; fi < 6; fi++) {
-      if (periodos[fi] < 2) continue;
+      if (PM < 2) continue;
       const v = a[offMarca[fi]];
       const k = v - offMarca[fi];
-      if (!(k >= 0 && k < periodos[fi])) return { errores: [`Falta la orientación del centro ${CARAS[fi]}.`] };
-      e.ct[fi] = (periodos[fi] - k) % periodos[fi];
+      if (!(k >= 0 && k < PM)) return { errores: [`Falta la orientación del centro ${CARAS[fi]}.`] };
+      e.ct[fi] = (PM - k) % PM;
     }
     if (desfasado) e.cubo = a[POS_FORMA] === 1;
     return { estado: e, Q };
@@ -232,11 +251,11 @@ export function crearShapeMod(def) {
     const ok = (p, n) => Array.isArray(p) && p.length === n && new Set(p).size === n && p.every((x) => Number.isInteger(x) && x >= 0 && x < n);
     if (!e || !ok(e.cp, 8) || !ok(e.ep, 12) || !Array.isArray(e.co) || !Array.isArray(e.eo) || !Array.isArray(e.ct) || e.ct.length !== 6) return ['Estado mal formado.'];
     const giro = e.co.reduce((a, x) => a + x, 0) % 3;
-    if (giro) {
+    if (giro && !esqInvisible) {
       const sosp = e.co.findIndex((x) => x !== 0);
       errores.push(`Hay una esquina girada: la suma de los giros de las esquinas no es múltiplo de 3 (sobra ${giro === 1 ? 'un tercio de vuelta horario' : 'un tercio de vuelta antihorario'}; mira ${nombrePieza(e.cp[sosp])}, en ${NOMBRE_HUECO[sosp]}).`);
     }
-    if (e.eo.reduce((a, x) => a + x, 0) % 2) errores.push('Hay una arista volteada: el número de aristas volteadas es impar.');
+    if (!ariInvisible && e.eo.reduce((a, x) => a + x, 0) % 2) errores.push('Hay una arista volteada: el número de aristas volteadas es impar.');
     const pc = paridad8(e.cp), pa = paridad8(e.ep);
     if (pc !== pa) errores.push('Hay dos piezas intercambiadas: la paridad de la permutación de las esquinas no coincide con la de las aristas.');
     else if (restriccionCentros) {
@@ -246,21 +265,143 @@ export function crearShapeMod(def) {
     return errores;
   }
 
-  /** estado (por piezas o marcas) -> { estado (referencia), Q } o { errores } */
+  /**
+   * Representante canónico (noche 17): las piezas cuya orientación no se ve, sin girar; si eso rompe la suma de
+   * giros de las esquinas o de volteos de las aristas, la arregla la primera de ellas (así el estado es uno
+   * del mecanismo). Sin piezas así (Mirror, Ghost), una copia.
+   */
+  function canonico(e) {
+    const r = { ...e, co: e.co.slice(), eo: e.eo.slice() };
+    if (esqInvisible) {
+      e.cp.forEach((k, i) => { if (invisible[k]) r.co[i] = 0; });
+      const s = r.co.reduce((a, x) => a + x, 0) % 3;
+      const i = e.cp.findIndex((k) => invisible[k]);
+      if (s) r.co[i] = (3 - s) % 3;
+    }
+    if (ariInvisible) {
+      e.ep.forEach((k, i) => { if (invisible[8 + k]) r.eo[i] = 0; });
+      const i = e.ep.findIndex((k) => invisible[8 + k]);
+      if (r.eo.reduce((a, x) => a + x, 0) % 2) r.eo[i] = 1;
+    }
+    return r;
+  }
+
+  /** estado (por piezas, pintado o marcas) -> { estado (referencia), Q } o { errores } */
   function normalizar(entrada) {
     if (Array.isArray(entrada)) {
       const r = desdeMarcas(entrada);
       if (r.errores) return r;
-      const err = comprobarPiezas(r.estado);
-      return err.length ? { errores: err } : r;
+      const c = canonico(r.estado);
+      const err = comprobarPiezas(c);
+      return err.length ? { errores: err } : { estado: c, Q: r.Q };
     }
-    const err = comprobarPiezas(entrada);
+    if (entrada && entrada.pintura && Object.keys(entrada.pintura).length) {
+      const r = reconocer(entrada);
+      if (r.errores) return r;
+      entrada = r.estado;
+    }
+    const err0 = comprobarForma(entrada);
+    if (err0.length) return { errores: err0 };
+    const ent = canonico(entrada);
+    const err = comprobarPiezas(ent);
     if (err.length) return { errores: err };
-    const e = { cp: entrada.cp.slice(), co: entrada.co.slice(), ep: entrada.ep.slice(), eo: entrada.eo.slice(), ct: entrada.ct.map((x, i) => ((x % periodos[i]) + periodos[i]) % periodos[i]) };
+    const e = { cp: ent.cp.slice(), co: ent.co.slice(), ep: ent.ep.slice(), eo: ent.eo.slice(), ct: ent.ct.map((x, i) => ((x % periodos[i]) + periodos[i]) % periodos[i]) };
     if (desfasado) e.cubo = !!entrada.cubo;
     return { estado: e, Q: 0 };
   }
+  /** estado mal formado (antes de canonico, que lo necesita bien formado) */
+  function comprobarForma(e) {
+    const ok = (p, n) => Array.isArray(p) && p.length === n && new Set(p).size === n && p.every((x) => Number.isInteger(x) && x >= 0 && x < n);
+    return !e || !ok(e.cp, 8) || !ok(e.ep, 12) || !Array.isArray(e.co) || !Array.isArray(e.eo) || !Array.isArray(e.ct) || e.ct.length !== 6 ? ['Estado mal formado.'] : [];
+  }
 
+  // ---------- pintar (noche 17, shape mods con colores) ----------
+  // Se pinta sobre la forma que se ve: cada cara de color de cada pieza tiene un índice fijo (pieza, cara), que
+  // viaja con la pieza al girar. El estado pintado = el de piezas + `pintura` ({ índice: color }); al validar,
+  // en cada hueco se busca la pieza (y orientación) con ESA forma y esos colores.
+  const MAXF = 16;
+  const idCara = (k, j) => k * MAXF + j;
+  const centroDeCara = (pts) => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length, a[2] + p[2] / pts.length], [0, 0, 0]);
+  const cerca = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6 && Math.abs(a[2] - b[2]) < 1e-6;
+  /** candidatas de cada hueco: { pieza, o, P (forma colocada) } */
+  let candidatas = null;
+  function obtenerCandidatas() {
+    if (candidatas) return candidatas;
+    candidatas = TODOS.map((s) => {
+      const tipo = TIPO_HUECO[s];
+      const ks = tipo === 'esquina' ? [0, 1, 2, 3, 4, 5, 6, 7] : tipo === 'arista' ? Array.from({ length: 12 }, (_, i) => 8 + i) : [s];
+      const nOri = tipo === 'esquina' ? 3 : tipo === 'arista' ? 2 : 4;
+      const r = [];
+      for (const k of ks) for (let o = 0; o < nOri; o++) r.push({ pieza: k, o, P: transformar(G.formas[k], G.rotacionPieza(s, k, o)) });
+      return r;
+    });
+    return candidatas;
+  }
+  /** estado pintado -> { estado } (por piezas, sin pintura) o { errores } */
+  function reconocer(e) {
+    const errF = comprobarForma(e);
+    if (errF.length) return { errores: errF };
+    const cand = obtenerCandidatas();
+    const r = { cp: [], co: [], ep: [], eo: [], ct: [0, 0, 0, 0, 0, 0] };
+    const errores = [];
+    const dondeEsta = new Map();
+    G.colocacion(e).forEach(({ pieza: k, R }, s) => {
+      const P = transformar(G.formas[k], R);
+      // colores pintados de las caras de color de la pieza que hay en el hueco
+      const pintadas = P.caras.map((f, j) => ({ c: centroDeCara(f.pts), n: f.n, color: f.color == null ? null : (e.pintura[idCara(k, j)] ?? f.color) })).filter((x) => x.color != null);
+      const encaja = cand[s].filter((x) => mismoPoliedroGeo(x.P, P) && x.P.caras.filter((f) => f.color != null).every((f) => {
+        const c = centroDeCara(f.pts);
+        const q = pintadas.find((y) => cerca(y.c, c) && cerca(y.n, f.n));
+        return q && q.color === f.color;
+      }));
+      if (!encaja.length) {
+        errores.push(`En el hueco ${NOMBRE_HUECO[s]} no hay ninguna pieza con esa forma y esos colores (${pintadas.map((x) => PALETA[x.color].nombre).filter((x, i, a) => a.indexOf(x) === i).join(', ')}).`);
+        return;
+      }
+      const x = encaja[0];
+      if (dondeEsta.has(x.pieza)) errores.push(`${nombrePieza(x.pieza)[0].toUpperCase()}${nombrePieza(x.pieza).slice(1)} está dos veces (en ${NOMBRE_HUECO[dondeEsta.get(x.pieza)]} y en ${NOMBRE_HUECO[s]}).`);
+      dondeEsta.set(x.pieza, s);
+      if (s < 8) { r.cp[s] = x.pieza; r.co[s] = x.o; } else if (s < 20) { r.ep[s - 8] = x.pieza - 8; r.eo[s - 8] = x.o; } else r.ct[s - 20] = x.o;
+    });
+    if (errores.length) return { errores };
+    return { estado: { ...r, ...(desfasado ? { cubo: !!e.cubo } : {}) } };
+  }
+  function pintar(e, i, color) {
+    if (!conColores || Array.isArray(e)) return e;
+    const k = Math.floor(i / MAXF), j = i % MAXF;
+    const f = G.formas[k] && G.formas[k].caras[j];
+    if (!f || f.color == null) return e;
+    const pintura = { ...(e.pintura || {}) };
+    if (color === f.color || color == null) delete pintura[i]; else pintura[i] = color;
+    const r = { ...e };
+    if (Object.keys(pintura).length) r.pintura = pintura; else delete r.pintura;
+    return r;
+  }
+  /**
+   * El estado `base` pintado con los colores que se ven en `objetivo` (los dos con la misma forma en cada hueco):
+   * lo que haría quien pinta su puzzle sobre esa forma. Para los tests y las comprobaciones.
+   */
+  function pintarComo(base, objetivo) {
+    const cb = G.colocacion(base), cob = G.colocacion(objetivo);
+    let r = { ...base };
+    delete r.pintura;
+    cb.forEach(({ pieza: kb, R: Rb }, s) => {
+      const Pb = transformar(G.formas[kb], Rb), Po = transformar(G.formas[cob[s].pieza], cob[s].R);
+      if (!mismoPoliedro(Pb, Po)) throw new Error(`pintarComo: en ${NOMBRE_HUECO[s]} la forma no es la misma`);
+      Pb.caras.forEach((f, j) => {
+        if (f.color == null) return;
+        const c = centroDeCara(f.pts);
+        const g = Po.caras.find((x) => x.color != null && cerca(centroDeCara(x.pts), c) && cerca(x.n, f.n));
+        if (!g) throw new Error(`pintarComo: en ${NOMBRE_HUECO[s]} falta una cara de color`);
+        r = pintar(r, idCara(kb, j), g.color);
+      });
+    });
+    return r;
+  }
+  /** índices pintables: las caras de color de todas las piezas */
+  const EDITABLES = conColores ? G.formas.flatMap((P, k) => P.caras.map((f, j) => (f.color != null ? idCara(k, j) : -1)).filter((x) => x >= 0)) : [];
+
+  const mismoPoliedroGeo = (A, B) => mismoPoliedro(A, B);
   const piezasResueltas = (e) => e.cp.every((x, i) => x === i) && e.ep.every((x, i) => x === i) && e.co.every((x) => x === 0) && e.eo.every((x) => x === 0);
   function estaResuelto(entrada) {
     const r = normalizar(entrada);
@@ -399,7 +540,7 @@ export function crearShapeMod(def) {
     for (;;) {
       const e = estadoAleatorio(rng);
       if (estaResuelto(e)) continue;
-      const movs = resolverPiezas(e, { msMax: Infinity, nodosMax: NODOS_SCRAMBLE, objetivo: 21 });
+      const movs = resolverPiezas(canonico(e), { msMax: Infinity, nodosMax: NODOS_SCRAMBLE, objetivo: 21 });
       if (!movs) continue;
       return { movimientos: movs.slice().reverse().map(invertirMovimiento), estado: e };
     }
@@ -422,7 +563,7 @@ export function crearShapeMod(def) {
       let M = c.R;
       if (desfasado && cubo) M = mm(matRot([0, 1, 0], G.angCapa(G.filaY(s))), M);
       const P = transformar(G.formas[c.pieza], M);
-      P.caras.forEach((f) => r.push({ puntos: f.pts, normal: f.n, pieza: c.pieza, hueco: s, exterior: f.tipo === 'exterior' }));
+      P.caras.forEach((f, j) => r.push({ puntos: f.pts, normal: f.n, pieza: c.pieza, hueco: s, exterior: f.tipo === 'exterior', j, color: f.color }));
     });
     return r;
   }
@@ -438,7 +579,7 @@ export function crearShapeMod(def) {
     caras.forEach((c, k) => { if (!porHueco.has(c.hueco)) porHueco.set(c.hueco, []); porHueco.get(c.hueco).push(k); });
     for (const [s, ks] of porHueco) {
       const dirs = CARAS_HUECO[s].map((f, j) => ({ i: offHueco[s] + j, d: DIR[f], par: false }));
-      if (s >= 20 && periodos[s - 20] > 1) for (let k = 0; k < periodos[s - 20]; k++) dirs.push({ i: offMarca[s - 20] + k, d: vecMarca(s - 20, k), par: periodos[s - 20] === 2 });
+      if (s >= 20 && PM > 1) for (let k = 0; k < PM; k++) dirs.push({ i: offMarca[s - 20] + k, d: vecMarca(s - 20, k), par: PM === 2 });
       const valor = (k, x) => { const v = punto(caras[k].normal, x.d); return x.par ? Math.abs(v) : v; };
       const libres = new Set(ks);
       for (const x of dirs) {
@@ -462,22 +603,32 @@ export function crearShapeMod(def) {
   // (0.62, 0.72, 1) en coordenadas del cubo = Σ vᵢ · eje i del cubo (en el marco del mecanismo)
   const camara = { desde: [0, 1, 2].map((a) => 0.62 * ejesCubo[0][a] + 0.72 * ejesCubo[1][a] + 1 * ejesCubo[2][a]), arriba: ejesCubo[1].slice() };
 
-  function geometriaDe(colocaciones, cubo, colorDe) {
+  /**
+   * indicesPintar (shape mods con colores, puzzle principal): el índice de cada cara de color es el de pintar
+   * (pieza, cara) y las de corte no tienen; si no, las marcas (asignarIndices), como en la noche 16.
+   */
+  function geometriaDe(colocaciones, cubo, colorDe, indicesPintar = false) {
     const caras = carasColocadas(colocaciones, cubo);
     // centro: el de la cara, un poco hacia dentro de su pieza (dos caras de corte de piezas vecinas
     // coinciden; así cada una tiene su punto y la comparación de posiciones no las confunde)
     const dentro = 1e-3 * G.radio;
-    const indices = asignarIndices(caras);
+    const indices = indicesPintar ? caras.map((c) => (c.color != null ? idCara(c.pieza, c.j) : null)) : asignarIndices(caras);
     const pegatinas = caras.map((c, k) => ({
       puntos: c.puntos, normal: c.normal, centro: centroDe(c.puntos).map((x, a) => x - c.normal[a] * dentro), pieza: String(c.hueco), indice: indices[k],
+      // (con colores) las caras de corte que se ven son plástico: sin pegatina
+      ...(conColores && c.color == null ? { sinPegatina: true } : {}),
     }));
-    return { geometria: { pegatinas, radio: G.radio * 1.02, camara, material: 'metal' }, colores: caras.map(colorDe) };
+    const geometria = conColores ? { pegatinas, radio: G.radio * 1.02, camara } : { pegatinas, radio: G.radio * 1.02, camara, material: /** @type {'metal'} */ ('metal') };
+    return { geometria, colores: caras.map(colorDe) };
   }
 
   function vista3D(entrada) {
     if (Array.isArray(entrada)) return vistaMarcas(entrada);
     const e = entrada;
-    return geometriaDe(G.colocacion(e), !!e.cubo, () => 0);
+    if (!conColores) return geometriaDe(G.colocacion(e), !!e.cubo, () => 0);
+    const pintura = e.pintura || {};
+    // (las caras de corte: un índice fuera de la paleta; se dibujan negras por `sinPegatina`)
+    return geometriaDe(G.colocacion(e), !!e.cubo, (c) => (c.color == null ? PALETA.length : pintura[idCara(c.pieza, c.j)] ?? c.color), true);
   }
 
   function giro3D(e, mov) {
@@ -508,11 +659,11 @@ export function crearShapeMod(def) {
       if (k === undefined || TIPO_HUECO[k] !== TIPO_HUECO[s]) return null;
       let o = 0;
       if (s < 20) o = vals.findIndex((v) => pegDePos[v] === 0);
-      else if (periodos[s - 20] > 1) {
+      else if (PM > 1) {
         const fi = s - 20, fk = k - 20;
         const v = arr[offMarca[fi]];
         const kk = v - offMarca[fk];
-        o = kk >= 0 && kk < periodos[fk] ? (periodos[fk] - kk) % periodos[fk] : 0;
+        o = kk >= 0 && kk < PM ? (PM - kk) % PM : 0;
       }
       if (s >= 20 && k !== s) {
         // centro de otra cara (puzzle sujetado de otra forma): su forma, girada como la rotación más sencilla
@@ -522,6 +673,16 @@ export function crearShapeMod(def) {
       return { pieza: k, R: G.rotacionPieza(s, k, o) };
     });
   }
+  /** marca -> la misma sin la parte de la orientación que no se ve (pieza de orientación invisible, centro de periodo menor) */
+  function valorVisible(v) {
+    if (v == null || v < 0) return v;
+    const k = piezaDePos[v];
+    if (k === undefined) return v;
+    if (k < 20) return invisible[k] ? offHueco[k] : v;
+    const fi = k - 20;
+    if (pegDePos[v] !== -1 || offMarca[fi] < 0) return v;
+    return offMarca[fi] + ((v - offMarca[fi]) % periodos[fi]);
+  }
   function vistaMarcas(arr) {
     const col = colocacionesMarcas(arr);
     // huecos vacíos: la forma del resuelto, en gris (color −1)
@@ -529,17 +690,26 @@ export function crearShapeMod(def) {
     const v = geometriaDe(conVacios, desfasado && arr[POS_FORMA] === 1, () => 0);
     let k = 0;
     const colores = [];
+    const reales = [];
     conVacios.forEach((c, s) => {
-      const n = G.formas[c.pieza].caras.length;
-      for (let i = 0; i < n; i++) colores.push(c.vacio ? -1 : arr[v.geometria.pegatinas[k + i].indice] ?? 0);
-      k += n;
+      const caras = G.formas[c.pieza].caras;
+      for (let i = 0; i < caras.length; i++) {
+        colores.push(c.vacio ? -1 : arr[v.geometria.pegatinas[k + i].indice] ?? 0);
+        // con colores: el de la cara (en la paleta del adaptador: N_POS + color; las de corte, N_POS + 6)
+        reales.push(c.vacio ? -1 : N_POS + (caras[i].color ?? 6));
+      }
+      k += caras.length;
     });
-    return { geometria: v.geometria, colores };
+    // (con colores, `colores` es lo que se dibuja y `valores` la identidad de cada cara, que usa «Colocar piezas»: la
+    // de las piezas cuya orientación no se ve, sin orientación, para que «Girar» no ofrezca giros que no se ven)
+    return conColores ? { geometria: v.geometria, colores: reales, valores: colores.map(valorVisible) } : { geometria: v.geometria, colores };
   }
 
   // SVG: proyección del modelo 3D desde delante-arriba-derecha y desde detrás-abajo-izquierda
   function renderizar(entrada, opciones = {}) {
     const hexMaterial = opciones.paleta && opciones.paleta[0] ? opciones.paleta[0].hex : material.hex;
+    // con colores: la paleta del puzzle (0–5) o, con marcas («Colocar piezas»), la del adaptador (N_POS + color)
+    const paletaRender = opciones.paleta || (Array.isArray(entrada) ? PALETA_ADAPTADOR : PALETA);
     const v = vista3D(entrada);
     const cam = v.geometria.camara;
     const vistas = [cam.desde, cam.desde.map((x) => -x)];
@@ -556,7 +726,8 @@ export function crearShapeMod(def) {
       const dx = iv * (W + 0.6);
       for (const c of caras) {
         const pts = c.q.puntos.map((p) => `${(punto(p, x) + dx).toFixed(3)},${(-punto(p, y)).toFixed(3)}`).join(' ');
-        const color = v.colores[c.k] < 0 ? sombrear('#4a5670', c.q.normal, z) : sombrear(hexMaterial, c.q.normal, z);
+        const hex = !conColores ? hexMaterial : c.q.sinPegatina ? PLASTICO : ((paletaRender[v.colores[c.k]] || {}).hex || '#8a8f9c');
+        const color = v.colores[c.k] < 0 ? sombrear('#4a5670', c.q.normal, z) : sombrear(hex, c.q.normal, z);
         // data-i en todas (al tocar, el editor dice por qué no se pinta); «pegatina» solo en las editables
         const tocable = opciones.editable && c.q.indice != null;
         const editable = tocable && (!opciones.editables || opciones.editables.has(c.q.indice));
@@ -577,27 +748,33 @@ export function crearShapeMod(def) {
   }
 
   /** miniatura SVG de una pieza (bandeja de «Colocar piezas») */
-  function miniatura(k, hexMaterial = material.hex) {
+  /** @param {number} k @param {string} [hexMaterial] @param {{ hex: string }[] | null} [paletaColores] colores de las caras (índice = color) */
+  function miniatura(k, hexMaterial = material.hex, paletaColores = null) {
     const P = G.formas[k];
-    const pegs = P.caras.map((f) => ({ puntos: f.pts, normal: f.n, centro: centroDe(f.pts) }));
+    const pegs = P.caras.map((f) => ({ puntos: f.pts, normal: f.n, centro: centroDe(f.pts), color: f.color }));
     const c = centroDe(pegs.flatMap((q) => q.puntos));
     const z = norm(camara.desde), x = norm(cruzar(camara.arriba, z)), y = cruzar(z, x);
     const pts2 = pegs.flatMap((q) => q.puntos.map((p) => [punto(p, x) - punto(c, x), -(punto(p, y) - punto(c, y))]));
     const r = Math.max(...pts2.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))) * 1.12;
     const caras = pegs.filter((q) => punto(q.normal, z) > 1e-6).sort((a, b) => punto(a.centro, z) - punto(b.centro, z));
-    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(hexMaterial, q.normal, z)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
+    const hexDe = (q) => (!paletaColores ? hexMaterial : q.color == null ? PLASTICO : paletaColores[q.color].hex);
+    const pol = caras.map((q) => `<polygon points="${q.puntos.map((p) => `${(punto(p, x) - punto(c, x)).toFixed(3)},${(-(punto(p, y) - punto(c, y))).toFixed(3)}`).join(' ')}" fill="${sombrear(hexDe(q), q.normal, z)}" stroke="#15161a" stroke-width="${(r * 0.04).toFixed(3)}" stroke-linejoin="round"/>`).join('');
     // cada pieza llena su miniatura (las pequeñas del Ghost Cube no se verían); su tamaño real se ve en el puzzle
     const R = r;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" width="40" height="40">${pol}</svg>`;
   }
 
   // ---------- «Colocar piezas»: puzzle adaptador sobre las marcas ----------
-  const PALETA_MARCAS = Array.from({ length: N_POS }, (_, i) => ({ nombre: i < 54 ? NOMBRE_HUECO[piezaDePos[i]] : 'marca', hex: material.hex }));
+  const PALETA_MARCAS = Array.from({ length: N_POS }, (_, i) => ({ nombre: i < 54 ? NOMBRE_HUECO[piezaDePos[i]] : 'marca', hex: conColores ? '#8a8f9c' : material.hex }));
+  // con colores: detrás de las marcas, los seis colores (N_POS + color) y el plástico (N_POS + 6)
+  const PALETA_ADAPTADOR = conColores ? [...PALETA_MARCAS, ...PALETA, { nombre: 'plástico', hex: PLASTICO }] : PALETA_MARCAS;
+  /** paleta de los colores de las caras dentro de la del adaptador (traducida con los colores del usuario) */
+  const coloresDeAdaptador = (pal) => (pal && pal.length >= N_POS + 6 ? pal.slice(N_POS, N_POS + 6) : PALETA);
   const adaptador = definirPuzzle({
     id: def.id + '-marcas',
     nombre: def.nombre,
     capacidades: { scramble: false, validar: true, resolver: false, editar: true },
-    paleta: PALETA_MARCAS,
+    paleta: PALETA_ADAPTADOR,
     // (el Ghost Cube se coloca con las capas alineadas: la forma queda sin poner)
     estadoResuelto: () => { const a = aMarcas(resueltoPiezas()); if (desfasado) a[POS_FORMA] = -1; return a; },
     aplicarMovimiento: (arr, m) => {
@@ -620,8 +797,12 @@ export function crearShapeMod(def) {
         const t = TIPO_HUECO[piezaDePos[pegs[0]]];
         return t === 'esquina' ? ['Esquinas', 'esquina'] : t === 'arista' ? ['Aristas', 'arista'] : ['Centros', 'centro'];
       },
-      nombrePieza: (pegs) => `${TIPO_HUECO[piezaDePos[pegs[0]]]} de ${NOMBRE_HUECO[piezaDePos[pegs[0]]]}`,
-      miniatura: (valores, op = {}) => miniatura(piezaDePos[valores[0]], op.paleta && op.paleta[0] ? op.paleta[0].hex : material.hex),
+      nombrePieza: (pegs) => (conColores
+        ? `${TIPO_HUECO[piezaDePos[pegs[0]]]} (${nombreColores(piezaDePos[pegs[0]])})`
+        : `${TIPO_HUECO[piezaDePos[pegs[0]]]} de ${NOMBRE_HUECO[piezaDePos[pegs[0]]]}`),
+      miniatura: (valores, op = {}) => (conColores
+        ? miniatura(piezaDePos[valores[0]], material.hex, coloresDeAdaptador(op.paleta))
+        : miniatura(piezaDePos[valores[0]], op.paleta && op.paleta[0] ? op.paleta[0].hex : material.hex)),
     },
   });
 
@@ -659,10 +840,10 @@ export function crearShapeMod(def) {
     id: def.id,
     nombre: def.nombre,
     capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-    descripcion: def.descripcion || `Kociemba para las piezas${conCentros ? ' y una fase de centros con algoritmos puros' : ''}.${notaA}`,
+    descripcion: def.descripcion || `Kociemba para las piezas${conCentros ? ' y una fase de centros con algoritmos puros' : ''}.${notaA}${conColores ? ' Se pinta sobre la forma que ves (cada pieza se reconoce por su forma y sus colores); para cambiar la forma, gira o usa «Colocar piezas».' : ''}`,
     tipoScramble: 'estado aleatorio',
     costeScramble: def.costeScramble ?? 900,
-    paleta: [material],
+    paleta: PALETA,
     estadoResuelto: resueltoPiezas,
     aplicarMovimiento,
     estaResuelto,
@@ -674,8 +855,9 @@ export function crearShapeMod(def) {
       return { eje: EJE_CARA[d.cara], clave: d.cara };
     },
     renderizar,
-    pegatinasEditables: () => [],
-    avisoPintar: `El ${def.nombre} es de un solo color: sus piezas se distinguen por la forma, no por pegatinas, así que pintar no tiene sentido. Para introducir el estado de tu puzzle, usa «Colocar piezas» (cada pieza, con su forma, en su hueco); o mezcla con «Nuevo scramble» o «Cargar scramble».`,
+    pegatinasEditables: () => EDITABLES,
+    pintar,
+    ...(conColores ? {} : { avisoPintar: `El ${def.nombre} es de un solo color: sus piezas se distinguen por la forma, no por pegatinas, así que pintar no tiene sentido. Para introducir el estado de tu puzzle, usa «Colocar piezas» (cada pieza, con su forma, en su hueco); o mezcla con «Nuevo scramble» o «Cargar scramble».` }),
     inicializar: () => { inicializarKociemba(); if (conCentros) obtenerCentros(); return { ms: msTablasKociemba() }; },
     estaInicializado: () => kociembaListo() && (!conCentros || !!centros),
     avisoInicializacion: 'Generando las tablas de Kociemba en el navegador…',
@@ -695,6 +877,7 @@ export function crearShapeMod(def) {
       G, periodos, restriccionCentros, aMarcas, desdeMarcas, normalizar, movimientosLegales, scrambleDetallado,
       estadoAleatorio, rotaciones: ROTACIONES, permRotacion: (q) => PERM_ROT[q], permutar, N_POS, centros: obtenerCentros,
       simplificar, volumen, fuente: def.fuente || '', permMov: (m) => PERM_MARCAS.get(m), posForma: POS_FORMA, adaptador,
+      conColores, canonico, reconocer, idCara, invisible, nombrePieza, valorVisible, pintarComo,
       carasColocadas: (e) => carasColocadas(G.colocacion(e), !!e.cubo),
     },
   });

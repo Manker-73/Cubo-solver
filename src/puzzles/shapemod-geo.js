@@ -80,6 +80,16 @@ export function cuboInclinado(arriba, giroMedio, centro) {
   return { ejes: [0, 1, 2].map((j) => [M[0][j], M[1][j], M[2][j]]), centro: mv(M, centro) };
 }
 
+/**
+ * (noche 17) Cuerpo = el cubo del 3x3 girado `ang` radianes alrededor de `eje` (en el marco del mecanismo): filas =
+ * direcciones de sus caras R, U y F (las columnas de la matriz de giro). Fisher: 45° alrededor de y; Windmill:
+ * atan(1/2) alrededor de y; Axis: 60° alrededor de (1, 1, 1).
+ */
+export function cuboGirado(eje, ang) {
+  const R = matRot(eje, ang);
+  return [0, 1, 2].map((j) => [R[0][j], R[1][j], R[2][j]]);
+}
+
 // ---------- poliedros convexos ----------
 // Poliedro = { caras: [{ pts: Vec3[], n: Vec3 (saliente), tipo: 'exterior' | 'corte' | 'caja' }] }.
 const TOL = 1e-9;
@@ -113,8 +123,11 @@ function sinRepetidos(pts, tol = 1e-9) {
   return r;
 }
 
-/** Corta el poliedro por el semiespacio n·x ≤ d (se queda esa parte); la tapa nueva lleva `tipo`. */
-export function cortarPoliedro(P, n, d, tipo) {
+/**
+ * Corta el poliedro por el semiespacio n·x ≤ d (se queda esa parte); la tapa nueva lleva `tipo` y los campos
+ * de `extra` (shape mods con colores: `color` = cara del cuerpo).
+ */
+export function cortarPoliedro(P, n, d, tipo, extra = null) {
   const caras = [];
   const tapa = [];
   let corta = false;
@@ -133,13 +146,13 @@ export function cortarPoliedro(P, n, d, tipo) {
     }
     const limpio = sinRepetidos(sal);
     for (const p of limpio) if (Math.abs(dot(n, p) - d) <= 1e-7) tapa.push(p);
-    if (limpio.length >= 3 && areaPol(limpio, f.n) > 1e-12) caras.push({ pts: limpio, n: f.n, tipo: f.tipo });
+    if (limpio.length >= 3 && areaPol(limpio, f.n) > 1e-12) caras.push({ ...f, pts: limpio });
   }
   if (!corta) return P;
   const t = sinRepetidos(tapa, 1e-7);
   if (t.length >= 3) {
     const o = orientar(t, n);
-    if (areaPol(o, n) > 1e-12) caras.push({ pts: o, n: n.slice(), tipo });
+    if (areaPol(o, n) > 1e-12) caras.push({ pts: o, n: n.slice(), tipo, ...(extra || {}) });
   }
   return { caras };
 }
@@ -167,10 +180,25 @@ export function mismoPoliedro(A, B, tol = 1e-6) {
   if (va.length !== vb.length) return false;
   return va.every((p) => vb.some((q) => norma(res(p, q)) < tol));
 }
+const centroCara = (f) => esc(f.pts.reduce(sum, [0, 0, 0]), 1 / f.pts.length);
+/**
+ * ¿Las dos piezas se ven igual? Mismo poliedro y, en las caras de color (shape mods con colores), cada cara de
+ * color de una está en la otra (mismo centro y normal) con el mismo color. Sin colores = mismoPoliedro.
+ */
+export function mismaPieza(A, B, tol = 1e-6) {
+  if (!mismoPoliedro(A, B, tol)) return false;
+  const conColor = (P) => P.caras.filter((f) => f.color != null);
+  const ca = conColor(A), cb = conColor(B);
+  if (ca.length !== cb.length) return false;
+  return ca.every((f) => {
+    const c = centroCara(f);
+    return cb.some((g) => g.color === f.color && norma(res(g.n, f.n)) < tol && norma(res(centroCara(g), c)) < tol);
+  });
+}
 
 // ---------- el shape mod ----------
 /**
- * @param {{ corte: number, semilado: number, centro: number[], ejes?: number[][], desfase?: { abajo: number, medio?: number, arriba: number } }} def
+ * @param {{ corte: number, semilado: number, centro: number[], ejes?: number[][], desfase?: { abajo: number, medio?: number, arriba: number }, colores?: boolean }} def
  *   corte: distancia c de los planos del mecanismo; semilado: h del cubo exterior; centro: centro del cubo en
  *   el marco del mecanismo; ejes: filas = las tres direcciones de las caras del cubo (en el marco del
  *   mecanismo; por defecto, los ejes del mecanismo); desfase: ángulos (radianes, alrededor de +y) de las capas
@@ -181,12 +209,15 @@ export function crearGeoShapeMod(def) {
   const ejes = def.ejes || ID3;
   const desfase = def.desfase || null;
   const angCapa = (fila) => (!desfase ? 0 : fila > 0 ? desfase.arriba : fila < 0 ? desfase.abajo : (desfase.medio || 0));
+  // color de cada cara del cuerpo (shape mods con colores): ejes[0] = R/L, ejes[1] = U/D, ejes[2] = F/B, en el
+  // orden de la paleta del 3x3 (U R F D L B)
+  const COLOR_EJE = [[1, 4], [0, 3], [2, 5]];
   /** planos del cuerpo (n·x ≤ d) girado `ang` alrededor de y */
   function planosCuerpo(ang) {
     const R = matRot([0, 1, 0], ang);
     const C = mv(R, def.centro);
     const r = [];
-    for (const e of ejes) for (const s of [1, -1]) { const n = mv(R, esc(e, s)); r.push({ n, d: dot(n, C) + h }); }
+    ejes.forEach((e, a) => [1, -1].forEach((s, j) => { const n = mv(R, esc(e, s)); r.push({ n, d: dot(n, C) + h, color: COLOR_EJE[a][j] }); }));
     return r;
   }
   const posHueco = CARAS_HUECO.map((cs) => cs.reduce((p, f) => sum(p, DIR[f]), [0, 0, 0]));
@@ -201,7 +232,7 @@ export function crearGeoShapeMod(def) {
       else { P = cortarPoliedro(P, e, c, 'corte'); P = cortarPoliedro(P, esc(e, -1), c, 'corte'); }
     }
     // el cuerpo, girado hacia atrás lo que gira la capa de la pieza en la forma de cubo
-    for (const pl of planosCuerpo(-angCapa(pos[1]))) P = cortarPoliedro(P, pl.n, pl.d, 'exterior');
+    for (const pl of planosCuerpo(-angCapa(pos[1]))) P = cortarPoliedro(P, pl.n, pl.d, 'exterior', def.colores ? { color: pl.color } : null);
     if (P.caras.some((f) => f.tipo === 'caja')) throw new Error('El cuerpo del shape mod no es acotado');
     return P;
   });
@@ -239,8 +270,16 @@ export function crearGeoShapeMod(def) {
   /** periodo visible de la orientación de cada centro: 1 (no se ve), 2 o 4 */
   const periodos = CARAS.map((f, i) => {
     const P = formas[20 + i];
-    for (const k of [1, 2]) if (mismoPoliedro(transformar(P, rotacionPieza(20 + i, 20 + i, k)), P)) return k;
+    for (const k of [1, 2]) if (mismaPieza(transformar(P, rotacionPieza(20 + i, 20 + i, k)), P)) return k;
     return 4;
+  });
+  /**
+   * (noche 17) Esquinas y aristas cuya orientación no se ve: la pieza (forma y colores) es igual girada en su
+   * casa. Con una así, la orientación de esa pieza no cuenta en ningún hueco (girarla = girar su casa).
+   */
+  const oriInvisible = formas.map((P, k) => {
+    if (k >= 20) return periodos[k - 20] === 1;
+    return mismaPieza(transformar(P, rotacionPieza(k, k, 1)), P);
   });
   /**
    * Para cada hueco, las (pieza, orientación) que dejan en él exactamente la forma del resuelto: las
@@ -253,7 +292,7 @@ export function crearGeoShapeMod(def) {
       const candidatas = tipo === 'esquina' ? [0, 1, 2, 3, 4, 5, 6, 7] : tipo === 'arista' ? Array.from({ length: 12 }, (_, i) => 8 + i) : [s];
       const nOri = tipo === 'esquina' ? 3 : tipo === 'arista' ? 2 : 4;
       for (const k of candidatas) for (let o = 0; o < nOri; o++) {
-        if (mismoPoliedro(transformar(formas[k], rotacionPieza(s, k, o)), P)) r.push({ pieza: k, o });
+        if (mismaPieza(transformar(formas[k], rotacionPieza(s, k, o)), P)) r.push({ pieza: k, o });
       }
       return r;
     });
@@ -261,7 +300,7 @@ export function crearGeoShapeMod(def) {
 
   const radio = Math.max(...formas.flatMap((P) => verticesDe(P).map(norma)));
   return {
-    def, corte: c, semilado: h, formas, posHueco, colocacion, rotacionPieza, periodos, encajes, radio,
+    def, corte: c, semilado: h, formas, posHueco, colocacion, rotacionPieza, periodos, oriInvisible, encajes, radio,
     angCapa, planosCuerpo,
     /** fila (−1, 0, 1) del hueco en el eje y: qué capa desfasada lo lleva */
     filaY: (s) => posHueco[s][1],
