@@ -57,7 +57,12 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
 
 ## Convenciones y Reglas de Desarrollo
 
-1. **Cero dependencias en producción**: No introducir librerías externas (ni Three.js, ni frameworks UI, ni librerías matemáticas) en `src/`. Todo el renderizado WebGL, matemáticas vectoriales/matriciales y algoritmos de búsqueda deben mantenerse autocontenidos.
+1. **Cero dependencias en producción, salvo Tailwind CSS en compilación**: No introducir librerías externas (ni Three.js, ni frameworks UI, ni librerías matemáticas) en `src/`. Todo el renderizado WebGL, matemáticas vectoriales/matriciales y algoritmos de búsqueda deben mantenerse autocontenidos. Única excepción: **Tailwind CSS v4** como `devDependency`, solo en tiempo de compilación (integrado en `scripts/build.mjs`):
+   * El CSS que genera va incrustado en `dist/index.html` y `dist/artifact.html`; nada de CDN ni JavaScript de Tailwind en tiempo de ejecución.
+   * Sin el "preflight" global (o limitado a las partes que usan Tailwind), para no cambiar el aspecto de lo que ya usa `estilos.css`.
+   * Clases siempre escritas enteras en el código (nunca construidas por partes en JS), para que Tailwind las encuentre.
+   * Los tokens de diseño (colores, fuentes, radios, sombras, animaciones) en un único `@theme`, compartidos con las variables de `estilos.css`.
+   * Lo nuevo puede usar Tailwind; lo existente no se migra salvo que una sesión lo pida expresamente.
 2. **Idioma y tipos**: Todo el código nuevo (nombres de archivos, variables, funciones, comentarios) y los textos de la interfaz / modo Aprender deben redactarse en **español**, manteniendo coherencia con el proyecto y respetando el chequeo de tipos de `tsconfig.json` / `src/core/tipos.d.ts`.
 3. **Separación de hilos (UI vs. Cálculo)**: Cualquier generación de tablas de poda (*pruning tables*), algoritmo de Schreier–Sims/Minkwitz o búsqueda IDA* pesada debe ejecutarse dentro de `src/app/worker.js` y comunicarse vía mensajes con la UI.
 4. **Integridad matemática y validación**: Todo puzle nuevo debe validar estados ingresados manualmente por el usuario (conteo de pegatinas, paridad de permutación/orientación y alcanzabilidad mediante el grupo generado o tablas de estados) antes de invocar su solver. Si sus piezas tienen huecos fijos, debe dar `colocarPiezas.generadores` para ofrecer «Colocar piezas» (las piezas iguales las elige la app: `validar(estado, { elegirIguales: true })` en los vendados).
