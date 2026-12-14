@@ -573,6 +573,8 @@ export interface Seccion {
   nombre: string;
   descripcion: string;
   descripcionCorta?: string;
+  /** Texto de su tarjeta en la portada (sesión «portada nueva»); sin él, la descripción. */
+  resumen?: string;
   estado: 'disponible' | 'bloqueada';
   estilo?: 'acento' | 'suave';
 }

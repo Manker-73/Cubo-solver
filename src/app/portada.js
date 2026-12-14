@@ -1,0 +1,142 @@
+// @ts-check
+// Portada (#/), sesión «portada nueva»: diseño de la landing de la misión 5 con los datos reales de la app.
+// Las tarjetas salen de SECCIONES (secciones.js: nombre, resumen, estado) y del registro (src/puzzles/index.js:
+// nombres de los puzzles de cada categoría, sin construir ninguno). Lo que cambia por sección es solo el aspecto
+// (color y dibujo de su tarjeta, ESTILO_TARJETA); una sección nueva sale con el aspecto neutro y una bloqueada,
+// con el candado. Las clases de Tailwind van siempre enteras (Tailwind las busca en este fichero: tailwind.css).
+// Sin estado: lo llama main.js (pintarPortada) y lo prueban los tests.
+
+import { movimientosAleatorios } from '../core/scramble.js';
+
+/** @import { Seccion } from '../core/tipos.js' */
+
+const FLECHA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CANDADO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+// Dibujos (decorativos, aria-hidden) de algunas tarjetas.
+// Bandaged: una cara con piezas unidas (barras de dos pegatinas y una de dos filas), como en la landing.
+const DIBUJO_VENDADO = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
+  <span class="col-span-2 aspect-bar rounded-sticker bg-ink-950/80"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="row-span-2 rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="col-span-2 aspect-bar rounded-sticker bg-ink-950/80"></span>
+</div>`;
+// Shape Mods: una cara del Mirror Blocks (capas de grosores distintos).
+const DIBUJO_SHAPEMOD = `<svg class="mt-6 w-32 text-ink-950" viewBox="0 0 64 64" aria-hidden="true">
+  <g fill="currentColor"><rect x="0" y="0" width="14" height="24" rx="3" opacity=".8"/><rect x="17" y="0" width="22" height="24" rx="3" opacity=".3"/><rect x="42" y="0" width="22" height="24" rx="3" opacity=".3"/>
+  <rect x="0" y="27" width="14" height="18" rx="3" opacity=".3"/><rect x="17" y="27" width="22" height="18" rx="3" opacity=".8"/><rect x="42" y="27" width="22" height="18" rx="3" opacity=".3"/>
+  <rect x="0" y="48" width="14" height="16" rx="3" opacity=".3"/><rect x="17" y="48" width="22" height="16" rx="3" opacity=".3"/><rect x="42" y="48" width="22" height="16" rx="3" opacity=".8"/></g>
+</svg>`;
+// Cuboids: la cara de 3x2 de un 3x3x2 Domino.
+const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
+  <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
+  <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
+</div>`;
+
+/**
+ * Aspecto de la tarjeta de cada sección disponible (los textos de la tarjeta, sus contrastes, los comprueba
+ * tests/diseno.test.mjs con los colores de tailwind.css). `ancha`: ocupa dos columnas.
+ * @type {Record<string, { tarjeta: string, chip: string, enlace: string, dibujo?: string }>}
+ */
+export const ESTILO_TARJETA = {
+  wca: {
+    tarjeta: 'md:col-span-2 bg-cube-blue text-cube-white',
+    chip: 'bg-ink-950/25',
+    enlace: 'mt-8 rounded-xl bg-cube-white px-5 text-ink-950 transition hover:bg-cube-yellow',
+  },
+  bandaged: {
+    tarjeta: 'bg-cube-orange text-ink-950',
+    chip: 'bg-cube-white/40',
+    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    dibujo: DIBUJO_VENDADO,
+  },
+  shapemods: {
+    tarjeta: 'bg-cube-green text-ink-950',
+    chip: 'bg-cube-white/40',
+    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    dibujo: DIBUJO_SHAPEMOD,
+  },
+  cuboids: {
+    tarjeta: 'bg-cube-red text-ink-950',
+    chip: 'bg-cube-white/40',
+    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    dibujo: DIBUJO_CUBOIDE,
+  },
+};
+/** Una sección disponible sin aspecto propio (una nueva): neutra, en los colores del tema. */
+const ESTILO_NEUTRO = {
+  tarjeta: 'border border-paper-200 bg-paper-100 text-ink-900 dark:border-ink-800 dark:bg-ink-900 dark:text-paper-100',
+  chip: 'bg-paper-200 dark:bg-ink-800',
+  enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4',
+};
+
+/** @param {string} t */
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
+
+/**
+ * Puzzles que enseña la tarjeta de una sección: los del registro de su categoría (Bandaged: 3x3, 4x4 y 5x5) y si hay
+ * más anunciados (PUZZLES_PRONTO).
+ * @param {string} id
+ * @param {{ registro: { id: string, nombre: string, categoria?: string }[], pronto: { categoria?: string }[], bandaged: { url: string }[] }} datos
+ */
+export function puzzlesDeSeccion(id, { registro, pronto, bandaged }) {
+  const nombres = id === 'bandaged' ? bandaged.map((b) => b.url) : registro.filter((p) => p.categoria === id).map((p) => p.nombre);
+  return { nombres, masPronto: pronto.some((p) => p.categoria === id) };
+}
+
+/**
+ * HTML de las tarjetas de la portada.
+ * @param {{ secciones: Seccion[], registro: { id: string, nombre: string, categoria?: string }[], pronto: { categoria?: string }[], bandaged: { url: string }[], hashDe: (r: { seccion: string }) => string }} datos
+ * @returns {{ disponibles: string, bloqueadas: string }}
+ */
+export function htmlTarjetas(datos) {
+  let disponibles = '';
+  let bloqueadas = '';
+  for (const s of datos.secciones) {
+    if (s.estado === 'disponible') {
+      const e = ESTILO_TARJETA[s.id] || ESTILO_NEUTRO;
+      const { nombres, masPronto } = puzzlesDeSeccion(s.id, datos);
+      const chips = nombres.map((n) => `<li class="rounded-lg px-3 py-1.5 ${e.chip}">${esc(n)}</li>`).join('')
+        + (masPronto ? '<li class="rounded-lg border border-dashed border-current px-3 py-1.5">más pronto</li>' : '');
+      disponibles += `<article class="flex flex-col rounded-3xl p-6 sm:p-8 ${e.tarjeta}" data-seccion="${esc(s.id)}" aria-labelledby="t-tarjeta-${esc(s.id)}">
+  <div class="flex items-start justify-between gap-4">
+    <h3 class="nombre font-display text-2xl font-bold tracking-tight sm:text-3xl" id="t-tarjeta-${esc(s.id)}">${esc(s.nombre)}</h3>
+    <span class="shrink-0 rounded-full px-3 py-1 font-mono text-xs ${e.chip}">${nombres.length} ${nombres.length === 1 ? 'puzzle' : 'puzzles'}</span>
+  </div>
+  <p class="mt-3 max-w-md">${esc(s.resumen || s.descripcion)}</p>
+  <ul class="mt-6 flex flex-wrap gap-2 font-mono text-sm" aria-label="Puzzles de ${esc(s.nombre)}">${chips}</ul>
+  ${e.dibujo || ''}
+  <a href="${esc(datos.hashDe({ seccion: s.id }))}" class="tarjeta-seccion inline-flex min-h-11 items-center gap-2 self-start font-medium ${e.enlace}" data-seccion="${esc(s.id)}">Abrir ${esc(s.nombre)}${FLECHA}</a>
+</article>`;
+    } else {
+      // bloqueada: ni enlace ni botón ni enfocable (no se puede abrir)
+      bloqueadas += `<li class="tarjeta-bloqueada flex flex-col rounded-3xl border-2 border-dashed border-paper-300 p-6 text-ink-700 dark:border-ink-700 dark:text-ink-400" data-seccion="${esc(s.id)}">
+  <p class="candado flex items-center gap-2 font-mono text-xs tracking-widest uppercase">${CANDADO}<span>Próximamente</span></p>
+  <h3 class="nombre mt-2 font-display text-xl font-bold text-ink-900 dark:text-paper-100">${esc(s.nombre)}</h3>
+  <p class="ejemplos mt-2 text-sm">${esc(s.descripcion)}</p>
+</li>`;
+    }
+  }
+  return { disponibles, bloqueadas };
+}
+
+/** Etiqueta del titular: las secciones que se pueden abrir. @param {Seccion[]} secciones */
+export const etiquetaHeroe = (secciones) => secciones.filter((s) => s.estado === 'disponible').map((s) => s.nombre).join(' · ');
+
+// Giros de un 3x3 para el scramble del titular: el generador de la app (src/core/scramble.js, el de los scrambles de
+// movimientos aleatorios de 4x4–7x7), sin redundancias. No construye ningún puzzle: el de verdad de la sección WCA
+// es de estado aleatorio (Kociemba), que necesita construir el 3x3 y sus tablas.
+const GIROS_3X3 = ['R', 'L', 'U', 'D', 'F', 'B'].map((base, i) => ({ base, eje: i >> 1, clave: base }));
+
+/**
+ * Scramble de 3x3 de movimientos aleatorios para el titular de la portada.
+ * @param {() => number} rng número en [0, 1)
+ * @param {number} [n]
+ */
+export const scrambleDeEjemplo = (rng, n = 20) => movimientosAleatorios(rng, n, GIROS_3X3, ['', "'", '2']).join(' ');

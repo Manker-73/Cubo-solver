@@ -16,6 +16,10 @@ import {
 } from '../src/app/colores.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { cargarPuzzle } from '../src/puzzles/index.js';
+// Avisos de jsdom que no son errores de la app: no tiene WebGL (getContext) y su lector de CSS no entiende el de
+// Tailwind v4 (@layer, @property, anidado; sesión «portada nueva»): los navegadores sí (comprobar-diseno.py, sin
+// errores de consola). jsdom no maqueta, así que ese CSS no cambia nada en los tests.
+const AVISO_JSDOM = /HTMLCanvasElement|Could not parse CSS stylesheet/;
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,7 +151,7 @@ async function abrir(t, { url = 'https://localhost/#/wca/3x3', guardado = null, 
   let JSDOM, VirtualConsole;
   try { ({ JSDOM, VirtualConsole } = await import('jsdom')); } catch { t.skip('jsdom no instalado'); return null; }
   const vc = new VirtualConsole();
-  vc.on('jsdomError', (e) => { if (!/HTMLCanvasElement/.test(e.message)) console.error(e); });
+  vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) console.error(e); });
   const errores = [];
   const dom = new JSDOM(construir(), {
     runScripts: 'dangerously', pretendToBeVisual: true, url, virtualConsole: vc,

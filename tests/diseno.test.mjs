@@ -1,11 +1,16 @@
 // Diseño (noche 11): rutas de las secciones y contraste de los colores de los dos temas.
-// Sin navegador: lee src/app/estilos.css y src/app/secciones.js.
+// Sin navegador: lee src/app/estilos.css, src/app/tailwind.css (sesión «portada nueva»), src/app/secciones.js y
+// src/app/portada.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECCIONES, leerRuta, hashDe, disponible } from '../src/app/secciones.js';
+import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA } from '../src/app/portada.js';
+import { REGISTRO, PUZZLES_PRONTO, BANDAGED } from '../src/puzzles/index.js';
+import { rngConSemilla } from '../src/core/rng.js';
+import { buscarRedundancia } from '../src/core/scramble.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -14,6 +19,11 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.deepEqual(leerRuta('', ''), { seccion: 'portada', redirigir: false });
   assert.deepEqual(leerRuta('#/', ''), { seccion: 'portada' });
   assert.deepEqual(leerRuta('#/como-funciona', ''), { seccion: 'portada', ancla: 'como-funciona' });
+  // partes de la portada con ruta (sesión «portada nueva»); sin la barra no son rutas
+  assert.deepEqual(leerRuta('#/puzzles', ''), { seccion: 'portada', ancla: 'puzzles' });
+  assert.deepEqual(leerRuta('#/funciones', ''), { seccion: 'portada', ancla: 'funciones' });
+  assert.deepEqual(leerRuta('#/puzzles/3x3', ''), { seccion: 'portada', redirigir: true });
+  assert.deepEqual(leerRuta('#puzzles', ''), { seccion: 'portada', redirigir: true });
   assert.deepEqual(leerRuta('#/wca', ''), { seccion: 'wca', puzzle: null });
   assert.deepEqual(leerRuta('#/wca/megaminx', ''), { seccion: 'wca', puzzle: 'megaminx' });
   assert.deepEqual(leerRuta('#/bandaged', ''), { seccion: 'bandaged', consulta: '' });
@@ -101,4 +111,129 @@ test('diseño: contraste ≥ 4,5:1 de cada par de texto y fondo en los temas osc
   // comprobación de la fórmula: negro sobre blanco = 21:1, iguales = 1:1
   assert.equal(contraste('#000000', '#ffffff').toFixed(1), '21.0');
   assert.equal(contraste('#7d97ff', '#7d97ff'), 1);
+});
+
+// ---------- Colores de Tailwind (sesión «portada nueva»): portada, cabecera y pie ----------
+// Los tokens del @theme de src/app/tailwind.css (oklch) a sRGB (fórmulas de Björn Ottosson, como CSS Color 4).
+function coloresTailwind() {
+  const css = fs.readFileSync(path.join(raiz, 'src/app/tailwind.css'), 'utf8');
+  const v = {};
+  for (const m of css.matchAll(/--color-([a-z0-9-]+):\s*oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)\s*;/g)) v[m[1]] = oklchAHex(+m[2] / 100, +m[3], +m[4]);
+  return v;
+}
+function oklchAHex(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180), b = C * Math.sin((h * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  const gamma = (x) => { x = Math.min(1, Math.max(0, x)); return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055; };
+  return '#' + lin.map((x) => Math.round(gamma(x) * 255).toString(16).padStart(2, '0')).join('');
+}
+/** Un color con transparencia (bg-ink-950/25) sobre otro, como lo pinta el navegador (en sRGB). */
+function encima(hex, alfa, fondo) {
+  const c = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+  const [x, y] = [c(hex), c(fondo)];
+  return '#' + x.map((v, i) => Math.round(alfa * v + (1 - alfa) * y[i]).toString(16).padStart(2, '0')).join('');
+}
+
+// [texto, fondo, capa?]: capa = [color, alfa] sobre el fondo (chips e insignias de las tarjetas).
+const PARES_TW = {
+  // tema claro (el fondo de la portada, la cabecera y el pie es paper-50; las bandas, paper-100)
+  claro: [
+    ['ink-900', 'paper-50'], ['ink-700', 'paper-50'], ['ink-600', 'paper-50'], ['ink-700', 'paper-100'], ['ink-900', 'paper-100'],
+    ['ink-800', 'paper-100'],                       // scramble del titular
+    ['acento-claro', 'paper-50'], ['acento-claro', 'paper-100'], // «01 · Puzzles», «Resuelve.», etiquetas de los scrambles
+    ['paper-50', 'ink-900'],                        // botón GitHub
+    ['ink-700', 'paper-50', ['ink-950', 0.1]],      // pasar el ratón por «Ver el código» (sobre amarillo: abajo)
+  ],
+  oscuro: [
+    ['paper-100', 'ink-950'], ['ink-400', 'ink-950'], ['ink-300', 'ink-950'], ['ink-400', 'ink-900'], ['paper-100', 'ink-900'],
+    ['ink-400', 'ink-800'],                         // etiqueta del titular
+    ['paper-200', 'ink-900'],                       // scramble del titular
+    ['cube-yellow', 'ink-950'], ['cube-yellow', 'ink-900'], // acento del tema oscuro
+    ['ink-950', 'cube-yellow'],                     // botón GitHub
+  ],
+  // igual en los dos temas: tarjetas, botones y bloques de color
+  ambos: [
+    ['cube-white', 'cube-blue'], ['cube-white', 'cube-blue', ['ink-950', 0.25]], // WCA Puzzles (y sus chips), «Elegir puzzle», OLL
+    ['cube-white', 'acento-claro'],                 // «Elegir puzzle» con el ratón encima
+    ['ink-950', 'cube-white'],                      // «Abrir WCA Puzzles», número de la OLL
+    ['ink-950', 'cube-orange'], ['ink-950', 'cube-orange', ['cube-white', 0.4]],
+    ['ink-950', 'cube-green'], ['ink-950', 'cube-green', ['cube-white', 0.4]],
+    ['ink-950', 'cube-red'], ['ink-950', 'cube-red', ['cube-white', 0.4]],
+    ['ink-950', 'cube-yellow'], ['ink-950', 'cube-yellow', ['ink-950', 0.1]], ['paper-50', 'ink-950'], // llamada final
+    ['ink-900', 'cube-white'],                      // «U» del desarrollo plano
+  ],
+};
+
+test('diseño: contraste ≥ 4,5:1 de los colores de Tailwind (portada, cabecera y pie) en los dos temas', () => {
+  const c = coloresTailwind();
+  // los de la landing de la misión 5
+  assert.equal(Object.keys(c).filter((k) => k.startsWith('cube-')).length, 6);
+  assert.ok(c['ink-950'] && c['paper-50'] && c['acento-claro']);
+  // la conversión: blanco y negro de oklch
+  assert.equal(oklchAHex(1, 0, 0), '#ffffff');
+  assert.equal(oklchAHex(0, 0, 0), '#000000');
+  const fallos = [];
+  for (const [tema, pares] of Object.entries(PARES_TW)) {
+    for (const [t, f, capa] of pares) {
+      assert.ok(c[t] && c[f] && (!capa || c[capa[0]]), `${tema}: falta --color-${t} o --color-${f}`);
+      const fondo = capa ? encima(c[capa[0]], capa[1], c[f]) : c[f];
+      const r = contraste(c[t], fondo);
+      if (r < 4.5) fallos.push(`${tema}: ${t} sobre ${f}${capa ? ` + ${capa[0]}/${capa[1] * 100}` : ''} = ${r.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(fallos, [], 'contraste insuficiente');
+  // la razón de --color-acento-claro: el azul del cubo sobre paper-100 no llega
+  assert.ok(contraste(c['cube-blue'], c['paper-100']) < 4.5);
+});
+
+test('diseño: las clases de color que usan la portada, la cabecera y el pie tienen su par en el test de contraste', () => {
+  // Cada text-X que aparece en la plantilla y en portada.js debe estar como texto en algún par (si alguien añade un
+  // color de texto nuevo, este test le pide añadir su par).
+  const fuentes = ['src/app/plantilla.html', 'src/app/portada.js'].map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n');
+  const c = coloresTailwind();
+  const textos = new Set([...fuentes.matchAll(/(?<![\w-])(?:dark:|hover:|dark:hover:)?text-([a-z]+-[a-z0-9]+)(?![\w/-])/g)].map((m) => m[1]).filter((x) => c[x]));
+  const conPar = new Set(Object.values(PARES_TW).flat().map((p) => p[0]));
+  assert.deepEqual([...textos].filter((x) => !conPar.has(x)), []);
+});
+
+// ---------- Portada (sesión «portada nueva»): tarjetas a partir de los datos ----------
+test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin construir puzzles)', () => {
+  const datos = { secciones: SECCIONES, registro: REGISTRO, pronto: PUZZLES_PRONTO, bandaged: BANDAGED, hashDe };
+  const { disponibles, bloqueadas } = htmlTarjetas(datos);
+  for (const s of SECCIONES) {
+    if (s.estado === 'disponible') {
+      assert.match(disponibles, new RegExp(`<a href="#/${s.id}" class="tarjeta-seccion `), s.id);
+      for (const n of puzzlesDeSeccion(s.id, datos).nombres) assert.ok(disponibles.includes(`>${n}</li>`), `${s.id}: ${n}`);
+      assert.ok(ESTILO_TARJETA[s.id], `${s.id}: con su aspecto`);
+    } else {
+      assert.ok(bloqueadas.includes(`data-seccion="${s.id}"`) && !disponibles.includes(`data-seccion="${s.id}"`), s.id);
+    }
+  }
+  assert.equal(puzzlesDeSeccion('wca', datos).nombres.length, 11);
+  assert.ok(puzzlesDeSeccion('wca', datos).nombres.includes('FTO'));
+  assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
+  assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, true);
+  assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
+  assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');
+  // una sección nueva (sin aspecto propio) sale neutra; una bloqueada, con el candado
+  const otra = htmlTarjetas({ ...datos, secciones: [{ id: 'nueva', nombre: 'Nueva', descripcion: 'x', estado: 'disponible' }, { id: 'wca', nombre: 'WCA Puzzles', descripcion: 'y', estado: 'bloqueada' }] });
+  assert.match(otra.disponibles, /bg-paper-100/);
+  assert.match(otra.bloqueadas, /Próximamente/);
+  assert.equal(etiquetaHeroe(SECCIONES), SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.nombre).join(' · '));
+  // nada de emojis: el candado es un SVG
+  assert.doesNotMatch(disponibles + bloqueadas, /\p{Extended_Pictographic}/u);
+});
+
+test('diseño: el scramble del titular es de 3x3, sin redundancias y cambia con el azar', () => {
+  const info = (m) => ({ eje: 'RLUDFB'.indexOf(m[0]) >> 1, clave: m[0] });
+  const vistos = new Set();
+  for (let semilla = 1; semilla <= 200; semilla++) {
+    const movs = scrambleDeEjemplo(rngConSemilla(semilla)).split(' ');
+    assert.equal(movs.length, 20);
+    assert.ok(movs.every((m) => /^[RLUDFB]['2]?$/.test(m)));
+    assert.equal(buscarRedundancia(movs, info), null, movs.join(' '));
+    vistos.add(movs.join(' '));
+  }
+  assert.equal(vistos.size, 200);
 });

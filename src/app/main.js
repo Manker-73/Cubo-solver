@@ -11,6 +11,7 @@ import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
 import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe } from './secciones.js';
 import { crearTema } from './tema.js';
+import { htmlTarjetas, etiquetaHeroe, scrambleDeEjemplo } from './portada.js';
 import { abrirColocar, puedeColocar } from './colocar-ui.js';
 import { leerAjustes, paletaEfectiva, crearRenombrador, trasladarPaleta } from './colores.js';
 import { abrirColores } from './colores-ui.js';
@@ -1392,7 +1393,6 @@ async function copiar(texto, boton) {
 
 // ---------- Secciones y navegación ----------
 const CANDADO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const FLECHA = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const tema = crearTema({ boton: () => $('tema'), texto: () => $('tema-texto') });
 
 /** Vuelve arriba de la página (sin window.scrollTo, que jsdom no tiene). */
@@ -1417,34 +1417,19 @@ function parametroScramble() {
   return 'scramble=' + st.eleccionScramble;
 }
 
-/** Portada: una tarjeta por sección de SECCIONES (las disponibles son enlaces; las bloqueadas, no). */
+/**
+ * Portada (sesión «portada nueva»): una tarjeta por sección de SECCIONES con sus puzzles del registro (las
+ * disponibles con su enlace; las bloqueadas, sin), la etiqueta del titular y un scramble de 3x3 generado al cargar.
+ * Nada de esto construye un puzzle (el registro es perezoso) ni crea un contexto WebGL.
+ */
 function pintarPortada() {
-  const disp = $('secciones-disponibles');
-  const bloq = $('secciones-bloqueadas');
-  disp.innerHTML = '';
-  bloq.innerHTML = '';
-  for (const s of SECCIONES) {
-    if (s.estado === 'disponible') {
-      const a = document.createElement('a');
-      a.className = `tarjeta-seccion ${s.estilo || 'suave'}`;
-      a.href = hashDe({ seccion: s.id });
-      a.dataset.seccion = s.id;
-      a.innerHTML = `<span class="lista"><span class="larga">${s.descripcion}</span><span class="corta">${s.descripcionCorta || s.descripcion}</span></span>`
-        + `<span class="pie-tarjeta"><span class="nombre">${s.nombre}</span>${FLECHA}</span>`;
-      disp.appendChild(a);
-    } else {
-      const li = document.createElement('li');
-      li.className = 'tarjeta-bloqueada';
-      li.dataset.seccion = s.id;
-      li.innerHTML = `<span class="candado">${CANDADO}<span class="candado-texto">Próximamente</span></span>`
-        + `<span><span class="nombre">${s.nombre}</span><span class="ejemplos">${s.descripcion}</span></span>`;
-      bloq.appendChild(li);
-    }
-  }
-  const mas = document.createElement('li');
-  mas.className = 'tarjeta-mas';
-  mas.textContent = 'Más en camino';
-  bloq.appendChild(mas);
+  const { disponibles, bloqueadas } = htmlTarjetas({ secciones: SECCIONES, registro: REGISTRO, pronto: PUZZLES_PRONTO, bandaged: BANDAGED, hashDe });
+  $('secciones-disponibles').innerHTML = disponibles;
+  $('secciones-bloqueadas').innerHTML = bloqueadas;
+  $('portada-etiqueta').textContent = etiquetaHeroe(SECCIONES);
+  // Math.random y no rngSeguro: es decorativo, y así no gasta números de crypto.getRandomValues, que dan los
+  // scrambles de verdad (con la semilla de los tests y de scripts/comparar-secciones.py, saldrían otros)
+  $('portada-scramble').textContent = scrambleDeEjemplo(Math.random);
 }
 
 /** Clave del último puzzle elegido en una sección de catálogo (la de WCA Puzzles, la de siempre). @param {string} seccion */
@@ -1514,8 +1499,11 @@ function aplicarRuta({ navegacion = false } = {}) {
     st.seccion = 'portada';
     document.title = 'Cubo-solver · scrambles, validador y solucionador de puzzles';
     if (r.ancla) {
+      // #/puzzles, #/funciones, #/como-funciona: esa parte arriba (bajo la cabecera fija: scroll-margin) y el foco en
+      // ella; con desplazamiento suave salvo que el sistema pida reducir el movimiento
       const el = $(r.ancla);
-      if (el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+      const suave = navegacion && typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
       el.focus({ preventScroll: true });
     } else if (navegacion) { subirArriba(); }
     return;
@@ -1657,6 +1645,12 @@ export function iniciar({ codigoWorker = null } = {}) {
   // El puzzle de una sección con herramienta se elige al momento al entrar (antes se esperaba
   // al ping de los Workers y un clic en "Resolver" en ese tiempo se perdía).
   window.addEventListener('hashchange', () => aplicarRuta({ navegacion: true }));
+  // Un enlace a la ruta en la que ya se está (p. ej. «Puzzles» de la cabecera estando en #/puzzles tras bajar) no
+  // dispara hashchange: se vuelve a aplicar para que lleve a esa parte.
+  document.addEventListener('click', (ev) => {
+    const a = ev.target instanceof Element ? ev.target.closest('a[href^="#/"]') : null;
+    if (a && a.getAttribute('href') === location.hash && !ev.defaultPrevented) { ev.preventDefault(); aplicarRuta({ navegacion: true }); }
+  });
   vigilarResolverFijo();
   aplicarRuta();
 }

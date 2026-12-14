@@ -56,6 +56,11 @@ const trasArrancar = () => espera(0);
 // ceden SOLO microtareas (ningún temporizador ni respuesta de un Worker puede colarse) antes de mirar.
 const vaciarMicrotareas = async () => { for (let i = 0; i < 200; i++) await null; };
 
+// Avisos de jsdom que no son errores de la app: no tiene WebGL (getContext) y su lector de CSS no entiende el de
+// Tailwind v4 (@layer, @property, anidado; sesión «portada nueva»): los navegadores sí (comprobar-diseno.py, sin
+// errores de consola). jsdom no maqueta, así que ese CSS no cambia nada en los tests.
+const AVISO_JSDOM = /HTMLCanvasElement|Could not parse CSS stylesheet/;
+
 let html = null;
 function construir() {
   if (!html) {
@@ -86,7 +91,7 @@ async function abrir(t, { beforeParse, url = 'https://localhost/#/wca', esperarH
   const { VirtualConsole } = await import('jsdom');
   const vc = new VirtualConsole();
   vc.sendTo(console, { omitJSDOMErrors: true });
-  vc.on('jsdomError', (e) => { if (!/HTMLCanvasElement/.test(e.message)) console.error(e); });
+  vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) console.error(e); });
   const dom = new JSDOM(construir(), { runScripts: 'dangerously', pretendToBeVisual: true, url, beforeParse: (win) => { cryptoConSemilla(win); if (beforeParse) beforeParse(win); }, virtualConsole: vc });
   const w = dom.window;
   w.addEventListener('error', (e) => errores.push(e.message));
@@ -753,7 +758,7 @@ async function abrirSinEsperar(t, ctl) {
   const { VirtualConsole } = await import('jsdom');
   const vc = new VirtualConsole();
   const errores = [];
-  vc.on('jsdomError', (e) => { if (!/HTMLCanvasElement/.test(e.message)) errores.push(e.message); });
+  vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) errores.push(e.message); });
   const dom = new JSDOM(construir(), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/#/wca', virtualConsole: vc, // noche 11: herramienta en #/wca
     beforeParse: (win) => {
       workerControlado(win, ctl);
@@ -1263,14 +1268,29 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.equal(doc.getElementById('portada').hidden, false);
   assert.equal(doc.getElementById('herramienta').hidden, true);
   assert.equal(w.cuboSolver.estado().seccion, 'portada');
-  assert.match(doc.querySelector('.heroe h1').textContent, /Mezcla\. Comprueba\. Resuelve\. Aprende\./);
+  // (sesión «portada nueva»: el titular de la landing de la misión 5, en tres líneas)
+  assert.match(doc.querySelector('.heroe h1').textContent, /^Mezcla\.\s*Resuelve\.\s*Aprende\.$/);
+  // el enlace de cada tarjeta (a.tarjeta-seccion) está dentro de su tarjeta (article[data-seccion]), con el nombre
   const tarjetas = [...doc.querySelectorAll('#secciones-disponibles a.tarjeta-seccion')];
+  const tarjeta = (a) => a.closest('article[data-seccion]');
   assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids']);
-  assert.deepEqual(tarjetas.map((a) => a.querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids']);
+  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids']);
+  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids']);
+  // los puzzles de cada tarjeta salen del registro (WCA: los 11, con el FTO) y de BANDAGED
+  const chips = (a) => [...tarjeta(a).querySelectorAll('ul li')].map((li) => li.textContent);
+  assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
+  assert.match(tarjeta(tarjetas[0]).textContent, /11 puzzles/);
+  assert.deepEqual(chips(tarjetas[1]), ['3x3', '4x4', '5x5']);
   // Cuboids (noche 15): los tres disponibles y «más pronto» para los siguientes
-  assert.match(tarjetas[3].textContent, /3x3x1.*3x3x2.*2x2x3.*más pronto/);
-  // Shape Mods (noche 16): los dos disponibles y «más pronto»
-  assert.match(tarjetas[2].textContent, /Mirror.*Ghost.*más pronto/);
+  assert.match(tarjeta(tarjetas[3]).textContent, /3x3x1.*3x3x2.*2x2x3.*más pronto/);
+  // Shape Mods (noche 16): los disponibles y «más pronto»
+  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
+  // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
+  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids');
+  const movsHeroe = doc.getElementById('portada-scramble').textContent.split(' ');
+  assert.equal(movsHeroe.length, 20);
+  assert.ok(movsHeroe.every((m) => /^[RLUDFB]['2]?$/.test(m)), movsHeroe.join(' '));
+  for (let i = 1; i < movsHeroe.length; i++) assert.notEqual(movsHeroe[i][0], movsHeroe[i - 1][0], 'sin dos giros seguidos de la misma cara');
   // Bloqueadas: ni enlaces ni botones ni enfocables; con candado y "Próximamente"
   const bloq = [...doc.querySelectorAll('#secciones-bloqueadas .tarjeta-bloqueada')];
   assert.deepEqual(bloq.map((x) => x.querySelector('.nombre').textContent), ['Others']);
@@ -1279,7 +1299,8 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
     assert.match(x.textContent, /Próximamente/);
     assert.ok(x.querySelector('svg'), 'candado');
   }
-  assert.match(doc.getElementById('secciones-bloqueadas').textContent, /Más en camino/);
+  // «Más en camino» (antes, una tarjeta aparte): ahora en la introducción de «01 · Puzzles»
+  assert.match(doc.getElementById('puzzles-intro').textContent, /Más en camino/);
   // Un clic en una sección bloqueada no navega
   bloq[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await espera(100);
@@ -1355,6 +1376,21 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   w.location.hash = '#/como-funciona';
   await hasta(() => doc.activeElement && doc.activeElement.id === 'como-funciona');
   assert.equal(doc.getElementById('portada').hidden, false);
+  // (sesión «portada nueva») Puzzles y Funciones, igual, desde los enlaces de la cabecera y desde una herramienta
+  w.location.hash = '#/wca/3x3';
+  await herramientaLista(ctx, 'wca', '3x3');
+  doc.querySelector('header.cabecera a[href="#/funciones"]').click();
+  await hasta(() => doc.activeElement && doc.activeElement.id === 'funciones');
+  assert.equal(doc.getElementById('portada').hidden, false);
+  assert.equal(doc.getElementById('herramienta').hidden, true);
+  doc.querySelector('footer.pie a[href="#/puzzles"]').click();
+  await hasta(() => doc.activeElement && doc.activeElement.id === 'puzzles');
+  // un clic en el enlace de la ruta en la que ya se está vuelve a llevar a esa parte
+  doc.getElementById('contenido').focus();
+  doc.querySelector('header.cabecera a[href="#/puzzles"]').click();
+  await hasta(() => doc.activeElement && doc.activeElement.id === 'puzzles');
+  // cabecera y pie compartidos: los mismos en la portada y en las secciones (no se ocultan al entrar)
+  for (const sel of ['header.cabecera', 'footer.pie', '#modo-calculo']) assert.ok(!doc.querySelector(sel).closest('[hidden]'), sel);
   assert.deepEqual(errores, []);
   w.close();
 });

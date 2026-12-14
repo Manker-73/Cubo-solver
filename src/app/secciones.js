@@ -13,10 +13,10 @@
 
 /** @type {Seccion[]} */
 export const SECCIONES = [
-  { id: 'wca', nombre: 'WCA Puzzles', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento' },
-  { id: 'bandaged', nombre: 'Bandaged Cubes', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave' },
-  { id: 'shapemods', nombre: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave' },
-  { id: 'cuboids', nombre: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave' },
+  { id: 'wca', nombre: 'WCA Puzzles', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D, con el modo aprender.' },
+  { id: 'bandaged', nombre: 'Bandaged Cubes', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración vendada de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
+  { id: 'shapemods', nombre: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
+  { id: 'cuboids', nombre: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
   { id: 'others', nombre: 'Others', descripcion: 'Clover Cube, Kilominx…', estado: 'bloqueada' },
 ];
 
@@ -27,6 +27,13 @@ export const INTRO_SECCION = {
   shapemods: 'Shape mods: un 3x3 por dentro con otra forma por fuera. Los de un solo color (Mirror, Ghost) se distinguen por la forma de sus piezas; Fisher, Windmill y Axis tienen los seis colores. Scramble de estado aleatorio, validador (pintando o colocando piezas, con su forma) y solución, en 2D y 3D.',
   bandaged: 'Un 3x3, 4x4 o 5x5 con piezas pegadas entre sí: crea tus bloques tocando el cubo, carga ejemplos (o firmas de la comunidad en el 3x3), y obtén scrambles y soluciones con giros legales.',
 };
+
+/**
+ * Partes de la portada con ruta propia (#/puzzles, #/funciones, #/como-funciona): la portada con esa parte arriba y
+ * el foco en ella. Las enlazan la cabecera y el pie desde cualquier sección (sesión «portada nueva»; antes solo
+ * existía #/como-funciona). Un #puzzles sin barra no sirve: la app usa el hash para las rutas.
+ */
+export const ANCLAS_PORTADA = ['puzzles', 'funciones', 'como-funciona'];
 
 /** Secciones de catálogo: un selector con los puzzles del registro de su `categoria` (#/<id>/<puzzle>). */
 export const CATALOGOS = ['wca', 'cuboids', 'shapemods'];
@@ -39,7 +46,7 @@ export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (secci
 /**
  * Lee la ruta de la URL.
  *   #/  (o nada)          -> { seccion: 'portada' }
- *   #/como-funciona       -> { seccion: 'portada', ancla: 'como-funciona' }
+ *   #/como-funciona       -> { seccion: 'portada', ancla: 'como-funciona' } (igual #/puzzles y #/funciones)
  *   #/wca, #/wca/<id>     -> { seccion: 'wca', puzzle: id | null }
  *   #/cuboids, #/cuboids/<id> -> { seccion: 'cuboids', puzzle: id | null } (noche 15)
  *   #/shapemods, #/shapemods/<id> -> { seccion: 'shapemods', puzzle: id | null } (noche 16)
@@ -66,7 +73,7 @@ export function leerRuta(hash = '', search = '') {
   const [ruta, consulta = ''] = h.slice(1).split('?');
   const partes = ruta.split('/').filter(Boolean).map((x) => decodeURIComponent(x));
   if (!partes.length) return { seccion: 'portada' };
-  if (partes[0] === 'como-funciona' && partes.length === 1) return { seccion: 'portada', ancla: 'como-funciona' };
+  if (ANCLAS_PORTADA.includes(partes[0]) && partes.length === 1) return { seccion: 'portada', ancla: partes[0] };
   if (!disponible(partes[0])) return { seccion: 'portada', redirigir: true };
   if (CATALOGOS.includes(partes[0])) return { seccion: partes[0], puzzle: partes[1] || null };
   if (partes[0] === 'bandaged') {
