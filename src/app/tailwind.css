@@ -89,6 +89,14 @@
   box-shadow: var(--sombra-cubo);
 }
 
+/* Partes de la portada bajo la primera pantalla: el navegador no las maqueta ni las pinta hasta que se acercan a la
+   vista (content-visibility), con una altura estimada mientras tanto (auto: recuerda la real una vez vista). Con CPU
+   ×4 y caché, maquetar la portada entera costaba ~0,5 s más (medido; DECISIONES.md). */
+@utility diferido {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* stagger-3 = 3 × 60 ms de retraso (sin [animation-delay:…] en el HTML) */
 @utility stagger-* {
   animation-delay: calc(var(--stagger-step) * --value(integer));
