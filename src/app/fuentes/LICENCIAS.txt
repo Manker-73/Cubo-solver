@@ -3,8 +3,9 @@ Fuentes incrustadas en la app (subconjuntos latín + notación; ver scripts/fuen
 - Inter (variable, pesos 100–900): Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1.
 - Bricolage Grotesque 800: Copyright 2022 The Bricolage Grotesque Project Authors. SIL Open Font License 1.1.
 - JetBrains Mono 500: Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1.
+- Space Grotesk 700: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk). SIL Open Font License 1.1.
 
-Origen: paquetes de npm de Fontsource (@fontsource-variable/inter, @fontsource/bricolage-grotesque, @fontsource/jetbrains-mono) 5.3.0.
+Origen: paquetes de npm de Fontsource (@fontsource-variable/inter, @fontsource/bricolage-grotesque, @fontsource/jetbrains-mono, @fontsource/space-grotesk) 5.3.0.
 
 Texto completo de la licencia:
 

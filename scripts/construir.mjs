@@ -1,5 +1,6 @@
 // Funciones de empaquetado (las usan scripts/build.mjs y los tests).
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import { build } from 'esbuild';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,4 +25,19 @@ export async function construirApp() {
   // versión de los análisis guardados en el navegador (src/app/analisis-guardado.js): la huella del código
   const texto = r.outputFiles[0].text;
   return { app: texto.replaceAll(MARCA_VERSION, createHash('sha256').update(texto).digest('hex').slice(0, 12)) };
+}
+
+/**
+ * CSS de Tailwind (v4, solo en compilación; sesión «portada nueva»): compila src/app/tailwind.css con las clases
+ * que encuentra en los ficheros de sus @source (la plantilla y la portada) y lo minimiza. Nada de Tailwind llega
+ * al navegador salvo este CSS.
+ */
+export async function construirTailwind() {
+  const { compile, optimize } = await import('@tailwindcss/node');
+  const { Scanner } = await import('@tailwindcss/oxide');
+  const entrada = path.join(raiz, 'src/app/tailwind.css');
+  const compilador = await compile(fs.readFileSync(entrada, 'utf8'), { base: path.dirname(entrada), onDependency: () => {} });
+  const candidatos = new Scanner({ sources: compilador.sources }).scan();
+  const css = optimize(compilador.build(candidatos), { minify: true });
+  return typeof css === 'string' ? css : css.code;
 }

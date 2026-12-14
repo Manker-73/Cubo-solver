@@ -4,9 +4,11 @@
 //   El Web Worker es el mismo script (src/app/entrada.js): la app lo crea desde un blob con el texto del script.
 import fs from 'node:fs';
 import path from 'node:path';
-import { construirApp, raiz } from './construir.mjs';
+import { construirApp, construirTailwind, raiz } from './construir.mjs';
 
 const { app } = await construirApp();
+// Tailwind CSS v4 (solo en compilación): portada, cabecera y pie (src/app/tailwind.css; sesión «portada nueva»).
+const tailwind = await construirTailwind();
 const js = app.replace(/<\/script/gi, '<\\/script');
 const css = fs.readFileSync(path.join(raiz, 'src/app/estilos.css'), 'utf8');
 const plantilla = fs.readFileSync(path.join(raiz, 'src/app/plantilla.html'), 'utf8');
@@ -16,12 +18,13 @@ const FUENTES = [
   { familia: 'Inter', fichero: 'inter.woff2', peso: '100 900' },
   { familia: 'Bricolage Grotesque', fichero: 'bricolage-grotesque-800.woff2', peso: '800' },
   { familia: 'JetBrains Mono', fichero: 'jetbrains-mono-500.woff2', peso: '500' },
+  { familia: 'Space Grotesk', fichero: 'space-grotesk-700.woff2', peso: '700' },
 ];
 const fuentes = process.env.SIN_FUENTES ? '' : FUENTES.map((f) => {
   const b64 = fs.readFileSync(path.join(raiz, 'src/app/fuentes', f.fichero)).toString('base64');
   return `@font-face{font-family:"${f.familia}";font-style:normal;font-weight:${f.peso};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}`;
 }).join('\n');
-const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILOS*/', () => css).replace('/*SCRIPT*/', () => js);
+const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js);
 
 fs.mkdirSync(path.join(raiz, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'dist/artifact.html'), cuerpo);
@@ -45,4 +48,4 @@ ${cuerpo.slice(corte)}
 `;
 fs.writeFileSync(path.join(raiz, 'dist/index.html'), completo);
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
-console.log(`dist/index.html: ${kb(Buffer.byteLength(completo))} (fuentes: ${kb(Buffer.byteLength(fuentes))}; JS (página y Worker): ${kb(Buffer.byteLength(js))}; CSS: ${kb(Buffer.byteLength(css))})`);
+console.log(`dist/index.html: ${kb(Buffer.byteLength(completo))} (fuentes: ${kb(Buffer.byteLength(fuentes))}; JS (página y Worker): ${kb(Buffer.byteLength(js))}; CSS: ${kb(Buffer.byteLength(css))}; Tailwind: ${kb(Buffer.byteLength(tailwind))})`);

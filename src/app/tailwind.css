@@ -1,0 +1,117 @@
+/* Tailwind CSS v4 (solo en compilación: scripts/build.mjs lo compila y lo incrusta en el HTML; sesión «portada nueva»).
+   Lo usan la portada, la cabecera y el pie (los elementos con la clase .tw y lo que hay dentro). El resto de la app
+   sigue con estilos.css, que no se toca: aquí no hay preflight global, solo un reinicio mínimo dentro de .tw.
+   Sistema de diseño tomado de la landing de la misión 5 (Manker-73/misiones_web, mision5/src/style.css):
+   neutros ink/paper, los seis colores de pegatina como acentos, Space Grotesk y JetBrains Mono. */
+
+/* Variables del tema (solo las que se usan, salvo las del bloque static de abajo) y utilidades SIN capa: estilos.css
+   no tiene capas, y cualquier regla sin capa gana a una con capa; así las utilidades ganan a sus reglas por
+   especificidad, como siempre. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+/* Dónde busca clases (enteras, nunca construidas por partes). */
+@source "./plantilla.html";
+@source "./portada.js";
+
+/* Tema: el oscuro es el de siempre por defecto (sin data-theme o con "dark"); el claro, data-theme="light" en <html>
+   (tema.js). dark: se aplica a todo lo que no esté en claro. */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *));
+/* Solo en la portada (#app[data-seccion="portada"]): la cabecera fija al bajar. */
+@custom-variant portada (&:where([data-seccion="portada"] *));
+
+/* Tokens de diseño: un solo bloque. static: se emiten todos como variables de :root, también los que ninguna clase
+   usa, porque estilos.css los comparte (--f-texto y --f-mono son var(--font-texto) y var(--font-mono)). */
+@theme static {
+  /* Tipografía: títulos en Space Grotesk 700; texto en Inter (la de la app); notación y etiquetas en JetBrains Mono
+     500 (la única cara incrustada: nada de font-semibold en mono, se dibujaría en negrita sintética). */
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-texto: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --leading-titular: 1.05;
+
+  /* Neutros */
+  --color-ink-950: oklch(14% 0.02 265);
+  --color-ink-900: oklch(19% 0.025 265);
+  --color-ink-800: oklch(26% 0.03 265);
+  --color-ink-700: oklch(36% 0.03 265);
+  --color-ink-600: oklch(46% 0.028 265);
+  --color-ink-500: oklch(57% 0.024 265);
+  --color-ink-400: oklch(68% 0.02 265);
+  --color-ink-300: oklch(78% 0.015 265);
+
+  --color-paper-50: oklch(98.5% 0.005 90);
+  --color-paper-100: oklch(95% 0.01 90);
+  --color-paper-200: oklch(90% 0.015 90);
+  --color-paper-300: oklch(84% 0.02 90);
+
+  /* Colores del cubo (acentos) */
+  --color-cube-white: oklch(97% 0 0);
+  --color-cube-yellow: oklch(88% 0.17 95);
+  --color-cube-red: oklch(60% 0.22 27);
+  --color-cube-orange: oklch(72% 0.18 50);
+  --color-cube-blue: oklch(55% 0.19 260);
+  --color-cube-green: oklch(68% 0.18 150);
+  /* Acento del tema claro para TEXTO: el azul del cubo sobre paper-100 da 4,32:1 (no llega a 4,5); este, 5,37:1. */
+  --color-acento-claro: oklch(50% 0.19 260);
+
+  /* Formas */
+  --radius-pip: 2px;
+  --radius-sticker: 0.375rem;
+  --aspect-bar: 2 / 1;
+
+  /* Espaciado y anchura (la de las herramientas: 1200 px, como .app antes) */
+  --spacing-section: 4rem;
+  --spacing-section-lg: 6rem;
+  --container-app: 1200px;
+
+  /* Sombra con el tinte azul del cubo (la usa la utilidad sombra-cubo, abajo) */
+  --sombra-cubo: 0 25px 50px -12px oklch(55% 0.19 260 / 0.25);
+
+  /* Animaciones */
+  --stagger-step: 60ms;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  --animate-sticker-pop: sticker-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sticker-pop {
+    from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+}
+
+/* La sombra del cubo del titular. Como utilidad propia y no como shadow-cube: las shadow-* de Tailwind traen el
+   sistema de sombras y anillos (una docena de variables --tw-* con su @property) para una sola sombra fija. */
+@utility sombra-cubo {
+  box-shadow: var(--sombra-cubo);
+}
+
+/* stagger-3 = 3 × 60 ms de retraso (sin [animation-delay:…] en el HTML) */
+@utility stagger-* {
+  animation-delay: calc(var(--stagger-step) * --value(integer));
+}
+
+/* Contenedor: el mismo ancho y los mismos márgenes laterales que las herramientas (.seccion-herramienta en
+   estilos.css), para que la cabecera, la portada y el pie queden alineados con ellas. */
+@utility contenedor {
+  width: 100%;
+  max-width: var(--container-app);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  @media (width >= 701px) {
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Reinicio mínimo, solo dentro de .tw (en vez del preflight global). Especificidad de un elemento (:where), como
+   las reglas de estilos.css que anula (a { color }); las utilidades, con una clase, ganan a las dos. */
+:where(.tw) :where(h1, h2, h3, p, ol, ul, figure) { margin: 0; }
+:where(.tw) :where(ol, ul) { list-style: none; padding: 0; }
+:where(.tw) a { color: inherit; text-decoration: inherit; }
+:where(.tw) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.tw) svg { display: block; flex: none; }
