@@ -1540,3 +1540,114 @@ las 24, como en la noche 16.)
   un cuarto de vuelta, y eso cambia la forma). Se usa un ciclo de tres esquinas iguales de forma.
 - `HUELLAS=actualizar` rehace también la secuencia del Square-1 (su scramble depende del tiempo): se restauraron sus
   líneas para que el diff de `tests/huellas.json` solo traiga los tres nuevos.
+
+# Sesión: portada nueva con el diseño de la landing de la misión 5 (14/12/2026)
+Fuente: la landing de Cubo Solver de la misión 5 (repositorio `Manker-73/misiones_web`, commit 9056b22, carpeta
+`mision5`: `index.html`, `src/style.css`, `src/main.js` y el README con su sistema de diseño). Cómo está hecho:
+ARQUITECTURA.md («Interfaz: portada, cabecera y pie con Tailwind»).
+
+## Tailwind CSS v4 en compilación
+- `tailwindcss`, `@tailwindcss/node` y `@tailwindcss/oxide` (4.3.5) como `devDependencies`. `scripts/construir.mjs`
+  (`construirTailwind`) compila `src/app/tailwind.css` con las clases que el escáner de Tailwind encuentra en los
+  ficheros de sus `@source` (la plantilla y `src/app/portada.js`) y lo minimiza; `build.mjs` lo incrusta en un
+  `<style>` después de `estilos.css` (marcador `/*TAILWIND*/`). Nada de Tailwind llega al navegador salvo ese CSS.
+  Se usa la API de Node en vez de la CLI: sin procesos aparte y sin ficheros intermedios.
+- **Sin preflight**: solo `theme.css` y `utilities.css`, y un reinicio mínimo dentro de `.tw` (márgenes de títulos y
+  listas, enlaces y botones heredan) con especificidad de elemento (`:where(.tw) a`).
+- **Utilidades sin capa** (`@import "tailwindcss/utilities.css"` sin `layer(...)`). `estilos.css` no usa capas, y
+  cualquier regla sin capa gana a cualquiera con capa: con las utilidades en `@layer utilities`, `a { color }` de
+  `estilos.css` le ganaba a `text-cube-white` en un enlace. Sin capa, gana la más específica, como siempre. Las
+  variables del tema sí van en `@layer theme` (no chocan con nada).
+- **Tema**: `@custom-variant dark (&:where(:root:not([data-theme="light"]) *))`: el oscuro sigue siendo el de por
+  defecto (sin `data-theme`, como en el artifact antes de arrancar `main.js`) y el claro, el mismo `data-theme="light"`
+  y la misma clave `cubo-solver:tema` de `tema.js`. La landing usaba la clase `.dark`; no se cambia el mecanismo de
+  la app. Variante `portada:` para lo que solo pasa en la portada (la cabecera fija al bajar: en las herramientas,
+  dos filas fijas en el móvil quitarían sitio al puzzle).
+- **Tokens en un único `@theme static`**: neutros `ink-*` y `paper-*` y los seis `cube-*` en oklch (los de la
+  landing, tal cual), fuentes, `leading-titular`, radios `pip`/`sticker`, `aspect-bar`, espaciado de sección,
+  `container-app` (1200 px), la sombra azul y las animaciones. `static` para que se emitan todos como variables:
+  `estilos.css` comparte las fuentes (`--f-texto: var(--font-texto)`, `--f-mono: var(--font-mono)`, mismos valores).
+  Los colores de las herramientas (`--fondo`, `--acento`…) no se tocan: el resto de la app tenía que verse igual.
+- Recortes de tamaño (el CSS de Tailwind pasó de 22,5 KB / 4,6 KB gzip a 17,8 KB / 4,1 KB): `backdrop-blur` de la
+  cabecera → fondo al 95 % (traía 9 variables `--tw-backdrop-*` con su `@property`); `shadow-cube` → utilidad propia
+  `sombra-cubo` (las `shadow-*` traen el sistema de sombras y anillos para una sombra fija); `hover:brightness-110` del
+  botón azul → `hover:bg-acento-claro` (traía todo el sistema de filtros).
+
+## Qué se tomó de la landing y qué se adaptó
+- **Tal cual**: estructura (titular con el cubo y el scramble, «01 · Puzzles» con tarjetas, «02 · Funciones» en
+  bloques alternos, «03 · Cómo funciona» en cuatro pasos con el borde de color, llamada final amarilla, pie), los
+  tokens, las animaciones `fade-up` y `sticker-pop` con `stagger-*` y `motion-safe:` (con «reducir movimiento», nada
+  se mueve), el menú compacto bajo la cabecera en el móvil y el escalonado mobile-first.
+- **Tipografía**: Space Grotesk solo en títulos (700, un peso); el texto sigue en Inter (ya incrustada; la landing lo
+  ponía todo en Space Grotesk 400/500, que serían otros dos ficheros) y la notación en JetBrains Mono 500, la única
+  cara incrustada: los `font-semibold` en mono de la landing pasan a `font-medium` (si no, negrita sintética).
+- **Datos reales en vez de texto escrito a mano**: las tarjetas salen de `SECCIONES` (nombre, `resumen` nuevo,
+  estado) y del registro (nombres de los puzzles de cada categoría, sin construir ninguno); WCA con sus 11 (FTO
+  incluido), Bandaged con 3x3/4x4/5x5 (`BANDAGED`), Shape Mods y Cuboids disponibles (en la landing, bloqueadas) con
+  sus puzzles y «más pronto» si `PUZZLES_PRONTO` anuncia más, y Others bloqueada. El número de puzzles de cada
+  tarjeta, contado. La etiqueta del titular son las secciones disponibles.
+- **Enlaces**: rutas internas. La landing enlazaba anclas (`#puzzles`): en la app el hash es la ruta, así que
+  `#puzzles` llevaba a la portada «redirigida». `#/como-funciona` ya existía (portada con esa parte arriba y el
+  foco); se añaden **`#/puzzles` y `#/funciones`** con el mismo mecanismo (`ANCLAS_PORTADA` en `secciones.js`) para
+  que la navegación de la cabecera funcione desde cualquier sección. «Ver la guía completa» (a `#/como-funciona`
+  desde la propia sección «Cómo funciona») se quita: enlazaba a sí misma. Las tarjetas enlazan `#/wca`,
+  `#/bandaged`… y la llamada final, `#/wca`; GitHub, el repositorio. Un clic en un enlace a la ruta en la que ya se
+  está vuelve a aplicarla (si no, «Puzzles» no hacía nada tras bajar).
+- **Funciones al día**: además de pintar, «Colocar piezas» y la comprobación de estados imposibles; el modo aprender
+  en los puzzles que lo tienen (2x2–5x5, Pyraminx, Skewb, Square-1); y una fila «Y además»: tus propios bloques
+  (Bandaged), tus colores, formas raras (shape mods y cuboides) y todo en el navegador, sin conexión.
+- **Iconos**: el candado y la marca de «hecho» son SVG (la landing usaba 🔒 y ✓); el botón de tema, los SVG de sol y
+  luna de siempre (la landing usaba ☀/☾).
+- **Contraste** (≥ 4,5:1 en todo; lo comprueba `tests/diseno.test.mjs` leyendo el `@theme` en oklch, también los
+  chips semitransparentes compuestos sobre su tarjeta): dos pares de la landing no llegaban. El azul del cubo como
+  texto sobre `paper-100` (4,32:1, «02 · Funciones» en claro) → token nuevo `acento-claro` (oklch 50 % 0,19 260:
+  5,37:1); y los números de «Cómo funciona» de color en oscuro (rojo 4,20, azul 3,70 sobre `ink-900`) → en el color
+  del texto en los dos temas (el color lo pone el borde). Las tarjetas nuevas: Shape Mods en verde y Cuboids en rojo,
+  con texto `ink-950` (rojo: 4,53:1; el blanco daba 4,03) y chips claros (`cube-white/40`), que suben el contraste
+  (los oscuros de la landing lo bajaban sobre fondos con texto oscuro). La insignia «N puzzles» de WCA, con el mismo
+  fondo oscuro que sus chips (la landing la ponía clara: blanco sobre azul aclarado, < 4,5).
+- **Foco**: en `.tw` el contorno es del color del texto (el azul de acento de la app no se veía sobre la tarjeta
+  azul). Objetivos ≥ 44 px (el botón de tema de la landing era de 36 px).
+- **Se dejó fuera**: el pie «Misión 5 · Web Development I · U-tad» (era de la asignatura) → la nota de la notación y
+  el modo de cálculo de siempre; el desenfoque de la cabecera (tamaño); el `scroll-behavior: smooth` global (cambiaría
+  el desplazamiento de las herramientas: el suave se pide solo al ir a una parte de la portada, y no con «reducir
+  movimiento»).
+
+## El scramble del titular
+Uno de 3x3 de 20 movimientos aleatorios generado al cargar con el generador de la app (`movimientosAleatorios`, el de
+los scrambles de 4x4–7x7, sin redundancias) con `Math.random`: con `rngSeguro` gastaba números de
+`crypto.getRandomValues` al cargar, y con la semilla de los tests (y de `comparar-secciones.py`) los scrambles de
+verdad de las herramientas salían otros (lo vi en la primera comparación de capturas: todas distintas). No es el de la sección WCA (de estado aleatorio):
+ese necesita construir el 3x3 y sus tablas de Kociemba, y la portada no construye nada. La cara del cubo de encima
+es decorativa (la de la landing), no el resultado de ese scramble: calcularla pediría el modelo del 3x3.
+
+## Space Grotesk; Bricolage se queda
+- Space Grotesk 700, mismo subconjunto de caracteres que las demás (`scripts/fuentes.sh`): 12,8 → 7,3 KB woff2.
+- Bricolage Grotesque **sigue**: los títulos de las herramientas (WCA Puzzles, Scramble, Resolver…) la usan y no se
+  rediseñan esta sesión. Si se unifican con el estilo nuevo, se podrá quitar (−13,5 KB woff2).
+
+## Cabecera, pie y ancho de las herramientas
+La cabecera y el pie ocupan todo el ancho (como en la landing), así que `.app` ya no tiene el ancho máximo ni los
+márgenes: los tiene `.seccion-herramienta` (mismos 1200 px y los mismos márgenes laterales) y la portada, la cabecera
+y el pie usan la utilidad `contenedor`, con los mismos valores, para quedar alineados. Comprobado píxel a píxel que el
+contenido de cada herramienta no cambia (`scripts/comparar-secciones.py`).
+
+## Tests cambiados (sin quitar comprobaciones)
+- `app.test.mjs`: el titular es «Mezcla. Resuelve. Aprende.»; el nombre de cada tarjeta se busca en su `article` (el
+  enlace ya no es la tarjeta entera, sino «Abrir …» dentro de ella, como en la landing); «Más en camino» (antes, una
+  tarjeta aparte que no cabía en la rejilla de la landing) se comprueba en la introducción de «01 · Puzzles».
+
+## Carga: `content-visibility` en la portada
+Medido con `medir-carga.py` y trazas de Chromium (CPU ×4): la portada en frío con Fast 3G ×4 queda +0,12–0,21 s
+(pedido: ~0,2), pero con caché +0,4–0,6 s. Ya no hay script antes de la primera maquetación: el navegador maqueta la
+portada entera (316 objetos) antes de ejecutar `main.js`, y esa maquetación decodifica las fuentes de la primera
+pantalla (Inter, Space Grotesk y JetBrains Mono): 606 ms frente a 273. Se probó:
+- quitar cada fuente: −20 a −160 ms, dentro del ruido; quitar todas, ~−120 a −450 según la tanda;
+- quitar las animaciones: −100 a −240 ms en las trazas, pero casi nada en `medir-carga.py`. Se quedan (pedidas, y
+  con «reducir movimiento» no corren);
+- **`content-visibility: auto`** (utilidad `diferido`, altura estimada `auto 900px`) en «01 · Puzzles», «02 ·
+  Funciones», «03 · Cómo funciona» y la llamada final: la primera maquetación baja a ~350 ms. **Se queda**. Las anclas
+  siguen cayendo bajo la cabecera (`comprobar-diseno.py`), y el contenido sigue en el árbol de accesibilidad y en la
+  búsqueda de la página.
+Lo que falta con caché queda anotado en ESTADO.md; no se quitó nada de la landing para llegar.
+

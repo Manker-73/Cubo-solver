@@ -552,7 +552,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 
 ```
 #/                    portada: titular, una tarjeta por sección (SECCIONES), «Cómo funciona»
-#/como-funciona       portada con el foco en «Cómo funciona»
+#/como-funciona       portada con el foco en «Cómo funciona» (igual #/puzzles y #/funciones, sesión «portada nueva»)
 #/wca[/<id>]          WCA Puzzles: la herramienta con el selector (puzzles con categoria 'wca' + PUZZLES_PRONTO bloqueados)
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
@@ -565,8 +565,35 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - **`main.js`**: `aplicarRuta()` (al cargar y en cada `hashchange`) muestra `#portada` o `#herramienta`, pone el título y la introducción de la sección y elige el puzzle (`seleccionar`, síncrona como siempre). `st.seccion` decide dos cosas: el selector (`pintarSelector`: los puzzles de la categoría en las secciones de catálogo; 3x3/4x4/5x5 en Bandaged) y los bloques (`puzzleActivo` solo envuelve el 3x3 con `puzzleConBloqueos` en Bandaged; el panel de bloques recibe `base() = null` fuera de Bandaged y se oculta). Los cambios de URL que no son una navegación del usuario (elegir un chip, aplicar bloques, normalizar un enlace antiguo) usan `history.replaceState`, que no dispara `hashchange`.
 - La herramienta es un solo DOM para las dos secciones (mismos ids que antes). El orden de los paneles lo pone `ordenarPaneles(seccion)` (main.js, en `aplicarRuta`) moviendo los nodos, para que DOM, tabulador y vista coincidan: WCA Puzzles `#paneles > #paneles-par(Scramble, Resolver) + Tus bloques (oculto)`, con `.paneles-par { display: contents }` (maqueta de siempre); Bandaged Cubes `#paneles > #paneles-par(Tus bloques, Resolver) + Scramble`, una columna hasta 999 px y desde 1000 px Tus bloques | Resolver con el Scramble debajo a todo el ancho. En escritorio el Resolver es sticky si cabe en la ventana (clase `.cabe`, `vigilarResolverFijo`). Ver DECISIONES.md («Sesión orden de Bandaged Cubes»).
 - **Temas** (`tema.js` + `estilos.css`): `data-theme="dark" | "light"` en `<html>`; `:root` tiene los colores oscuros (por defecto, sin mirar `prefers-color-scheme`) y `:root[data-theme="light"]` los claros. Variables: `--fondo`, `--superficie` (paneles), `--linea`, `--tinta`, `--tenue`, `--acento`, `--acento-texto`, `--acento-tinta` (texto sobre acento), `--acento-suave`, `--raya-1`/`--raya-2` (fondo rayado de lo bloqueado), `--error(-suave)`, `--ok(-suave)`, `--aviso`, `--lienzo` (fondo de las vistas 2D/3D) y `--contorno` (contorno fino de los dibujos en oscuro). El test de contraste lee estos dos bloques del CSS: un color nuevo de texto o de fondo debe añadirse a su lista de pares.
-- **Fuentes**: `--f-display` (Bricolage Grotesque 800, títulos), `--f-texto` (Inter), `--f-mono` (JetBrains Mono 500, notación y etiquetas), incrustadas como `@font-face` en base64 por `build.mjs` (marcador `/*FUENTES*/` de la plantilla), con pilas del sistema detrás. La app no hace ninguna petición de red.
+- **Fuentes**: `--f-display` (Bricolage Grotesque 800, títulos de las herramientas; los de la portada, la cabecera y el pie, Space Grotesk 700 desde la sesión «portada nueva»), `--f-texto` (Inter), `--f-mono` (JetBrains Mono 500, notación y etiquetas), incrustadas como `@font-face` en base64 por `build.mjs` (marcador `/*FUENTES*/` de la plantilla), con pilas del sistema detrás. La app no hace ninguna petición de red.
 - `window.cuboSolver.estado()` incluye `seccion`, `tema` y `bloqueos` (número de bloques del puzzle activo).
+
+## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
+- **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,
+  solo en compilación: `construirTailwind` en `scripts/construir.mjs`, incrustado por `build.mjs` tras `estilos.css`).
+  Tailwind solo se aplica dentro de `.tw` (cabecera `header.cabecera`, portada `#portada`, pie `footer.pie`): sin
+  preflight global, con un reinicio mínimo en `.tw`, utilidades **sin capa** y el tema en `@layer theme`. Clases
+  siempre enteras en `plantilla.html` y `portada.js` (los `@source`).
+- **Tokens**: un solo `@theme static` en `tailwind.css` (ink/paper, `cube-*`, `acento-claro`, fuentes, radios,
+  sombra, animaciones, `container-app`); `estilos.css` toma de ahí `--f-texto` y `--f-mono`. Variantes propias:
+  `dark:` (todo lo que no sea `data-theme="light"`) y `portada:` (dentro de `[data-seccion="portada"]`). Utilidades
+  propias: `contenedor` (1200 px y los márgenes de las herramientas), `stagger-*`, `sombra-cubo` y `diferido` (`content-visibility: auto` en las partes de la portada bajo la primera pantalla).
+- **Maquetación**: `.app` es una columna a todo el ancho (cabecera, `main`, pie); el ancho y los márgenes que tenía
+  los tiene `.seccion-herramienta`. La cabecera es fija al bajar solo en la portada.
+- **`portada.js`**: `htmlTarjetas({ secciones, registro, pronto, bandaged, hashDe })` → el HTML de las tarjetas
+  (disponibles: `article[data-seccion]` con su `a.tarjeta-seccion`; bloqueadas: `li.tarjeta-bloqueada` sin nada
+  enfocable), `ESTILO_TARJETA` (color y dibujo por sección; neutro para una sección nueva), `puzzlesDeSeccion`,
+  `etiquetaHeroe` y `scrambleDeEjemplo(rng)`. `main.js` (`pintarPortada`) lo vuelca en `#secciones-disponibles` y
+  `#secciones-bloqueadas` (`display: contents` dentro de la rejilla), `#portada-etiqueta` y `#portada-scramble`.
+- **Rutas de la portada**: `ANCLAS_PORTADA` (`#/puzzles`, `#/funciones`, `#/como-funciona`) → `{ seccion:
+  'portada', ancla }`; `aplicarRuta` la sube (con `scroll-margin` bajo la cabecera; suave salvo «reducir
+  movimiento») y le da el foco. Un clic en un enlace a la ruta actual la vuelve a aplicar.
+- Fuentes: Space Grotesk 700 (títulos de la portada, la cabecera y el pie) se suma a Inter, Bricolage (títulos de las
+  herramientas) y JetBrains Mono.
+- Lo comprueban: `tests/diseno.test.mjs` (rutas, contraste de los colores de Tailwind en oklch, que cada color de
+  texto tenga su par, tarjetas a partir de los datos, scramble), `tests/app.test.mjs` (portada, anclas, cabecera y
+  pie compartidos) y, en Chromium, `scripts/comprobar-diseno.py` y `scripts/comparar-secciones.py` (el contenido de
+  cada herramienta, igual píxel a píxel antes y después).
 
 ## Interfaz: arranque
 - (Desde la noche 11, al entrar en una sección con herramienta; en la portada no se elige ninguno.) El puzzle inicial se elige **al momento**, sin esperar a que los Workers respondan al ping (las peticiones esperan en la cola del motor). Los botones que necesitan un puzzle (*Resetear*, *Cargar*, *Resolver*, *Nuevo scramble*, *Copiar*) empiezan desactivados en el HTML y `seleccionar` los activa.

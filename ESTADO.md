@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «portada nueva» (14/12/2026): en marcha (portada con el diseño de la landing de la misión 5, Tailwind CSS v4 en compilación, Space Grotesk, cabecera y pie compartidos).
+> Sesión «portada nueva» (14/12/2026): portada con el diseño de la landing de la misión 5 (titular con el cubo y «sticker-pop», scramble de 3x3 real, «01 · Puzzles» con tarjetas a partir de los datos, «02 · Funciones», «03 · Cómo funciona», llamada final) ✔ · Tailwind CSS v4 solo en compilación, un único `@theme`, sin preflight (17,9 KB; 4,0 KB gzip) ✔ · Space Grotesk 700 incrustada (7,3 KB) ✔ · cabecera y pie compartidos; contenido de las herramientas igual píxel a píxel ✔ · contraste ≥ 4,5:1 de los colores nuevos en los dos temas (test) ✔ · ≥ 44 px, foco, sin scroll a 360 px, con y sin «reducir movimiento», sin red ✔ · enlaces antiguos ✔ · `test:humo` 69/69 ✔ · tests de la app, diseño y colores 47/47 ✔ · `comprobar-diseno.py` ✔ · **+15,9 KB gzip** (pedido ~15) · **portada Fast 3G ×4 en frío +0,12–0,21 s** ✔ · **con caché ×4 +0,4–0,6 s** ✘ (ver abajo) · Bricolage sigue (títulos de las herramientas).
 
 > Sesión «Shape Mods con colores» (12/12/2026): Fisher, Windmill y Axis, cada uno una línea del registro sobre el modelo genérico (cuerpo girado; colores por cara) ✔ · geometría con fuentes (Axis: código de jstar0; Fisher y Windmill: ruwix y cubesimulator; supuestos documentados) y piezas iguales a las publicadas ✔ · orientaciones que se ven deducidas de la forma y los colores (también de esquinas y aristas) ✔ · grupo demostrado: Fisher 3x3×32, Windmill 3x3×256, Axis = supercubo (publicado) ✔ · validador con un rechazo por restricción ✔ · pintar sobre la forma que se ve ✔ · «Colocar piezas» con colores ✔ · solver 1000/1000 en los tres (con el puzzle reorientado) ✔ · scramble exacto ✔ · 3D/2D con plástico en los cortes ✔ · portada y sección ✔ · Mirror y Ghost, mismos scrambles y soluciones ✔ · Chromium (5 shape mods × 8 combinaciones, colocar, colores personalizados) ✔ · HTML +6,3 KB · Action «Tests (rápido)» ✔ (998d61a) · Pages ✔ · artifact republicado ✔.
 
@@ -15,6 +15,59 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: portada nueva con el diseño de la landing de la misión 5 (14/12/2026)
+
+Hecho (detalles y porqués en DECISIONES.md; estructura en ARQUITECTURA.md):
+- **Portada** (`src/app/portada.js` + la plantilla): titular «Mezcla. Resuelve. Aprende.» con la cara del cubo (las
+  nueve pegatinas con `sticker-pop` escalonado) y un scramble de 3x3 de 20 movimientos generado al cargar (sin
+  construir ningún puzzle); «01 · Puzzles» con una tarjeta por sección disponible (WCA con sus 11 chips, Bandaged con
+  3x3/4x4/5x5 y su dibujo, Shape Mods con sus cinco, Cuboids con sus tres y «más pronto») y las bloqueadas (Others)
+  con candado y sin enlace; «02 · Funciones» en bloques alternos (pintar o colocar piezas, modo aprender, scrambles) y
+  «Y además» (tus bloques, tus colores, formas raras, sin conexión); «03 · Cómo funciona» en cuatro pasos; llamada
+  final; `fade-up` escalonado. Con «reducir movimiento», nada se mueve. Iconos SVG, sin emojis.
+- **Rutas nuevas** `#/puzzles` y `#/funciones` (como `#/como-funciona`): la navegación de la cabecera y del pie
+  funciona desde cualquier sección. Los enlaces antiguos (`#bloqueos=`, `?firma=`, `#/wca/<id>`…) siguen igual
+  (tests de la app).
+- **Cabecera y pie** compartidos con el estilo nuevo (marca con los cuatro pips, menú, botón de tema de siempre,
+  GitHub). Las herramientas no se rediseñan: solo pasan su ancho máximo y márgenes a `.seccion-herramienta`.
+- **Tailwind CSS v4** en compilación (`construirTailwind` en `scripts/construir.mjs`; devDependencies), solo en la
+  portada, la cabecera y el pie (`.tw`). **Space Grotesk 700** incrustada con `scripts/fuentes.sh`.
+
+Medido:
+- **CSS de Tailwind**: 17,9 KB (4,0 KB gzip).
+- **`dist/index.html`**: 611,5 → 657,2 KB; gzip 246,2 → 262,1 KB (**+15,9 KB**: Space Grotesk 7,2; Tailwind 4,0; el
+  resto, el marcado de la portada y `portada.js`). Algo por encima de los ~15 KB pedidos.
+- **Carga** (`python scripts/medir-carga.py`, Chromium, 9 repeticiones; `docs/carga/portada-nueva.json`):
+
+  | Portada | Antes | Después |
+  |---|---|---|
+  | Fast 3G ×4, en frío | 2,28 s | 2,50 s |
+  | Fast 3G ×4, con caché | 1,18 s | 1,80 s |
+  | Fast 3G ×1, en frío | 2,08 s | 2,19 s |
+  | Slow 3G ×4, en frío | 7,39 s | 7,79 s |
+  | WCA 3x3 listo, Fast 3G ×4 | 4,51 s | 4,68 s |
+
+  En otras tres tandas, Fast 3G ×4 en frío dio +0,12, +0,14 y +0,18 s; el ruido entre tandas es de ±0,15 s. **En
+  frío se cumple el ~0,2 s; con caché no** (+0,4–0,6 s según la tanda). Causa (traza de Chromium con CPU ×4): la
+  primera pantalla tiene más que maquetar (316 objetos frente a 124) y en esa primera maquetación se decodifican tres
+  fuentes incrustadas en vez de dos; la maquetación pasa de 273 a 606 ms. Con `content-visibility: auto` en las
+  partes de debajo (utilidad `diferido`) baja a ~350 ms. Ninguna fuente sola lo explica (quitar una cada vez: −20 a
+  −160 ms, dentro del ruido). Ideas, sin hacer: decidir si la mono del scramble y la etiqueta del titular puede
+  esperar (`font-display`) o si el titular puede usar menos caras.
+- **Herramientas sin cambios** (`python scripts/comparar-secciones.py`): WCA 3x3, Bandaged, Cuboids 3x3x2 y Mirror
+  Blocks × 360/768/1280 × oscuro/claro (24 capturas del contenido de `#herramienta`, con semilla y sin Worker): 3
+  idénticas; las otras 21 solo con el contenido desplazado un número entero de píxeles (la cabecera cambia de alto:
+  −7 px en 768/1280, +52 en 360) y el mismo tamaño. Desplazando 7 px las de 768/1280 de WCA y Cuboids: 8/8 idénticas.
+
+Comprobado: `npm run tipos` ✔ · `test:humo` 69/69 ✔ · `test:solo -- app` (app, diseño y colores) 47/47 ✔ ·
+`python scripts/comprobar-diseno.py` (además, la portada en 360/768/1280 × oscuro/claro × con y sin «reducir
+movimiento», sin red: fuentes, animaciones, scramble, ≥ 44 px, foco, anclas bajo la cabecera, sin scroll horizontal,
+0 errores) ✔ · sabotajes: bajar `acento-claro` al 56 % hace fallar el test de contraste; una clase de texto sin par
+hace fallar el de «cada color tiene su par».
+
+Pendiente: la carga con caché en móvil (arriba); quitar Bricolage cuando los títulos de las herramientas pasen a
+Space Grotesk; las propuestas de unificación de las herramientas (en el resumen de la sesión, sin aplicar).
 
 ## Sesión: Shape Mods con colores (Fisher, Windmill, Axis; 12/12/2026)
 

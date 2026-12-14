@@ -39,6 +39,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
 
 * **`src/app/` — Interfaz, WebGL y concurrencia**
   * `main.js`, `motor.js`, `secciones.js`, `reproductor.js`, `bloqueos-ui.js`, `servicio.js`, `tema.js`, `plantilla.html`, `estilos.css`: Lógica de aplicación, controles, temas claro/oscuro y UI de bloqueos.
+  * `portada.js`, `tailwind.css`: portada (`#/`) con el diseño de la landing de la misión 5 (sesión «portada nueva»): tarjetas a partir de `SECCIONES` y del registro, sin construir puzzles; Tailwind v4 (solo en compilación) para la portada, la cabecera y el pie (`.tw`), con los tokens en un único `@theme`.
   * `colores.js`, `colores-ui.js`: colores personalizados por puzzle (solo presentación: paleta efectiva, renombrador de textos, localStorage) y su panel.
   * `colocar-ui.js`: editor «Colocar piezas» en pantalla completa (puzzle vacío 2D/3D, bandeja, Girar / Siguiente posición, validación en vivo).
   * `vista3d.js`, `escena3d.js`: Motor WebGL nativo a 60 FPS con animaciones de giro, resaltado con transparencia y pintado interactivo.
@@ -48,9 +49,10 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
   * `fuentes/`: Tipografías `.woff2` locales incrustadas en el build.
 
 * **`scripts/`, `tests/` y `docs/` — Build, verificación y capturas**
-  * `scripts/build.mjs`, `scripts/construir.mjs`, `scripts/fuentes.sh`: Empaquetado autónomo en `dist/index.html` y `dist/artifact.html`.
+  * `scripts/build.mjs`, `scripts/construir.mjs` (también compila Tailwind), `scripts/fuentes.sh`: Empaquetado autónomo en `dist/index.html` y `dist/artifact.html`.
   * `scripts/tests.mjs`, `scripts/bench.mjs`, `tests/*.test.mjs`, `tests/resultados/*.json`: Tests unitarios, de integración y benchmarks en Node.js con resultados de referencia (*golden files*).
   * `scripts/medir-carga.py`, `scripts/medir-primer-uso.py`: tiempos de carga de la portada y del primer uso de un puzzle en Chromium real (red y CPU simuladas).
+  * `scripts/comparar-secciones.py`: capturas antes/después del contenido de cada herramienta (con semilla fija, sin Worker) y comparación píxel a píxel; para cambios de la cabecera, el pie o la portada que no deben tocar las herramientas.
   * `scripts/comprobar-*.py`: Scripts de comprobación visual y funcional en Python / Playwright (generan capturas y reportes en `docs/capturas/`, que **no se sube a git**: está en `.gitignore`; las capturas de una versión salen como artifact de la Action manual «Capturas (Chromium)», `.github/workflows/capturas.yml`). No añadas capturas al repositorio salvo una concreta que la documentación necesite.
 
 ---

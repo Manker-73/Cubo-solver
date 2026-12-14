@@ -3,14 +3,14 @@
 Generador de scrambles WCA, validador de estado y solucionador visual de puzzles.
 Aplicación web en un único HTML, sin servidor.
 
-**Mezcla. Comprueba. Resuelve. Aprende.** La portada lleva a las secciones (los nombres, en inglés, como en la comunidad):
+**Mezcla. Resuelve. Aprende.** La portada (`#/`, con sus partes en `#/puzzles`, `#/funciones` y `#/como-funciona`) lleva a las secciones (los nombres, en inglés, como en la comunidad):
 - **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D y modo aprender de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
 - **Bandaged Cubes** (`#/bandaged`): el 3x3, el 4x4 y el 5x5 vendados con tus bloques, y las firmas de la comunidad (3x3).
 - **Cuboids** (`#/cuboids`, y `#/cuboids/<puzzle>`: `#/cuboids/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; 2x2x4, 3x3x4 y 3x3x5, anunciados.
 - **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16 y sesión «Shape Mods con colores»): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) y Fisher, Windmill y Axis (con los seis colores), con scramble de estado aleatorio, validador (pintando —los de colores— o colocando piezas, con su forma), solución y vista 3D.
 - *Others*: próximamente (se ve bloqueada en la portada).
 
-Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda en el navegador). Funciona sin conexión: las fuentes van dentro del HTML y no se pide nada a la red.
+Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda en el navegador). Funciona sin conexión: las fuentes van dentro del HTML y no se pide nada a la red. La portada, la cabecera y el pie usan Tailwind CSS v4, solo al construir (`npm run build` lo compila e incrusta su CSS; en el navegador no se carga nada de Tailwind).
 
 - **Scrambles**: 2x2 a 7x7, Square-1, Skewb, Pyraminx, Megaminx, FTO y los cuboides (estado aleatorio en 2x2, 3x3, Pyraminx, Skewb, Square-1, FTO, 3x3x1, 3x3x2 y 2x2x3).
 - **Validador y solucionador en todos los puzzles**: 2x2 (óptimo), 3x3 (dos fases de Kociemba), 4x4 (reducción en tres fases de búsqueda, sin paridades OLL ni PLL, ~55 movimientos) y 5x5 a 7x7 (reducción: búsqueda por etapas en los centros, aristas emparejadas con un voraz de macros que no mueven los centros y conmutadores para lo que quede; ~109, ~256 y ~356 movimientos), Pyraminx (óptimo), Skewb (óptimo), Square-1 (dos fases: forma de cubo y permutación, solo con giros posibles) Megaminx (por etapas con búsqueda IDA* y la última capa con macros buscadas automáticamente; ~90 giros de cara de media) y FTO (tres fases con tablas de poda, como el scrambler oficial de TNoodle; ~27 giros de media, cota inferior 21). Cuboides: óptimo (3x3x1, 3x3x2 y 2x2x3).
@@ -191,7 +191,8 @@ node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x
 Python + Playwright + Chrome (`CHROME=/ruta/al/navegador` si no está en `/usr/bin/google-chrome`), después de `npm run build`:
 
 ```
-python3 scripts/comprobar-diseno.py          # portada, WCA y Bandaged; escritorio/móvil; oscuro/claro; sin red
+python3 scripts/comprobar-diseno.py          # portada (360/768/1280 px, con y sin «reducir movimiento»), WCA y Bandaged; oscuro/claro; sin red
+python3 scripts/comparar-secciones.py capturar <dir con index.html> <salida>   # y luego: comparar <capturas A> <capturas B>
 python3 scripts/comprobar-bloqueos.py        # cubo vendado (2D y 3D); "nxn": solo 4x4 y 5x5 (escritorio/móvil, oscuro/claro)
 python3 scripts/comprobar-3d.py              # vista 3D
 python3 scripts/comprobar-aprender.py        # modo aprender
