@@ -4,7 +4,7 @@
 // estilos.css (:root y :root[data-theme="light"]); los de las pegatinas no cambian.
 
 export const CLAVE_TEMA = 'cubo-solver:tema';
-const META = { oscuro: '#0f1218', claro: '#f4f6fa' };
+const META = { oscuro: '#060911', claro: '#fbfaf6' }; // ink-950 y paper-50 (tailwind.css)
 
 export function crearTema({ boton, texto, raiz = () => document.documentElement } = {}) {
   let actual = 'oscuro';

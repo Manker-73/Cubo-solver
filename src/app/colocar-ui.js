@@ -11,6 +11,18 @@
 
 import { crearModeloColocar, crearSesionColocar } from '../core/colocar.js';
 import { crearVista3D } from './vista3d.js';
+import { BOTON, BOTON_PEQUENO, BOTON_PRINCIPAL, CONMUTADOR_BOTON, MENSAJE } from './clases.js';
+
+// Clases de Tailwind (enteras; sesión «herramientas con el estilo nuevo»): botones de la bandeja y líneas del mensaje.
+const PIEZA_BASE = 'pieza-boton inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-xl border border-linea bg-fondo px-2.5 text-sm font-medium text-tinta hover:border-borde aria-pressed:border-acento aria-pressed:[box-shadow:0_0_0_2px_var(--color-acento)]';
+const PIEZA = {
+  normal: PIEZA_BASE,
+  bloque: `${PIEZA_BASE} bloque`,
+  bloquePuesto: `${PIEZA_BASE} bloque puesta opacity-70`,
+};
+const PIEZA_NOTA = 'font-mono text-xs text-tenue';
+/** @type {Record<string, string>} */
+const LINEA = { error: 'error m-0 font-medium text-error', ok: 'ok m-0 font-medium', aviso: 'aviso m-0', info: 'info m-0' };
 
 /** @import { Puzzle, EstadoPegatinas, Validacion, MapaPuntos, SesionColocar, ModeloColocar, Vista3D, ColorPaleta } from '../core/tipos.js' */
 
@@ -75,36 +87,36 @@ export function abrirColocar(doc, op) {
   const anterior = /** @type {HTMLElement | null} */ (doc.activeElement);
 
   const raiz = doc.createElement('div');
-  raiz.className = 'colocar';
+  raiz.className = 'colocar fixed inset-0 z-100 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-fondo text-tinta';
   raiz.id = 'colocar';
   raiz.setAttribute('role', 'dialog');
   raiz.setAttribute('aria-modal', 'true');
   raiz.setAttribute('aria-labelledby', 'colocar-titulo');
   raiz.innerHTML = `
-    <header class="colocar-cab">
-      <h2 id="colocar-titulo" tabindex="-1">Colocar piezas · ${esc(p.nombre)}</h2>
-      <span class="colocar-faltan" id="colocar-faltan" aria-live="polite"></span>
-      <div class="conmutador" id="colocar-modo" role="group" aria-label="Puzzle en 2D o 3D">
-        <button type="button" data-modo="2d" aria-pressed="false">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button>
+    <header class="colocar-cab flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-linea bg-superficie px-4 py-2 max-[420px]:px-3 max-[420px]:py-1.5">
+      <h2 class="m-0 min-w-0 flex-auto font-display text-lg font-bold tracking-tight focus:not-focus-visible:outline-none" id="colocar-titulo" tabindex="-1">Colocar piezas · ${esc(p.nombre)}</h2>
+      <span class="colocar-faltan font-mono text-sm font-medium text-tenue" id="colocar-faltan" aria-live="polite"></span>
+      <div class="conmutador inline-flex gap-1 rounded-xl border border-borde p-1" id="colocar-modo" role="group" aria-label="Puzzle en 2D o 3D">
+        <button type="button" class="${CONMUTADOR_BOTON}" data-modo="2d" aria-pressed="false">2D</button><button type="button" class="${CONMUTADOR_BOTON}" data-modo="3d" aria-pressed="false">3D</button>
       </div>
-      <button type="button" class="boton" id="colocar-cancelar">Cancelar</button>
+      <button type="button" class="${BOTON}" id="colocar-cancelar">Cancelar</button>
     </header>
-    <div class="colocar-cuerpo">
-      <div class="colocar-vistas">
-        <div class="vista editable colocar-2d" id="colocar-2d"></div>
-        <div class="vista vista-3d editable colocar-3d" id="colocar-3d" hidden><span class="pista-3d">Arrastra para girarlo · toca un hueco</span></div>
+    <div class="colocar-cuerpo grid min-h-0 grid-rows-[minmax(160px,1fr)_minmax(0,auto)] overflow-hidden min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] min-[900px]:grid-rows-none">
+      <div class="colocar-vistas flex min-h-0 px-4 pt-2 max-[420px]:px-3 max-[420px]:pt-1.5 min-[900px]:p-4">
+        <div class="vista editable colocar-2d flex size-full min-h-0 flex-auto items-center justify-center rounded-2xl bg-lienzo p-1.5" id="colocar-2d"></div>
+        <div class="vista vista-3d editable colocar-3d relative size-full min-h-0 flex-auto overflow-hidden rounded-2xl bg-lienzo" id="colocar-3d" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca un hueco</span></div>
       </div>
-      <div class="colocar-panel">
-        <p class="colocar-ayuda" id="colocar-ayuda"></p>
+      <div class="colocar-panel flex h-[46dvh] min-h-0 flex-col gap-2 overflow-hidden border-t border-linea bg-superficie px-4 py-2 max-[420px]:px-3 min-[900px]:h-auto min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:p-4">
+        <p class="colocar-ayuda m-0 text-sm text-tinta" id="colocar-ayuda"></p>
         <div class="colocar-contexto" id="colocar-contexto"></div>
         <div class="mensaje" id="colocar-mensaje" role="status" hidden></div>
-        <div class="colocar-bandeja" id="colocar-bandeja" aria-label="Bandeja: lo que queda por colocar"></div>
+        <div class="colocar-bandeja min-h-0 flex-auto overflow-y-auto overscroll-contain" id="colocar-bandeja" aria-label="Bandeja: lo que queda por colocar"></div>
       </div>
     </div>
-    <footer class="colocar-pie">
-      <button type="button" class="boton" id="colocar-deshacer">Deshacer</button>
-      <button type="button" class="boton" id="colocar-vaciar">Vaciar</button>
-      <button type="button" class="boton principal" id="colocar-aplicar" disabled>Aplicar y salir</button>
+    <footer class="colocar-pie flex gap-2 border-t border-linea bg-superficie px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom,0px))] max-[420px]:px-3">
+      <button type="button" class="${BOTON_PEQUENO}" id="colocar-deshacer">Deshacer</button>
+      <button type="button" class="${BOTON_PEQUENO}" id="colocar-vaciar">Vaciar</button>
+      <button type="button" class="${BOTON_PRINCIPAL} ml-auto" id="colocar-aplicar" disabled>Aplicar y salir</button>
     </footer>`;
   doc.body.appendChild(raiz);
   doc.documentElement.classList.add('colocando');
@@ -302,8 +314,8 @@ export function abrirColocar(doc, op) {
   /** Muestra de colores de una pieza o grupo. @param {number[]} colores */
   const muestra = (colores) => (miniatura
     // shape mods (noche 16): la forma de la pieza en lugar de sus colores
-    ? `<span class="muestra-pieza forma" aria-hidden="true">${miniatura(colores, { paleta })}</span>`
-    : `<span class="muestra-pieza" aria-hidden="true">${colores.map((c) => `<i style="background:${paleta[c] ? paleta[c].hex : '#888'}"></i>`).join('')}</span>`);
+    ? `<span class="muestra-pieza forma inline-flex [&_svg]:block [&_svg]:size-10" aria-hidden="true">${miniatura(colores, { paleta })}</span>`
+    : `<span class="muestra-pieza inline-flex gap-0.5" aria-hidden="true">${colores.map((c) => `<i class="inline-block size-4 rounded-[3px] border border-black/45" style="background:${paleta[c] ? paleta[c].hex : '#888'}"></i>`).join('')}</span>`);
 
   function pintarContexto() {
     const cont = $('colocar-contexto');
@@ -325,16 +337,16 @@ export function abrirColocar(doc, op) {
       const cand = S.candidatos(h);
       ayuda.textContent = cand.length ? `Hueco de ${M.tipos[M.tipoHueco(h)].singular}: ¿qué pieza va aquí?` : huecoSinCandidatos(h);
       const lista = doc.createElement('div');
-      lista.className = 'colocar-candidatos';
+      lista.className = 'colocar-candidatos flex flex-wrap gap-2';
       lista.setAttribute('role', 'group');
       lista.setAttribute('aria-label', 'Piezas que caben en este hueco');
       for (const k of cand) {
         const g = M.grupos[k.grupo];
         const b = doc.createElement('button');
         b.type = 'button';
-        b.className = 'pieza-boton';
+        b.className = PIEZA.normal;
         b.dataset.grupo = String(g.id);
-        b.innerHTML = `${muestra(g.colores)}<span>${esc(g.nombre)}</span>${k.restantes > 1 ? `<small>×${k.restantes}</small>` : ''}`;
+        b.innerHTML = `${muestra(g.colores)}<span>${esc(g.nombre)}</span>${k.restantes > 1 ? `<small class="${PIEZA_NOTA}">×${k.restantes}</small>` : ''}`;
         b.addEventListener('click', () => { const hh = h; accion(() => S.colocar(hh, g.id)); });
         lista.appendChild(b);
       }
@@ -345,12 +357,12 @@ export function abrirColocar(doc, op) {
     const enBloque = c.bloque >= 0;
     ayuda.textContent = enBloque ? `Bloque ${M.bloques[c.bloque].nombre}` : `${pz.nombre[0].toUpperCase()}${pz.nombre.slice(1)}`;
     const fila = doc.createElement('div');
-    fila.className = 'colocar-botones';
+    fila.className = 'colocar-botones flex flex-wrap gap-2';
     /** @param {string} id @param {string} texto @param {boolean} activo @param {() => void} f @param {string} [titulo] */
     const boton = (id, texto, activo, f, titulo) => {
       const b = doc.createElement('button');
       b.type = 'button';
-      b.className = 'boton';
+      b.className = BOTON;
       b.id = id;
       b.textContent = texto;
       if (titulo) b.title = titulo;
@@ -375,10 +387,11 @@ export function abrirColocar(doc, op) {
       const s = doc.createElement('section');
       s.className = 'bandeja-seccion';
       const h = doc.createElement('h3');
+      h.className = 'my-1.5 text-xs font-semibold tracking-wide text-tenue uppercase';
       h.textContent = titulo;
       s.appendChild(h);
       const l = doc.createElement('div');
-      l.className = 'bandeja-lista';
+      l.className = 'bandeja-lista flex flex-wrap gap-2';
       s.appendChild(l);
       cont.appendChild(s);
       return l;
@@ -390,10 +403,10 @@ export function abrirColocar(doc, op) {
         const puesto = S.colocacionBloque(bq.id) >= 0;
         const b = doc.createElement('button');
         b.type = 'button';
-        b.className = 'pieza-boton bloque' + (puesto ? ' puesta' : '');
+        b.className = puesto ? PIEZA.bloquePuesto : PIEZA.bloque;
         b.dataset.bloque = String(bq.id);
         b.setAttribute('aria-pressed', String(!!sel && sel.tipo === 'bloque' && sel.b === bq.id));
-        b.innerHTML = `${muestra(bq.piezas.flatMap((k) => M.piezas[k].colores).filter((x, i, a) => a.indexOf(x) === i))}<span>${esc(bq.nombre)}</span><small>${puesto ? '✓ colocado' : `${bq.piezas.length} piezas`}</small>`;
+        b.innerHTML = `${muestra(bq.piezas.flatMap((k) => M.piezas[k].colores).filter((x, i, a) => a.indexOf(x) === i))}<span>${esc(bq.nombre)}</span><small class="${PIEZA_NOTA}">${puesto ? '✓ colocado' : `${bq.piezas.length} piezas`}</small>`;
         b.addEventListener('click', () => elegirBloque(bq.id));
         l.appendChild(b);
       }
@@ -409,11 +422,11 @@ export function abrirColocar(doc, op) {
         if (!r) continue;
         const b = doc.createElement('button');
         b.type = 'button';
-        b.className = 'pieza-boton';
+        b.className = PIEZA.normal;
         b.dataset.grupo = String(g.id);
         b.setAttribute('aria-pressed', String(!!sel && sel.tipo === 'grupo' && sel.g === g.id));
         b.setAttribute('aria-label', `${g.nombre}${r > 1 ? `, quedan ${r}` : ''}`);
-        b.innerHTML = `${muestra(g.colores)}${r > 1 ? `<small>×${r}</small>` : ''}`;
+        b.innerHTML = `${muestra(g.colores)}${r > 1 ? `<small class="${PIEZA_NOTA}">×${r}</small>` : ''}`;
         b.title = g.nombre;
         b.addEventListener('click', () => elegirGrupo(g.id));
         l.appendChild(b);
@@ -421,7 +434,7 @@ export function abrirColocar(doc, op) {
     }
     if (!cont.children.length) {
       const pTodo = doc.createElement('p');
-      pTodo.className = 'colocar-ayuda';
+      pTodo.className = 'colocar-ayuda m-0 text-sm text-tinta';
       pTodo.textContent = 'La bandeja está vacía: todo está colocado.';
       cont.appendChild(pTodo);
     }
@@ -454,9 +467,9 @@ export function abrirColocar(doc, op) {
       }
     }
     m.hidden = !lineas.length;
-    m.className = 'mensaje colocar-mensaje ' + (lineas.some((l) => l.tipo === 'error') ? 'error' : lineas.some((l) => l.tipo === 'aviso') ? 'aviso' : lineas.some((l) => l.tipo === 'ok') ? 'ok' : 'info');
+    m.className = MENSAJE[lineas.some((l) => l.tipo === 'error') ? 'error' : lineas.some((l) => l.tipo === 'aviso') ? 'aviso' : lineas.some((l) => l.tipo === 'ok') ? 'ok' : 'info'] + ' colocar-mensaje flex flex-col gap-0.5';
     m.dataset.resultado = S.completo() && !validacion.pendiente ? r : '';
-    m.innerHTML = lineas.map((l) => `<p class="${l.tipo}">${esc(R(l.texto))}</p>`).join('');
+    m.innerHTML = lineas.map((l) => `<p class="${LINEA[l.tipo] || LINEA.info}">${esc(R(l.texto))}</p>`).join('');
     const aplicar = /** @type {HTMLButtonElement} */ ($('colocar-aplicar'));
     aplicar.disabled = !S.completo() || validacion.pendiente || !r || r === 'imposible';
   }

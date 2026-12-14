@@ -573,6 +573,8 @@ export interface Seccion {
   nombre: string;
   descripcion: string;
   descripcionCorta?: string;
+  /** Nombre corto para la etiqueta de su herramienta («WCA · 3x3»; sesión «herramientas con el estilo nuevo»). */
+  etiqueta?: string;
   /** Texto de su tarjeta en la portada (sesión «portada nueva»); sin él, la descripción. */
   resumen?: string;
   estado: 'disponible' | 'bloqueada';

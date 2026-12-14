@@ -10,6 +10,15 @@
 
 import { puzzleConBloqueos, comprobarBloqueos, claveBloqueos, formatearNumero } from '../core/bloqueos.js';
 import { bloquesDesdeFirma, firmaDesdeBloques } from '../puzzles/nxn-bloqueos.js';
+import { BLOQUE, BLOQUE_MUESTRA, BLOQUE_PIEZAS, BOTON_TEXTO, MENSAJE } from './clases.js';
+
+/** Clases (enteras) de cada línea del análisis según su tipo. @type {Record<string, string>} */
+const FILA_ANALISIS = {
+  '': 'm-0 text-sm wrap-anywhere', // números de 50–90 cifras (4x4, 5x5)
+  cargando: 'cargando m-0 text-sm text-tenue',
+  tenue: 'tenue m-0 text-xs text-tenue wrap-anywhere',
+  'mensaje error': MENSAJE.error, 'mensaje aviso': MENSAJE.aviso, 'mensaje info': MENSAJE.info,
+};
 
 export const COLORES_BLOQUE = ['#ff3ea5', '#14c7e8', '#9ad11f', '#a66cff', '#ff8a1f', '#16b89a', '#f5c400', '#ff5a5a', '#6b7cff', '#d946ef'];
 const CLAVE_GUARDADAS = 'cubo-solver:bloqueos-guardados';
@@ -182,19 +191,19 @@ export function crearPanelBloqueos(ctx) {
     ul.innerHTML = '';
     grupos.forEach((g, i) => {
       const li = document.createElement('li');
-      li.className = 'bloq-grupo' + (editando && i === actual ? ' actual' : '');
+      li.className = editando && i === actual ? BLOQUE.actual : BLOQUE.normal;
       const m = document.createElement('span');
-      m.className = 'muestra';
+      m.className = BLOQUE_MUESTRA;
       m.style.background = COLORES_BLOQUE[i % COLORES_BLOQUE.length];
       const t = document.createElement('span');
-      t.className = 'piezas';
+      t.className = BLOQUE_PIEZAS;
       t.textContent = `Bloque ${i + 1}: ${nombreGrupo(g)}`;
       const be = document.createElement('button');
-      be.type = 'button'; be.className = 'boton-texto'; be.textContent = editando && i === actual ? 'Editando' : 'Editar';
+      be.type = 'button'; be.className = BOTON_TEXTO; be.textContent = editando && i === actual ? 'Editando' : 'Editar';
       be.dataset.accion = 'editar';
       be.addEventListener('click', () => { actual = i; empezarEdicion(); });
       const bb = document.createElement('button');
-      bb.type = 'button'; bb.className = 'boton-texto'; bb.textContent = 'Borrar';
+      bb.type = 'button'; bb.className = BOTON_TEXTO; bb.textContent = 'Borrar';
       bb.dataset.accion = 'borrar';
       bb.addEventListener('click', () => {
         grupos.splice(i, 1);
@@ -215,8 +224,8 @@ export function crearPanelBloqueos(ctx) {
     ayuda.textContent = lineas.join(' ');
     const err = $('bloq-errores');
     err.innerHTML = '';
-    for (const e of c.errores) { const d = document.createElement('div'); d.className = 'mensaje error'; d.textContent = e; err.appendChild(d); }
-    for (const e of c.avisos) { const d = document.createElement('div'); d.className = 'mensaje info'; d.textContent = e; err.appendChild(d); }
+    for (const e of c.errores) { const d = document.createElement('div'); d.className = MENSAJE.error; d.textContent = e; err.appendChild(d); }
+    for (const e of c.avisos) { const d = document.createElement('div'); d.className = MENSAJE.info; d.textContent = e; err.appendChild(d); }
     $('bloq-aplicar').disabled = c.errores.length > 0 || (igualQueAplicados() && !editando);
     $('bloq-aplicar').textContent = editando ? 'Terminar y aplicar' : 'Aplicar';
     $('bloq-quitar').disabled = !grupos.length;
@@ -253,7 +262,7 @@ export function crearPanelBloqueos(ctx) {
     caja.innerHTML = '';
     if (!aplicados.length || (!analisis && marcha)) { caja.hidden = true; return; }
     caja.hidden = false;
-    const fila = (t, cls = '') => { const p = document.createElement('p'); p.textContent = t; if (cls) p.className = cls; caja.appendChild(p); };
+    const fila = (t, cls = '') => { const p = document.createElement('p'); p.textContent = t; p.className = FILA_ANALISIS[cls]; caja.appendChild(p); };
     if (!analisis) { fila('Analizando la configuración y generando las tablas…', 'cargando'); return; }
     const a = analisis;
     for (const e of a.errores || []) fila(e, 'mensaje error');

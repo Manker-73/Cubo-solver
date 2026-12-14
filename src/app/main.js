@@ -9,7 +9,8 @@ import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
-import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe } from './secciones.js';
+import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta } from './secciones.js';
+import * as C from './clases.js';
 import { crearTema } from './tema.js';
 import { htmlTarjetas, etiquetaHeroe, scrambleDeEjemplo } from './portada.js';
 import { abrirColocar, puedeColocar } from './colocar-ui.js';
@@ -38,7 +39,7 @@ function pintarBotonColores() {
   if (!b) return;
   b.hidden = !st.p;
   if (!st.p) return;
-  $('colores-muestras').innerHTML = pal().slice(0, 12).map((c) => `<i style="background:${c.hex}"></i>`).join('');
+  $('colores-muestras').innerHTML = pal().slice(0, 12).map((c) => `<i class="block size-2.5 rounded-[3px] border border-black/35" style="background:${c.hex}"></i>`).join('');
   b.setAttribute('aria-label', `Colores de ${st.p.nombre}`);
 }
 /** Tras cambiar los colores: todo lo que se dibuja o se nombra con ellos. */
@@ -373,11 +374,11 @@ function pintarSelector() {
     for (const b of BANDAGED) {
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = 'chip con-solver';
+      el.className = C.CHIP + ' con-solver';
       el.dataset.vendado = b.url;
       el.setAttribute('aria-pressed', String(st.vendado === b.url));
       el.title = `${b.url} vendado: crea tus bloques, scramble y solución con giros legales`;
-      el.innerHTML = `<span class="punto" aria-hidden="true"></span>${b.url}`;
+      el.innerHTML = `<span class="${C.PUNTO.conSolver}" aria-hidden="true"></span>${b.url}`;
       el.addEventListener('click', () => {
         cambiarVendado(b.url);
         reemplazarURL(hashVendado());
@@ -392,17 +393,17 @@ function pintarSelector() {
   for (const p of REGISTRO.filter((x) => x.categoria === sec)) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (puedeResolver(p) ? ' con-solver' : '');
+    b.className = C.CHIP + (puedeResolver(p) ? ' con-solver' : '');
     b.setAttribute('aria-pressed', String(!!st.p && st.p.id === p.id));
     b.title = puedeResolver(p) ? 'Scramble, validador y solucionador' : 'Scramble (solucionador próximamente)';
-    b.innerHTML = `<span class="punto" aria-hidden="true"></span>${p.nombre}`;
+    b.innerHTML = `<span class="${puedeResolver(p) ? C.PUNTO.conSolver : C.PUNTO.sinSolver}" aria-hidden="true"></span>${p.nombre}`;
     b.addEventListener('click', () => { reemplazarURL(hashDe({ seccion: sec, puzzle: p.id })); seleccionar(p.id); });
     nav.appendChild(b);
   }
   // puzzles anunciados: chip bloqueado, no es un botón ni se puede elegir
   for (const p of PUZZLES_PRONTO.filter((x) => x.categoria === sec)) {
     const c = document.createElement('span');
-    c.className = 'chip-pronto';
+    c.className = C.CHIP_PRONTO;
     c.dataset.pronto = p.id;
     c.title = `${p.nombre}: próximamente`;
     c.innerHTML = `${CANDADO}${p.nombre} · pronto`;
@@ -416,6 +417,9 @@ function pintarSelector() {
 let turnoSeleccion = 0;
 async function seleccionar(id) {
   const turno = ++turnoSeleccion;
+  // «WCA · 3x3» encima del título (al momento, sin esperar a que el puzzle se construya)
+  const entrada = REGISTRO.find((x) => x.id === id);
+  $('etiqueta-seccion').textContent = etiquetaHerramienta(st.seccion, st.seccion === 'bandaged' ? st.vendado : entrada && entrada.nombre);
   if (!puzzleCargado(id)) {
     if (!existePuzzle(id)) return;
     // La primera vez se construye aquí y, A LA VEZ, en el Worker: si no tiene bloques, su scramble se pide ya
@@ -735,7 +739,7 @@ function pintarAvisoScramble() {
   for (const o of opciones) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'opcion-longitud';
+    b.className = C.OPCION_LONGITUD;
     b.dataset.valor = o.valor;
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(o.n === actual));
@@ -860,7 +864,7 @@ function pintarPaleta() {
   if (p.avisoPintar) {
     // 4x4 y 5x5 vendados: sin paleta (pintar está desactivado; ver nxn-identidad.js)
     const t = document.createElement('p');
-    t.className = 'aviso aviso-pintar';
+    t.className = C.AVISO + ' aviso-pintar';
     t.textContent = p.avisoPintar;
     cont.appendChild(t);
     return;
@@ -875,16 +879,16 @@ function pintarPaleta() {
     b.setAttribute('aria-label', ent.nombre);
     b.title = ent.nombre;
     if (ent.tipo === 'color') {
-      b.className = 'color';
+      b.className = C.COLOR;
       b.style.background = ent.hex;
     } else {
-      b.className = 'herramienta';
+      b.className = C.HERRAMIENTA;
       b.dataset.herramienta = ent.id;
       b.innerHTML = `<span aria-hidden="true">${ent.icono || ''}</span>${ent.nombre}`;
       if (ent.titulo) b.title = ent.titulo;
       if (ent.usaColor) {
         const m = document.createElement('i');
-        m.className = 'muestra';
+        m.className = C.MUESTRA_HERRAMIENTA;
         m.style.background = pal()[st.ultimoColor].hex;
         m.setAttribute('aria-hidden', 'true');
         b.appendChild(m);
@@ -908,7 +912,7 @@ function pintarAccionesEditor() {
   for (const a of acciones) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'boton pequeno';
+    b.className = C.BOTON_PEQUENO;
     b.dataset.accion = a.id;
     b.textContent = a.etiqueta;
     if (a.titulo) b.title = a.titulo;
@@ -936,13 +940,13 @@ function pintarVistas() {
   cont.hidden = vistas.length === 0 || !puedeResolver(st.p) || usar3D('editor');
   if (cont.hidden) return;
   const et = document.createElement('span');
-  et.className = 'etiqueta';
+  et.className = C.ETIQUETA + ' mr-0.5';
   et.textContent = 'Ver';
   cont.appendChild(et);
   for (const v of vistas) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip pequeno';
+    b.className = C.CHIP_PEQUENO;
     b.dataset.vista = v.id;
     b.textContent = v.nombre;
     b.title = v.id === vistas[0].id ? 'Ver todas las caras' : `Ampliar la cara ${v.nombre}`;
@@ -1122,25 +1126,27 @@ function pintarExplicacion() {
   const ie = s.etapas.indexOf(et);
   caja.innerHTML = '';
   const h = document.createElement('h3');
+  h.className = 'm-0 font-display text-lg font-bold tracking-tight';
   h.textContent = T(st.paso >= n ? `¡Resuelto! Última etapa: ${et.nombre}` : `Etapa ${ie + 1}/${s.etapas.length} · ${et.nombre}`);
   const obj = document.createElement('p');
-  obj.className = 'objetivo';
+  obj.className = 'objetivo m-0 text-tenue';
   obj.textContent = T(et.objetivo);
   const ol = document.createElement('ol');
+  ol.className = 'm-0 flex max-h-65 list-none flex-col gap-1 overflow-y-auto p-0';
   for (const b of et.bloques) {
     const li = document.createElement('li');
-    if (st.paso >= b.fin) li.classList.add('hecho');
-    if (x && x.bloque === b) li.classList.add('actual');
+    li.className = x && x.bloque === b ? C.PASO_APRENDER.actual : st.paso >= b.fin ? C.PASO_APRENDER.hecho : C.PASO_APRENDER.normal;
     const t = document.createElement('span');
     t.textContent = T(b.texto);
     li.appendChild(t);
     if (b.algoritmo) {
       const a = document.createElement('span');
-      a.className = 'alg';
+      a.className = C.ALG;
       a.textContent = b.algoritmo;
       li.appendChild(a);
     }
     const c = document.createElement('code');
+    c.className = 'mt-0.5 block font-mono text-sm font-medium break-words';
     c.textContent = s.movimientos.slice(b.inicio, b.fin).join(' ');
     li.appendChild(c);
     li.title = 'Ir al final de este paso';
@@ -1160,14 +1166,14 @@ function pintarLeyenda() {
   const l = p.leyendaNotacion({ paleta: pal() });
   caja.hidden = false;
   caja.open = !!(window.matchMedia && window.matchMedia('(min-width: 700px)').matches);
-  caja.innerHTML = `<summary>Notación: qué cara es cada letra</summary><div class="leyenda-cuerpo"><div class="vista leyenda-red">${l.svg}</div><p>${T(l.texto)}</p></div>`;
+  caja.innerHTML = `<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-tinta">Notación: qué cara es cada letra</summary><div class="mt-1.5 flex flex-col gap-1.5"><div class="vista leyenda-red flex items-center justify-center rounded-xl bg-lienzo p-2.5">${l.svg}</div><p class="m-0 leading-snug">${T(l.texto)}</p></div>`;
 }
 
 // ---------- Mensajes ----------
 function limpiarMensajes() { $('mensajes').innerHTML = ''; }
 function mensaje(tipo, texto) {
   const d = document.createElement('div');
-  d.className = 'mensaje ' + tipo;
+  d.className = C.MENSAJE[tipo] || C.MENSAJE.info;
   d.textContent = T(texto);
   $('mensajes').appendChild(d);
   return d;
@@ -1315,13 +1321,14 @@ function pintarSolucion() {
   fases.forEach((f) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'fase f-' + (f.grupo || f.nombre).replace(/[^a-z0-9]/gi, '');
+    const clave = (f.grupo || f.nombre).replace(/[^a-z0-9]/gi, '');
     b.dataset.fase = f.nombre;
     b.dataset.fin = String(f.fin);
     const hecha = st.paso >= f.fin;
-    if (f === actual && st.paso > 0 && !hecha) b.classList.add('actual');
-    if (hecha) b.classList.add('hecha');
-    b.innerHTML = `<span>${nombreFase(f.nombre)}</span><small>${f.fin - f.inicio}</small>`;
+    const esActual = f === actual && st.paso > 0 && !hecha;
+    // clases enteras (clases.js): la del tono de la fase o la de la actual; f-<clave>, actual y hecha, como ganchos
+    b.className = `${esActual ? C.FASE.actual : C.FASE[C.tonoFase(clave)]} f-${clave}${esActual ? ' actual' : ''}${hecha ? ' hecha opacity-60' : ''}`;
+    b.innerHTML = `<span>${nombreFase(f.nombre)}</span><small class="${C.FASE_NUMERO}">${f.fin - f.inicio}</small>`;
     b.title = `Ir al final de la fase "${nombreFase(f.nombre)}" (movimientos ${f.inicio + 1}–${f.fin})`;
     b.addEventListener('click', () => repSol.irA(f.fin));
     barra.appendChild(b);
@@ -1333,15 +1340,19 @@ function pintarSolucion() {
     const li = document.createElement('li');
     li.textContent = m;
     while (fases[faseI] && i >= fases[faseI].fin) faseI++;
-    const cls = [];
-    if (fases[faseI]) {
-      cls.push('f-' + (fases[faseI].grupo || fases[faseI].nombre).replace(/[^a-z0-9]/gi, ''));
-      if (i === fases[faseI].inicio && i > 0) cls.push('inicio-fase');
+    // clases enteras (clases.js): fondo según el tono de su fase (o el del actual) y los añadidos; f-<clave>, hecho y
+    // actual, como ganchos
+    const clave = fases[faseI] ? (fases[faseI].grupo || fases[faseI].nombre).replace(/[^a-z0-9]/gi, '') : '';
+    const esActual = i === st.paso - 1;
+    const cls = [esActual ? C.MOV.actual : C.MOV[C.tonoFase(clave)]];
+    if (clave) {
+      cls.push('f-' + clave);
+      if (i === fases[faseI].inicio && i > 0) cls.push('inicio-fase', C.MOV_INICIO_FASE);
     }
-    if (/^[xyz]/.test(m)) cls.push('rotacion');
-    if (i < st.paso - 1) cls.push('hecho');
-    if (i === st.paso - 1) cls.push('actual');
-    if (cls.length) li.className = cls.join(' ');
+    if (/^[xyz]/.test(m)) cls.push('rotacion', C.MOV_ROTACION);
+    if (i < st.paso - 1) cls.push('hecho', C.MOV_HECHO);
+    if (esActual) cls.push('actual');
+    li.className = cls.join(' ');
     li.addEventListener('click', () => repSol.irA(i + 1));
     ol.appendChild(li);
   });
@@ -1512,6 +1523,7 @@ function aplicarRuta({ navegacion = false } = {}) {
   st.seccion = r.seccion;
   const datos = datosSeccion(r.seccion);
   $('t-seccion').textContent = datos.nombre;
+  $('etiqueta-seccion').textContent = etiquetaHerramienta(r.seccion);
   $('intro-seccion').textContent = INTRO_SECCION[r.seccion] || '';
   document.title = `${datos.nombre} · Cubo-solver`;
   if (CATALOGOS.includes(r.seccion)) {

@@ -5,6 +5,18 @@
 // (colores.js) y se aplica (alCambiar); el aviso de colores iguales o casi iguales sale al elegir.
 
 import { leerAjustes, guardarAjustes, borrarAjustes, paletaEfectiva, parecidosA, SUGERIDOS, NOMBRE_VALIDO } from './colores.js';
+import { BOTON, BOTON_ICONO, BOTON_PRINCIPAL } from './clases.js';
+
+// Clases de Tailwind (enteras; sesión «herramientas con el estilo nuevo»): la fila abierta y su muestra, resaltadas.
+const FILA = {
+  cerrada: 'color-fila border-b border-linea px-1 py-2 last:border-b-0',
+  abierta: 'color-fila abierta border-b border-linea px-1 py-2 last:border-b-0',
+};
+const MUESTRA = {
+  cerrada: 'color-muestra size-13 min-w-13 cursor-pointer rounded-xl border-2 border-linea [box-shadow:inset_0_0_0_1px_rgb(0_0_0/0.25)]',
+  abierta: 'color-muestra size-13 min-w-13 cursor-pointer rounded-xl border-2 border-acento [box-shadow:inset_0_0_0_1px_rgb(0_0_0/0.25)]',
+};
+const AVISO_COLOR = 'color-aviso rounded-xl border border-error bg-error-suave px-2.5 py-2 text-sm text-tinta';
 
 /**
  * @import { ColorPaleta } from '../core/tipos.js'
@@ -33,9 +45,9 @@ export function abrirColores(doc, op) {
   const anterior = /** @type {HTMLElement | null} */ (doc.activeElement);
 
   const fondo = doc.createElement('div');
-  fondo.className = 'hoja-fondo';
+  fondo.className = 'hoja-fondo fixed inset-0 z-110 flex items-end justify-center bg-ink-950/60';
   const raiz = doc.createElement('div');
-  raiz.className = 'hoja-colores';
+  raiz.className = 'hoja-colores flex max-h-[88dvh] w-full max-w-140 flex-col overflow-hidden rounded-t-3xl border border-b-0 border-linea bg-superficie pb-[env(safe-area-inset-bottom,0px)] text-tinta';
   raiz.id = 'hoja-colores';
   raiz.setAttribute('role', 'dialog');
   raiz.setAttribute('aria-modal', 'true');
@@ -56,38 +68,38 @@ export function abrirColores(doc, op) {
       const cambiado = !!ajustes[i];
       const aviso = avisos.get(i);
       const etiqueta = unColor ? 'Material' : mayus(b.nombre);
-      return `<li class="color-fila${abierto === i ? ' abierta' : ''}" data-i="${i}">
-        <div class="color-linea">
-          <button type="button" class="color-muestra" data-accion="abrir" aria-expanded="${abierto === i}" aria-controls="colores-opciones-${i}"
+      return `<li class="${abierto === i ? FILA.abierta : FILA.cerrada}" data-i="${i}">
+        <div class="flex items-center gap-3">
+          <button type="button" class="${abierto === i ? MUESTRA.abierta : MUESTRA.cerrada}" data-accion="abrir" aria-expanded="${abierto === i}" aria-controls="colores-opciones-${i}"
             style="background:${c.hex}" aria-label="${esc(`${etiqueta}: ${c.nombre}. Cambiar el color`)}"></button>
-          <div class="color-textos">
-            <span class="color-estandar">${esc(etiqueta)}${cambiado ? ` <span class="tenue">(estándar: ${esc(b.nombre)})</span>` : ''}</span>
-            <input type="text" class="color-nombre" data-accion="nombre" value="${esc(c.nombre)}" maxlength="24" autocomplete="off" spellcheck="false"
+          <div class="flex min-w-0 flex-auto flex-col gap-1">
+            <span class="text-sm font-semibold">${esc(etiqueta)}${cambiado ? ` <span class="tenue font-normal text-tenue">(estándar: ${esc(b.nombre)})</span>` : ''}</span>
+            <input type="text" class="color-nombre min-h-11 w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-base font-medium text-tinta" data-accion="nombre" value="${esc(c.nombre)}" maxlength="24" autocomplete="off" spellcheck="false"
               aria-label="${esc(`Nombre del color ${b.nombre} en los textos`)}">
           </div>
         </div>
-        ${aviso ? `<p class="color-aviso" role="alert">${esc(aviso)}</p>` : ''}
-        <div class="color-opciones" id="colores-opciones-${i}" ${abierto === i ? '' : 'hidden'}>
-          ${SUGERIDOS.map((s) => `<button type="button" class="color-sugerido" data-accion="sugerido" data-hex="${s.hex}" data-nombre="${esc(s.nombre)}"
+        ${aviso ? `<p class="${AVISO_COLOR} mt-1.5 mb-0" role="alert">${esc(aviso)}</p>` : ''}
+        <div class="color-opciones flex flex-wrap gap-2 pt-2.5 pb-1 pl-16 max-[420px]:pl-0" id="colores-opciones-${i}" ${abierto === i ? '' : 'hidden'}>
+          ${SUGERIDOS.map((s) => `<button type="button" class="color-sugerido size-11 cursor-pointer rounded-xl border-2 border-linea [box-shadow:inset_0_0_0_1px_rgb(0_0_0/0.25)] aria-pressed:border-acento aria-pressed:[box-shadow:0_0_0_2px_var(--color-acento)]" data-accion="sugerido" data-hex="${s.hex}" data-nombre="${esc(s.nombre)}"
             style="background:${s.hex}" aria-label="${esc(s.nombre)}" title="${esc(s.nombre)}" aria-pressed="${c.hex.toLowerCase() === s.hex}"></button>`).join('')}
-          <label class="color-otro">Otro<input type="color" data-accion="otro" value="${c.hex}" aria-label="${esc(`Otro color para ${b.nombre}`)}"></label>
+          <label class="color-otro inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-borde px-2.5 text-sm">Otro<input class="size-8 cursor-pointer border-0 bg-transparent p-0" type="color" data-accion="otro" value="${c.hex}" aria-label="${esc(`Otro color para ${b.nombre}`)}"></label>
         </div>
       </li>`;
     }).join('');
     raiz.innerHTML = `
-      <div class="hoja-cab">
-        <h2 id="colores-titulo" tabindex="-1">Colores · ${esc(op.nombre)}</h2>
-        <button type="button" class="boton icono" data-accion="cerrar" aria-label="Cerrar">✕</button>
+      <div class="flex items-center justify-between gap-2.5 pt-3 pr-3 pl-5">
+        <h2 class="m-0 font-display text-xl font-bold tracking-tight focus:not-focus-visible:outline-none" id="colores-titulo" tabindex="-1">Colores · ${esc(op.nombre)}</h2>
+        <button type="button" class="${BOTON_ICONO}" data-accion="cerrar" aria-label="Cerrar">✕</button>
       </div>
-      <p class="hoja-nota">${unColor
+      <p class="mx-5 mt-1.5 mb-2 text-sm text-tenue">${unColor
         ? 'Elige el color del material de tu puzzle.'
         : 'Pon los colores de tu puzzle (por ejemplo, negro en lugar de blanco) y cómo quieres que se llamen en los textos.'}
         Solo cambia cómo se ve y cómo se nombra: los scrambles, las soluciones y la comprobación del estado son los mismos.</p>
-      ${sinGuardar ? '<p class="color-aviso" role="status">Este navegador no deja guardar los colores: se usarán hasta que recargues la página.</p>' : ''}
-      <ul class="colores-lista">${filas}</ul>
-      <div class="hoja-pie">
-        <button type="button" class="boton" data-accion="restablecer" ${ajustes.some(Boolean) ? '' : 'disabled'}>Restablecer colores estándar</button>
-        <button type="button" class="boton principal" data-accion="cerrar">Listo</button>
+      ${sinGuardar ? `<p class="${AVISO_COLOR} mx-5 mt-0 mb-2" role="status">Este navegador no deja guardar los colores: se usarán hasta que recargues la página.</p>` : ''}
+      <ul class="m-0 min-h-0 flex-auto list-none overflow-y-auto overscroll-contain px-3 py-1">${filas}</ul>
+      <div class="hoja-pie flex flex-wrap justify-between gap-2 border-t border-linea px-3 pt-2.5 pb-3">
+        <button type="button" class="${BOTON} flex-auto" data-accion="restablecer" ${ajustes.some(Boolean) ? '' : 'disabled'}>Restablecer colores estándar</button>
+        <button type="button" class="${BOTON_PRINCIPAL} flex-auto" data-accion="cerrar">Listo</button>
       </div>`;
   }
 

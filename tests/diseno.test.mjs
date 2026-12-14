@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SECCIONES, leerRuta, hashDe, disponible } from '../src/app/secciones.js';
+import { SECCIONES, leerRuta, hashDe, disponible, etiquetaHerramienta } from '../src/app/secciones.js';
+import * as CLASES from '../src/app/clases.js';
 import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA } from '../src/app/portada.js';
 import { REGISTRO, PUZZLES_PRONTO, BANDAGED } from '../src/puzzles/index.js';
 import { rngConSemilla } from '../src/core/rng.js';
@@ -64,53 +65,116 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
 });
 
 // ---------- Contraste ----------
-// Variables de cada tema: el bloque ":root {…}" (oscuro, por defecto) y ":root[data-theme="light"] {…}".
-function variables(css, selector) {
-  const i = css.indexOf(selector + ' {');
-  assert.ok(i >= 0, selector);
-  const cuerpo = css.slice(i, css.indexOf('}', i));
-  const v = {};
-  for (const m of cuerpo.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})\s*;/gi)) v[m[1]] = m[2].toLowerCase();
-  return v;
-}
 const lum = (hex) => {
   const c = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
 export const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-// Pares de texto / fondo que usa la interfaz (texto normal: 4,5:1 como mínimo en los dos temas).
+// Colores con significado de las herramientas (sesión «herramientas con el estilo nuevo»): un solo juego de tokens.
+// El @theme de tailwind.css los define para el tema oscuro (--color-fondo: var(--color-ink-950)…) y el bloque
+// :root[data-theme="light"] los cambia para el claro; cada uno es un color de la paleta (oklch). estilos.css no
+// define colores: los usa.
+function temasHerramientas() {
+  const css = fs.readFileSync(path.join(raiz, 'src/app/tailwind.css'), 'utf8');
+  const paleta = coloresTailwind();
+  const refs = (cuerpo) => Object.fromEntries([...cuerpo.matchAll(/--color-([a-z0-9-]+):\s*var\(--color-([a-z0-9-]+)\)\s*;/g)].map((m) => [m[1], m[2]]));
+  const tema = css.slice(css.indexOf('@theme'), css.indexOf('\n}\n', css.indexOf('@theme')));
+  const i = css.indexOf(':root[data-theme="light"] {');
+  assert.ok(i >= 0, 'bloque del tema claro en tailwind.css');
+  const oscuro = refs(tema), claro = { ...oscuro, ...refs(css.slice(i, css.indexOf('}', i))) };
+  const resolver = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => { assert.ok(paleta[v], `--color-${k}: --color-${v} no es de la paleta`); return [k, paleta[v]]; }));
+  return { oscuro: resolver(oscuro), claro: resolver(claro), refs: { oscuro, claro } };
+}
+
+// Pares de texto / fondo que usan las herramientas (texto normal: 4,5:1 como mínimo en los dos temas).
 const PARES = [
-  ['tinta', 'fondo'], ['tinta', 'superficie'], ['tinta', 'acento-suave'], ['tinta', 'lienzo'], ['tinta', 'raya-1'], ['tinta', 'raya-2'],
-  ['tenue', 'fondo'], ['tenue', 'superficie'], ['tenue', 'acento-suave'], ['tenue', 'lienzo'], ['tenue', 'raya-1'], ['tenue', 'raya-2'],
-  ['acento-texto', 'fondo'], ['acento-texto', 'superficie'],   // etiquetas en mono, enlaces, "Copiar", "Inicio"
-  ['acento-tinta', 'acento'],                                  // botones principales, chip elegido, tarjeta de WCA Puzzles
-  ['fondo', 'tinta'],                                          // (inverso: listas de movimientos hechas)
-  ['error', 'error-suave'], ['ok', 'ok-suave'], ['tinta', 'acento-suave'],
+  ['tinta', 'fondo'], ['tinta', 'superficie'], ['tinta', 'realce'], ['tinta', 'acento-suave'], ['tinta', 'lienzo'], ['tinta', 'raya-1'], ['tinta', 'raya-2'],
+  ['tenue', 'fondo'], ['tenue', 'superficie'], ['tenue', 'realce'], ['tenue', 'acento-suave'], ['tenue', 'lienzo'], ['tenue', 'raya-1'], ['tenue', 'raya-2'],
+  ['acento-texto', 'fondo'], ['acento-texto', 'superficie'], ['acento-texto', 'realce'], // etiquetas, enlaces, «Copiar», «Inicio»
+  ['acento-tinta', 'acento'], ['acento-tinta', 'acento-hover'],  // botones principales, chip elegido, paso actual
+  ['fondo', 'tinta'],                                          // (inverso)
+  ['error', 'error-suave'], ['ok', 'ok-suave'], ['tinta', 'error-suave'], ['tinta', 'ok-suave'],
+  ['error', 'superficie'], ['ok', 'superficie'],               // mensajes de «Colocar piezas» sobre su panel
 ];
 
-test('diseño: contraste ≥ 4,5:1 de cada par de texto y fondo en los temas oscuro y claro', () => {
-  const css = fs.readFileSync(path.join(raiz, 'src/app/estilos.css'), 'utf8');
-  const temas = { oscuro: variables(css, ':root'), claro: variables(css, ':root[data-theme="light"]') };
-  // los colores pedidos para la propuesta D
-  assert.equal(temas.oscuro.fondo, '#0f1218');
-  assert.equal(temas.oscuro.acento, '#7d97ff');
-  assert.equal(temas.claro.fondo, '#f4f6fa');
-  assert.equal(temas.claro.acento, '#2f55d4');
+test('diseño: contraste ≥ 4,5:1 de cada par de texto y fondo de las herramientas en los temas oscuro y claro', () => {
+  const temas = temasHerramientas();
+  // los colores pedidos (sesión «herramientas con el estilo nuevo», propuesta 2): fondo ink-950 / paper-50 y
+  // paneles ink-900 / paper-100, como la portada
+  assert.equal(temas.refs.oscuro.fondo, 'ink-950');
+  assert.equal(temas.refs.oscuro.superficie, 'ink-900');
+  assert.equal(temas.refs.claro.fondo, 'paper-50');
+  assert.equal(temas.refs.claro.superficie, 'paper-100');
+  assert.equal(temas.refs.oscuro.acento, 'cube-blue');
   const fallos = [];
-  const tabla = [];
-  for (const [nombre, v] of Object.entries(temas)) {
+  for (const [nombre, v] of Object.entries({ oscuro: temas.oscuro, claro: temas.claro })) {
     for (const [t, f] of PARES) {
-      assert.ok(v[t] && v[f], `${nombre}: falta --${t} o --${f}`);
+      assert.ok(v[t] && v[f], `${nombre}: falta --color-${t} o --color-${f}`);
       const c = contraste(v[t], v[f]);
-      tabla.push(`${nombre} ${t}/${f} ${c.toFixed(2)}`);
-      if (c < 4.5) fallos.push(`${nombre}: --${t} (${v[t]}) sobre --${f} (${v[f]}) = ${c.toFixed(2)}:1`);
+      if (c < 4.5) fallos.push(`${nombre}: --color-${t} (${v[t]}) sobre --color-${f} (${v[f]}) = ${c.toFixed(2)}:1`);
     }
   }
   assert.deepEqual(fallos, [], 'contraste insuficiente');
   // comprobación de la fórmula: negro sobre blanco = 21:1, iguales = 1:1
   assert.equal(contraste('#000000', '#ffffff').toFixed(1), '21.0');
   assert.equal(contraste('#7d97ff', '#7d97ff'), 1);
+});
+
+test('diseño: un solo juego de colores (estilos.css no define colores propios: usa los del @theme)', () => {
+  const css = fs.readFileSync(path.join(raiz, 'src/app/estilos.css'), 'utf8');
+  // ninguna variable de color con un valor escrito (#…, rgb(), oklch()) salvo las transparencias que no son de la paleta
+  const propias = [...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{3,8}|oklch\(|hsl\()/gi)].map((m) => m[1]);
+  assert.deepEqual(propias, []);
+  // y todo color con significado que usa existe en el tema
+  const { oscuro } = temasHerramientas();
+  const usados = new Set([...css.matchAll(/var\(--color-([a-z0-9-]+)/g)].map((m) => m[1]));
+  const paleta = coloresTailwind();
+  assert.deepEqual([...usados].filter((k) => !oscuro[k] && !paleta[k]), []);
+});
+
+// Herramientas (sesión «herramientas con el estilo nuevo»): componentes de Tailwind compartidos.
+const FICHEROS_HERRAMIENTAS = ['src/app/plantilla.html', 'src/app/clases.js', 'src/app/main.js', 'src/app/bloqueos-ui.js', 'src/app/colocar-ui.js', 'src/app/colores-ui.js'];
+
+test('diseño: los colores de texto de las herramientas tienen su par en el test de contraste', () => {
+  const { oscuro } = temasHerramientas();
+  const fuentes = FICHEROS_HERRAMIENTAS.map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n');
+  const textos = new Set([...fuentes.matchAll(/(?<![\w-])(?:[a-z-]+:)*text-([a-z]+(?:-[a-z0-9]+)*)(?![\w/-])/g)].map((m) => m[1]).filter((x) => oscuro[x]));
+  assert.ok(textos.has('tenue') && textos.has('acento-tinta'));
+  const conPar = new Set(PARES.map((p) => p[0]));
+  assert.deepEqual([...textos].filter((x) => !conPar.has(x)), []);
+  // y ninguna clase de color de la paleta con dark: en las herramientas (los colores con significado ya cambian
+  // con el tema; un dark: suelto sería un color sin su par del otro tema)
+  const herramienta = fs.readFileSync(path.join(raiz, 'src/app/plantilla.html'), 'utf8').split('id="herramienta"')[1].split('</main>')[0];
+  const js = FICHEROS_HERRAMIENTAS.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n');
+  assert.doesNotMatch(herramienta + js, /\bdark:(text|bg|border)-/);
+});
+
+test('diseño: la plantilla usa las mismas clases que clases.js para los botones, paneles y campos', () => {
+  const html = fs.readFileSync(path.join(raiz, 'src/app/plantilla.html'), 'utf8');
+  const herramienta = html.slice(html.indexOf('id="herramienta"'), html.indexOf('</main>'));
+  const cadenas = Object.values(CLASES).filter((v) => typeof v === 'string');
+  // cada botón de la herramienta (salvo los del interruptor 2D/3D) lleva una cadena entera de clases.js
+  const botones = [...herramienta.matchAll(/<button [^>]*class="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(botones.length >= 30, `${botones.length} botones`);
+  const sueltos = botones.filter((c) => !cadenas.some((k) => c === k || c.startsWith(k + ' ')));
+  assert.deepEqual(sueltos, []);
+  for (const id of ['panel-scramble', 'panel-resolver', 'panel-bloqueos']) assert.match(herramienta, new RegExp(`<section class="${CLASES.PANEL}[^"]*"[^>]*id="${id}"`), id);
+  // todas las clases van enteras: ninguna termina en - ni tiene ${…} dentro de un nombre
+  for (const v of cadenas) assert.doesNotMatch(v, /(^|\s)[\w:[\]-]*-(\s|$)/, v);
+  // los mapas por estado, completos
+  for (const t of ['tenue', 'acento', 'ok', 'aviso', 'error', '', 'actual']) assert.ok(CLASES.FASE[t] && CLASES.MOV[t], t);
+  for (const t of ['error', 'ok', 'info', 'aviso']) assert.match(CLASES.MENSAJE[t], new RegExp(`^mensaje ${t} `));
+  assert.equal(CLASES.tonoFase('centros'), 'acento');
+  assert.equal(CLASES.tonoFase('nueva'), '');
+});
+
+test('diseño: etiqueta de cada herramienta («WCA · 3x3»)', () => {
+  assert.equal(etiquetaHerramienta('wca', '3x3'), 'WCA · 3x3');
+  assert.equal(etiquetaHerramienta('bandaged', '4x4'), 'Bandaged · 4x4');
+  assert.equal(etiquetaHerramienta('shapemods', 'Mirror Blocks'), 'Shape Mods · Mirror Blocks');
+  assert.equal(etiquetaHerramienta('cuboids'), 'Cuboids');
+  for (const s of SECCIONES.filter((x) => x.estado === 'disponible')) assert.ok(s.etiqueta, s.id);
 });
 
 // ---------- Colores de Tailwind (sesión «portada nueva»): portada, cabecera y pie ----------

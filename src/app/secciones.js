@@ -13,12 +13,23 @@
 
 /** @type {Seccion[]} */
 export const SECCIONES = [
-  { id: 'wca', nombre: 'WCA Puzzles', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D, con el modo aprender.' },
-  { id: 'bandaged', nombre: 'Bandaged Cubes', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración vendada de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
-  { id: 'shapemods', nombre: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
-  { id: 'cuboids', nombre: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
+  { id: 'wca', nombre: 'WCA Puzzles', etiqueta: 'WCA', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D, con el modo aprender.' },
+  { id: 'bandaged', nombre: 'Bandaged Cubes', etiqueta: 'Bandaged', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración vendada de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
+  { id: 'shapemods', nombre: 'Shape Mods', etiqueta: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
+  { id: 'cuboids', nombre: 'Cuboids', etiqueta: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
   { id: 'others', nombre: 'Others', descripcion: 'Clover Cube, Kilominx…', estado: 'bloqueada' },
 ];
+
+/**
+ * Etiqueta encima del título de una herramienta («WCA · 3x3», «Bandaged · 4x4»; sesión «herramientas con el estilo
+ * nuevo»): la etiqueta corta de la sección y el puzzle elegido (sin puzzle, solo la sección).
+ * @param {string} id @param {string} [puzzle]
+ */
+export function etiquetaHerramienta(id, puzzle) {
+  const s = SECCIONES.find((x) => x.id === id);
+  const corta = s ? s.etiqueta || s.nombre : id;
+  return puzzle ? `${corta} · ${puzzle}` : corta;
+}
 
 /** Textos de cabecera de cada sección con herramienta (en español). @type {Record<string, string>} */
 export const INTRO_SECCION = {

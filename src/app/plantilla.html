@@ -205,172 +205,175 @@
     </section>
   </div>
 
+  <!-- Herramienta de cada sección (sesión «herramientas con el estilo nuevo»): Tailwind con los colores con significado
+       del @theme (bg-superficie, text-tenue…), las mismas cadenas que src/app/clases.js para los componentes que
+       también crea main.js. Las clases sin estilos (boton, chip, panel…) son ganchos para el código y los tests. -->
   <div class="seccion-herramienta" id="herramienta" hidden>
-    <div class="seccion-cab">
-      <a class="volver" href="#/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Inicio</a>
-      <h1 id="t-seccion" tabindex="-1">WCA Puzzles</h1>
-      <p class="seccion-intro" id="intro-seccion"></p>
-      <nav class="selector" id="selector" aria-label="Puzzle"></nav>
-      <div class="cab-colores"><button type="button" class="boton pequeno boton-colores" id="colores" aria-haspopup="dialog" title="Cambia los colores y sus nombres para que coincidan con tu puzzle" hidden><span class="muestras" id="colores-muestras" aria-hidden="true"></span>Colores</button></div>
+    <div class="seccion-cab flex flex-col gap-2.5">
+      <a class="volver inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg font-medium text-acento-texto no-underline hover:underline" href="#/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Inicio</a>
+      <p class="etiqueta-seccion m-0 font-mono text-sm text-acento-texto" id="etiqueta-seccion"></p>
+      <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-seccion" tabindex="-1">WCA Puzzles</h1>
+      <p class="seccion-intro m-0 max-w-180 text-tenue" id="intro-seccion"></p>
+      <nav class="selector mt-1.5 flex flex-wrap gap-2" id="selector" aria-label="Puzzle"></nav>
+      <div class="cab-colores flex"><button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue boton-colores" id="colores" aria-haspopup="dialog" title="Cambia los colores y sus nombres para que coincidan con tu puzzle" hidden><span class="muestras inline-flex gap-0.5" id="colores-muestras" aria-hidden="true"></span>Colores</button></div>
     </div>
     <!-- Orden de los paneles por sección (main.js, ordenarPaneles): WCA Puzzles, Scramble → Resolver (en
          .paneles-par, que ahí es display: contents) y Tus bloques (oculto); Bandaged Cubes, Tus bloques →
          Resolver (en .paneles-par: lado a lado en escritorio) y Scramble debajo. -->
     <div class="paneles" id="paneles">
     <div class="paneles-par" id="paneles-par">
-    <section class="panel" aria-labelledby="t-scramble" id="panel-scramble">
-      <div class="panel-cab">
-        <h2 id="t-scramble">Scramble</h2>
-        <span class="etiqueta" id="tipo-scramble"></span>
+    <section class="panel flex min-w-0 flex-col gap-4 rounded-3xl border border-linea bg-superficie p-5 sm:p-6" aria-labelledby="t-scramble" id="panel-scramble">
+      <div class="panel-cab flex flex-wrap items-baseline justify-between gap-2.5">
+        <h2 class="font-display text-2xl leading-tight font-bold tracking-tight m-0" id="t-scramble">Scramble</h2>
+        <span class="etiqueta font-mono text-xs font-medium text-acento-texto" id="tipo-scramble"></span>
       </div>
-      <div class="scramble-caja">
+      <div class="scramble-caja flex flex-col gap-1.5 rounded-2xl border border-linea bg-fondo px-4 py-3">
         <p class="scramble" id="scramble" aria-live="polite"></p>
-        <div class="scramble-meta">
+        <div class="flex items-center justify-between text-xs text-tenue tabular-nums">
           <span id="longitud"></span>
-          <button type="button" class="boton-texto" id="copiar" disabled>Copiar</button>
+          <button type="button" class="boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue" id="copiar" disabled>Copiar</button>
         </div>
       </div>
-      <div class="barra-vista">
-        <div class="conmutador" id="modo-previa" role="group" aria-label="Vista previa en 2D o 3D">
-          <button type="button" data-modo="2d" aria-pressed="false">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button>
+      <div class="barra-vista flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div class="conmutador inline-flex gap-1 rounded-xl border border-borde p-1" id="modo-previa" role="group" aria-label="Vista previa en 2D o 3D">
+          <button type="button" class="min-h-11 min-w-13 rounded-lg px-3 font-mono text-sm font-medium text-tenue transition-colors hover:text-tinta aria-pressed:bg-acento aria-pressed:text-acento-tinta" data-modo="2d" aria-pressed="false">2D</button><button type="button" class="min-h-11 min-w-13 rounded-lg px-3 font-mono text-sm font-medium text-tenue transition-colors hover:text-tinta aria-pressed:bg-acento aria-pressed:text-acento-tinta" data-modo="3d" aria-pressed="false">3D</button>
         </div>
-        <button type="button" class="boton-texto" id="centrar-previa" title="Volver a la vista inicial" hidden>Vista inicial</button>
-        <span class="aviso-3d" id="sin-3d" hidden>3D no disponible en este navegador (sin WebGL)</span>
+        <button type="button" class="boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue" id="centrar-previa" title="Volver a la vista inicial" hidden>Vista inicial</button>
+        <span class="text-xs text-tenue" id="sin-3d" hidden>3D no disponible en este navegador (sin WebGL)</span>
       </div>
-      <div class="vista" id="vista-scramble"></div>
-      <div class="vista vista-3d" id="vista3d-scramble" hidden><span class="pista-3d">Arrastra para girarlo</span></div>
-      <div class="reproductor reproductor-scramble" id="rep-scramble">
-        <button type="button" class="boton icono" id="s-inicio" aria-label="Scramble: ir al inicio (resuelto)">⇤</button>
-        <button type="button" class="boton icono" id="s-atras" aria-label="Scramble: movimiento anterior">‹</button>
-        <button type="button" class="boton icono" id="s-play" aria-label="Reproducir el scramble">▶</button>
-        <button type="button" class="boton icono" id="s-adelante" aria-label="Scramble: movimiento siguiente">›</button>
-        <button type="button" class="boton icono" id="s-fin" aria-label="Scramble: ir al final">⇥</button>
-        <button type="button" class="boton icono velocidad" id="s-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
-        <span class="paso" id="paso-scramble"></span>
+      <div class="vista flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-scramble"></div>
+      <div class="vista vista-3d relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-scramble" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo</span></div>
+      <div class="reproductor reproductor-scramble -mt-1 flex flex-wrap items-center gap-1.5" id="rep-scramble">
+        <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-inicio" aria-label="Scramble: ir al inicio (resuelto)">⇤</button>
+        <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-atras" aria-label="Scramble: movimiento anterior">‹</button>
+        <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-play" aria-label="Reproducir el scramble">▶</button>
+        <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-adelante" aria-label="Scramble: movimiento siguiente">›</button>
+        <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-fin" aria-label="Scramble: ir al final">⇥</button>
+        <button type="button" class="boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce" id="s-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
+        <span class="paso ml-auto text-sm text-tenue tabular-nums" id="paso-scramble"></span>
       </div>
-      <p class="aviso nota-scramble" id="nota-scramble" hidden></p>
-      <div class="aviso-scramble" id="aviso-scramble" hidden>
-        <p id="aviso-scramble-texto"></p>
-        <div class="longitud-practico" id="longitud-practico" role="radiogroup" aria-label="Longitud del scramble"></div>
-        <p class="calidad-practico" id="calidad-practico" hidden></p>
+      <p class="aviso m-0 text-sm text-tenue tabular-nums nota-scramble" id="nota-scramble" hidden></p>
+      <div class="aviso-scramble flex flex-wrap items-center gap-2 rounded-xl border-l-4 border-aviso bg-acento-suave px-3 py-2.5" id="aviso-scramble" hidden>
+        <p class="m-0 basis-full text-sm text-tinta" id="aviso-scramble-texto"></p>
+        <div class="longitud-practico flex flex-wrap gap-1.5" id="longitud-practico" role="radiogroup" aria-label="Longitud del scramble"></div>
+        <p class="calidad-practico m-0 basis-full text-sm text-tenue tabular-nums" id="calidad-practico" hidden></p>
       </div>
-      <div class="acciones">
-        <button type="button" class="boton principal" id="nuevo" disabled>Nuevo scramble</button>
+      <div class="acciones flex flex-wrap gap-2">
+        <button type="button" class="boton principal inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-acento bg-acento px-5 text-sm font-medium text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover disabled:cursor-not-allowed disabled:border-dashed disabled:border-borde disabled:bg-transparent disabled:text-tenue" id="nuevo" disabled>Nuevo scramble</button>
       </div>
-      <p class="aviso" id="aviso-tablas" hidden></p>
+      <p class="aviso m-0 text-sm text-tenue tabular-nums" id="aviso-tablas" hidden></p>
     </section>
 
-    <section class="panel" aria-labelledby="t-resolver" id="panel-resolver">
-      <div class="panel-cab">
-        <h2 id="t-resolver">Resolver</h2>
-        
+    <section class="panel flex min-w-0 flex-col gap-4 rounded-3xl border border-linea bg-superficie p-5 sm:p-6" aria-labelledby="t-resolver" id="panel-resolver">
+      <div class="panel-cab flex flex-wrap items-baseline justify-between gap-2.5">
+        <h2 class="font-display text-2xl leading-tight font-bold tracking-tight m-0" id="t-resolver">Resolver</h2>
       </div>
-      <p class="desc" id="desc-solver"></p>
-      <div class="proximamente" id="proximamente" hidden>
-        <strong>Próximamente</strong>
+      <p class="desc -mt-1.5 mb-0 text-sm text-tenue empty:hidden" id="desc-solver"></p>
+      <div class="proximamente flex flex-col gap-0.5 rounded-xl border border-dashed border-borde px-3.5 py-3 text-tenue" id="proximamente" hidden>
+        <strong class="font-display text-base font-bold text-tinta">Próximamente</strong>
         <span>El editor y el solucionador de este puzzle llegarán en una próxima versión.</span>
       </div>
-      <div class="editor" id="editor">
-        <div class="paleta" id="paleta" role="radiogroup" aria-label="Color para pintar"></div>
-        <div class="barra-vista">
-          <div class="conmutador" id="modo-editor" role="group" aria-label="Editor en 2D o 3D">
-            <button type="button" data-modo="2d" aria-pressed="false">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button>
+      <div class="editor flex flex-col gap-3.5" id="editor">
+        <div class="paleta flex flex-wrap gap-2" id="paleta" role="radiogroup" aria-label="Color para pintar"></div>
+        <div class="barra-vista flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div class="conmutador inline-flex gap-1 rounded-xl border border-borde p-1" id="modo-editor" role="group" aria-label="Editor en 2D o 3D">
+            <button type="button" class="min-h-11 min-w-13 rounded-lg px-3 font-mono text-sm font-medium text-tenue transition-colors hover:text-tinta aria-pressed:bg-acento aria-pressed:text-acento-tinta" data-modo="2d" aria-pressed="false">2D</button><button type="button" class="min-h-11 min-w-13 rounded-lg px-3 font-mono text-sm font-medium text-tenue transition-colors hover:text-tinta aria-pressed:bg-acento aria-pressed:text-acento-tinta" data-modo="3d" aria-pressed="false">3D</button>
           </div>
-          <div class="vistas-editor" id="vistas-editor" hidden></div>
-          <button type="button" class="boton-texto" id="centrar-editor" title="Volver a la vista inicial" hidden>Vista inicial</button>
+          <div class="vistas-editor flex flex-wrap items-center gap-1.5" id="vistas-editor" hidden></div>
+          <button type="button" class="boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue" id="centrar-editor" title="Volver a la vista inicial" hidden>Vista inicial</button>
         </div>
-        <div class="vista editable" id="vista-editor"></div>
-        <div class="vista vista-3d editable" id="vista3d-editor" hidden><span class="pista-3d">Arrastra para girarlo · toca para pintar</span></div>
-        <div class="acciones acciones-editor" id="acciones-editor" hidden></div>
-        <div class="metodo" id="metodo" hidden>
-          <label for="sel-metodo">Solución</label>
-          <select id="sel-metodo"></select>
+        <div class="vista editable flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-editor"></div>
+        <div class="vista vista-3d editable relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-editor" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca para pintar</span></div>
+        <div class="acciones acciones-editor -mt-1.5 flex flex-wrap gap-2" id="acciones-editor" hidden></div>
+        <div class="metodo flex flex-wrap items-center gap-2 text-sm" id="metodo" hidden>
+          <label class="text-tenue" for="sel-metodo">Solución</label>
+          <select class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta" id="sel-metodo"></select>
         </div>
-        <div class="acciones">
-          <button type="button" class="boton" id="deshacer" title="Deshacer el último cambio del editor (Ctrl+Z)" disabled>Deshacer</button>
-          <button type="button" class="boton" id="resetear" disabled>Resetear</button>
-          <button type="button" class="boton" id="cargar" disabled>Cargar scramble actual</button>
-          <button type="button" class="boton" id="colocar-piezas" title="Introduce el estado de tu puzzle físico colocando sus piezas (en pantalla completa)" hidden disabled>Colocar piezas</button>
-          <button type="button" class="boton principal" id="resolver" disabled>Resolver</button>
+        <div class="acciones flex flex-wrap gap-2">
+          <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="deshacer" title="Deshacer el último cambio del editor (Ctrl+Z)" disabled>Deshacer</button>
+          <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="resetear" disabled>Resetear</button>
+          <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="cargar" disabled>Cargar scramble actual</button>
+          <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="colocar-piezas" title="Introduce el estado de tu puzzle físico colocando sus piezas (en pantalla completa)" hidden disabled>Colocar piezas</button>
+          <button type="button" class="boton principal inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-acento bg-acento px-5 text-sm font-medium text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover disabled:cursor-not-allowed disabled:border-dashed disabled:border-borde disabled:bg-transparent disabled:text-tenue" id="resolver" disabled>Resolver</button>
         </div>
-        <div class="mensajes" id="mensajes" aria-live="polite"></div>
-        <div class="solucion" id="solucion" hidden>
-          <div class="solucion-cab">
+        <div class="mensajes flex flex-col gap-1.5 empty:hidden" id="mensajes" aria-live="polite"></div>
+        <div class="solucion flex flex-col gap-2.5 border-t border-linea pt-3" id="solucion" hidden>
+          <div class="flex items-center justify-between gap-2 text-sm text-tenue tabular-nums">
             <span id="sol-resumen"></span>
-            <button type="button" class="boton-texto" id="copiar-sol">Copiar</button>
+            <button type="button" class="boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue" id="copiar-sol">Copiar</button>
           </div>
-          <div class="fases" id="fases" hidden></div>
-          <div class="explicacion" id="explicacion" aria-live="polite" hidden></div>
-          <details class="leyenda" id="leyenda" hidden></details>
-          <ol class="movs" id="movs"></ol>
-          <div class="reproductor">
-            <button type="button" class="boton icono" id="r-inicio" aria-label="Ir al inicio">⇤</button>
-            <button type="button" class="boton icono" id="r-atras" aria-label="Paso anterior">‹</button>
-            <button type="button" class="boton icono principal" id="r-play" aria-label="Reproducir">▶</button>
-            <button type="button" class="boton icono" id="r-adelante" aria-label="Paso siguiente">›</button>
-            <button type="button" class="boton icono" id="r-fin" aria-label="Ir al final">⇥</button>
-            <button type="button" class="boton icono velocidad" id="r-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
-            <span class="paso" id="paso"></span>
+          <div class="fases flex flex-wrap gap-1.5" id="fases" hidden></div>
+          <div class="explicacion flex flex-col gap-2 rounded-2xl border border-linea px-3 py-2.5 text-sm" id="explicacion" aria-live="polite" hidden></div>
+          <details class="leyenda rounded-xl border border-linea px-2.5 py-1.5 text-sm text-tenue" id="leyenda" hidden></details>
+          <ol class="movs relative m-0 flex max-h-58 list-none flex-wrap gap-1.5 overflow-y-auto p-0" id="movs"></ol>
+          <div class="reproductor flex flex-wrap items-center gap-1.5">
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-inicio" aria-label="Ir al inicio">⇤</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-atras" aria-label="Paso anterior">‹</button>
+            <button type="button" class="boton icono principal inline-flex size-11 items-center justify-center rounded-xl border border-acento bg-acento text-lg leading-none text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover" id="r-play" aria-label="Reproducir">▶</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-adelante" aria-label="Paso siguiente">›</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-fin" aria-label="Ir al final">⇥</button>
+            <button type="button" class="boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce" id="r-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
+            <span class="paso ml-auto text-sm text-tenue tabular-nums" id="paso"></span>
           </div>
         </div>
       </div>
     </section>
     </div>
 
-    <section class="panel panel-bloqueos" aria-labelledby="t-bloqueos" id="panel-bloqueos" hidden>
-      <div class="panel-cab">
-        <h2 id="t-bloqueos">Tus bloques</h2>
-        <span class="etiqueta" id="bloq-resumen">Sin bloqueos</span>
+    <section class="panel flex min-w-0 flex-col gap-4 rounded-3xl border border-linea bg-superficie p-5 sm:p-6 panel-bloqueos" aria-labelledby="t-bloqueos" id="panel-bloqueos" hidden>
+      <div class="panel-cab flex flex-wrap items-baseline justify-between gap-2.5">
+        <h2 class="font-display text-2xl leading-tight font-bold tracking-tight m-0" id="t-bloqueos">Tus bloques</h2>
+        <span class="etiqueta font-mono text-xs font-medium text-acento-texto" id="bloq-resumen">Sin bloqueos</span>
       </div>
-      <p class="desc">Pega piezas entre sí para convertir el cubo en un cubo vendado. Un giro solo es posible si mueve todas las piezas de cada bloque o ninguna; los bloques viajan con los giros y el scramble y la solución solo usan giros legales.</p>
-      <div class="bloq-fila">
-        <label for="bloq-config">Cargar</label>
-        <select id="bloq-config"></select>
+      <p class="desc -mt-1.5 mb-0 text-sm text-tenue">Pega piezas entre sí para convertir el cubo en un cubo vendado. Un giro solo es posible si mueve todas las piezas de cada bloque o ninguna; los bloques viajan con los giros y el scramble y la solución solo usan giros legales.</p>
+      <div class="bloq-fila flex flex-wrap items-center gap-2">
+        <label class="text-sm font-semibold" for="bloq-config">Cargar</label>
+        <select class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px]" id="bloq-config"></select>
       </div>
-      <ul class="bloq-grupos" id="bloq-grupos"></ul>
-      <p class="aviso" id="bloq-ayuda" hidden></p>
-      <div class="mensajes" id="bloq-errores" aria-live="polite"></div>
-      <div class="bloq-fila">
-        <label for="bloq-estrategia">Solución</label>
-        <select id="bloq-estrategia">
+      <ul class="bloq-grupos m-0 flex list-none flex-col gap-1.5 p-0 empty:hidden" id="bloq-grupos"></ul>
+      <p class="aviso m-0 text-sm text-tenue tabular-nums" id="bloq-ayuda" hidden></p>
+      <div class="mensajes flex flex-col gap-1.5 empty:hidden" id="bloq-errores" aria-live="polite"></div>
+      <div class="bloq-fila flex flex-wrap items-center gap-2">
+        <label class="text-sm font-semibold" for="bloq-estrategia">Solución</label>
+        <select class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px]" id="bloq-estrategia">
           <option value="">La más corta (las dos estrategias)</option>
           <option value="A">Estrategia A: búsqueda directa</option>
           <option value="B">Estrategia B: geometría y luego permutación</option>
         </select>
       </div>
-      <div class="acciones">
-        <button type="button" class="boton" id="bloq-nuevo">Nuevo bloque</button>
-        <button type="button" class="boton" id="bloq-quitar">Quitar todos</button>
-        <button type="button" class="boton principal" id="bloq-aplicar">Aplicar</button>
+      <div class="acciones flex flex-wrap gap-2">
+        <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-nuevo">Nuevo bloque</button>
+        <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-quitar">Quitar todos</button>
+        <button type="button" class="boton principal inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-acento bg-acento px-5 text-sm font-medium text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover disabled:cursor-not-allowed disabled:border-dashed disabled:border-borde disabled:bg-transparent disabled:text-tenue" id="bloq-aplicar">Aplicar</button>
       </div>
-      <div class="analisis-marcha" id="analisis-marcha" hidden>
-        <p id="analisis-fase"></p>
-        <progress id="analisis-progreso" max="100" value="0" aria-label="Progreso del análisis"></progress>
-        <p class="tenue" id="analisis-pista"></p>
-        <div class="acciones"><button type="button" class="boton" id="analisis-boton">Cancelar</button></div>
+      <div class="analisis-marcha flex flex-col gap-2 rounded-2xl border border-linea bg-fondo px-3.5 py-2.5" id="analisis-marcha" hidden>
+        <p class="m-0 text-sm tabular-nums" id="analisis-fase"></p>
+        <progress class="h-2 w-full accent-acento" id="analisis-progreso" max="100" value="0" aria-label="Progreso del análisis"></progress>
+        <p class="tenue m-0 text-xs text-tenue" id="analisis-pista"></p>
+        <div class="acciones flex flex-wrap gap-2"><button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="analisis-boton">Cancelar</button></div>
       </div>
-      <div class="bloq-analisis" id="bloq-analisis" aria-live="polite" hidden></div>
-      <details class="bloq-mas">
-        <summary>Guardar, compartir e importar</summary>
-        <div class="bloq-fila">
-          <input type="text" id="bloq-nombre" placeholder="Nombre de la configuración" aria-label="Nombre de la configuración">
-          <button type="button" class="boton pequeno" id="bloq-guardar">Guardar</button>
-          <button type="button" class="boton pequeno" id="bloq-borrar">Borrar</button>
+      <div class="bloq-analisis flex flex-col gap-1 rounded-2xl border border-linea bg-fondo px-3.5 py-2.5" id="bloq-analisis" aria-live="polite" hidden></div>
+      <details class="bloq-mas flex flex-col gap-2">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold">Guardar, compartir e importar</summary>
+        <div class="bloq-fila flex flex-wrap items-center gap-2">
+          <input class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px]" type="text" id="bloq-nombre" placeholder="Nombre de la configuración" aria-label="Nombre de la configuración">
+          <button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-guardar">Guardar</button>
+          <button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-borrar">Borrar</button>
         </div>
-        <div class="bloq-fila">
-          <button type="button" class="boton pequeno" id="bloq-enlace">Copiar enlace</button>
-          <input type="text" id="bloq-url" readonly hidden aria-label="Enlace para compartir">
+        <div class="bloq-fila flex flex-wrap items-center gap-2">
+          <button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-enlace">Copiar enlace</button>
+          <input class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px]" type="text" id="bloq-url" readonly hidden aria-label="Enlace para compartir">
         </div>
         <div id="bloq-firmas">
-          <div class="bloq-fila">
-            <span>Firma (Bandaged Cube Explorer): <code id="bloq-firma-actual">0</code></span>
-            <button type="button" class="boton-texto" id="bloq-copiar-firma">Copiar</button>
+          <div class="bloq-fila flex flex-wrap items-center gap-2">
+            <span>Firma (Bandaged Cube Explorer): <code class="font-mono" id="bloq-firma-actual">0</code></span>
+            <button type="button" class="boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue" id="bloq-copiar-firma">Copiar</button>
           </div>
-          <div class="bloq-fila">
-            <input type="text" id="bloq-firma" placeholder="Firma hexadecimal, p. ej. 33EC01800846" aria-label="Firma hexadecimal" spellcheck="false">
-            <button type="button" class="boton pequeno" id="bloq-importar">Importar</button>
+          <div class="bloq-fila flex flex-wrap items-center gap-2">
+            <input class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px] font-mono" type="text" id="bloq-firma" placeholder="Firma hexadecimal, p. ej. 33EC01800846" aria-label="Firma hexadecimal" spellcheck="false">
+            <button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="bloq-importar">Importar</button>
           </div>
-          <p class="tenue">La firma es el formato de la comunidad (Bandaged Cube Explorer, de Andreas Nortmann): 54 uniones posibles entre cubies vecinos, en hexadecimal. Solo existe para el 3x3.</p>
+          <p class="tenue mt-2 mb-0 text-xs text-tenue">La firma es el formato de la comunidad (Bandaged Cube Explorer, de Andreas Nortmann): 54 uniones posibles entre cubies vecinos, en hexadecimal. Solo existe para el 3x3.</p>
         </div>
       </details>
     </section>

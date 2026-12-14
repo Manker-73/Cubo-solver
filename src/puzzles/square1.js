@@ -455,7 +455,7 @@ function dibujarCapa(capa, nCapa, cx, cy, a, espejo, editable, seleccion) {
   let s = '';
   const poly = (pts, c, i, sel) => {
     const attrs = editable ? ` class="pegatina${sel ? ' sel' : ''}" data-i="${i}"` : '';
-    const borde = sel ? ' stroke="var(--acento, #2f55d4)" stroke-width="3"' : ' stroke="#111" stroke-width="1.2"';
+    const borde = sel ? ' stroke="var(--color-acento, #2f55d4)" stroke-width="3"' : ' stroke="#111" stroke-width="1.2"';
     return `<polygon points="${pts.map(([x, y]) => f(x) + ',' + f(y)).join(' ')}" fill="${colorHex(c)}"${borde} stroke-linejoin="round"${attrs}/>`;
   };
   let k = capa.ini;

@@ -33,12 +33,12 @@ PEQUENOS = """() => {
     .filter((x) => x.w < 44 || x.h < 44);
 }"""
 FUENTES = """async () => {
-  // (Bricolage ya no sale en la portada: se pide cargar cada una; sin red solo pueden venir del HTML)
-  await Promise.all(['400 16px "Inter"', '800 16px "Bricolage Grotesque"', '500 16px "JetBrains Mono"', '700 16px "Space Grotesk"'].map((f) => document.fonts.load(f).catch(() => null)));
+  // (se pide cargar cada una; sin red solo pueden venir del HTML; Bricolage ya no está: sesión «herramientas con el estilo nuevo»)
+  await Promise.all(['400 16px "Inter"', '500 16px "JetBrains Mono"', '700 16px "Space Grotesk"'].map((f) => document.fonts.load(f).catch(() => null)));
   await document.fonts.ready;
   const ok = (f) => document.fonts.check(f);
   return { inter: ok('400 16px "Inter"') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded'),
-           bricolage: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Bricolage Grotesque' && f.status === 'loaded'),
+           bricolage: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Bricolage Grotesque'),
            mono: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'JetBrains Mono' && f.status === 'loaded'),
            space: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Space Grotesk' && f.status === 'loaded'),
            h1: getComputedStyle(document.querySelector('h1:not([hidden])')).fontFamily };
@@ -190,7 +190,7 @@ async def main():
                     if await pg.evaluate("document.documentElement.dataset.theme") != 'light':
                         fallos.append(f'{clave}: el tema claro no se conserva al recargar')
                 info['fuentes'] = await pg.evaluate(FUENTES)
-                if not (info['fuentes']['inter'] and info['fuentes']['bricolage'] and info['fuentes']['mono'] and info['fuentes']['space']):
+                if not (info['fuentes']['inter'] and not info['fuentes']['bricolage'] and info['fuentes']['mono'] and info['fuentes']['space']):
                     fallos.append(f'{clave}: fuentes sin cargar {info["fuentes"]}')
                 # bloqueadas: no son enlaces y no navegan
                 n_bloq = await pg.evaluate("document.querySelectorAll('.tarjeta-bloqueada a, .tarjeta-bloqueada button').length")

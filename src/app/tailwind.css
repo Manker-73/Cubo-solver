@@ -13,6 +13,13 @@
 /* Dónde busca clases (enteras, nunca construidas por partes). */
 @source "./plantilla.html";
 @source "./portada.js";
+/* Las herramientas (sesión «herramientas con el estilo nuevo»): los componentes y el HTML que crean main.js y los
+   editores a pantalla completa. */
+@source "./clases.js";
+@source "./main.js";
+@source "./bloqueos-ui.js";
+@source "./colocar-ui.js";
+@source "./colores-ui.js";
 
 /* Tema: el oscuro es el de siempre por defecto (sin data-theme o con "dark"); el claro, data-theme="light" en <html>
    (tema.js). dark: se aplica a todo lo que no esté en claro. */
@@ -54,6 +61,42 @@
   --color-cube-green: oklch(68% 0.18 150);
   /* Acento del tema claro para TEXTO: el azul del cubo sobre paper-100 da 4,32:1 (no llega a 4,5); este, 5,37:1. */
   --color-acento-claro: oklch(50% 0.19 260);
+  /* Tonos de estado de las herramientas (sesión «herramientas con el estilo nuevo»): fondos suaves y textos de error
+     y de «correcto» que llegan a 4,5:1 en cada tema (los del cubo no llegan como texto sobre fondo claro). */
+  --color-azul-noche: oklch(27% 0.06 260);
+  --color-azul-niebla: oklch(92% 0.035 260);
+  --color-rojo-claro: oklch(76% 0.13 27);
+  --color-rojo-oscuro: oklch(50% 0.19 27);
+  --color-rojo-noche: oklch(25% 0.06 27);
+  --color-rojo-niebla: oklch(94% 0.03 27);
+  --color-verde-oscuro: oklch(48% 0.13 150);
+  --color-verde-noche: oklch(25% 0.05 150);
+  --color-verde-niebla: oklch(94% 0.04 150);
+  --color-ambar: oklch(66% 0.15 75);
+
+  /* Colores con significado de las herramientas (estilos.css y las clases bg-superficie, text-tenue…): cada uno es
+     uno de los de arriba. Aquí, el tema oscuro (el de por defecto); el claro los cambia en el bloque de debajo del
+     @theme. Ningún color se escribe dos veces: los dos temas solo eligen. */
+  --color-fondo: var(--color-ink-950);
+  --color-superficie: var(--color-ink-900);
+  --color-realce: var(--color-ink-800);
+  --color-linea: var(--color-ink-800);
+  --color-borde: var(--color-ink-700);
+  --color-tinta: var(--color-paper-100);
+  --color-tenue: var(--color-ink-400);
+  --color-acento: var(--color-cube-blue);
+  --color-acento-tinta: var(--color-cube-white);
+  --color-acento-hover: var(--color-acento-claro);
+  --color-acento-texto: var(--color-cube-yellow);
+  --color-acento-suave: var(--color-azul-noche);
+  --color-error: var(--color-rojo-claro);
+  --color-error-suave: var(--color-rojo-noche);
+  --color-ok: var(--color-cube-green);
+  --color-ok-suave: var(--color-verde-noche);
+  --color-aviso: var(--color-cube-yellow);
+  --color-lienzo: var(--color-ink-950);
+  --color-raya-1: var(--color-ink-900);
+  --color-raya-2: var(--color-ink-950);
 
   /* Formas */
   --radius-pip: 2px;
@@ -81,6 +124,27 @@
     from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
     to { opacity: 1; transform: scale(1) rotate(0); }
   }
+}
+
+/* Tema claro (data-theme="light" en <html>, tema.js): los colores con significado eligen otros de la paleta. */
+:root[data-theme="light"] {
+  --color-fondo: var(--color-paper-50);
+  --color-superficie: var(--color-paper-100);
+  --color-realce: var(--color-paper-200);
+  --color-linea: var(--color-paper-200);
+  --color-borde: var(--color-paper-300);
+  --color-tinta: var(--color-ink-900);
+  --color-tenue: var(--color-ink-700);
+  --color-acento-texto: var(--color-acento-claro);
+  --color-acento-suave: var(--color-azul-niebla);
+  --color-error: var(--color-rojo-oscuro);
+  --color-error-suave: var(--color-rojo-niebla);
+  --color-ok: var(--color-verde-oscuro);
+  --color-ok-suave: var(--color-verde-niebla);
+  --color-aviso: var(--color-ambar);
+  --color-lienzo: var(--color-paper-200);
+  --color-raya-1: var(--color-paper-100);
+  --color-raya-2: var(--color-paper-200);
 }
 
 /* La sombra del cubo del titular. Como utilidad propia y no como shadow-cube: las shadow-* de Tailwind traen el
