@@ -46,8 +46,8 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     tactil = bool(opts.get('has_touch'))
     await pg.goto(BASE + '#/')
     await pg.wait_for_selector('a.tarjeta-seccion[href="#/cuboids"]')
-    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboids"]'); const r = a.getBoundingClientRect();
-      return { texto: a.textContent, alto: r.height, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
+    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboids"]'); const r = a.getBoundingClientRect(); const art = a.closest('article') || a;
+      return { texto: art.textContent, alto: r.height, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
     if 'más pronto' not in tarjeta['texto'] or '3x3x2' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Cuboids' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Cuboids sigue bloqueada')
