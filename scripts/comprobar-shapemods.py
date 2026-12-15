@@ -55,7 +55,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     await pg.goto(BASE + '#/')
     await pg.wait_for_selector('a.tarjeta-seccion[href="#/shapemods"]')
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/shapemods"]');
-      return { texto: a.textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
+      return { texto: (a.closest('article') || a).textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
     if 'más pronto' not in tarjeta['texto'] or 'Ghost' not in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Shape Mods' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Shape Mods sigue bloqueada')
