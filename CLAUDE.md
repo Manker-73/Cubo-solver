@@ -39,7 +39,8 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
 
 * **`src/app/` — Interfaz, WebGL y concurrencia**
   * `main.js`, `motor.js`, `secciones.js`, `reproductor.js`, `bloqueos-ui.js`, `servicio.js`, `tema.js`, `plantilla.html`, `estilos.css`: Lógica de aplicación, controles, temas claro/oscuro y UI de bloqueos.
-  * `portada.js`, `tailwind.css`: portada (`#/`) con el diseño de la landing de la misión 5 (sesión «portada nueva»): tarjetas a partir de `SECCIONES` y del registro, sin construir puzzles; Tailwind v4 (solo en compilación) para la portada, la cabecera y el pie (`.tw`), con los tokens en un único `@theme`.
+  * `portada.js`, `tailwind.css`: portada (`#/`) con el diseño de la landing de la misión 5 (sesión «portada nueva»): tarjetas a partir de `SECCIONES` y del registro, sin construir puzzles; Tailwind v4 (solo en compilación), con los tokens en un único `@theme`: la paleta (ink/paper/cube en oklch) y los colores con significado (`fondo`, `superficie`, `tinta`, `tenue`…; el tema claro solo elige otros de la paleta).
+  * `clases.js` (sesión «herramientas con el estilo nuevo»): las clases de Tailwind de los componentes de las herramientas (botones, chips, mensajes, fases, movimientos, pasos del modo aprender…), enteras y con mapas por estado; la plantilla copia las mismas cadenas. `estilos.css` solo guarda la base, la maqueta de los paneles, los SVG/WebGL generados y los estados que pone el código con una clase.
   * `colores.js`, `colores-ui.js`: colores personalizados por puzzle (solo presentación: paleta efectiva, renombrador de textos, localStorage) y su panel.
   * `colocar-ui.js`: editor «Colocar piezas» en pantalla completa (puzzle vacío 2D/3D, bandeja, Girar / Siguiente posición, validación en vivo).
   * `vista3d.js`, `escena3d.js`: Motor WebGL nativo a 60 FPS con animaciones de giro, resaltado con transparencia y pintado interactivo.
@@ -64,7 +65,8 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
    * Sin el "preflight" global (o limitado a las partes que usan Tailwind), para no cambiar el aspecto de lo que ya usa `estilos.css`.
    * Clases siempre escritas enteras en el código (nunca construidas por partes en JS), para que Tailwind las encuentre.
    * Los tokens de diseño (colores, fuentes, radios, sombras, animaciones) en un único `@theme`, compartidos con las variables de `estilos.css`.
-   * Lo nuevo puede usar Tailwind; lo existente no se migra salvo que una sesión lo pida expresamente.
+   * Lo nuevo puede usar Tailwind; lo existente no se migra salvo que una sesión lo pida expresamente (la portada, la cabecera, el pie y las herramientas ya están migradas).
+   * Ningún color escrito fuera del `@theme`: `estilos.css` y las clases usan los colores con significado (`bg-superficie`, `text-tenue`…), que ya cambian con el tema (sin `dark:` en las herramientas); un color de texto nuevo necesita su par en `tests/diseno.test.mjs`.
 2. **Idioma y tipos**: Todo el código nuevo (nombres de archivos, variables, funciones, comentarios) y los textos de la interfaz / modo Aprender deben redactarse en **español**, manteniendo coherencia con el proyecto y respetando el chequeo de tipos de `tsconfig.json` / `src/core/tipos.d.ts`.
 3. **Separación de hilos (UI vs. Cálculo)**: Cualquier generación de tablas de poda (*pruning tables*), algoritmo de Schreier–Sims/Minkwitz o búsqueda IDA* pesada debe ejecutarse dentro de `src/app/worker.js` y comunicarse vía mensajes con la UI.
 4. **Integridad matemática y validación**: Todo puzle nuevo debe validar estados ingresados manualmente por el usuario (conteo de pegatinas, paridad de permutación/orientación y alcanzabilidad mediante el grupo generado o tablas de estados) antes de invocar su solver. Si sus piezas tienen huecos fijos, debe dar `colocarPiezas.generadores` para ofrecer «Colocar piezas» (las piezas iguales las elige la app: `validar(estado, { elegirIguales: true })` en los vendados).

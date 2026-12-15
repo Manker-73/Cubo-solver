@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «herramientas con el estilo nuevo» (14/12/2026): en curso.
+> Sesión «herramientas con el estilo nuevo» (14–15/12/2026): un solo juego de tokens (`@theme`: paleta + colores con significado; `estilos.css` sin colores) ✔ · Space Grotesk en todos los títulos, fuera Bricolage ✔ · componentes compartidos con Tailwind (`clases.js`: botones, chips, paneles, campos, reproductor y fases, mensajes, «Colores», «Colocar piezas», «Tus bloques», modo aprender) ✔ · WCA, Bandaged, Cuboids y Shape Mods con el estilo nuevo y la etiqueta «WCA · 3x3» ✔ · `estilos.css` 30,7 → 7,5 KB ✔ · contraste ≥ 4,5:1 (test con los pares nuevos) ✔ · ≥ 44 px, sin scroll a 360 px ✔ · mismos scrambles y soluciones (solo cambia el aspecto) ✔ · tests 73 humo + 51 app + 26 colocar + 60 bloqueos + 18 aprender ✔ · todos los `comprobar-*.py` ✔ · **HTML gzip −9,1 KB** ✔ · portada Fast 3G ×4 con caché **igual que antes de la sesión (~1,6–1,8 s), no recuperada a 1,2–1,4** ✘ · Action y Pages: pendiente.
 
 > Sesión «portada nueva» (14/12/2026): portada con el diseño de la landing de la misión 5 (titular con el cubo y «sticker-pop», scramble de 3x3 real, «01 · Puzzles» con tarjetas a partir de los datos, «02 · Funciones», «03 · Cómo funciona», llamada final) ✔ · Tailwind CSS v4 solo en compilación, un único `@theme`, sin preflight (17,9 KB; 4,0 KB gzip) ✔ · Space Grotesk 700 incrustada (7,3 KB) ✔ · cabecera y pie compartidos; contenido de las herramientas igual píxel a píxel ✔ · contraste ≥ 4,5:1 de los colores nuevos en los dos temas (test) ✔ · ≥ 44 px, foco, sin scroll a 360 px, con y sin «reducir movimiento», sin red ✔ · enlaces antiguos ✔ · `test:humo` 69/69 ✔ · tests de la app, diseño y colores 47/47 ✔ · `comprobar-diseno.py` ✔ · **+15,9 KB gzip** (pedido ~15) · **portada Fast 3G ×4 en frío +0,12–0,21 s** ✔ · **con caché ×4 +0,4–0,6 s** ✘ (ver abajo) · Bricolage sigue (títulos de las herramientas) · Action «Tests (rápido)» ✔ y Pages ✔ (b8b7cf9) · artifact ✔.
 
@@ -17,6 +17,61 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: herramientas con el estilo de la portada nueva (14–15/12/2026)
+
+Hecho (porqués y lo que no funcionó en DECISIONES.md; estructura en ARQUITECTURA.md):
+- **Tokens**: la paleta y los colores con significado (`fondo`, `superficie`, `realce`, `linea`, `borde`, `tinta`,
+  `tenue`, `acento*`, `error*`, `ok*`, `aviso`, `lienzo`, `raya-*`) en el único `@theme` de `tailwind.css`; el tema
+  claro solo reasigna. `estilos.css` ya no define colores (lo comprueba un test). Fondo ink-950 / paper-50, paneles
+  ink-900 / paper-100 (propuesta 2).
+- **Fuentes**: Space Grotesk 700 en todos los títulos; Bricolage Grotesque fuera del build (propuesta 1).
+- **Componentes** (propuestas 3 y 4), con Tailwind y las cadenas en `src/app/clases.js`: botones (principal azul,
+  secundarios con borde, de icono, de texto), chips del selector en JetBrains Mono como los de las tarjetas, paneles
+  redondeados como las tarjetas, campos y desplegables, interruptor 2D/3D, reproductor y barra de fases (color por
+  fase con un mapa), lista de movimientos, avisos y mensajes del validador (con borde de color), hoja de «Colores»,
+  «Colocar piezas» a pantalla completa, «Tus bloques» y el modo aprender.
+- **Secciones**: WCA Puzzles, Bandaged Cubes, Cuboids y Shape Mods comparten la herramienta, así que todas quedan con
+  el estilo nuevo; cada una con su etiqueta encima del título (propuesta 5): «WCA · 3x3», «Bandaged · 4x4», «Cuboids ·
+  3x3x2 Domino», «Shape Mods · Mirror Blocks». Un commit por sección con su verificación (los de WCA, Cuboids y Shape
+  Mods arreglan los scripts de Chromium, que miraban el texto del enlace de la tarjeta de la portada desde la sesión
+  anterior; Bandaged no necesitó cambios).
+- **`estilos.css`**: 451 → 102 líneas (30,7 → 7,5 KB; 7,1 → 2,9 KB gzip): base, maqueta de los paneles, SVG/WebGL y
+  estados que pone el código. Tailwind: 17,9 → 33,7 KB (4,0 → 6,9 KB gzip). CSS total: 48,6 → 41,2 KB (11,1 → 9,8 KB
+  gzip).
+
+Medido:
+- **`dist/index.html`**: 657,2 → 655,5 KB; gzip 261,6 → 252,6 KB (**−9,1 KB**: Bricolage −13,5 KB de woff2; las clases
+  en el HTML y el JS, +4,4 KB).
+- **Carga** (`python scripts/medir-carga.py`, 9 repeticiones intercaladas; `docs/carga/herramientas-estilo-nuevo.json`):
+
+  | | Antes de la sesión | Después |
+  |---|---|---|
+  | Portada Fast 3G ×4, en frío | 2,50 s | 2,45 s |
+  | Portada Fast 3G ×4, con caché | 1,63 s | 1,67 s |
+  | Portada Slow 3G ×4, en frío | 7,74 s | 7,58 s |
+  | Portada Slow 3G ×4, con caché | 1,59 s | 1,55 s |
+  | WCA 3x3 listo, Fast 3G ×4 | 4,61 s | 4,40 s |
+
+  En otra tanda (11 repeticiones), con caché: 1,72 antes y 1,64 después. **No empeora, pero no vuelve a 1,2–1,4 s**.
+  Sin ninguna fuente incrustada sería 1,36 s (cota): las fuentes de la primera pantalla siguen costando ~0,4 s. Limitar
+  Inter a 400–600 dio −0,29 s en una tanda y 0 en la siguiente (ruido): descartado.
+- **Primer uso** (`medir-primer-uso.py`, ×1 / ×4): 3x3 1451 → 1462 / 1405 → 1406 ms; 7x7, Megaminx y 4x4 vendado,
+  igual o 10–170 ms menos.
+
+Comprobado: `npm run tipos` ✔ · `test:humo` 73/73 ✔ · `test:solo` app (app, diseño, colores) 51 + 4 ✔, colocar 22 + 4 ✔,
+bloqueos 56 + 4 ✔, aprender 15 + 3 ✔ (sin quitar comprobaciones; tests nuevos: contraste de los colores con
+significado, `estilos.css` sin colores propios, plantilla = `clases.js`, cada color de texto con su par y sin `dark:`
+en las herramientas, etiquetas) · sabotaje: `tenue` claro = ink-500 hace fallar 7 pares · Chromium sin fallos ni
+errores de consola: `comprobar-diseno`, `-colores`, `-aprender`, `-bloqueos` (3x3, nxn, orden), `-3d`, `-cuboides`,
+`-shapemods`, `-fto`, `-colocar`, `-entornos`, `-primer-resolver`, `-cambios`, `comprobar-fuentes inventario` (Space
+Grotesk 700 en títulos, sin Bricolage) · capturas antes/después de las cuatro secciones × 360/768/1280 × oscuro/claro
+(`comparar-secciones.py capturar`) y de «Colores», «Colocar piezas», «Tus bloques» y la solución con fases, revisadas.
+Notas: `comprobar-bloqueos nxn` y `comprobar-3d` se cortaron una vez por tiempo (120 s) con dos Chromium y los tests a
+la vez; solos pasan. Con la x de JetBrains Mono, los chips dicen «2x2» (Inter la dibujaba como «2×2»).
+
+Pendiente: la carga con caché de la portada (ideas: que la mono y Space Grotesk de la primera pantalla no se decodifiquen
+en la primera maquetación, o el build en varios ficheros de la noche de la PWA, con el script en caché de código).
 
 ## Sesión: portada nueva con el diseño de la landing de la misión 5 (14/12/2026)
 

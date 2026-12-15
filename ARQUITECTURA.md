@@ -74,8 +74,9 @@ src/
     metodos-skewb.js     Skewb: primera capa (arriba), esquinas de abajo (sledgehammers) y centros
     metodos-square1.js   Square-1: forma de cubo, orientar, permutar y paridad (con las tablas de la fase 2 del solver)
   app/            interfaz
-    plantilla.html, estilos.css   (cabecera, portada, herramienta; temas oscuro y claro con variables CSS)
-    fuentes/        subconjuntos woff2 (Inter, Bricolage Grotesque, JetBrains Mono) que build.mjs incrusta; licencias OFL
+    plantilla.html, estilos.css   (cabecera, portada, herramienta; estilos.css: base, maqueta, dibujos y estados)
+    tailwind.css, clases.js       (tokens @theme de los dos temas; clases de los componentes de las herramientas)
+    fuentes/        subconjuntos woff2 (Inter, Space Grotesk, JetBrains Mono) que build.mjs incrusta; licencias OFL
     secciones.js    SECCIONES (portada y menú) y rutas por hash: leerRuta / hashDe (sin DOM)
     tema.js         tema oscuro por defecto / claro, guardado en localStorage
     main.js         interfaz (solo usa la interfaz común): secciones, herramienta, navegación
@@ -564,8 +565,8 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - **`secciones.js`**: `SECCIONES = [{ id, nombre, descripcion, descripcionCorta?, estado: 'disponible' | 'bloqueada', estilo? }]` (los nombres en inglés, como en la comunidad; `INTRO_SECCION` tiene el texto en español de cada herramienta). `leerRuta(hash, search)` devuelve `{ seccion, puzzle?, consulta?, ancla?, redirigir?, antigua? }` y `hashDe(ruta)` lo contrario; no tocan el DOM (los prueba `tests/diseno.test.mjs`). **Para añadir una sección**: una línea en `SECCIONES` (bloqueada sale ya en la portada como «Próximamente»); para abrirla, `estado: 'disponible'`. Si es de **catálogo** (un selector con los puzzles del registro de su `categoria`, como WCA Puzzles y Cuboids), basta con añadir su id a `CATALOGOS` y la categoría a `Categoria` (`tipos.d.ts`): `main.js` ya la trata (selector, `#/<id>/<puzzle>`, último puzzle guardado en `cubo-solver:puzzle:<id>`); si no, decir en `main.js` qué hace `aplicarRuta` con ella.
 - **`main.js`**: `aplicarRuta()` (al cargar y en cada `hashchange`) muestra `#portada` o `#herramienta`, pone el título y la introducción de la sección y elige el puzzle (`seleccionar`, síncrona como siempre). `st.seccion` decide dos cosas: el selector (`pintarSelector`: los puzzles de la categoría en las secciones de catálogo; 3x3/4x4/5x5 en Bandaged) y los bloques (`puzzleActivo` solo envuelve el 3x3 con `puzzleConBloqueos` en Bandaged; el panel de bloques recibe `base() = null` fuera de Bandaged y se oculta). Los cambios de URL que no son una navegación del usuario (elegir un chip, aplicar bloques, normalizar un enlace antiguo) usan `history.replaceState`, que no dispara `hashchange`.
 - La herramienta es un solo DOM para las dos secciones (mismos ids que antes). El orden de los paneles lo pone `ordenarPaneles(seccion)` (main.js, en `aplicarRuta`) moviendo los nodos, para que DOM, tabulador y vista coincidan: WCA Puzzles `#paneles > #paneles-par(Scramble, Resolver) + Tus bloques (oculto)`, con `.paneles-par { display: contents }` (maqueta de siempre); Bandaged Cubes `#paneles > #paneles-par(Tus bloques, Resolver) + Scramble`, una columna hasta 999 px y desde 1000 px Tus bloques | Resolver con el Scramble debajo a todo el ancho. En escritorio el Resolver es sticky si cabe en la ventana (clase `.cabe`, `vigilarResolverFijo`). Ver DECISIONES.md («Sesión orden de Bandaged Cubes»).
-- **Temas** (`tema.js` + `estilos.css`): `data-theme="dark" | "light"` en `<html>`; `:root` tiene los colores oscuros (por defecto, sin mirar `prefers-color-scheme`) y `:root[data-theme="light"]` los claros. Variables: `--fondo`, `--superficie` (paneles), `--linea`, `--tinta`, `--tenue`, `--acento`, `--acento-texto`, `--acento-tinta` (texto sobre acento), `--acento-suave`, `--raya-1`/`--raya-2` (fondo rayado de lo bloqueado), `--error(-suave)`, `--ok(-suave)`, `--aviso`, `--lienzo` (fondo de las vistas 2D/3D) y `--contorno` (contorno fino de los dibujos en oscuro). El test de contraste lee estos dos bloques del CSS: un color nuevo de texto o de fondo debe añadirse a su lista de pares.
-- **Fuentes**: `--f-display` (Bricolage Grotesque 800, títulos de las herramientas; los de la portada, la cabecera y el pie, Space Grotesk 700 desde la sesión «portada nueva»), `--f-texto` (Inter), `--f-mono` (JetBrains Mono 500, notación y etiquetas), incrustadas como `@font-face` en base64 por `build.mjs` (marcador `/*FUENTES*/` de la plantilla), con pilas del sistema detrás. La app no hace ninguna petición de red.
+- **Temas** (`tema.js` + `tailwind.css`): `data-theme="dark" | "light"` en `<html>`; el oscuro es el de por defecto (sin mirar `prefers-color-scheme`). Desde la sesión «herramientas con el estilo nuevo», los colores con significado son tokens del `@theme` de `tailwind.css` (`--color-fondo`, `--color-superficie`, `--color-realce`, `--color-linea`, `--color-borde`, `--color-tinta`, `--color-tenue`, `--color-acento`, `--color-acento-tinta`, `--color-acento-hover`, `--color-acento-texto`, `--color-acento-suave`, `--color-error(-suave)`, `--color-ok(-suave)`, `--color-aviso`, `--color-lienzo` (fondo de las vistas 2D/3D), `--color-raya-1/2`): cada uno es `var()` de un color de la paleta (ink/paper/cube y unos tonos de estado, en oklch), y el bloque `:root[data-theme="light"]` de `tailwind.css` solo elige otros. Se usan como clases (`bg-superficie`, `text-tenue`…: sin `dark:`) y como variables en `estilos.css`, que no define colores (solo `--contorno`, contorno fino de los dibujos en oscuro). El test de contraste resuelve cada par en los dos temas: un color nuevo de texto o de fondo debe añadirse a su lista de pares.
+- **Fuentes**: `--font-display` (Space Grotesk 700, todos los títulos desde la sesión «herramientas con el estilo nuevo»; Bricolage Grotesque ya no se incrusta), `--font-texto` (Inter), `--font-mono` (JetBrains Mono 500, notación, chips de puzzle y etiquetas), del `@theme`, incrustadas como `@font-face` en base64 por `build.mjs` (marcador `/*FUENTES*/` de la plantilla), con pilas del sistema detrás. La app no hace ninguna petición de red.
 - `window.cuboSolver.estado()` incluye `seccion`, `tema` y `bloqueos` (número de bloques del puzzle activo).
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
@@ -588,12 +589,32 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - **Rutas de la portada**: `ANCLAS_PORTADA` (`#/puzzles`, `#/funciones`, `#/como-funciona`) → `{ seccion:
   'portada', ancla }`; `aplicarRuta` la sube (con `scroll-margin` bajo la cabecera; suave salvo «reducir
   movimiento») y le da el foco. Un clic en un enlace a la ruta actual la vuelve a aplicar.
-- Fuentes: Space Grotesk 700 (títulos de la portada, la cabecera y el pie) se suma a Inter, Bricolage (títulos de las
-  herramientas) y JetBrains Mono.
+- Fuentes: Space Grotesk 700 (títulos de la portada, la cabecera y el pie; desde la sesión «herramientas con el estilo
+  nuevo», también los de las herramientas, y Bricolage se quita) se suma a Inter y JetBrains Mono.
 - Lo comprueban: `tests/diseno.test.mjs` (rutas, contraste de los colores de Tailwind en oklch, que cada color de
   texto tenga su par, tarjetas a partir de los datos, scramble), `tests/app.test.mjs` (portada, anclas, cabecera y
   pie compartidos) y, en Chromium, `scripts/comprobar-diseno.py` y `scripts/comparar-secciones.py` (el contenido de
   cada herramienta, igual píxel a píxel antes y después).
+
+## Interfaz: herramientas con Tailwind (sesión «herramientas con el estilo nuevo», 14–15/12/2026)
+- Las herramientas (WCA Puzzles, Bandaged Cubes, Cuboids, Shape Mods: un solo DOM) usan las clases de Tailwind con
+  los colores con significado. Los componentes que también crea el código están en **`src/app/clases.js`** como
+  cadenas enteras: `BOTON`, `BOTON_PRINCIPAL`, `BOTON_PEQUENO`, `BOTON_ICONO(_PRINCIPAL)`, `BOTON_VELOCIDAD`,
+  `BOTON_TEXTO`, `CHIP`, `PUNTO`, `CHIP_PRONTO`, `CHIP_PEQUENO`, `OPCION_LONGITUD`, `CAMPO`, `PANEL`, `TITULO_PANEL`,
+  `CONMUTADOR_BOTON`, `ETIQUETA`, `MENSAJE[tipo]`, `FASE[tono|actual]` y `MOV[tono|actual]` (con `tonoFase(clave)`:
+  el color de cada fase), `PASO_APRENDER`, `ALG`, `COLOR`, `HERRAMIENTA`, `AVISO`, `BLOQUE`… La plantilla copia las
+  mismas cadenas (lo comprueba `tests/diseno.test.mjs`); `colocar-ui.js` y `colores-ui.js` tienen sus mapas propios
+  (bandeja, filas de la hoja). Lo que depende del estado se elige con un mapa de cadenas completas o con variantes
+  de atributo (`aria-pressed:`, `aria-checked:`, `disabled:`, `in-aria-pressed:`), nunca juntando trozos.
+- Cada cadena empieza por la clase **gancho** de siempre (`boton`, `chip`, `mensaje error`, `fase f-centros`,
+  `pieza-boton`…): no tiene estilos, pero la usan el código, los tests y los scripts de Chromium.
+- **`estilos.css`** (7 KB) solo guarda: la base (con `[hidden] { display: none !important }`, porque las clases dan
+  `display`, y un reinicio de botones `:where(button)` de especificidad cero), la maqueta de los paneles por sección,
+  el texto del scramble, los SVG de `render.js` y el lienzo de `vista3d.js`, la flecha de los `<details>` y los
+  estados que el código pone con una clase (`generando`, `largo`, `cargando`, `desactivado`, `cabe`, `colocando`,
+  `con-hoja`).
+- Etiqueta encima del título de cada herramienta: `etiquetaHerramienta(seccion, puzzle)` (`secciones.js`, con el
+  campo `etiqueta` de `SECCIONES`) → «WCA · 3x3», «Bandaged · 4x4»; `main.js` la pone al entrar y al elegir puzzle.
 
 ## Interfaz: arranque
 - (Desde la noche 11, al entrar en una sección con herramienta; en la portada no se elige ninguno.) El puzzle inicial se elige **al momento**, sin esperar a que los Workers respondan al ping (las peticiones esperan en la cola del motor). Los botones que necesitan un puzzle (*Resetear*, *Cargar*, *Resolver*, *Nuevo scramble*, *Copiar*) empiezan desactivados en el HTML y `seleccionar` los activa.
@@ -618,8 +639,8 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 - `main.js`: la portada no construye ningún puzzle ni comprueba WebGL (`st.webgl` se calcula la primera vez que se
   pregunta, al abrir un puzzle) ni lee la maquetación (`vigilarResolverFijo` usa `ResizeObserver`). `seleccionar(id)`
   espera a `cargarPuzzle` la primera vez; `turnoSeleccion` descarta la construcción si mientras tanto se eligió otro.
-- **Fuentes**: Inter variable (eje entero: limitarlo cambiaba el suavizado), Bricolage Grotesque 800 y JetBrains
-  Mono 500; todas solo con ASCII, el español y los signos de la interfaz (`scripts/fuentes.sh`;
+- **Fuentes**: Inter variable (eje entero: limitarlo cambiaba el suavizado), Bricolage Grotesque 800 (hasta la sesión
+  «herramientas con el estilo nuevo»; ahora Space Grotesk 700) y JetBrains Mono 500; todas solo con ASCII, el español y los signos de la interfaz (`scripts/fuentes.sh`;
   `scripts/comprobar-fuentes.py` saca el inventario de lo que se usa y compara capturas píxel a píxel).
 - Lo comprueban: `tests/registro.test.mjs` (importar el registro no construye nada; cada entrada coincide con su puzzle;
   cada puzzle se construye una vez) y `tests/app.test.mjs` (el código va una vez; la portada no construye ningún puzzle,

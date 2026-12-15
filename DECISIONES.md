@@ -1651,3 +1651,79 @@ pantalla (Inter, Space Grotesk y JetBrains Mono): 606 ms frente a 273. Se probó
   búsqueda de la página.
 Lo que falta con caché queda anotado en ESTADO.md; no se quitó nada de la landing para llegar.
 
+
+# Sesión: herramientas con el estilo de la portada nueva (14–15/12/2026)
+
+## Un solo juego de tokens
+- La paleta (ink/paper, los seis `cube-*`, `acento-claro` y unos tonos de estado nuevos: `azul-noche/niebla`,
+  `rojo-claro/oscuro/noche/niebla`, `verde-oscuro/noche/niebla`, `ambar`, todos en oklch) y los **colores con
+  significado** de las herramientas (`fondo`, `superficie`, `realce`, `linea`, `borde`, `tinta`, `tenue`, `acento`,
+  `acento-tinta`, `acento-hover`, `acento-texto`, `acento-suave`, `error(-suave)`, `ok(-suave)`, `aviso`, `lienzo`,
+  `raya-1/2`) están en el mismo `@theme static` de `tailwind.css`. Cada color con significado es `var()` de uno de la
+  paleta (el tema oscuro, por defecto); el bloque `:root[data-theme="light"]` de debajo del `@theme` solo elige otros.
+  Así ningún color se escribe dos veces, Tailwind tiene `bg-superficie`, `text-tenue`… que ya cambian con el tema (las
+  herramientas no necesitan `dark:`) y `estilos.css` usa las mismas variables (`var(--color-fondo)`). Se descartó
+  `@theme inline` con variables propias por tema (dos juegos de nombres para lo mismo).
+- Valores pedidos (propuesta 2): fondo ink-950 / paper-50, paneles ink-900 / paper-100. El acento de texto es el de la
+  portada: amarillo del cubo en oscuro, `acento-claro` en claro; los botones principales, el azul del cubo con texto
+  blanco. `tenue`: ink-400 / ink-700 (ink-600 o ink-500 en claro no llegan a 4,5 sobre `realce`/`lienzo`).
+- El test de contraste (`tests/diseno.test.mjs`) ya no lee hexadecimales de `estilos.css`: resuelve cada color con
+  significado en los dos temas desde el `@theme` y comprueba los pares (más pares que antes: `realce`, `acento-hover`,
+  textos sobre `error-suave`/`ok-suave`, mensajes de «Colocar piezas» sobre su panel). Test nuevo: `estilos.css` no
+  define colores (solo `--contorno` y el fondo de las etiquetas 3D, transparencias que no son de la paleta). Sabotaje:
+  `tenue` claro = ink-500 → falla con 7 pares (3,34–4,30:1).
+- `theme-color` y el favicon pasan a ink-950 y amarillo; `tema.js` pone ink-950 / paper-50 en la barra del navegador.
+
+## Space Grotesk en todos los títulos; fuera Bricolage
+Los títulos de las herramientas (WCA Puzzles, Scramble, Resolver, Tus bloques, «Colocar piezas», «Colores», el modo
+aprender, «Próximamente») pasan de Bricolage Grotesque 800 a Space Grotesk 700, la de la portada. Bricolage se quita
+del build, de `scripts/fuentes.sh` y de las licencias (−13,5 KB woff2). `comprobar-diseno.py` comprueba ahora que
+Bricolage NO está.
+
+## Componentes con Tailwind: `src/app/clases.js`
+- **Utilidades en el HTML** (lo pedido: «migrar a Tailwind lo que se rediseñe»), no `@apply` ni `@utility` con los
+  estilos de antes: los componentes que crea el código son cadenas enteras en `clases.js` (y la plantilla copia las
+  mismas, comprobado por un test). Las que dependen del estado: mapas de cadenas completas (`MENSAJE[tipo]`,
+  `FASE[tono]`, `MOV[tono]`, `PASO_APRENDER`, `BLOQUE`, las filas de la hoja de colores, los botones de la bandeja) o
+  variantes de atributo (`aria-pressed:`, `aria-checked:`, `disabled:`, `enabled:hover:`, `in-aria-pressed:` para el
+  punto del chip elegido). Nada de clases construidas por partes.
+- **Clases gancho**: cada cadena empieza por la clase de siempre (`boton principal`, `chip`, `mensaje error`, `fase
+  f-centros actual`, `pieza-boton`, `color-muestra`…), sin estilos. El código, 70+ selectores de los tests y los
+  scripts de Chromium las usan; cambiarlas por `data-*` habría sido tocar el funcionamiento.
+- El color de cada fase de la solución estaba repartido en ~30 reglas (`.fase.f-cruz`, `.movs li.f-pll`…): ahora un
+  mapa `tonoFase` (clave → tenue/acento/ok/aviso/error) y dos mapas de clases. Una diferencia pequeña: el subrayado
+  ámbar de los movimientos de la fase «geometría» de los vendados se extiende a las demás fases ámbar (OLL y las del
+  último paso de Ortega/Square-1), que antes iban sin color; así todas las fases tienen su marca.
+- **Base nueva en `estilos.css`**: `[hidden] { display: none !important }` (las utilidades `flex`/`inline-flex`
+  ganarían al `hidden` del navegador; antes había una regla `[hidden]` por componente y solo `dist/index.html` la tenía
+  global, no el artifact) y `:where(button) { border: 0 solid; background: none; padding: 0; color: inherit }`
+  (especificidad cero: los botones sin borde propio —2D/3D, «Copiar»— salían con el borde gris del navegador en la
+  primera captura).
+- Lo que se queda en `estilos.css` (7 KB de 30): la base, la maqueta de los paneles por sección (Bandaged, sticky), el
+  texto del scramble y sus estados (`largo`, `generando`), el spinner de `cargando`, `desactivado`, los SVG de
+  `render.js` (tamaño, contorno, resaltado) y el lienzo 3D, la flecha de los `<details>` y lo que se pone en `<html>`
+  (`colocando`, `con-hoja`). Son estilos de cosas que no se escriben en HTML (SVG generado, pseudo-elementos) o
+  estados que pone el código con una clase; pasarlos a variantes propias no ahorraba nada.
+- `box-shadow` con valores arbitrarios se escribe como propiedad arbitraria (`[box-shadow:…]`) y no como
+  `shadow-[…]`: las `shadow-*` traen el sistema de sombras y anillos de Tailwind (variables `--tw-*` con `@property`),
+  que la sesión «portada nueva» ya evitó por tamaño.
+
+## Etiqueta «WCA · 3x3»
+`SECCIONES` gana `etiqueta` (WCA, Bandaged, Shape Mods, Cuboids) y `secciones.js` `etiquetaHerramienta(seccion,
+puzzle)`. Encima del título, en mono y en el color de acento, como «01 · Puzzles» en la portada. Se pone al elegir el
+puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/4x4/5x5.
+
+## Tamaño y carga
+- HTML gzip −9,1 KB (Bricolage −13,5 KB de woff2; clases en el HTML y el JS +4,4 KB). Las clases repetidas de la
+  plantilla comprimen bien; el CSS total baja de 11,1 a 9,8 KB gzip.
+- Portada con caché (Fast 3G ×4): igual que antes de la sesión (1,63 → 1,67 s; otra tanda 1,72 → 1,64), no los
+  1,2–1,4 s deseados. Quitar Bricolage no ayuda ahí: no se usaba en la portada (Chromium no decodifica una fuente
+  incrustada que no se usa). Cota medida: sin ninguna fuente incrustada, 1,36 s. Se probó limitar el eje de Inter a
+  400–600 (`fontTools.varLib.instancer`, 28,6 → 20,1 KB): −0,29 s en una tanda y nada en la siguiente, dentro del ruido
+  (±0,15 s), y cambia el suavizado; **descartado**. Queda anotado en ESTADO.md como pendiente.
+
+## Scripts de Chromium arreglados
+- `comprobar-cuboides.py`, `comprobar-shapemods.py` y `comprobar-fto.py` miraban el texto de `a.tarjeta-seccion`,
+  que desde la sesión «portada nueva» es solo «Abrir …»: ahora leen su `article` (como ya hacía `app.test.mjs`).
+- `comprobar-primer-resolver.py`: con `wait_until='commit'` podía evaluar `getElementById('resolver').disabled` antes
+  de que el botón estuviera en el DOM (TypeError, no reintenta): la condición tolera `null`.
