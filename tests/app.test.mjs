@@ -1637,7 +1637,7 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, res
   assert.equal(doc.getElementById('panel-bloqueos').hidden, true);
   assert.deepEqual(ordenPaneles(doc), ['panel-scramble', 'panel-resolver']);
   // selector: los tres y los anunciados bloqueados
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', 'Super Floppy']);
   assert.ok(doc.querySelectorAll('#selector .chip-pronto').length >= 1);
   assert.match(doc.getElementById('selector').textContent, /pronto/);
   const MOVS = { '3x3x1': /^[RLFB]$/, '3x3x2': /^(U['2]?|[RLFB]2)$/, '2x2x3': /^([UD]['2]?|[RF]2)$/ };

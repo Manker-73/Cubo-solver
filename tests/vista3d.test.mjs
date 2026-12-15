@@ -62,7 +62,8 @@ for (const p of PUZZLES) {
         }
       } else {
         for (let i = 0; i < 60; i++) {
-          const legales = p.shapeMod ? p.shapeMod.movimientosLegales(e) : null;
+          // (Super Floppy: los giros que deja la forma)
+          const legales = p.shapeMod ? p.shapeMod.movimientosLegales(e) : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x)) : null;
           const m = legales ? legales[entero(rng, legales.length)] : movSquare1(p, e, rng);
           const r = comprobarGiro3D(p, e, m);
           assert.equal(r, null, `${p.id}: ${m}: ${r}`);
@@ -265,7 +266,7 @@ test('3D: orientación de referencia del estado resuelto (colores por dirección
 });
 
 test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', () => {
-  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26 };
+  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, superfloppy: 9, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26 };
   for (const p of PUZZLES) {
     const v = p.vista3D(p.estadoResuelto());
     const piezas = new Set(v.geometria.pegatinas.map((q) => q.pieza));

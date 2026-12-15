@@ -66,6 +66,9 @@ export const REGISTRO = conCategoria('wca', [
   cuboide(3, 3, 1, '3x3x1 Floppy', 5),
   cuboide(3, 3, 2, '3x3x2 Domino', 1200),
   cuboide(2, 2, 3, '2x2x3 Tower', 120),
+  // Super Floppy (sesión «carga con caché + Super Floppy»): 3x3x1 con giros de 90° que lo deforman; modelo propio
+  // (la forma cambia, como en el Square-1), no crearCuboide. Fuente: Jaap's Puzzle Page (floppy2.htm).
+  { id: 'superfloppy', nombre: 'Super Floppy', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).default },
 ])).concat(conCategoria('shapemods', [
   // Shape Mods (noche 16): un 3x3 por dentro (planos de corte a ±corte en los tres ejes del mecanismo) con
   // otro cuerpo por fuera. Otro shape mod = otra definición de cortes. Fuentes y supuestos: DECISIONES.md.

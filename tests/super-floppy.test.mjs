@@ -1,0 +1,134 @@
+// Super Floppy (sesión «carga con caché + Super Floppy», 15/12/2026): 3x3x1 con giros de 90° que lo deforman.
+// Modelo (giros, bloqueo de un lado sin esquinas), BFS completo frente a la tabla publicada (Jaap's Puzzle Page,
+// floppy2.htm), scramble de estado aleatorio exacto y uniforme, solver óptimo con cada giro legal en su momento,
+// validador y vista 3D. El Floppy normal no cambia (mismos scrambles y soluciones: lo cubren cuboides.test.mjs y
+// las huellas).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cargarPuzzle } from '../src/puzzles/index.js';
+import { rngConSemilla } from '../src/core/rng.js';
+import { probarScrambles, probarSolver, debeRechazar, guardarResultado, CASOS } from './util.mjs';
+
+const p = await cargarPuzzle('superfloppy');
+const SF = p.superFloppy;
+
+// Jaap, «The Super 3x3x1» (versión oficial, giros de cara): posiciones a cada distancia; total 3.041.280; media 9,8558
+const JAAP = [1, 12, 90, 536, 2341, 9616, 38855, 129156, 344505, 665560, 816480, 637848, 308120, 81568, 6016, 576];
+
+test('Super Floppy: registro (Cuboids) y giros: R, L, F, B de 90°, 180° y −90°', async () => {
+  const { REGISTRO } = await import('../src/puzzles/index.js');
+  assert.equal(REGISTRO.find((e) => e.id === 'superfloppy').categoria, 'cuboids');
+  assert.deepEqual(SF.movimientos, ['R', 'R2', "R'", 'F', 'F2', "F'", 'L', 'L2', "L'", 'B', 'B2', "B'"]);
+  const r = p.estadoResuelto();
+  for (const m of SF.movimientos) {
+    // cuatro veces el giro es la identidad; el inverso lo deshace
+    let x = r;
+    for (let k = 0; k < 4; k++) x = p.aplicarMovimiento(x, m);
+    assert.deepEqual(x, r, m);
+    assert.deepEqual(p.aplicarMovimiento(p.aplicarMovimiento(r, m), p.invertirMovimiento(m)), r, m);
+  }
+  for (const m of ['U', 'D', 'R3', 'M']) assert.throws(() => p.aplicarMovimiento(r, m), m);
+  // R lleva la esquina RF arriba (encima de la arista R): la pieza que sobresale tiene arriba su pegatina verde
+  const e = p.aplicarMovimiento(r, 'R');
+  const encimaR = 9 * 6; // casilla 9 = encima de R; cara 0 = U
+  assert.equal(e[encimaR], 2, 'tras R, la esquina RF está encima de R con el verde arriba');
+});
+
+test('Super Floppy: un lado sin esquinas está bloqueado (versión oficial)', () => {
+  // R L': las cuatro esquinas quedan encima y debajo de R y L: F y B no tienen ninguna y no giran
+  const e = p.aplicarSecuencia(p.estadoResuelto(), ['R', "L'"]);
+  for (const m of ['F', 'B2', "B'"]) {
+    assert.equal(p.sePuedeGirar(e, m), false, m);
+    assert.throws(() => p.aplicarMovimiento(e, m), /bloquea/);
+    assert.throws(() => p.giro3D(e, m));
+  }
+  for (const m of ['R', "L'", 'L2']) assert.ok(p.sePuedeGirar(e, m), m);
+  // con R sola, F aún tiene la esquina FL y gira
+  assert.ok(p.sePuedeGirar(p.aplicarMovimiento(p.estadoResuelto(), 'R'), 'F'));
+});
+
+test('Super Floppy: BFS completo = la tabla publicada (3.041.280 posiciones, número de Dios 15)', () => {
+  p.inicializar();
+  const d = SF.distribucion();
+  assert.deepEqual(d, JAAP);
+  assert.equal(d.reduce((s, x) => s + x, 0), 12 * 11 * 10 * 9 * 256);
+  const media = d.reduce((s, x, i) => s + x * i, 0) / SF.total;
+  assert.equal(+media.toFixed(4), 9.8558);
+});
+
+test('Super Floppy: scrambles de estado aleatorio (exactos y uniformes)', () => {
+  const r = probarScrambles(p, 1, CASOS);
+  // exacto: el scramble lleva al estado elegido, y su longitud es la distancia
+  const rng = rngConSemilla(7);
+  const visitas = new Array(12).fill(0);
+  const n = 1200;
+  for (let i = 0; i < n; i++) {
+    const s = SF.scrambleDetallado(rng);
+    const e = p.aplicarSecuencia(p.estadoResuelto(), s.movimientos);
+    assert.deepEqual(e, s.estado);
+    assert.equal(s.movimientos.length, SF.dist()[s.indice]);
+    // uniforme: la primera esquina en cualquiera de los 12 sitios
+    visitas[Math.floor(s.indice / 256 / 1728)]++;
+  }
+  for (const v of visitas) assert.ok(v > n / 12 * 0.4 && v < n / 12 * 1.8, `sitios de la primera esquina: ${visitas}`);
+  guardarResultado('super-floppy', { scrambles: r });
+});
+
+test('Super Floppy: solver óptimo, cada giro legal en su momento', () => {
+  const r = probarSolver(p, { semilla: 2 });
+  // óptimo: la longitud de cada solución es la distancia del BFS (que coincide con la tabla publicada), y cada
+  // giro se aplica con aplicarMovimiento, que lanza si el lado está bloqueado
+  const rng = rngConSemilla(3);
+  let suma = 0;
+  for (let i = 0; i < CASOS; i++) {
+    const s = SF.scrambleDetallado(rng);
+    const sol = p.resolver(s.estado);
+    assert.ok(sol.ok);
+    assert.equal(sol.movimientos.length, SF.dist()[s.indice], `caso ${i}: no es óptima`);
+    let e = s.estado;
+    for (const m of sol.movimientos) { assert.ok(p.sePuedeGirar(e, m), `caso ${i}: ${m} bloqueado`); e = p.aplicarMovimiento(e, m); }
+    assert.ok(p.estaResuelto(e));
+    suma += sol.movimientos.length;
+  }
+  assert.deepEqual(p.resolver(p.estadoResuelto()).movimientos, []);
+  guardarResultado('super-floppy', { solver: { ...r, longitudMediaOptima: +(suma / CASOS).toFixed(2) } });
+});
+
+test('Super Floppy: validador (rechazos con mensaje)', () => {
+  const base = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(5)));
+  assert.ok(p.validar(base).valido);
+  // pegatina de una esquina pintada de otro color
+  const idx = base.findIndex((c, i) => i >= 5 * 6 && c === 2);
+  const a = base.slice(); a[idx] = 5;
+  debeRechazar(p, a, 'no es ninguna esquina');
+  // arista con los colores imposibles
+  const b = base.slice(); b[1 * 6 + 1] = 4;
+  debeRechazar(p, b, 'arista de derecha');
+  // centro al revés
+  const c = base.slice(); c[0] = 3; c[3] = 0;
+  debeRechazar(p, c, 'centro');
+  // una esquina dos veces: la RF copiada en otro sitio en el lugar de otra
+  const r = p.estadoResuelto();
+  const d = r.slice();
+  for (let k = 0; k < 6; k++) d[6 * 6 + k] = r[5 * 6 + k];
+  debeRechazar(p, d, 'no es ninguna esquina');
+  debeRechazar(p, r.slice(1), 'casillas');
+});
+
+test('Super Floppy: vista 3D (la forma cambia; el giro anima su capa) y 2D', () => {
+  const r = p.estadoResuelto();
+  const v = p.vista3D(r);
+  assert.equal(new Set(v.geometria.pegatinas.map((q) => q.pieza)).size, 9);
+  const e = p.aplicarMovimiento(r, 'R');
+  const w = p.vista3D(e);
+  // una pieza encima de R (y = 1) que antes no estaba
+  assert.ok(w.geometria.pegatinas.some((q) => q.centro[1] > 0.9 && q.centro[0] > 0.5 && Math.abs(q.centro[2]) < 0.6));
+  const partes = p.giro3D(r, 'R');
+  assert.equal(partes.length, 1);
+  assert.equal(partes[0].pegatinas.length, 3 * 6); // las seis caras de la arista y de sus 2 esquinas
+  assert.ok(Math.abs(partes[0].angulo + Math.PI / 2) < 1e-9);
+  assert.match(p.renderizar(e), /<svg/);
+  // pintar, aún no (con aviso)
+  assert.deepEqual(p.pegatinasEditables(e), []);
+  assert.match(p.avisoPintar, /aún no/);
+});
