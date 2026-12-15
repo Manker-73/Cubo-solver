@@ -31,13 +31,16 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Construir dist/index.html
+      - name: Construir (dist/index.html, dist/artifact.html y dist/pages/)
         run: npm run build
 
+      # Pages sirve la versión de varios ficheros con hash en el nombre (dist/pages; sesión «carga con caché»):
+      # el navegador guarda el JavaScript ya compilado y las fuentes. dist/index.html sigue siendo un solo
+      # fichero (abrir con doble clic) y dist/artifact.html, el del artifact.
       - name: Preparar el sitio
         run: |
           mkdir -p _site
-          cp dist/index.html _site/index.html
+          cp -r dist/pages/. _site/
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

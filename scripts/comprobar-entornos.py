@@ -1,7 +1,8 @@
 # La app en los cuatro sitios donde se usa, en Chromium real (sesión «carga más rápida»; Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-entornos.py            (SOLO=pages/escritorio/dark para una combinación)
 # Entornos:
-#   pages      dist/index.html servido como GitHub Pages (scripts/servidor-pages.mjs: gzip, caché)
+#   pages      dist/pages/ (la versión de GitHub Pages en varios ficheros, sesión «carga con caché») servida como
+#              Pages (scripts/servidor-pages.mjs: gzip, caché); el Worker se crea con la URL del script
 #   file       dist/index.html abierto desde el disco (file://, como con doble clic)
 #   artifact   dist/artifact.html dentro de un iframe de OTRO origen con sandbox (como claude.ai, que sirve el
 #              artifact desde un dominio aparte); el HTML del artifact no trae <html>/<head>: se envuelve igual
@@ -132,7 +133,7 @@ async def comprobar(b, entorno, dispositivo, opts, tema, fallos, resumen):
 async def main():
     solo = os.environ.get('SOLO')
     entornos = (os.environ.get('ENTORNOS') or 'pages,file,artifact,sinworker').split(',')
-    srv = subprocess.Popen(['node', os.path.join(RAIZ, 'scripts/servidor-pages.mjs'), DIST, str(P_PAGES)], stdout=subprocess.PIPE)
+    srv = subprocess.Popen(['node', os.path.join(RAIZ, 'scripts/servidor-pages.mjs'), os.path.join(DIST, 'pages'), str(P_PAGES)], stdout=subprocess.PIPE)
     assert b'sirviendo' in srv.stdout.readline(), f'no arranca el servidor en {P_PAGES} (¿puerto ocupado?)'
     servir_artifact()
     fallos, resumen = [], {}

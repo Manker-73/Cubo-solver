@@ -23,12 +23,14 @@ const PING_MS = 4000;
 const PRIORIDAD = { alta: 0, media: 1, baja: 2 };
 
 /**
- * crearMotor({ codigoWorker, alCambiarModo, alProgreso, dosWorkers })
+ * crearMotor({ codigoWorker, scriptWorker, alCambiarModo, alProgreso, dosWorkers })
+ *   scriptWorker: URL del script de la app cuando va en un fichero aparte (build de Pages): el Worker se crea con ella
+ *   (sin blob; el navegador reutiliza el código ya descargado y compilado)
  *   alProgreso(peticion, { fase, fraccion }): avisos del análisis de un vendado
  * Devuelve { pedir(op, puzzle, datos, { prioridad }) -> Promise, modo(), listo, ocupado(), estadisticas() }.
  * La promesa de pedir lleva `.id` (identificador de la petición).
  */
-export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, alProgreso = () => {}, dosWorkers = true } = {}) {
+export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiarModo = () => {}, alProgreso = () => {}, dosWorkers = true } = {}) {
   let modo = 'local';
   let siguienteId = 1;
   const trabajadores = []; // { nombre, w, tarea, vivo }
@@ -112,9 +114,9 @@ export function crearMotor({ codigoWorker = null, alCambiarModo = () => {}, alPr
   }
 
   let listo = Promise.resolve();
-  if (codigoWorker && typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+  if ((scriptWorker && typeof Worker !== 'undefined') || (codigoWorker && typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL)) {
     try {
-      const url = urlWorker = URL.createObjectURL(new Blob([codigoWorker], { type: 'text/javascript' }));
+      const url = urlWorker = scriptWorker || URL.createObjectURL(new Blob([/** @type {string} */ (codigoWorker)], { type: 'text/javascript' }));
       trabajadores.push(crearTrabajador('principal', url));
       modo = 'worker';
       if (dosWorkers) {

@@ -1558,11 +1558,13 @@ function aplicarRuta({ navegacion = false } = {}) {
 // ---------- Arranque ----------
 /**
  * Arranca la interfaz (lo llama entrada.js).
- * @param {{ codigoWorker?: string | null }} [opciones] código del Worker (el del propio script); sin él, todo en el hilo principal
+ * @param {{ codigoWorker?: string | null, scriptWorker?: string | null }} [opciones] código del Worker (el del propio
+ *   script incrustado) o la URL del script (si va en un fichero aparte); sin ninguno, todo en el hilo principal
  */
-export function iniciar({ codigoWorker = null } = {}) {
+export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   motor = crearMotor({
     codigoWorker,
+    scriptWorker,
     alProgreso: alProgresoAnalisis,
     alCambiarModo: (modo, motivo) => {
       const el = $('modo-calculo');

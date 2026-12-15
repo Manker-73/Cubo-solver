@@ -12,12 +12,14 @@
 //
 // `document.currentScript` solo existe mientras se ejecuta el script por primera vez: se lee aquí, antes de
 // cualquier espera. Si no está (o el script no va incrustado), no hay código para el Worker y el motor
-// calcula en el hilo principal, como cuando el navegador no tiene Workers.
+// calcula en el hilo principal, como cuando el navegador no tiene Workers. En el build de GitHub Pages
+// (sesión «carga con caché»), el script va en un fichero aparte (app-<hash>.js): el Worker se crea con su URL.
 
 if (typeof document === 'undefined') {
   import('./worker.js');
 } else {
-  const script = document.currentScript;
-  const codigoWorker = script && !(/** @type {HTMLScriptElement} */ (script).src) ? script.textContent : null;
-  import('./main.js').then((m) => m.iniciar({ codigoWorker: codigoWorker || null }));
+  const script = /** @type {HTMLScriptElement | null} */ (document.currentScript);
+  const scriptWorker = script && script.src ? script.src : null;
+  const codigoWorker = script && !scriptWorker ? script.textContent : null;
+  import('./main.js').then((m) => m.iniciar({ codigoWorker: codigoWorker || null, scriptWorker }));
 }
