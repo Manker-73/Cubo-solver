@@ -31,7 +31,7 @@ const JAAP = {
 
 test('cuboides: registro (categoría cuboids, ids y anunciados)', () => {
   for (const p of TODOS) assert.equal(p.categoria, 'cuboids', p.id);
-  assert.deepEqual(PUZZLES.filter((p) => p.categoria === 'cuboids').map((p) => p.id), ['3x3x1', '3x3x2', '2x2x3']);
+  assert.deepEqual(PUZZLES.filter((p) => p.categoria === 'cuboids').map((p) => p.id), ['3x3x1', '3x3x2', '2x2x3', 'superfloppy']); // (+ Super Floppy, su propio modelo)
   assert.ok(PUZZLES_PRONTO.filter((p) => p.categoria === 'cuboids').length >= 1);
 });
 
