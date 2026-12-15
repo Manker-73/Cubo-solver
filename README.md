@@ -6,7 +6,7 @@ Aplicación web en un único HTML, sin servidor.
 **Mezcla. Resuelve. Aprende.** La portada (`#/`, con sus partes en `#/puzzles`, `#/funciones` y `#/como-funciona`) lleva a las secciones (los nombres, en inglés, como en la comunidad):
 - **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D y modo aprender de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
 - **Bandaged Cubes** (`#/bandaged`): el 3x3, el 4x4 y el 5x5 vendados con tus bloques, y las firmas de la comunidad (3x3).
-- **Cuboids** (`#/cuboids`, y `#/cuboids/<puzzle>`: `#/cuboids/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; 2x2x4, 3x3x4 y 3x3x5, anunciados.
+- **Cuboids** (`#/cuboids`, y `#/cuboids/<puzzle>`: `#/cuboids/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; Super Floppy (giros de 90° que cambian la forma: scramble de estado aleatorio y solución óptima; pintar, aún no); 2x2x4, 3x3x4 y 3x3x5, anunciados.
 - **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16 y sesión «Shape Mods con colores»): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) y Fisher, Windmill y Axis (con los seis colores), con scramble de estado aleatorio, validador (pintando —los de colores— o colocando piezas, con su forma), solución y vista 3D.
 - *Others*: próximamente (se ve bloqueada en la portada).
 
@@ -108,6 +108,11 @@ En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima d
 - **Solución óptima** (cada giro cuenta 1: `U2` y `R2` también): 3x3x1 como mucho 8 giros (4,4 de media), 3x3x2 como mucho 18 (13,3), 2x2x3 como mucho 14 (9,7). Tablas en el navegador: instantáneas en el 3x3x1 y el 2x2x3, ~1–1,5 s la primera vez en el 3x3x2.
 - **Estados imposibles**: la app dice qué pieza falla: una esquina girada o una arista volteada (en estos puzzles la orientación de cada pieza la decide su posición; en el 3x3x1, las aristas se voltean pero nunca salen de su lado) o, en el 3x3x1, la paridad (dos esquinas intercambiadas exigen un número impar de aristas volteadas). En el 3x3x2 y el 2x2x3 cualquier permutación es posible.
 
+### Super Floppy (sesión «carga con caché + Super Floppy»)
+- Un Floppy cuyos lados giran 90°: las esquinas pasan encima y debajo de las aristas y el puzzle cambia de forma. Notación de Jaap's Puzzle Page: `R`, `L`, `F`, `B` (90° horario mirando ese lado), `'` y `2`. En el Super Floppy oficial un lado que solo tiene su arista (ninguna esquina) no gira: la app nunca lo propone.
+- 3.041.280 posiciones; solución óptima de como mucho 15 giros (9,9 de media), cada giro cuenta 1. La primera vez calcula todas las posiciones (unos segundos, en segundo plano).
+- Pintar el estado o colocar las piezas: aún no. Mezcla tu Super Floppy con el scramble de la app y pulsa «Cargar scramble actual».
+
 ### Shape Mods: Mirror Blocks y Ghost Cube (noche 16)
 - **Son de un solo color**: las piezas se distinguen por su forma, así que no se pinta (tocar el puzzle lo explica). Para introducir el estado de tu puzzle, **«Colocar piezas»**: la bandeja enseña la forma de cada pieza; puedes sujetarlo de cualquier forma (los centros dicen cómo).
 - **Mirror Blocks**: notación del 3x3 sujetándolo con la capa más fina arriba (U), la más gruesa abajo (D), la segunda más fina a la izquierda (L), la tercera delante (F), la cuarta detrás (B) y la quinta a la derecha (R). Sus centros se ven igual girados, así que su orientación no cuenta: resuelto = forma de cubo con todas las piezas en su sitio. Solución de Kociemba (~20 giros).
@@ -146,7 +151,7 @@ npm run build
 
 ## Publicación
 
-`.github/workflows/pages.yml` construye `dist/index.html` en cada push a `main` y lo publica en GitHub Pages como `index.html` (requiere *Settings → Pages → Source: GitHub Actions*).
+`.github/workflows/pages.yml` construye en cada push a `main` y publica en GitHub Pages `dist/pages/`: la misma app en varios ficheros con hash en el nombre (JavaScript, CSS y fuentes aparte, para que el navegador los guarde ya compilados; la portada con caché carga en ~1 s en lugar de ~2,7 s con Fast 3G y CPU ×4) (requiere *Settings → Pages → Source: GitHub Actions*).
 
 ## Tests
 

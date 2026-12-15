@@ -4,7 +4,7 @@
 #
 # En escritorio 1280 / móvil 390 (táctil) × oscuro / claro × 2D / 3D:
 #   - portada: la tarjeta «Cuboids» es un enlace con los tres puzzles y «más pronto»; un toque la abre;
-#   - para 3x3x1, 3x3x2 y 2x2x3: elegir el chip (la URL pasa a #/cuboids/<id>), Nuevo scramble, Cargar,
+#   - para 3x3x1, 3x3x2, 2x2x3 y Super Floppy: elegir el chip (la URL pasa a #/cuboids/<id>), Nuevo scramble, Cargar,
 #     Resolver, unos pasos animados con el reproductor y luego hasta «Resuelto»; la solución deja el
 #     puzzle resuelto; tiempo de las tablas y de la solución;
 #   - las rutas de siempre (#/wca/3x3, #/bandaged) siguen funcionando;
@@ -23,7 +23,8 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
-CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower')]
+# (sesión «carga con caché + Super Floppy»: + el Super Floppy, con la forma que cambia y lados bloqueados)
+CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('superfloppy', 'Super Floppy')]
 LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
 
 

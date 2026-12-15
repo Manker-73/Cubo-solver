@@ -237,11 +237,21 @@ function inicializar() {
   d[IDX_RESUELTO] = 0; cola[fin++] = IDX_RESUELTO;
   /** @type {number[]} */
   const cuenta = [1];
+  // (lo mismo que vecino(), con cada estado descifrado una vez y no doce)
   while (ini < fin) {
     const x = cola[ini++], dx = d[x] + 1;
+    const eo = x & 255;
+    let c = x >>> 8;
+    const s3 = c % 12; c = (c - s3) / 12;
+    const s2 = c % 12; c = (c - s2) / 12;
+    const s1 = c % 12; const s0 = (c - s1) / 12;
+    const ocupados = (1 << s0) | (1 << s1) | (1 << s2) | (1 << s3);
     for (let m = 0; m < 12; m++) {
-      const y = vecino(x, m);
-      if (y < 0 || d[y] !== 255) continue;
+      const lado = ladoDe[m];
+      if (!(capa[lado] & ocupados)) { m += 2; continue; } // lado bloqueado: sus tres giros
+      const t = sitioTras[m], sh = 2 * lado;
+      const y = (((t[s0] * 12 + t[s1]) * 12 + t[s2]) * 12 + t[s3]) * 256 + ((eo & ~(3 << sh)) | ((((eo >> sh) & 3) + cuartosDe[m]) & 3) << sh);
+      if (d[y] !== 255) continue;
       d[y] = dx; cola[fin++] = y;
       cuenta[dx] = (cuenta[dx] || 0) + 1;
     }
@@ -389,7 +399,7 @@ export default definirPuzzle({
   id: 'superfloppy',
   nombre: 'Super Floppy',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  descripcion: 'Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. Un lado sin ninguna esquina no gira (versión oficial). Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1). Para introducir un estado, carga su mezcla (pintar y «Colocar piezas» aún no están disponibles en el Super Floppy: su forma cambia con los giros).',
+  descripcion: 'Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. Un lado sin ninguna esquina no gira (versión oficial). Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1).',
   tipoScramble: 'estado aleatorio',
   costeScramble: 400,
   avisoInicializacion: 'Calculando las 3.041.280 posiciones del Super Floppy…',
@@ -409,7 +419,7 @@ export default definirPuzzle({
   // Pintar, aún no: la forma cambia con los giros y hay pegatinas que no se ven (pendiente; DECISIONES.md).
   // El estado se introduce con los giros de la mezcla.
   pegatinasEditables: () => [],
-  avisoPintar: 'El Super Floppy aún no se puede pintar ni colocar pieza a pieza: su forma cambia con los giros. Escribe tu mezcla en el campo de movimientos y cárgala.',
+  avisoPintar: 'El Super Floppy aún no se puede pintar ni colocar pieza a pieza: su forma cambia con los giros. Mezcla tu puzzle con el scramble de la app y pulsa «Cargar scramble actual».',
   inicializar,
   estaInicializado: () => !!dist,
   validar,

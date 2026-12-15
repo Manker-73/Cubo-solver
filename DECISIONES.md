@@ -1727,3 +1727,53 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   que desde la sesión «portada nueva» es solo «Abrir …»: ahora leen su `article` (como ya hacía `app.test.mjs`).
 - `comprobar-primer-resolver.py`: con `wait_until='commit'` podía evaluar `getElementById('resolver').disabled` antes
   de que el botón estuviera en el DOM (TypeError, no reintenta): la condición tolera `null`.
+
+# Sesión: carga con caché de la portada + Super Floppy (15/12/2026)
+
+## Super Floppy: qué es (fuentes)
+- **Fuente principal**: Jaap Scherphuis, «The Super 3x3x1 / The Super Floppy» (https://www.jaapsch.net/puzzles/floppy2.htm).
+  Un Floppy (3x3x1, de Katsuhiko Okamoto) que además admite cuartos de vuelta: las esquinas pasan a sitios encima y
+  debajo de las aristas y el puzzle cambia de forma. 4 esquinas por 12 sitios; las 4 aristas no cambian de sitio pero
+  tienen 4 orientaciones. **Versión oficial**: «an internal mechanism that blocks you from twisting a side consisting of
+  only an edge piece without any corners»; la imitación no lo tiene (y es más fácil). Se modela la oficial.
+  Ruwix (https://ruwix.com/twisty-puzzles/super-floppy-cube/; antes «Scramble Cube») da también 3.041.280 posiciones.
+- **Notación**: la de Jaap (R, L, F, B; `'` y `2`), con R = cuarto de vuelta horario mirando la cara R (como en el
+  3x3: la esquina RF sube). Métrica de las soluciones: giros de cara (R2 cuenta 1), la de la tabla principal de Jaap.
+- **Cifras**: Jaap da 12·11·10·9·4⁴ = 3.041.280 posiciones, todas alcanzables (en la página la fórmula sale como
+  «·44»: es 4⁴ perdido el superíndice), número de Dios 15 en giros de cara (media 9,8558) y 17 contando R2 como dos;
+  la imitación, 13. **El BFS completo da exactamente la misma distribución** (1, 12, 90, 536, 2341, 9616, 38855, 129156,
+  344505, 665560, 816480, 637848, 308120, 81568, 6016, 576), y la media 9,8558: lo comprueba un test.
+
+## Super Floppy: modelo y decisiones
+- **Modelo propio, no `crearCuboide`**: el modelo de los cuboides supone una caja fija troceada por planos; aquí la forma
+  cambia (como en el Square-1). Estado = colores por «cara de casilla» (17 casillas × 6 caras, −1 sin pegatina): cada
+  giro es una permutación fija, y la vista 3D, el reproductor y las huellas funcionan como con cualquier puzzle de
+  pegatinas. El Floppy normal y los demás cuboides no se tocan (mismas huellas, mismos scrambles).
+- **La orientación de una esquina depende solo de su sitio**: no se supone; al construir se recorre el grafo de sitios con
+  cada esquina sola y se comprueba que llega a los 12 con unos colores únicos (si no, lanza). Por eso el estado compacto
+  es (sitio de cada esquina, orientación de cada arista) y el BFS cabe en 5,3 MB (un byte por índice de 12⁴·256).
+- **Bloqueo**: un lado se puede girar si alguno de sus 4 sitios de esquina está ocupado. El giro inverso de uno legal es
+  legal (las esquinas de la capa siguen en ella), así que el grafo es no dirigido y la tabla del BFS da soluciones óptimas.
+- **BFS en `inicializar()`** (Worker): ~1,8 s en un portátil (descifrar cada estado una vez y no doce: 2,5 → 1,8 s).
+- **Pintar y «Colocar piezas», pendientes**: la forma cambia con los giros y hay pegatinas tapadas (la cara U de una arista
+  girada 90° puede quedar contra una esquina), así que el editor de pegatinas no basta. Se desactivan con `avisoPintar` y
+  el estado se introduce cargando la mezcla. El validador sí está (lo usan el solver y los estados cargados).
+- **Vista 3D**: cada pieza es un cubo con sus seis caras (plástico = `sinPegatina`), con medio lado 0,485 para que las caras
+  de dos piezas que se tocan no coincidan: así el número de pegatinas no cambia con la forma (lo exige la animación) y al
+  girar se ve el plástico de dentro. Primero se quitaron las caras internas: el número de pegatinas cambiaba en cada giro
+  y la comprobación de la animación fallaba (descartado).
+- **2D**: vista desde arriba y desde abajo (como el Square-1); la pieza que sobresale, con borde grueso y ▲/▼.
+
+## Carga con caché: varios ficheros solo en Pages
+- **Por qué**: Chromium guarda el código ya compilado (code cache) de un script externo, pero no el de uno incrustado en
+  el HTML; y una fuente en un fichero aparte se guarda decodificada y lista, mientras que en base64 dentro del CSS se
+  vuelve a leer en cada visita. Medidas las tres opciones pedidas (tabla en ESTADO.md): solo fuentes aparte baja la
+  caché a ~1,7 s; solo JS/CSS, a ~2,3 s; **las dos juntas, a ~0,95 s**, y además la portada en frío llega antes.
+  Aplicada «las dos».
+- **Hash en el nombre** (8 cifras del sha256 del contenido): el HTML siempre pide los ficheros de su versión. Pages da
+  `max-age=600` a todo (no se puede cambiar): pasados 10 min el navegador revalida (304) y conserva el código compilado.
+- **Worker**: con el script en un fichero, `document.currentScript.src` da su URL y el Worker se crea con ella (el mismo
+  fichero, ya en caché); con el script incrustado, como antes, con un blob.
+- **Sin service worker** (pedido). `dist/index.html` y `dist/artifact.html`, un solo fichero como siempre.
+- **No resuelto**: el primer pintado en frío llega 0,4–0,75 s más tarde (la portada completa, antes). Probado el CSS
+  dentro del HTML con JS y fuentes aparte: diferencias dentro del ruido. Se queda la versión más simple (todo aparte).

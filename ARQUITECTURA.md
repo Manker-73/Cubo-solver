@@ -59,6 +59,7 @@ src/
     cuboide-geo.js  cuboides: caja troceada por los planos entre capas, giros de capa (90° solo en sección cuadrada), rotaciones, piezas, 3D
     cuboide-grupo.js  cuboides: grupo de los giros de búsqueda (Schreier–Sims), colocaciones, órbitas, restricciones ℤ₂, identificación
     cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
+    super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
@@ -96,6 +97,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
   cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
+  super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
   huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
   aprender-comprobar.mjs  objetivos por etapa y comprobación de una solución del modo aprender (aprender y humo)
   util.mjs        CASOS, NIVEL, casosPor, guardarResultado, probarScrambles, probarSolver, debeRechazar
@@ -227,6 +229,19 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   `colocarPiezas` con las rotaciones entre los generadores; campo propio `cuboide` (geometría, grupo, solver, analizar…).
 - Límite conocido: con piezas que se ven iguales (centros de los lados del 3x3x4…) `identificar` lanza un error, y con n ≥ 4
   par quitar una capa cambia la métrica: son lo que falta para el 2x2x4 / 3x3x4 / 3x3x5 (anunciados en `PUZZLES_PRONTO`).
+
+### Super Floppy (cómo está hecho, sesión «carga con caché + Super Floppy», 15/12/2026)
+- Modelo propio en `super-floppy.js` (no `crearCuboide`: la forma cambia con los giros, como en el Square-1). Estado =
+  colores por «cara de casilla»: 17 casillas (centro, 4 aristas, 12 sitios de esquina: los 4 del plano y encima/debajo de
+  cada arista) × 6 caras, −1 donde no hay pegatina. Cada giro (R, L, F, B × 90°/180°/−90°) es una permutación fija; un
+  lado sin ninguna esquina está bloqueado (versión oficial): `aplicarMovimiento` y `giro3D` lanzan, `sePuedeGirar(e, m)` lo dice.
+- Al construir se comprueba que la orientación de una esquina depende solo de su sitio; el estado compacto es (sitio de
+  cada esquina, orientación de cada arista): 12⁴·256 índices, 3.041.280 válidos. `inicializar()` hace el BFS completo
+  (un byte por índice, 5,3 MB; ~1,8 s en un portátil) y el solver baja por la tabla (óptimo). Scramble = estado uniforme →
+  solución → inversa.
+- Vista 3D: un cubo por pieza con sus seis caras (las de plástico con `sinPegatina`), algo encogido para que las caras que
+  se tocan no coincidan; la geometría se guarda por forma. 2D: vistas desde arriba y desde abajo, con borde grueso en las
+  piezas que sobresalen. Pintar y «Colocar piezas»: aún no (`avisoPintar`).
 
 ### Shape mods (cómo está hecho, noche 16)
 - **Una definición por shape mod** en el registro: `crearShapeMod({ id, nombre, cortes, material })`, categoría `shapemods`.

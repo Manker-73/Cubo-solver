@@ -72,6 +72,14 @@ for (const p of enHumo ? PUZZLES : []) {
       const g = p.clonar(e);
       g.co[0] = (g.co[0] + 1) % 3;
       assert.equal(p.validar(g).valido, false, `${p.nombre}: el validador acepta una esquina girada`);
+    } else if (p.capacidades.validar && p.avisoPintar && Array.isArray(p.estadoResuelto()) && !p.pegatinasEditables(p.estadoResuelto()).length) {
+      // (Super Floppy: aún no se pinta) una pegatina de otro color, cambiada en el estado: no vale
+      const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(3)));
+      assert.ok(p.validar(e).valido);
+      const i = e.findIndex((c, k) => k >= 6 && c >= 0);
+      const g = e.slice();
+      g[i] = (g[i] + 1) % p.paleta.length;
+      assert.equal(p.validar(g).valido, false, `${p.nombre}: el validador acepta una pegatina de otro color`);
     } else if (p.capacidades.validar) {
       // una pegatina pintada de otro color: los colores ya no cuadran
       const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(3)));

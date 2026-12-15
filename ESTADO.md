@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Sesión «carga con caché + Super Floppy» (15/12/2026): **Pages en varios ficheros con hash** (JS, CSS y fuentes aparte; el Worker con la URL del script) ✔ · portada con caché Fast 3G ×4 **2,79 → 0,96 s** (otra tanda 3,24 → 1,21) ✔ · en frío 3,48 → 3,00 s ✔ (primer pintado +0,4–0,75 s ✘) · artifact y file:// siguen en un solo fichero ✔ · 16 combinaciones de entornos en Chromium ✔ · fuentes iguales, sin parpadeo nuevo ✔ · **Super Floppy** (Cuboids): forma que cambia y lado sin esquinas bloqueado ✔ · BFS completo = Jaap (3.041.280, Dios 15, media 9,8558) ✔ · solver óptimo 1000/1000 con cada giro legal ✔ · scramble exacto y uniforme ✔ · 3D con la deformación y 2D ✔ · validador ✔ · pintar y «Colocar piezas» ✘ (pendiente, con aviso) · huellas y sabotaje ✔ · Chromium 8 combinaciones ✔.
+
 > Sesión «herramientas con el estilo nuevo» (14–15/12/2026): un solo juego de tokens (`@theme`: paleta + colores con significado; `estilos.css` sin colores) ✔ · Space Grotesk en todos los títulos, fuera Bricolage ✔ · componentes compartidos con Tailwind (`clases.js`: botones, chips, paneles, campos, reproductor y fases, mensajes, «Colores», «Colocar piezas», «Tus bloques», modo aprender) ✔ · WCA, Bandaged, Cuboids y Shape Mods con el estilo nuevo y la etiqueta «WCA · 3x3» ✔ · `estilos.css` 30,7 → 7,5 KB ✔ · contraste ≥ 4,5:1 (test con los pares nuevos) ✔ · ≥ 44 px, sin scroll a 360 px ✔ · mismos scrambles y soluciones (solo cambia el aspecto) ✔ · tests 73 humo + 51 app + 26 colocar + 60 bloqueos + 18 aprender ✔ · todos los `comprobar-*.py` ✔ · **HTML gzip −9,1 KB** ✔ · portada Fast 3G ×4 con caché **igual que antes de la sesión (~1,6–1,8 s), no recuperada a 1,2–1,4** ✘ · Action «Tests (rápido)» y Pages del commit 2065dc4 ✔ · artifact republicado ✔.
 
 > Sesión «portada nueva» (14/12/2026): portada con el diseño de la landing de la misión 5 (titular con el cubo y «sticker-pop», scramble de 3x3 real, «01 · Puzzles» con tarjetas a partir de los datos, «02 · Funciones», «03 · Cómo funciona», llamada final) ✔ · Tailwind CSS v4 solo en compilación, un único `@theme`, sin preflight (17,9 KB; 4,0 KB gzip) ✔ · Space Grotesk 700 incrustada (7,3 KB) ✔ · cabecera y pie compartidos; contenido de las herramientas igual píxel a píxel ✔ · contraste ≥ 4,5:1 de los colores nuevos en los dos temas (test) ✔ · ≥ 44 px, foco, sin scroll a 360 px, con y sin «reducir movimiento», sin red ✔ · enlaces antiguos ✔ · `test:humo` 69/69 ✔ · tests de la app, diseño y colores 47/47 ✔ · `comprobar-diseno.py` ✔ · **+15,9 KB gzip** (pedido ~15) · **portada Fast 3G ×4 en frío +0,12–0,21 s** ✔ · **con caché ×4 +0,4–0,6 s** ✘ (ver abajo) · Bricolage sigue (títulos de las herramientas) · Action «Tests (rápido)» ✔ y Pages ✔ (b8b7cf9) · artifact ✔.
@@ -17,6 +19,58 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: carga con caché de la portada + Super Floppy (15/12/2026)
+
+### Parte 1: carga con caché (sin service worker)
+- `npm run build` genera además `dist/pages/` (la versión de GitHub Pages): `index.html` pequeño (47 KB) +
+  `app-<hash>.js` + `estilos-<hash>.css` + las tres fuentes `*-<hash>.woff2` (precargadas, `font-display: swap`). Los
+  nombres llevan las 8 primeras cifras del sha256 de su contenido: nunca se mezclan ficheros de dos versiones. El Worker
+  se crea con la URL del script (`scriptWorker` en `crearMotor`), no con un blob. `dist/index.html` (doble clic) y
+  `dist/artifact.html` siguen siendo un único fichero. La Action de Pages publica `dist/pages/`.
+- Medido con `scripts/medir-carga.py` (Fast 3G, CPU ×4, intercalado; la máquina iba más lenta que en sesiones
+  anteriores, así que lo que vale es la comparación dentro de cada tanda; `docs/carga/cache-*.json`):
+
+  | Tanda | Versión | Portada en frío | Con caché | Primer pintado en frío | 3x3 listo |
+  |---|---|---|---|---|---|
+  | 1 (7 rep.) | un solo HTML (antes) | 3,71 s | 2,66 s | 1,82 s | 8,57 s |
+  | 1 | fuentes aparte | 3,73 s | 1,71 s | 2,05 s | 7,94 s |
+  | 1 | JS y CSS aparte | 3,84 s | 2,30 s | 3,12 s | 8,28 s |
+  | 1 | **las dos (aplicada)** | **3,19 s** | **0,94 s** | 2,41 s | 7,87 s |
+  | 2 (9 rep.) | un solo HTML | 3,48 s | 2,79 s | 1,47 s | 7,85 s |
+  | 2 | **las dos** | **3,00 s** | **0,96 s** | 2,22 s | 7,62 s |
+  | 3 (9 rep.) | un solo HTML | 3,71 s | 3,24 s | 1,83 s | 8,78 s |
+  | 3 | las dos | 3,29 s | 1,21 s | 2,43 s | 8,20 s |
+  | 3 | JS y fuentes aparte, CSS dentro | 3,32 s | 1,04 s | 2,24 s | 8,06 s |
+
+  Criterio: con caché ≤ ~1,2 s ✔ y la portada en frío no más de 0,1 s peor ✔ (es 0,4–0,5 s mejor). **Pero el primer
+  pintado en frío llega 0,4–0,75 s más tarde** (el HTML ya no trae el contenido de golpe; la portada completa sí llega
+  antes). Una tanda con el CSS dentro del HTML no lo arregla de forma clara (dentro del ruido): queda como pendiente.
+- Transferido: igual (253 KB gzip). Chromium: `comprobar-entornos.py` (Pages en varios ficheros, file://, artifact y sin
+  Worker × escritorio/móvil × oscuro/claro) sin fallos ni errores; en Pages, cálculos en el Worker. Fuentes: mismas
+  capturas; con caché ya están cargadas a los ~0,3 s (antes ~0,7 s); el primer fotograma, igual que antes.
+
+### Parte 2: Super Floppy (Cuboids)
+- `src/puzzles/super-floppy.js`; fuentes y decisiones en DECISIONES.md. Notación de Jaap: R, L, F, B con `'` y `2`
+  (cuartos de vuelta; R2 cuenta 1). Versión oficial: un lado sin ninguna esquina no gira.
+- **Espacio y número de Dios**: BFS completo **3.041.280** posiciones, **15** giros de cara, media **9,8558**, con la
+  distribución exacta de Jaap (test). Tabla: 5,3 MB; BFS ~1,8 s en este portátil (en la app, en el Worker; estimado
+  ×4 en móvil ~7 s, sin medir).
+- **Solver** óptimo desde la tabla: 1000/1000, longitud media **9,81** (= la distancia del BFS en cada caso), máx. 14 en la
+  muestra; cada giro comprobado legal en su momento. **Scramble** de estado uniforme (1000 sin redundancias; media 9,82;
+  el scramble lleva exactamente al estado elegido; reparto uniforme de la primera esquina).
+- **Validador** (centro, aristas en sus 4 orientaciones, esquinas por sitio, repetidas/faltan) ✔. **Pintar y «Colocar
+  piezas»: pendientes** (desactivados con un aviso: se carga la mezcla).
+- **Vista 3D** con la forma de cada estado y giros animados (test de la animación con giros legales al azar); **2D** desde
+  arriba y desde abajo. Huellas nuevas en `tests/huellas.json` (solo las suyas) y sabotaje (sufijos invertidos →
+  «Super Floppy: el giro B no deja el estado de siempre»). Chromium: `comprobar-cuboides.py` con el Super Floppy
+  (8 combinaciones) sin errores. El Floppy y los demás cuboides, sin cambios (mismas huellas).
+- `dist/index.html`: 655,6 → 665,8 KB (gzip 258,6 → 262,5 KB).
+
+### Pendiente
+- Primer pintado en frío de Pages (+0,4–0,75 s).
+- Super Floppy: pintar el estado y «Colocar piezas»; medir el BFS en móvil; la versión imitación (sin bloqueo, Dios 13).
+- Resultado de la Action «Tests (rápido)» y de Pages de esta sesión (abajo, cuando acabe).
 
 ## Sesión: herramientas con el estilo de la portada nueva (14–15/12/2026)
 
