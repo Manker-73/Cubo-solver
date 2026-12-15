@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «carga con caché + Super Floppy» (15/12/2026): **Pages en varios ficheros con hash** (JS, CSS y fuentes aparte; el Worker con la URL del script) ✔ · portada con caché Fast 3G ×4 **2,79 → 0,96 s** (otra tanda 3,24 → 1,21) ✔ · en frío 3,48 → 3,00 s ✔ (primer pintado +0,4–0,75 s ✘) · artifact y file:// siguen en un solo fichero ✔ · 16 combinaciones de entornos en Chromium ✔ · fuentes iguales, sin parpadeo nuevo ✔ · **Super Floppy** (Cuboids): forma que cambia y lado sin esquinas bloqueado ✔ · BFS completo = Jaap (3.041.280, Dios 15, media 9,8558) ✔ · solver óptimo 1000/1000 con cada giro legal ✔ · scramble exacto y uniforme ✔ · 3D con la deformación y 2D ✔ · validador ✔ · pintar y «Colocar piezas» ✘ (pendiente, con aviso) · huellas y sabotaje ✔ · Chromium 8 combinaciones ✔.
+> Sesión «carga con caché + Super Floppy» (15/12/2026): **Pages en varios ficheros con hash** (JS, CSS y fuentes aparte; el Worker con la URL del script) ✔ · portada con caché Fast 3G ×4 **2,79 → 0,96 s** (otra tanda 3,24 → 1,21) ✔ · en frío 3,48 → 3,00 s ✔ (primer pintado +0,4–0,75 s ✘) · artifact y file:// siguen en un solo fichero ✔ · 16 combinaciones de entornos en Chromium ✔ · fuentes iguales, sin parpadeo nuevo ✔ · **Super Floppy** (Cuboids): forma que cambia y lado sin esquinas bloqueado ✔ · BFS completo = Jaap (3.041.280, Dios 15, media 9,8558) ✔ · solver óptimo 1000/1000 con cada giro legal ✔ · scramble exacto y uniforme ✔ · 3D con la deformación y 2D ✔ · validador ✔ · pintar y «Colocar piezas» ✘ (pendiente, con aviso) · huellas y sabotaje ✔ · Chromium 8 combinaciones ✔ · Action «Tests (rápido)» ✔ (2290132) · Pages ✔ (ficheros con hash en vivo, Worker sin errores) · artifact republicado ✔.
 
 > Sesión «herramientas con el estilo nuevo» (14–15/12/2026): un solo juego de tokens (`@theme`: paleta + colores con significado; `estilos.css` sin colores) ✔ · Space Grotesk en todos los títulos, fuera Bricolage ✔ · componentes compartidos con Tailwind (`clases.js`: botones, chips, paneles, campos, reproductor y fases, mensajes, «Colores», «Colocar piezas», «Tus bloques», modo aprender) ✔ · WCA, Bandaged, Cuboids y Shape Mods con el estilo nuevo y la etiqueta «WCA · 3x3» ✔ · `estilos.css` 30,7 → 7,5 KB ✔ · contraste ≥ 4,5:1 (test con los pares nuevos) ✔ · ≥ 44 px, sin scroll a 360 px ✔ · mismos scrambles y soluciones (solo cambia el aspecto) ✔ · tests 73 humo + 51 app + 26 colocar + 60 bloqueos + 18 aprender ✔ · todos los `comprobar-*.py` ✔ · **HTML gzip −9,1 KB** ✔ · portada Fast 3G ×4 con caché **igual que antes de la sesión (~1,6–1,8 s), no recuperada a 1,2–1,4** ✘ · Action «Tests (rápido)» y Pages del commit 2065dc4 ✔ · artifact republicado ✔.
 
@@ -71,7 +71,8 @@
 ### Pendiente
 - Primer pintado en frío de Pages (+0,4–0,75 s).
 - Super Floppy: pintar el estado y «Colocar piezas»; medir el BFS en móvil; la versión imitación (sin bloqueo, Dios 13).
-- Resultado de la Action «Tests (rápido)» y de Pages de esta sesión (abajo, cuando acabe).
+- Action «Tests (rápido)» del commit 2290132 ✔ (la de ecdb0ef falló por `cuboides.test.mjs`, que fijaba la lista de
+  cuboides; arreglado en 2290132). Pages ✔. Suite completa (`npm test`) no lanzada: conviene lanzarla en GitHub.
 
 ## Sesión: herramientas con el estilo de la portada nueva (14–15/12/2026)
 
