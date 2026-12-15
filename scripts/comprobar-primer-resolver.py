@@ -31,9 +31,9 @@ async def caso(b, cfg, opts, cpu, puzzle, cargar):
         await pg.wait_for_selector('#selector .chip')
         await pg.locator('#selector .chip', has_text=puzzle).first.click()
     if cargar:
-        await pg.wait_for_function("!document.getElementById('cargar').disabled", timeout=60000)
+        await pg.wait_for_function("(document.getElementById('cargar') || { disabled: true }).disabled === false", timeout=60000)
         await pg.click('#cargar')
-    await pg.wait_for_function("!document.getElementById('resolver').disabled", timeout=60000)
+    await pg.wait_for_function("(document.getElementById('resolver') || { disabled: true }).disabled === false", timeout=60000)
     t_clic = time.time() - t0
     await pg.click('#resolver')  # un solo clic
     vistos = []
