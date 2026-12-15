@@ -59,7 +59,8 @@ async def recorrido(b, disp, tema, opts, errores):
     assert fila['tema'] == ('light' if tema == 'claro' else 'dark'), fila['tema']
     # portada: la tarjeta de WCA Puzzles ya no anuncia «FTO pronto»
     tarjeta = pg.locator('a.tarjeta-seccion[href="#/wca"]')
-    texto = await tarjeta.text_content()
+    # (desde la sesión «portada nueva» el enlace es «Abrir …» dentro de la tarjeta: los chips están en su article)
+    texto = await tarjeta.evaluate("(a) => (a.closest('article') || a).textContent")
     assert 'pronto' not in texto and 'FTO' in texto, texto
     if disp == 'escritorio': await pg.screenshot(path=f'{OUT}/fto-{disp}-{tema}-portada.jpg', quality=82)
     await tarjeta.click()
