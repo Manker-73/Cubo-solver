@@ -54,8 +54,9 @@
 - `src/puzzles/super-floppy.js`; fuentes y decisiones en DECISIONES.md. Notación de Jaap: R, L, F, B con `'` y `2`
   (cuartos de vuelta; R2 cuenta 1). Versión oficial: un lado sin ninguna esquina no gira.
 - **Espacio y número de Dios**: BFS completo **3.041.280** posiciones, **15** giros de cara, media **9,8558**, con la
-  distribución exacta de Jaap (test). Tabla: 5,3 MB; BFS ~1,8 s en este portátil (en la app, en el Worker; estimado
-  ×4 en móvil ~7 s, sin medir).
+  distribución exacta de Jaap (test). Tabla: 5,3 MB; BFS ~1,8 s en Node en este portátil; en Chromium (`medir-primer-uso.py`) el primer
+  scramble sale en ~1,05 s con CPU ×1 y ×4 (el freno de CPU de DevTools no parece llegar al Worker: en un móvil real,
+  estimado ~4 s, sin medir).
 - **Solver** óptimo desde la tabla: 1000/1000, longitud media **9,81** (= la distancia del BFS en cada caso), máx. 14 en la
   muestra; cada giro comprobado legal en su momento. **Scramble** de estado uniforme (1000 sin redundancias; media 9,82;
   el scramble lleva exactamente al estado elegido; reparto uniforme de la primera esquina).
