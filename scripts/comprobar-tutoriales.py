@@ -1,0 +1,117 @@
+# Comprobación en Chromium real de la sección Tutorials (sesión «Tutorials»; opcional: Python + Playwright + Chrome).
+#   npm run build && python scripts/comprobar-tutoriales.py
+# A 360, 768 y 1280 px, en tema oscuro y claro, sin red:
+#   - índice (#/tutorials): las 14 tarjetas, sin puzzles construidos;
+#   - cada tutorial y cada página de consejos: algoritmos, dibujos de la notación, sin scroll horizontal, objetivos
+#     ≥ 44 px, ningún algoritmo más ancho que su tarjeta y sin errores en consola;
+#   - 3x3: «Ver» reproduce el Sune, «Abrir en la herramienta» lo carga y «Practicar» abre el modo aprender;
+#   - foco visible con el teclado en los enlaces y botones de un tutorial.
+# Capturas del tutorial del 3x3 y de los consejos de los vendados en docs/capturas/tutoriales-*.jpg y resumen en
+# docs/capturas/tutoriales.json.
+import asyncio, json, os, sys
+from playwright.async_api import async_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/')
+if not BASE.startswith('file:///'):
+    BASE = BASE.replace('file://', 'file:///')
+OUT = os.path.join(RAIZ, 'docs/capturas')
+ANCHOS = [360, 768, 1280]
+TEMAS = ['oscuro', 'claro']
+IDS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'bandaged', 'cuboids', 'shapemods', 'clover']
+
+PAGINA = """() => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden'; };
+  const raiz = document.getElementById('tutoriales');
+  const pequenos = [...raiz.querySelectorAll('button, a[href], summary')]
+    .filter((e) => vis(e) && !e.closest('p'))
+    .map((e) => { const r = e.getBoundingClientRect(); return { t: (e.className.split(' ')[0] || e.tagName) + ' ' + (e.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; })
+    .filter((x) => x.w < 44 || x.h < 44);
+  const anchos = [...raiz.querySelectorAll('li.algoritmo')].filter(vis).filter((li) => li.scrollWidth > li.clientWidth + 1).map((li) => li.textContent.trim().slice(0, 30));
+  return {
+    titulo: document.title,
+    scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    tarjetas: raiz.querySelectorAll('.tarjeta-tutorial').length,
+    algoritmos: raiz.querySelectorAll('li.algoritmo').length,
+    dibujos: raiz.querySelectorAll('.vista-giro svg').length,
+    pequenos, anchos,
+    mono: (() => { const m = raiz.querySelector('li.algoritmo .font-mono, li.algoritmo code'); return m ? getComputedStyle(m).fontFamily : ''; })(),
+  };
+}"""
+
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    resumen = {'paginas': [], 'fallos': []}
+    async with async_playwright() as pw:
+        chrome = os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), None)
+        nav = await pw.chromium.launch(executable_path=chrome) if chrome else await pw.chromium.launch()
+        for ancho in ANCHOS:
+            for tema in TEMAS:
+                movil = ancho < 700
+                ctx = await nav.new_context(viewport={'width': ancho, 'height': 900}, is_mobile=movil, has_touch=movil, device_scale_factor=2 if movil else 1)
+                await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
+                await ctx.route(lambda u: not u.startswith('file:'), lambda r: r.abort())
+                pag = await ctx.new_page()
+                errores = []
+                pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
+                pag.on('pageerror', lambda e: errores.append(str(e)))
+                await pag.goto(BASE + '#/tutorials')
+                await pag.wait_for_selector('.tarjeta-tutorial')
+                r = await pag.evaluate(PAGINA)
+                construidos = await pag.evaluate('() => [...window.cuboSolver.construidos()]')
+                clave = f'{ancho}-{tema}'
+                if r['tarjetas'] != 14: resumen['fallos'].append(f'{clave} índice: {r["tarjetas"]} tarjetas')
+                if construidos: resumen['fallos'].append(f'{clave} índice: construye {construidos}')
+                if r['scroll']: resumen['fallos'].append(f'{clave} índice: scroll horizontal')
+                if r['pequenos']: resumen['fallos'].append(f'{clave} índice: pequeños {r["pequenos"]}')
+                if ancho == 1280: await pag.screenshot(path=os.path.join(OUT, f'tutoriales-indice-{tema}.jpg'), quality=70, full_page=True)
+                for i in IDS:
+                    await pag.goto(BASE + '#/tutorials/' + i)
+                    await pag.wait_for_selector('#t-tutoriales')
+                    await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
+                    await pag.wait_for_timeout(150)
+                    r = await pag.evaluate(PAGINA)
+                    resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'dibujos', 'scroll')}})
+                    if r['scroll']: resumen['fallos'].append(f'{clave} {i}: scroll horizontal')
+                    if r['pequenos']: resumen['fallos'].append(f'{clave} {i}: pequeños {r["pequenos"][:4]}')
+                    if r['anchos']: resumen['fallos'].append(f'{clave} {i}: algoritmos más anchos que su tarjeta {r["anchos"][:3]}')
+                    if 'JetBrains Mono' not in r['mono']: resumen['fallos'].append(f'{clave} {i}: los algoritmos no van en JetBrains Mono ({r["mono"]})')
+                    if i in ('3x3', 'bandaged'):
+                        await pag.screenshot(path=os.path.join(OUT, f'tutoriales-{i}-{ancho}-{tema}.jpg'), quality=70, full_page=ancho != 360)
+                        if ancho == 360:
+                            await pag.screenshot(path=os.path.join(OUT, f'tutoriales-{i}-{ancho}-{tema}-arriba.jpg'), quality=70)
+                # 3x3: ver, foco, abrir caso, practicar
+                await pag.goto(BASE + '#/tutorials/3x3')
+                await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
+                sune = pag.locator('li.algoritmo', has_text='Sune').first
+                await sune.locator('button.ver').click()
+                await sune.locator('.reproductor-tutorial svg').wait_for()
+                await sune.locator('[data-acc="adelante"]').click()
+                if ancho == 1280:
+                    await sune.scroll_into_view_if_needed()
+                    await pag.screenshot(path=os.path.join(OUT, f'tutoriales-3x3-ver-{tema}.jpg'), quality=70)
+                await sune.locator('button.ver').focus()
+                await pag.keyboard.press('Tab')
+                foco = await pag.evaluate("() => { const e = document.activeElement; const cs = getComputedStyle(e); return (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none'; }")
+                if not foco: resumen['fallos'].append(f'{clave} 3x3: el foco no se ve')
+                await sune.locator('.abrir-caso').click()
+                await pag.wait_for_function("() => !document.getElementById('herramienta').hidden && /tutorial/i.test(document.getElementById('mensajes').textContent)")
+                if await pag.evaluate('() => window.cuboSolver.resuelto()'): resumen['fallos'].append(f'{clave} 3x3: el caso no se carga')
+                await pag.go_back()
+                await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
+                href = await pag.locator('a.practicar').nth(2).get_attribute('href')
+                await pag.goto(BASE + href)
+                await pag.wait_for_function("() => !document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')", timeout=60000)
+                msg = await pag.evaluate("() => document.getElementById('mensajes').textContent")
+                if 'error' in (await pag.evaluate("() => document.querySelector('.mensaje.error') ? 'error' : ''")): resumen['fallos'].append(f'{clave} practicar: {msg}')
+                if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
+                await ctx.close()
+        await nav.close()
+    with open(os.path.join(OUT, 'tutoriales.json'), 'w', encoding='utf-8') as f:
+        json.dump(resumen, f, ensure_ascii=False, indent=1)
+    print(f'{len(resumen["paginas"])} páginas comprobadas; fallos: {len(resumen["fallos"])}')
+    for x in resumen['fallos']: print(' -', x)
+    sys.exit(1 if resumen['fallos'] else 0)
+
+asyncio.run(main())

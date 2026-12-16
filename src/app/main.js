@@ -1434,7 +1434,10 @@ function cargarTutoriales() {
   const g = /** @type {any} */ (globalThis);
   if (g.cuboTutoriales) return Promise.resolve(g.cuboTutoriales);
   if (promesaTutoriales) return promesaTutoriales;
-  promesaTutoriales = new Promise((ok, mal) => {
+  // el script de la app va antes que el de los tutoriales en el HTML: al abrir #/tutorials directamente, la ruta se
+  // aplica cuando ese elemento aún no se ha leído
+  const html = document.readyState === 'loading' ? new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true })) : Promise.resolve();
+  promesaTutoriales = html.then(() => new Promise((ok, mal) => {
     const fuente = document.getElementById('codigo-tutoriales');
     if (!fuente) { mal(new Error('falta el código de los tutoriales')); return; }
     const s = document.createElement('script');
@@ -1449,7 +1452,7 @@ function cargarTutoriales() {
       document.head.appendChild(s);
       listo();
     }
-  });
+  }));
   promesaTutoriales.catch(() => { promesaTutoriales = null; });
   return promesaTutoriales;
 }

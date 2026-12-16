@@ -596,6 +596,9 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
 #/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube)
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
+#/tutorials[/<id>]    Tutorials (sesión «Tutorials»): índice o un tutorial (básicos de los WCA y consejos)
+#/<catálogo>/<id>?caso=<movs>                      (desde un tutorial) carga el caso en el editor
+#/<catálogo>/<id>?aprender=<método>&etapa=<nombre>  (desde un tutorial) modo aprender en esa etapa
 #/<bloqueada o desconocida>  -> #/ (replaceState)
 #bloqueos=… #firma=… ?bloqueos=… ?firma=…  (enlaces antiguos) -> #/bandaged?…
 ```
@@ -606,6 +609,28 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - **Temas** (`tema.js` + `tailwind.css`): `data-theme="dark" | "light"` en `<html>`; el oscuro es el de por defecto (sin mirar `prefers-color-scheme`). Desde la sesión «herramientas con el estilo nuevo», los colores con significado son tokens del `@theme` de `tailwind.css` (`--color-fondo`, `--color-superficie`, `--color-realce`, `--color-linea`, `--color-borde`, `--color-tinta`, `--color-tenue`, `--color-acento`, `--color-acento-tinta`, `--color-acento-hover`, `--color-acento-texto`, `--color-acento-suave`, `--color-error(-suave)`, `--color-ok(-suave)`, `--color-aviso`, `--color-lienzo` (fondo de las vistas 2D/3D), `--color-raya-1/2`): cada uno es `var()` de un color de la paleta (ink/paper/cube y unos tonos de estado, en oklch), y el bloque `:root[data-theme="light"]` de `tailwind.css` solo elige otros. Se usan como clases (`bg-superficie`, `text-tenue`…: sin `dark:`) y como variables en `estilos.css`, que no define colores (solo `--contorno`, contorno fino de los dibujos en oscuro). El test de contraste resuelve cada par en los dos temas: un color nuevo de texto o de fondo debe añadirse a su lista de pares.
 - **Fuentes**: `--font-display` (Space Grotesk 700, todos los títulos desde la sesión «herramientas con el estilo nuevo»; Bricolage Grotesque ya no se incrusta), `--font-texto` (Inter), `--font-mono` (JetBrains Mono 500, notación, chips de puzzle y etiquetas), del `@theme`, incrustadas como `@font-face` en base64 por `build.mjs` (marcador `/*FUENTES*/` de la plantilla), con pilas del sistema detrás. La app no hace ninguna petición de red.
 - `window.cuboSolver.estado()` incluye `seccion`, `tema` y `bloqueos` (número de bloques del puzzle activo).
+
+## Tutoriales (sesión «Tutorials», 16–17/12/2026)
+- **`src/tutoriales/`** es un bundle aparte (`entrada.js` → `globalThis.cuboTutoriales = { mostrar }`): en un solo HTML
+  va como `<script type="text/plain" id="codigo-tutoriales">` y en Pages como `tutoriales-<hash>.js` (`data-src`).
+  `main.js` lo carga solo al entrar en `#/tutorials` (`cargarTutoriales`, espera a `DOMContentLoaded`) y llama a
+  `mostrar(contenedor, id, api)` con `api.cargarPuzzle` (perezoso: el índice no construye puzzles).
+- Datos: `cubos.js` (2x2, 3x3), `grandes.js` (4x4–7x7), `wca.js` (Pyraminx, Skewb, Square-1, Megaminx),
+  `consejos.js` (vendados, cuboides, shape mods, Clover) e `indice.js` (`TUTORIALES`, `tutorial(id)`). Tipos en
+  `tipos.d.ts`: `Tutorial { id, nombre, tipo: 'basico'|'consejos', puzzle, herramienta, resumen, vista?, notacion?,
+  partes: [{ titulo, texto?, etapas: [{ titulo, texto, algoritmos?, tabla?, practicar? }] }], fuentes }` y
+  `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle? }`. Los algoritmos salen de
+  `src/aprender/algoritmos.js` (una sola fuente con el modo aprender).
+- `ui.js` pinta el índice (tarjetas por sección) y cada tutorial: notación con un dibujo 2D por giro, etapas numeradas,
+  tarjetas de algoritmo (JetBrains Mono, movimientos sin partir) con «Ver en el puzzle» (reproductor 2D en la tarjeta),
+  «Abrir en la herramienta» (`?caso=`) y «Practicar en el modo aprender» (`?aprender=&etapa=`), tablas plegables
+  (`<details>`) para las 57 OLL y las 21 PLL, y las fuentes al pie.
+- Herramientas: `#enlace-tutorial` («Tutorial del X →» / «Consejos para resolverlo →», `tutorialDe(seccion, puzzle)`).
+  La consulta `?caso`/`?aprender` la aplica `aplicarPendienteRuta` cuando el puzzle está elegido; «Practicar» espera al
+  scramble (`practicarSiToca`), resuelve con el método y salta a la etapa (`resolverAprendiendo`).
+- Tests: `tests/tutoriales.test.mjs` (cada algoritmo contra el modelo con `tests/tutoriales-efecto.mjs`; secuencias de
+  los textos; etapas de «Practicar»; el comprobador detecta efectos falsos), `tests/app.test.mjs` (navegación) y
+  `scripts/comprobar-tutoriales.py` (Chromium, 360/768/1280, oscuro y claro).
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
 - **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,

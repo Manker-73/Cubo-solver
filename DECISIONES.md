@@ -1883,3 +1883,59 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
 - **Quadtree en las caras**: ver «Rejilla uniforme» arriba (grietas y cuñas oscuras, vistas en las capturas de Chromium).
 - **Centros de la malla**: la media de los vértices de los triángulos no es simétrica y la regla de giro3D fallaba por
   1e-4; el muestreo simétrico lo resuelve.
+
+# Sesión: sección «Tutorials» (16–17/12/2026)
+
+## Contenido en otro script, cargado al entrar
+- Los textos y la interfaz de los tutoriales (`src/tutoriales/`, ~58 KB sin comprimir) son un segundo bundle de esbuild
+  (`src/tutoriales/entrada.js` → `globalThis.cuboTutoriales`). En `dist/index.html` y `dist/artifact.html` va como
+  `<script type="text/plain" id="codigo-tutoriales">`: el navegador no lo analiza ni lo ejecuta hasta que se entra en
+  `#/tutorials` (se crea un `<script>` con su texto). En Pages es `tutoriales-<hash>.js` (`data-src`), que solo se
+  descarga al entrar. El script de la app no crece salvo el enrutado (+5 KB).
+- El script de la app va antes que ese elemento en el HTML: si se abre `#/tutorials` directamente, la ruta se aplica
+  antes de que el elemento exista. Lo encontró la comprobación en Chromium (jsdom no lo reproducía): `cargarTutoriales`
+  espera a `DOMContentLoaded` si el documento aún se está leyendo.
+- El índice de la sección sale de dos listas de `secciones.js` (`TUTORIALES_BASICOS`, `TUTORIALES_CONSEJOS`)
+  y no construye puzzles; un tutorial construye solo su puzzle (para la notación y el reproductor).
+
+## Una sola fuente para los algoritmos
+- Las constantes de los métodos (OLL del 2x2, PBL, última capa del Pyraminx, emparejar aristas, paridades del 4x4 y 5x5)
+  pasan de `metodos-*.js` a `src/aprender/algoritmos.js` con el mismo texto y orden; los métodos las importan. El modo
+  aprender no cambia (mismos guiones, mismos tests). Los tutoriales usan esas mismas constantes y las nuevas que solo
+  ellos necesitan (Skewb, Square-1, Megaminx, paridades del 6x6 y del 7x7) van en el mismo fichero.
+- Los del Square-1 los ha buscado el solver de la app (`scripts/tutoriales-square1.mjs`, reproducible): para cada caso
+  (dos esquinas entre capas, paridad, ciclo de aristas…), la solución con menos barras. Las de los centros del Skewb,
+  también buscadas (las más cortas para su caso).
+- La paridad OLL del 6x6 con `Rw` rompe los centros (comprobado); la de `3Rw` es la correcta. En el Megaminx,
+  `R U' L' U R' U' L U` no hace nada (R y L no son vecinas): el ciclo de esquinas es `R U2' L' U2 R' U2' L U2`.
+
+## Cómo se comprueba que un algoritmo «hace lo que dice»
+- Cada algoritmo lleva un `efecto` declarativo (`respeta`, `capa`, `cambia` por tipo, `soloGiran`, `caraIgual`,
+  `orientaCara`, `sinColor`, `orden`, `enCara`, `bloques`, `square1`, `centros`) y `tests/tutoriales.test.mjs` lo
+  comprueba sobre el modelo del puzzle. Nivel de colores (no de ids): piezas del modelo 3D agrupadas por `pieza`, tipo
+  por número de pegatinas (con nombres propios en el Floppy, el Super Floppy, el Pyraminx y el Clover), y la cara de
+  cada pieza por los colores del resuelto. Así se comprueba igual en todos los puzzles sin tocar sus motores.
+- Algoritmos con rotaciones (x, y, z) a mitad (p. ej. la V-perm): se compara probando las 24 orientaciones del cubo,
+  como cuando una persona vuelve a coger el cubo.
+- Square-1: con ids (`square1-motor.js`), porque las piezas iguales no se distinguen por colores. Shape mods: con su
+  estado por piezas (`cp/co/ep/eo/ct`). Vendados: legalidad giro a giro con `movimientoLegal` (`aplicarSecuencia`
+  del modelo vendado no rechaza los giros bloqueados).
+- Toda secuencia de dos o más movimientos escrita en los textos tiene que ser un trozo de un algoritmo comprobado del
+  mismo tutorial (test aparte). Con eso salieron frases con secuencias sueltas (p. ej. «R U R', R U' R'…») que se
+  reescribieron sin ellas.
+- Un test comprueba que el comprobador detecta efectos falsos (T-perm que «no cambia aristas», Sune «de la capa D»,
+  orden equivocado, giro bloqueado, paridad del Square-1 con cuatro aristas, centros con otro orden…).
+- Las etapas de «Practicar» se comprueban contra el modo aprender: el método existe y el nombre de la etapa aparece al
+  resolver scrambles con semilla.
+
+## «Ver», «Abrir en la herramienta» y «Practicar»
+- «Ver en el puzzle» reproduce en 2D dentro de la tarjeta (sin WebGL ni Worker): desde el caso (algoritmo al revés
+  desde el resuelto) o desde el resuelto si el algoritmo es una herramienta (`inicio: 'resuelto'`).
+- «Abrir en la herramienta»: `#/wca/3x3?caso=<movimientos>` carga el caso en el editor con un aviso. «Practicar»:
+  `?aprender=<método>&etapa=<nombre>` elige el método, carga el scramble, resuelve con el modo aprender y salta a esa
+  etapa. La consulta se quita de la URL al aplicarla (no cambia enlaces guardados: solo añade parámetros nuevos).
+- Megaminx: no tiene modo aprender, así que su tutorial no tiene «Practicar». Los consejos de los vendados reproducen
+  sobre un 3x3 normal (el reproductor no dibuja los bloques); la legalidad está comprobada en el test.
+
+## Lo que no se hizo
+- FTO (se pidió dejarlo fuera). Consejos de los vendados con un ejemplo del 4x4/5x5 (solo el 3x3 con un 2x2x2).
