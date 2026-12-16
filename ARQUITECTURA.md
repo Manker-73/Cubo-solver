@@ -23,7 +23,8 @@ src/
     bloqueos-dificil.js  geometrías difíciles: sonda, lazos cortos que hacen algo, cota fina del grupo
     schreier.js     cadena de estabilizadores con arrays tipados (orden, pertenencia, elemento al azar)
     tabla-estados.js  tabla hash de estados empaquetados (BFS completo de los espacios pequeños)
-    colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario
+    colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario (noche 19: `sitios`, huecos extra que no son de ninguna pieza)
+    cortes-esfericos.js  CORTES ESFÉRICOS (noche 19): cubo cortado por esferas; firma de un punto, regiones de las caras (pegatinas) y trozos de las esferas (plástico) teselados con recorte implícito, normales, distancia al borde, centros simétricos
   puzzles/        un módulo por puzzle
     index.js        REGISTRO: la única lista de puzzles (con su `categoria`: sección de la app) y PUZZLES_PRONTO (anunciados)
     nxn.js          cubos NxN (modelo de pegatinas, notación, dibujo, scramble aleatorio, simplificación de capas)
@@ -59,7 +60,9 @@ src/
     cuboide-geo.js  cuboides: caja troceada por los planos entre capas, giros de capa (90° solo en sección cuadrada), rotaciones, piezas, 3D
     cuboide-grupo.js  cuboides: grupo de los giros de búsqueda (Schreier–Sims), colocaciones, órbitas, restricciones ℤ₂, identificación
     cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
-    super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D
+    super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
+    clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
+    clover-datos.js Clover: palabras de la fase 2 (generado por scripts/clover-datos.mjs)
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
@@ -97,6 +100,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
   cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
+  clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
   huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
   aprender-comprobar.mjs  objetivos por etapa y comprobación de una solución del modo aprender (aprender y humo)
@@ -241,7 +245,25 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   solución → inversa.
 - Vista 3D: un cubo por pieza con sus seis caras (las de plástico con `sinPegatina`), algo encogido para que las caras que
   se tocan no coincidan; la geometría se guarda por forma. 2D: vistas desde arriba y desde abajo, con borde grueso en las
-  piezas que sobresalen. Pintar y «Colocar piezas»: aún no (`avisoPintar`).
+  piezas que sobresalen. Pintar y «Colocar piezas» (noche 19): se pintan las pegatinas de los sitios ocupados; «Colocar»
+  usa un adaptador que dibuja los 17 sitios y `colocarPiezas.sitios` (los 12 sitios de esquina son huecos aunque en el
+  resuelto solo se usen 4).
+
+### Clover Cube (cómo está hecho, noche 19)
+- **Geometría** (`src/core/cortes-esfericos.js`): cubo [-1,1]³ y una esfera por arista con centro en su punto medio y
+  radio 1 (pasa por las dos esquinas de la arista y es tangente a las otras en el centro de cada cara). La firma de un punto
+  (máscara de las esferas que lo contienen) identifica la pieza: pétalo = 2 bits (1 pegatina), hoja = 1 bit (2 pegatinas).
+  `regionesCaras` da las 48 pegatinas con su malla; `trozosCortes`, los 84 trozos de esfera que se ven al girar.
+- **Estado = 48 colores**; cada giro, una permutación (`DESTINO`) sacada de la rotación de 180° sobre el eje de la arista
+  (se comprueba que lleva centros a centros). `reducir()` pasa a (permutación de cada órbita de 6 pétalos, volteo de cada
+  hoja) con los mensajes del validador.
+- **Solver** (`inicializar()` en el Worker, ~1 s): tablas de pares de órbitas (Int8, 6 × 720²), IDA* de la fase 1 que sigue
+  buscando para minimizar el total, fase 2 por Dijkstra sobre los 512 patrones de hojas (`clover-datos.js`), búsqueda
+  ponderada y respaldo que siempre acaba; todo con presupuesto de nodos.
+- **3D**: `Pegatina3D.malla` (triángulos con normal y distancia al borde por vértice); escena3d.js la dibuja en lugar del
+  polígono y vista3d.js oscurece el borde con `a_bor`. El plástico de los cortes son trozos `sinPegatina` duplicados (pieza
+  de dentro y de fuera). `giro3D`: los elementos con el bit de la arista, 180° alrededor de su eje.
+- **2D**: red en cruz con caminos SVG (arcos de radio 1).
 
 ### Shape mods (cómo está hecho, noche 16)
 - **Una definición por shape mod** en el registro: `crearShapeMod({ id, nombre, cortes, material })`, categoría `shapemods`.
@@ -572,6 +594,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/wca[/<id>]          WCA Puzzles: la herramienta con el selector (puzzles con categoria 'wca' + PUZZLES_PRONTO bloqueados)
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
+#/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube)
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
 #/<bloqueada o desconocida>  -> #/ (replaceState)
 #bloqueos=… #firma=… ?bloqueos=… ?firma=…  (enlaces antiguos) -> #/bandaged?…

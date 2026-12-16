@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Noche 19 (16/12/2026): **Super Floppy** pintar (2D y 3D) ✔ · «Colocar piezas» con las esquinas por sus 12 sitios (`colocarPiezas.sitios`) ✔ · 200 estados ida y vuelta con acciones de usuario (16,9 toques de media) ✔ · rechazos con mensaje ✔ · Chromium 8 combinaciones (pintar y colocar) ✔ · **Clover Cube sin jumbling** (Others) ✔ · s = √2, r = 1 (Ruwix + comprobaciones del usuario; no contradice el modelo) ✔ · |G| = 6!⁴·2⁸ (Schreier–Sims) ✔ · módulo de cortes esféricos en `src/core/` ✔ · validador con un rechazo por restricción ✔ · scramble de estado aleatorio ✔ · solver en dos fases con presupuesto de nodos: 1000/1000 + 1000/1000, media 38,9 giros, 129 ms (máx. 399 ms) ✔ · «Colocar piezas» ✔ · 3D con malla, plástico de los cortes y giros animados (regla giro3D) ✔ · 2D con arcos ✔ · huellas y sabotaje ✔ · Chromium 8 combinaciones (portada → Others → Clover → scramble → resolver → reproducir; pintar; colocar) ✔ · fps con GPU real ✘ (solo SwiftShader) · jumbling ✘ (no se pedía).
+
 > Sesión «carga con caché + Super Floppy» (15/12/2026): **Pages en varios ficheros con hash** (JS, CSS y fuentes aparte; el Worker con la URL del script) ✔ · portada con caché Fast 3G ×4 **2,79 → 0,96 s** (otra tanda 3,24 → 1,21) ✔ · en frío 3,48 → 3,00 s ✔ (primer pintado +0,4–0,75 s ✘) · artifact y file:// siguen en un solo fichero ✔ · 16 combinaciones de entornos en Chromium ✔ · fuentes iguales, sin parpadeo nuevo ✔ · **Super Floppy** (Cuboids): forma que cambia y lado sin esquinas bloqueado ✔ · BFS completo = Jaap (3.041.280, Dios 15, media 9,8558) ✔ · solver óptimo 1000/1000 con cada giro legal ✔ · scramble exacto y uniforme ✔ · 3D con la deformación y 2D ✔ · validador ✔ · pintar y «Colocar piezas» ✘ (pendiente, con aviso) · huellas y sabotaje ✔ · Chromium 8 combinaciones ✔ · Action «Tests (rápido)» ✔ (2290132) · Pages ✔ (ficheros con hash en vivo, Worker sin errores) · artifact republicado ✔.
 
 > Sesión «herramientas con el estilo nuevo» (14–15/12/2026): un solo juego de tokens (`@theme`: paleta + colores con significado; `estilos.css` sin colores) ✔ · Space Grotesk en todos los títulos, fuera Bricolage ✔ · componentes compartidos con Tailwind (`clases.js`: botones, chips, paneles, campos, reproductor y fases, mensajes, «Colores», «Colocar piezas», «Tus bloques», modo aprender) ✔ · WCA, Bandaged, Cuboids y Shape Mods con el estilo nuevo y la etiqueta «WCA · 3x3» ✔ · `estilos.css` 30,7 → 7,5 KB ✔ · contraste ≥ 4,5:1 (test con los pares nuevos) ✔ · ≥ 44 px, sin scroll a 360 px ✔ · mismos scrambles y soluciones (solo cambia el aspecto) ✔ · tests 73 humo + 51 app + 26 colocar + 60 bloqueos + 18 aprender ✔ · todos los `comprobar-*.py` ✔ · **HTML gzip −9,1 KB** ✔ · portada Fast 3G ×4 con caché **igual que antes de la sesión (~1,6–1,8 s), no recuperada a 1,2–1,4** ✘ · Action «Tests (rápido)» y Pages del commit 2065dc4 ✔ · artifact republicado ✔.
@@ -19,6 +21,50 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Noche 19: Super Floppy con pintar y «Colocar piezas»; Clover Cube sin jumbling (16/12/2026)
+
+### Parte 1: Super Floppy
+- **Pintar** en 2D y 3D: las pegatinas de los sitios ocupados del estado que se edita; el validador de siempre rechaza con
+  un mensaje por restricción (centro, colores de cada arista en sus 4 orientaciones, esquinas…).
+- **«Colocar piezas»**: 4 esquinas por sus 12 sitios y 4 aristas con 4 orientaciones. `src/core/colocar.js` acepta
+  `colocarPiezas.sitios` (huecos extra que no son de ninguna pieza en el resuelto); el editor dibuja los 17 sitios.
+- 2D nuevo: por casilla, cuadrado = cara de arriba, cuadradito = cara de abajo, tiras = lados; tres capas (encima, plano,
+  debajo), los sitios vacíos en discontinuo.
+- Tests: ida y vuelta con 200 estados al azar colocados con las acciones del usuario (media 16,9 toques, 12–23); rechazos
+  con mensaje; el modelo (9 piezas, 17 huecos, nombres de tipo, autorrelleno que no coloca la 4.ª esquina).
+- Chromium (`comprobar-cuboides.py` con pintar, `PUZZLES=noche19 comprobar-colocar.py`): escritorio y móvil × oscuro y
+  claro × 2D y 3D, sin errores de consola. **Pendiente**: nada de lo pedido.
+
+### Parte 2: Clover Cube (sin jumbling)
+- **Geometría**: esfera por arista con centro en su punto medio y radio 1 (s = √2, r = 1, medio lado = 1). Fuentes:
+  simulador de Ruwix (cortes por los centros de las caras y las esquinas, «Curvy Copter con esquinas escondidas») y las
+  tres comprobaciones del usuario con el físico. Es el caso límite del modelo de la noche 18 (sin pegatinas de esquina,
+  las mismas piezas que se mueven): no lo contradice. Diseñador: Yukang Wu (Rob's Puzzle Page) o Leslie Le (Ruwix).
+- **Grupo**: |G| = 6!⁴·2⁸ = 68.797.071.360.000 (Schreier–Sims, test); 4 órbitas de 6 pétalos y 12 hojas.
+- **Solver** (Worker; tablas ~1 s en Node): IDA* de pétalos que minimiza el total + fase 2 por Dijkstra sobre los 512
+  patrones de hojas; búsqueda ponderada y respaldo garantizado, todo con presupuesto de nodos. Suite completa: 1000
+  scrambles y 1000 estados al azar resueltos (100 %), cada solución aplicada giro a giro; **media 38,9 giros** (máx. 61);
+  **129 ms de media** (máx. 399 ms) en Node; 958 + 42 por la fase óptima / ponderada, 0 por el respaldo.
+- **Chromium** (`scripts/comprobar-clover.py`, escritorio 1280 y móvil 390 con CPU ×4; SwiftShader):
+  | | escritorio | móvil (CPU ×4) |
+  |---|---|---|
+  | abrir Others → primer scramble (tablas + scramble) | 1,2–1,3 s | 1,4–1,7 s |
+  | «Nuevo scramble» | 0,12–0,32 s | 0,27–0,33 s |
+  | Resolver (hasta ver la solución) | 0,47–0,58 s | 0,36–0,58 s |
+  | fps al reproducir (SwiftShader, GL por software) | 11–14 (3x3: 12) | 20–21 (3x3: 24) |
+  Los fps de SwiftShader solo sirven para comparar: el Clover va como el 3x3 en las mismas condiciones (por fotograma
+  solo cambian uniformes). **Con GPU real no se ha medido** (no hay móvil en la sesión).
+- **3D**: 21.020 triángulos (9.156 de pegatinas, 11.864 del plástico de los cortes); la geometría 3D se construye la
+  primera vez que se pide. Las capturas a mitad de giro mostraban puntitos y cuñas oscuras (grietas del quadtree e
+  interpolación del borde): arreglado con rejilla uniforme y partiendo aristas (DECISIONES.md).
+- **HTML**: `dist/index.html` 681,6 → 708,7 KB (+26,5 KB; +10,4 KB gzip).
+- Huellas nuevas solo del Clover; sabotaje (cambiar el giro UF por el DF) detectado por `test:humo` y deshecho.
+- **Jumbling** (no implementado): 70,53° (arccos 1/3) sigue valiendo; no se ha encontrado qué aristas quedan libres en el
+  Clover concreto. Lo preparado y lo que cambiaría, en DECISIONES.md.
+- **Para comprobar con el físico (solo giros de arista)**: un scramble de la app sobre el Clover resuelto deja el mismo
+  dibujo que el 2D/3D; la solución de la app lo resuelve; el sentido de los giros da igual (180°); dos giros de aristas
+  que no comparten cara conmutan; `UF UR UF UR UF UR` (o la que se quiera) deja lo mismo en el físico y en la app.
 
 ## Sesión: carga con caché de la portada + Super Floppy (15/12/2026)
 
