@@ -9,9 +9,13 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { construirApp, construirTailwind, raiz } from './construir.mjs';
+import { construirApp, construirTailwind, construirTutoriales, raiz } from './construir.mjs';
 
 const { app } = await construirApp();
+// Tutoriales (sesión «Tutorials»): en un solo HTML van como texto (no se ejecutan hasta entrar en la sección); en
+// Pages, en su fichero, que la página solo descarga al entrar.
+const tutoriales = await construirTutoriales();
+const jsTutoriales = tutoriales.replace(/<\/script/gi, '<\\/script');
 // Tailwind CSS v4 (solo en compilación): portada, cabecera y pie (src/app/tailwind.css; sesión «portada nueva»).
 const tailwind = await construirTailwind();
 const js = app.replace(/<\/script/gi, '<\\/script');
@@ -29,7 +33,8 @@ const fuentes = process.env.SIN_FUENTES ? '' : FUENTES.map((f) => {
   return `@font-face{font-family:"${f.familia}";font-style:normal;font-weight:${f.peso};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}`;
 }).join('\n');
 const CORTE_APP = '<div class="app"';
-const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js);
+const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js)
+  .replace('/*TUTORIALES*/', () => jsTutoriales);
 
 fs.mkdirSync(path.join(raiz, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'dist/artifact.html'), cuerpo);
@@ -97,13 +102,15 @@ if (codigoAparte) {
     cuerpoPages = plantilla.replace('<style>/*FUENTES*/</style>\n', '').replace('<style>/*ESTILOS*/</style>\n', '')
       .replace('<style>/*TAILWIND*/</style>', `<link rel="stylesheet" href="${hoja}">`);
   }
-  cuerpoPages = cuerpoPages.replace('<script>/*SCRIPT*/</script>', `<script src="${script}"></script>`);
+  cuerpoPages = cuerpoPages.replace('<script>/*SCRIPT*/</script>', `<script src="${script}"></script>`)
+    .replace('<script type="text/plain" id="codigo-tutoriales">/*TUTORIALES*/</script>', `<script type="text/plain" id="codigo-tutoriales" data-src="${conHash('tutoriales', '.js', tutoriales)}"></script>`);
   precargas += `<link rel="preload" href="${script}" as="script">\n`;
 } else {
-  cuerpoPages = plantilla.replace('/*FUENTES*/', () => fuentesPages).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js);
+  cuerpoPages = plantilla.replace('/*FUENTES*/', () => fuentesPages).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js)
+    .replace('/*TUTORIALES*/', () => jsTutoriales);
 }
 fs.writeFileSync(path.join(dirPages, 'index.html'), documento(cuerpoPages, precargas));
 fs.writeFileSync(path.join(dirPages, '.nojekyll'), '');
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 console.log(`dist/pages (${variante}): ${fs.readdirSync(dirPages).filter((f) => !f.startsWith('.')).map((f) => `${f} ${kb(fs.statSync(path.join(dirPages, f)).size)}`).join(', ')}`);
-console.log(`dist/index.html: ${kb(Buffer.byteLength(completo))} (fuentes: ${kb(Buffer.byteLength(fuentes))}; JS (página y Worker): ${kb(Buffer.byteLength(js))}; CSS: ${kb(Buffer.byteLength(css))}; Tailwind: ${kb(Buffer.byteLength(tailwind))})`);
+console.log(`dist/index.html: ${kb(Buffer.byteLength(completo))} (fuentes: ${kb(Buffer.byteLength(fuentes))}; JS (página y Worker): ${kb(Buffer.byteLength(js))}; CSS: ${kb(Buffer.byteLength(css))}; Tailwind: ${kb(Buffer.byteLength(tailwind))}; tutoriales: ${kb(Buffer.byteLength(jsTutoriales))})`);

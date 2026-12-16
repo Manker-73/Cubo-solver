@@ -7,6 +7,7 @@
 // Sin estado: lo llama main.js (pintarPortada) y lo prueban los tests.
 
 import { movimientosAleatorios } from '../core/scramble.js';
+import { TUTORIALES_BASICOS, TUTORIALES_CONSEJOS } from './secciones.js';
 
 /** @import { Seccion } from '../core/tipos.js' */
 
@@ -36,6 +37,10 @@ const DIBUJO_CLOVER = `<svg class="mt-6 w-24" viewBox="0 0 40 40" fill="currentC
   <path fill-opacity="0.75" d="M20 20 A19 19 0 0 0 39 1 A19 19 0 0 0 20 20 Z M20 20 A19 19 0 0 0 1 39 A19 19 0 0 0 20 20 Z"/>
   <path fill-opacity="0.4" d="M20 20 A19 19 0 0 1 39 39 A19 19 0 0 1 20 20 Z M20 20 A19 19 0 0 1 1 1 A19 19 0 0 1 20 20 Z"/>
 </svg>`;
+// Tutorials (sesión «Tutorials»): un algoritmo en notación, como en los tutoriales.
+const DIBUJO_TUTORIALES = `<p class="mt-6 flex flex-wrap gap-1.5 font-mono text-sm" aria-hidden="true">
+  <span class="rounded-md bg-cube-white/25 px-2 py-1">R</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U</span><span class="rounded-md bg-cube-white/25 px-2 py-1">R'</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U</span><span class="rounded-md bg-cube-white/25 px-2 py-1">R</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U2</span><span class="rounded-md bg-cube-yellow px-2 py-1 text-ink-950">R'</span>
+</p>`;
 const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
   <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
   <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
@@ -80,6 +85,12 @@ export const ESTILO_TARJETA = {
     enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
     dibujo: DIBUJO_CLOVER,
   },
+  tutorials: {
+    tarjeta: 'md:col-span-2 lg:col-span-3 bg-ink-900 text-paper-50 dark:bg-paper-100 dark:text-ink-950',
+    chip: 'bg-cube-white/15 dark:bg-ink-950/10',
+    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-current/40',
+    dibujo: DIBUJO_TUTORIALES,
+  },
 };
 /** Una sección disponible sin aspecto propio (una nueva): neutra, en los colores del tema. */
 const ESTILO_NEUTRO = {
@@ -98,8 +109,10 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * @param {{ registro: { id: string, nombre: string, categoria?: string }[], pronto: { categoria?: string }[], bandaged: { url: string }[] }} datos
  */
 export function puzzlesDeSeccion(id, { registro, pronto, bandaged }) {
+  // Tutorials (sesión «Tutorials»): los puzzles con tutorial y los consejos; el contador, las guías
+  if (id === 'tutorials') return { nombres: ['2x2–7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'Consejos'], masPronto: false, contador: `${TUTORIALES_BASICOS.length + TUTORIALES_CONSEJOS.length} guías` };
   const nombres = id === 'bandaged' ? bandaged.map((b) => b.url) : registro.filter((p) => p.categoria === id).map((p) => p.nombre);
-  return { nombres, masPronto: pronto.some((p) => p.categoria === id) };
+  return { nombres, masPronto: pronto.some((p) => p.categoria === id), contador: '' };
 }
 
 /**
@@ -113,13 +126,13 @@ export function htmlTarjetas(datos) {
   for (const s of datos.secciones) {
     if (s.estado === 'disponible') {
       const e = ESTILO_TARJETA[s.id] || ESTILO_NEUTRO;
-      const { nombres, masPronto } = puzzlesDeSeccion(s.id, datos);
+      const { nombres, masPronto, contador } = puzzlesDeSeccion(s.id, datos);
       const chips = nombres.map((n) => `<li class="rounded-lg px-3 py-1.5 ${e.chip}">${esc(n)}</li>`).join('')
         + (masPronto ? '<li class="rounded-lg border border-dashed border-current px-3 py-1.5">más pronto</li>' : '');
       disponibles += `<article class="flex flex-col rounded-3xl p-6 sm:p-8 ${e.tarjeta}" data-seccion="${esc(s.id)}" aria-labelledby="t-tarjeta-${esc(s.id)}">
   <div class="flex items-start justify-between gap-4">
     <h3 class="nombre font-display text-2xl font-bold tracking-tight sm:text-3xl" id="t-tarjeta-${esc(s.id)}">${esc(s.nombre)}</h3>
-    <span class="shrink-0 rounded-full px-3 py-1 font-mono text-xs ${e.chip}">${nombres.length} ${nombres.length === 1 ? 'puzzle' : 'puzzles'}</span>
+    <span class="shrink-0 rounded-full px-3 py-1 font-mono text-xs ${e.chip}">${contador || `${nombres.length} ${nombres.length === 1 ? 'puzzle' : 'puzzles'}`}</span>
   </div>
   <p class="mt-3 max-w-md">${esc(s.resumen || s.descripcion)}</p>
   <ul class="mt-6 flex flex-wrap gap-2 font-mono text-sm" aria-label="Puzzles de ${esc(s.nombre)}">${chips}</ul>

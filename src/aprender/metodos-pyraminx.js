@@ -9,6 +9,7 @@
 // cada cara); los textos usan los colores reales.
 
 import { crearGuion } from './guion.js';
+import { ULTIMA_CAPA_PYRAMINX as ALGS_LL } from './algoritmos.js';
 
 const VN = ['U', 'L', 'R', 'B'];
 const NOMBRE_V = { U: 'de arriba (U)', L: 'de la izquierda (L)', R: 'de la derecha (R)', B: 'de atrás (B)' };
@@ -20,16 +21,6 @@ const MOVS = ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'"];
 const COLOR_F = ['verde', 'roja', 'azul', 'amarilla'];
 const COLOR_M = ['verde', 'rojo', 'azul', 'amarillo'];
 
-// Última capa (escritos a mano, notación WCA; se comprueban al cargar: no tocan la primera capa)
-const ALGS_LL = [
-  { nombre: 'Ciclo de tres aristas', alg: "R U R' U R U R'" },
-  { nombre: 'Ciclo de tres aristas', alg: "R U' R' U' R U' R'" },
-  { nombre: 'Ciclo de tres aristas', alg: "L' U' L U' L' U' L" },
-  { nombre: 'Ciclo de tres aristas', alg: "L' U L U L' U L" },
-  { nombre: 'Voltear dos aristas', alg: "R' L R L' U L' U' L" },
-  { nombre: 'Voltear dos aristas', alg: "L R' L' R U' R U R'" },
-  { nombre: 'Voltear dos aristas', alg: "R U' R' U R' L R L'" },
-];
 
 export function crearAprenderPyraminx({ geo, modelo, analizar, puntas, centros }) {
   const inv = (m) => (m.endsWith("'") ? m.slice(0, -1) : m + "'");

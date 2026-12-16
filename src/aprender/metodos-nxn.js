@@ -13,6 +13,7 @@ import { crearGuion } from './guion.js';
 import { etapas3x3, rotacionInicial } from './metodos-3x3.js';
 import { motorCubo, parsear, NOMBRE_COLOR, coloresPieza } from './motor-cubo.js';
 import { OBJETIVOS_3x3 as OB3 } from './objetivos-cubo.js';
+import { EMPAREJAR_ARISTAS as ALG_EMPAREJAR, PARIDAD_ARISTA_5 as ALG_PARIDAD_ARISTA_5, PARIDAD_OLL_4 as PARIDAD_OLL, PARIDAD_PLL_4 as PARIDAD_PLL } from './algoritmos.js';
 
 const BLANCO = 0, AMARILLO = 3;
 const LETRA = 'URFDLB';
@@ -603,19 +604,6 @@ function ultimosCuatro4(g, d, lados, orden) {
 }
 
 // ---------- Aristas ----------
-const ALG_EMPAREJAR = [
-  { nombre: 'Emparejar', alg: "Uw' R U R' F R' F' R Uw" },
-  { nombre: 'Emparejar', alg: "Uw R U R' F R' F' R Uw'" },
-  { nombre: 'Emparejar', alg: "Dw R U R' F R' F' R Dw'" },
-  { nombre: 'Emparejar', alg: "Dw' R U R' F R' F' R Dw" },
-  { nombre: 'Emparejar dos', alg: "Dw R F' U R' F Dw'" },
-  { nombre: 'Emparejar dos', alg: "Dw' R F' U R' F Dw" },
-  { nombre: 'Emparejar dos', alg: "Uw R F' U R' F Uw'" },
-  { nombre: 'Emparejar dos', alg: "Uw' R F' U R' F Uw" },
-];
-// 5x5: paridad de las aristas (dos piezas de una arista al revés)
-// r2 B2 U2 l U2 r' U2 r U2 F2 r F2 l' B2 r2 con r y l = solo la segunda capa (en WCA, r = Rw R')
-const ALG_PARIDAD_ARISTA_5 = { nombre: 'Paridad de aristas', alg: "Rw2 R2 B2 U2 Lw L' U2 Rw' R U2 Rw R' U2 F2 Rw R' F2 Lw' L B2 Rw2 R2" };
 
 function aristas(g, d) {
   const N = d.N;
@@ -818,9 +806,6 @@ export function paridades3(v) {
   return { orientacion: flips % 2 === 1, permutacion: par(permA) !== par(permE) };
 }
 
-const PARIDAD_OLL = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
-// r2 U2 r2 Uw2 r2 Uw2 con r = la capa interior (en notación WCA, Rw2 R2)
-const PARIDAD_PLL = "Rw2 R2 U2 Rw2 R2 Uw2 Rw2 R2 Uw2";
 
 function proxy3(g, d) {
   return {

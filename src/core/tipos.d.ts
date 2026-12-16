@@ -848,3 +848,88 @@ export type MensajeDelWorker =
   | { id: number; ok: false; error: string }
   /** Aviso del análisis de un vendado, antes de la respuesta. */
   | { id: number; progreso: { fase: FaseAnalisis; fraccion: number } };
+
+// ---------------------------------------------------------------------------
+// Tutoriales (sesión «Tutorials»; src/tutoriales/, ARQUITECTURA.md «Tutoriales»)
+// ---------------------------------------------------------------------------
+
+/**
+ * Lo que dice un algoritmo de un tutorial, comprobable (tests/tutoriales.test.mjs lo comprueba aplicándolo al
+ * resuelto del puzzle, en colores). Las caras son letras del puzzle (U, R, F… en los cubos).
+ */
+export interface EfectoAlgoritmo {
+  /** Ninguna pieza que toque estas caras cambia. */
+  respeta?: string[];
+  /** Todas las piezas que cambian tocan esta cara (la capa de arriba, normalmente). */
+  capa?: string;
+  /** Piezas que cambian, por tipo (esquinas, aristas, centros…), exactas; los tipos que no salen, ninguna. */
+  cambia?: Record<string, number>;
+  /** Tipos de pieza que no cambian (cuando el número de los demás no importa). */
+  sinCambiar?: string[];
+  /** Tipos de pieza de los que cambia alguna. */
+  mueve?: string[];
+  /** Exactamente n piezas que cambian tocan la cara. */
+  enCara?: { cara: string; n: number };
+  /** Ninguna pieza cambia de sitio: solo giran en el suyo. */
+  soloGiran?: boolean;
+  /** Estas caras siguen enteras de su color. */
+  caraIgual?: string[];
+  /** n piezas de ese tipo de la capa de esa cara no enseñan ahí el color de la cara (aristas volteadas…). */
+  sinColor?: { cara: string; tipo: string; n: number };
+  /** Veces que hay que repetirlo para volver al principio. */
+  orden?: number;
+  /** (cubos) Resuelve su caso con cualquier permutación de la última capa: deja la cara entera de su color. */
+  orientaCara?: string;
+  /** (Square-1) Piezas que cambian de sitio, por capa y tipo; la capa del medio, igual. */
+  square1?: { esquinas: number; aristas: number };
+  /** (vendados) Bloques del 3x3 en los que todos sus giros son legales. */
+  bloques?: string[][];
+  /** (shape mods) Solo cambia la orientación de los centros: el resto queda resuelto y con `veces` repeticiones, todo. */
+  centros?: { veces: number };
+}
+
+export interface AlgoritmoTutorial {
+  nombre: string;
+  alg: string;
+  /** Qué hace y cuándo se usa (una o dos frases). */
+  texto: string;
+  efecto: EfectoAlgoritmo;
+  /** Desde dónde lo reproduce la vista: el caso que resuelve (por defecto) o el puzzle resuelto. */
+  inicio?: 'caso' | 'resuelto';
+  /** Puzzle en el que se comprueba y se ve, si no es el del tutorial. */
+  puzzle?: string;
+}
+
+export interface EtapaTutorial {
+  titulo: string;
+  /** Párrafos. */
+  texto: string[];
+  algoritmos?: AlgoritmoTutorial[];
+  /** Una tabla larga (OLL, PLL…), plegada bajo su título. */
+  tabla?: { titulo: string; algoritmos: AlgoritmoTutorial[] };
+  /** Etapa del modo aprender que la practica. */
+  practicar?: { metodo: string; etapa: string };
+}
+
+export interface ParteTutorial {
+  titulo: string;
+  texto?: string[];
+  etapas: EtapaTutorial[];
+}
+
+export interface Tutorial {
+  /** Ruta: #/tutorials/<id>. */
+  id: string;
+  nombre: string;
+  tipo: 'basico' | 'consejos';
+  /** Puzzle del registro con el que se dibuja y se reproduce. */
+  puzzle: string;
+  /** Herramienta que lo abre (hash). */
+  herramienta: string;
+  resumen: string;
+  /** Giro del puzzle entero antes de dibujar (z2: el amarillo arriba). */
+  vista?: string;
+  notacion?: { texto: string[]; giros: string[] };
+  partes: ParteTutorial[];
+  fuentes: string[];
+}

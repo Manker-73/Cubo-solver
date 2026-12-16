@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SECCIONES, leerRuta, hashDe, disponible, etiquetaHerramienta } from '../src/app/secciones.js';
+import { SECCIONES, leerRuta, hashDe, disponible, etiquetaHerramienta, tutorialDe } from '../src/app/secciones.js';
 import * as CLASES from '../src/app/clases.js';
 import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA } from '../src/app/portada.js';
 import { REGISTRO, PUZZLES_PRONTO, BANDAGED } from '../src/puzzles/index.js';
@@ -58,9 +58,20 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
     if (r.puzzle) assert.equal(v.puzzle, r.puzzle);
     if (r.consulta) assert.equal(v.consulta, r.consulta);
   }
+  // Tutorials (sesión «Tutorials»): índice, un tutorial y los enlaces de los tutoriales a las herramientas
+  assert.deepEqual(leerRuta('#/tutorials', ''), { seccion: 'tutorials', puzzle: null });
+  assert.deepEqual(leerRuta('#/tutorials/3x3', ''), { seccion: 'tutorials', puzzle: '3x3' });
+  assert.equal(hashDe({ seccion: 'tutorials', puzzle: 'bandaged' }), '#/tutorials/bandaged');
+  assert.deepEqual(leerRuta('#/wca/3x3?aprender=cfop&etapa=OLL', ''), { seccion: 'wca', puzzle: '3x3', consulta: 'aprender=cfop&etapa=OLL' });
+  assert.deepEqual(leerRuta('#/wca/3x3', ''), { seccion: 'wca', puzzle: '3x3' });
+  assert.equal(tutorialDe('wca', '3x3'), '3x3');
+  assert.equal(tutorialDe('wca', 'fto'), null);
+  assert.equal(tutorialDe('bandaged', '3x3'), 'bandaged');
+  assert.equal(tutorialDe('cuboids', 'superfloppy'), 'cuboids');
+  assert.equal(tutorialDe('others', 'clover'), 'clover');
   // la lista de secciones: ids únicos y las disponibles (Cuboids desde la noche 15, Others desde la 19)
   assert.equal(new Set(SECCIONES.map((s) => s.id)).size, SECCIONES.length);
-  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids', 'others']);
+  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids', 'others', 'tutorials']);
   assert.ok(SECCIONES.every((s) => ['disponible', 'bloqueada'].includes(s.estado)));
 });
 
@@ -208,6 +219,7 @@ const PARES_TW = {
     ['acento-claro', 'paper-50'], ['acento-claro', 'paper-100'], // «01 · Puzzles», «Resuelve.», etiquetas de los scrambles
     ['paper-50', 'ink-900'],                        // botón GitHub
     ['ink-700', 'paper-50', ['ink-950', 0.1]],      // pasar el ratón por «Ver el código» (sobre amarillo: abajo)
+    ['paper-50', 'ink-900', ['cube-white', 0.15]], ['paper-50', 'ink-900', ['cube-white', 0.25]], // tarjeta Tutorials (chips y notación)
   ],
   oscuro: [
     ['paper-100', 'ink-950'], ['ink-400', 'ink-950'], ['ink-300', 'ink-950'], ['ink-400', 'ink-900'], ['paper-100', 'ink-900'],
@@ -215,6 +227,7 @@ const PARES_TW = {
     ['paper-200', 'ink-900'],                       // scramble del titular
     ['cube-yellow', 'ink-950'], ['cube-yellow', 'ink-900'], // acento del tema oscuro
     ['ink-950', 'cube-yellow'],                     // botón GitHub
+    ['ink-950', 'paper-100'], ['ink-950', 'paper-100', ['ink-950', 0.1]], ['ink-950', 'paper-100', ['cube-white', 0.25]], // tarjeta Tutorials
   ],
   // igual en los dos temas: tarjetas, botones y bloques de color
   ambos: [

@@ -9,7 +9,7 @@ import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
-import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta } from './secciones.js';
+import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta, tutorialDe } from './secciones.js';
 import * as C from './clases.js';
 import { crearTema } from './tema.js';
 import { htmlTarjetas, etiquetaHeroe, scrambleDeEjemplo } from './portada.js';
@@ -114,6 +114,9 @@ const st = {
   pasoScramble: 0,   // paso del reproductor del scramble (n = scramble aplicado)
   prefijos: [],      // estados del scramble tras 0..n movimientos (orientación real)
   metodos: {},       // modo aprender: método elegido en cada puzzle ('' = solución óptima)
+  pendienteRuta: null, // (sesión «Tutorials») ?caso=… o ?aprender=…&etapa=… de la URL, hasta que su puzzle esté elegido
+  etapaPendiente: null, // (sesión «Tutorials») etapa del modo aprender en la que empezar la próxima solución
+  practicar: null,      // (sesión «Tutorials») puzzle cuyo próximo scramble se carga y se resuelve solo («Practicar»)
   bloqueos: [],      // bloques del puzzle vendado elegido (sección Bandaged Cubes): [[clave de pieza, ...]]
   vendado: '3x3',    // puzzle de Bandaged Cubes (su nombre en la URL: 3x3, 4x4 o 5x5; noche 13)
   bloqueosPor: {},   // bloques aplicados de cada puzzle de Bandaged Cubes (al cambiar de uno a otro)
@@ -485,6 +488,8 @@ async function seleccionar(id) {
   limpiarMensajes();
   panelBloqueos.alSeleccionar();
   pintarEditor();
+  pintarEnlaceTutorial();
+  aplicarPendienteRuta();
   $('aviso-tablas').hidden = true;
   const r = nuevoScramble();
   pedirTablas(p);
@@ -679,6 +684,7 @@ function mostrarScramble(p, movimientos) {
   nota.hidden = !p.notaScramble;
   pintarAvisoScramble();
   seguirScrambleEnEditor(p);
+  practicarSiToca(p);
 }
 
 /** ¿Se ha pedido el scramble de estado mezclado (y esta configuración tiene los dos modos)? */
@@ -1279,6 +1285,14 @@ async function resolverAprendiendo(p, metodo, vigente) {
   st.paso = 0;
   pintarVistas();
   mensaje('ok', `Estado válido. Solución por el método ${nombre}, etapa a etapa: avanza con los controles y lee qué consigue cada paso.`);
+  // «Practicar» desde un tutorial (sesión «Tutorials»): la solución empieza en esa etapa
+  if (st.etapaPendiente && st.etapaPendiente.puzzle === p.id) {
+    const nombreEtapa = st.etapaPendiente.etapa;
+    st.etapaPendiente = null;
+    const et = (r.etapas || []).find((x) => x.nombre === nombreEtapa);
+    if (et) { repSol.irA(et.inicio); mensaje('info', `Practicar «${nombreEtapa}»: la solución está al principio de esa etapa (las anteriores ya están hechas). Avanza paso a paso.`); }
+    else mensaje('info', `En este scramble no hace falta la etapa «${nombreEtapa}»: prueba con otro.`);
+  }
 }
 
 function quitarSolucion() {
@@ -1410,6 +1424,116 @@ const tema = crearTema({ boton: () => $('tema'), texto: () => $('tema-texto') })
 function subirArriba() { const r = document.scrollingElement || document.documentElement; r.scrollTop = 0; }
 
 /** Cambia la URL sin añadir una entrada al historial ni disparar hashchange. */
+// ---------- Tutorials (sesión «Tutorials») ----------
+// El contenido (src/tutoriales/) es otro script, que solo se descarga y se ejecuta al entrar en la sección: en un solo
+// HTML (artifact, file://) va como texto en #codigo-tutoriales; en Pages, en su fichero (data-src). Expone
+// globalThis.cuboTutoriales = { mostrar(contenedor, id, api) }.
+/** @type {Promise<any> | null} */
+let promesaTutoriales = null;
+function cargarTutoriales() {
+  const g = /** @type {any} */ (globalThis);
+  if (g.cuboTutoriales) return Promise.resolve(g.cuboTutoriales);
+  if (promesaTutoriales) return promesaTutoriales;
+  promesaTutoriales = new Promise((ok, mal) => {
+    const fuente = document.getElementById('codigo-tutoriales');
+    if (!fuente) { mal(new Error('falta el código de los tutoriales')); return; }
+    const s = document.createElement('script');
+    const listo = () => (g.cuboTutoriales ? ok(g.cuboTutoriales) : mal(new Error('el código de los tutoriales no se ha ejecutado')));
+    if (fuente.dataset.src) {
+      s.src = fuente.dataset.src;
+      s.onload = listo;
+      s.onerror = () => mal(new Error('no se pudo descargar el código de los tutoriales'));
+      document.head.appendChild(s);
+    } else {
+      s.textContent = fuente.textContent;
+      document.head.appendChild(s);
+      listo();
+    }
+  });
+  promesaTutoriales.catch(() => { promesaTutoriales = null; });
+  return promesaTutoriales;
+}
+let turnoTutoriales = 0;
+/** #/tutorials (id null) o #/tutorials/<id>. @param {string | null} id @param {boolean} navegacion */
+async function mostrarTutoriales(id, navegacion) {
+  const turno = ++turnoTutoriales;
+  const caja = $('tutoriales');
+  document.title = 'Tutorials · Cubo-solver';
+  if (!caja.firstChild) caja.innerHTML = '<p class="m-0 text-tenue">Cargando los tutoriales…</p>';
+  let T;
+  try { T = await cargarTutoriales(); } catch (err) {
+    if (turno === turnoTutoriales) caja.innerHTML = `<p class="m-0 text-tenue">No se pudieron cargar los tutoriales: ${String(err.message).replace(/[<>&]/g, '')}</p>`;
+    return;
+  }
+  if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
+  const dentro = document.createElement('div');
+  const titulo = T.mostrar(dentro, id, { cargarPuzzle });
+  if (titulo === null) { reemplazarURL('#/tutorials'); mostrarTutoriales(null, navegacion); return; }
+  caja.replaceChildren(dentro);
+  document.title = `${titulo} · Cubo-solver`;
+  if (navegacion) {
+    subirArriba();
+    const h = document.getElementById('t-tutoriales');
+    if (h) h.focus({ preventScroll: true });
+  }
+}
+/** Enlace discreto de la herramienta a su tutorial o a sus consejos. */
+function pintarEnlaceTutorial() {
+  const a = $('enlace-tutorial');
+  const id = tutorialDe(st.seccion, st.p && (st.seccion === 'bandaged' ? st.vendado : st.p.id));
+  a.hidden = !id;
+  if (!id) return;
+  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover'].includes(id);
+  a.setAttribute('href', `#/tutorials/${id}`);
+  a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
+}
+/** Lee ?caso=… o ?aprender=…&etapa=… de la URL de una herramienta. @param {string} consulta @param {string} id */
+function leerPendienteRuta(consulta, id) {
+  if (!consulta) return;
+  const q = new URLSearchParams(consulta);
+  const caso = q.get('caso'), metodo = q.get('aprender'), etapa = q.get('etapa');
+  if (caso || metodo) st.pendienteRuta = { puzzle: id, caso, metodo, etapa };
+}
+/** «Practicar» de un tutorial: el scramble actual al editor y Resolver con el método elegido (una vez). */
+function practicarSiToca(p) {
+  if (st.practicar !== p.id || st.p !== p || !puedeResolver(p)) return;
+  st.practicar = null;
+  quitarSolucion();
+  st.seleccion = null;
+  cargarScrambleEnEditor(p);
+  limpiarMensajes();
+  pintarEditor();
+  resolver();
+}
+/** Aplica lo pendiente de la URL al puzzle ya elegido (si es el suyo). */
+function aplicarPendienteRuta() {
+  const pr = st.pendienteRuta;
+  const p = st.p;
+  if (!pr || !p || p.id !== pr.puzzle) return;
+  st.pendienteRuta = null;
+  limpiarMensajes();
+  if (pr.metodo && p.metodosAprender && p.metodosAprender.some((m) => m.id === pr.metodo)) {
+    st.metodos[p.id] = pr.metodo;
+    try { localStorage.setItem('cubo-solver:metodos', JSON.stringify(st.metodos)); } catch { /* sin almacenamiento */ }
+    if (st.sol) quitarSolucion();
+    pintarMetodo();
+    st.etapaPendiente = pr.etapa ? { puzzle: p.id, etapa: pr.etapa } : null;
+    // con el scramble listo, se carga y se resuelve solo (practicarSiToca)
+    st.practicar = p.id;
+    if (st.scramble.length && st.estadoScramble && !$('scramble').classList.contains('generando')) practicarSiToca(p);
+  }
+  if (pr.caso) {
+    try {
+      st.editor = p.aplicarSecuencia(p.estadoResuelto(), p.parsear(pr.caso));
+      st.editorCargado = null;
+      st.secuenciaEditor = null;
+      if (st.sol) quitarSolucion();
+      pintarEditor();
+      mensaje('info', 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución (o elige un método del modo aprender).');
+    } catch { mensaje('error', 'El caso del enlace no es válido para este puzzle.'); }
+  }
+}
+
 function reemplazarURL(hash) {
   const base = location.href.split('#')[0].split('?')[0];
   try { history.replaceState(history.state, '', base + hash); } catch { /* p. ej. about:blank */ }
@@ -1496,8 +1620,10 @@ function aplicarRuta({ navegacion = false } = {}) {
   const r = leerRuta(location.hash, location.search);
   if (r.redirigir) reemplazarURL('#/');
   const herramienta = CATALOGOS.includes(r.seccion) || r.seccion === 'bandaged';
-  $('portada').hidden = herramienta;
+  const tutoriales = r.seccion === 'tutorials';
+  $('portada').hidden = herramienta || tutoriales;
   $('herramienta').hidden = !herramienta;
+  $('tutoriales').hidden = !tutoriales;
   $('app').dataset.seccion = r.seccion;
   $('herramienta').dataset.seccion = herramienta ? r.seccion : '';
   if (herramienta) ordenarPaneles(r.seccion);
@@ -1507,7 +1633,8 @@ function aplicarRuta({ navegacion = false } = {}) {
     // fuera de las herramientas: nada se anima en segundo plano
     repSol.cancelar();
     repScr.cancelar();
-    st.seccion = 'portada';
+    st.seccion = tutoriales ? 'tutorials' : 'portada';
+    if (tutoriales) { mostrarTutoriales(r.puzzle || null, navegacion); return; }
     document.title = 'Cubo-solver · scrambles, validador y solucionador de puzzles';
     if (r.ancla) {
       // #/puzzles, #/funciones, #/como-funciona: esa parte arriba (bajo la cabecera fija: scroll-margin) y el foco en
@@ -1529,8 +1656,11 @@ function aplicarRuta({ navegacion = false } = {}) {
   if (CATALOGOS.includes(r.seccion)) {
     const valido = r.puzzle && REGISTRO.some((p) => p.id === r.puzzle && p.categoria === r.seccion);
     const id = valido ? r.puzzle : (st.p && !entra ? st.p.id : puzzleInicial(r.seccion));
+    // ?caso=… / ?aprender=…&etapa=… (enlaces de los tutoriales): se aplican cuando el puzzle esté elegido
+    leerPendienteRuta(r.consulta || '', id);
     reemplazarURL(hashDe({ seccion: r.seccion, puzzle: id }));
     if (entra || !st.p || st.p.id !== id) seleccionar(id);
+    else aplicarPendienteRuta();
   } else {
     // Bandaged Cubes: el puzzle de la URL (sin él, el 3x3: los enlaces de antes) y la configuración
     // de la URL (enlace compartido) o la última aplicada de ese puzzle

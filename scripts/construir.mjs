@@ -28,6 +28,18 @@ export async function construirApp() {
 }
 
 /**
+ * Trozo de los tutoriales (sesión «Tutorials»): otro script (src/tutoriales/entrada.js), que la página solo carga al
+ * entrar en #/tutorials. No importa ningún puzzle (los pide a la app), solo textos y src/aprender/algoritmos.js.
+ */
+export async function construirTutoriales() {
+  const r = await build({
+    entryPoints: [path.join(raiz, 'src/tutoriales/entrada.js')],
+    bundle: true, format: 'iife', minify: true, target: ['es2020'], write: false, legalComments: 'none', tsconfigRaw,
+  });
+  return r.outputFiles[0].text;
+}
+
+/**
  * CSS de Tailwind (v4, solo en compilación; sesión «portada nueva»): compila src/app/tailwind.css con las clases
  * que encuentra en los ficheros de sus @source (la plantilla y la portada) y lo minimiza. Nada de Tailwind llega
  * al navegador salvo este CSS.

@@ -41,8 +41,9 @@ const AREAS = {
   diseno: { ficheros: ['diseno'], patron: 'diseño' },
   humo: { ficheros: ['humo'], patron: null },
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
+  tutoriales: { ficheros: ['tutoriales'], patron: 'tutorial|Tutorials' },
 };
-const ALIAS = { 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
+const ALIAS = { tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
 const COMPARTIDOS = ['humo', 'aprender', 'vista3d', 'registro'];

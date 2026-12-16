@@ -5,7 +5,7 @@
 import { motorCubo, AJUSTES_U, rotY, parsear, coloresPieza, NOMBRE_COLOR, OPUESTO } from './motor-cubo.js';
 import { crearGuion } from './guion.js';
 import { OBJETIVOS_2x2 as OB } from './objetivos-cubo.js';
-import { PLL, PRINCIPIANTES } from './algoritmos.js';
+import { PLL, PRINCIPIANTES, OLL_2x2, PBL_2x2 as PBL } from './algoritmos.js';
 import { esRotacion } from '../puzzles/nxn.js';
 
 const M = motorCubo(2);
@@ -196,26 +196,6 @@ function ollOrtega(g) {
   g.comprobar(OB.carasOpuestas(g.estado), 'caras blanca y amarilla');
 }
 
-// Los siete casos de orientar las esquinas (como la OCLL del 3x3; sin capas anchas)
-const OLL_2x2 = [
-  ['Sune', "R U R' U R U2 R'"],
-  ['Antisune', "R U2 R' U' R U' R'"],
-  ['H', "R U2 R' U' R U R' U' R U' R'"],
-  ['Pi', "R U2 R2 U' R2 U' R2 U2 R"],
-  ['U (Headlights)', "R2 D' R U2 R' D R U2 R"],
-  ['T', "R U R' U' R' F R F'"],
-  ['L (Bowtie)', "F R' F' R U R U' R'"],
-];
-const PBL = [
-  { nombre: 'T-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
-  { nombre: 'Y-perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
-  { nombre: 'Doble diagonal', alg: 'R2 F2 R2' },
-  { nombre: 'Doble contigua', alg: "R2 U' B2 U2 R2 U' R2" },
-  { nombre: 'Contigua arriba y diagonal abajo', alg: "R U' R F2 R' U R'" },
-  { nombre: 'Diagonal arriba y contigua abajo', alg: "R' U R' F2 R F' R" },
-  { nombre: 'Contigua abajo', alg: "x2 R U R' U' R' F R2 U' R' U' R U R' F' x2" },
-  { nombre: 'Diagonal abajo', alg: "x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2" },
-];
 const AJUSTES_D = [
   { nombre: 'D', movs: ['D'], ajuste: 'D' },
   { nombre: "D'", movs: ["D'"], ajuste: 'D' },

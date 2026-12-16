@@ -1,0 +1,274 @@
+// @ts-check
+// Páginas de la sección Tutorials (sesión «Tutorials»): el índice (#/tutorials) y cada tutorial (#/tutorials/<id>).
+// Va en el trozo de los tutoriales (src/tutoriales/entrada.js), que la página carga al entrar en la sección: la portada
+// no lo descarga ni lo ejecuta. No importa ningún puzzle: los pide a la app (`api.cargarPuzzle`, el registro perezoso),
+// y solo los de la página que se abre (para los dibujos de la notación y el reproductor de los algoritmos).
+// Clases de Tailwind siempre enteras (tailwind.css tiene este fichero en sus @source).
+
+import { TUTORIALES, tutorial } from './indice.js';
+
+/** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
+/** @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>> }} ApiTutoriales */
+
+const BOTON = 'boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
+const BOTON_ICONO = 'boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:text-tenue';
+const ENLACE_BOTON = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde px-4 text-sm font-medium text-tinta no-underline transition-colors hover:bg-realce';
+const ENLACE_PRINCIPAL = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-acento bg-acento px-5 text-sm font-medium text-acento-tinta no-underline transition-colors hover:border-acento-hover hover:bg-acento-hover';
+const VOLVER = 'volver inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg font-medium text-acento-texto no-underline hover:underline';
+const FLECHA_ATRAS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const MOV = 'rounded-md bg-fondo px-1.5 py-0.5';
+const MOV_ACTUAL = 'rounded-md bg-acento px-1.5 py-0.5 text-acento-tinta';
+
+/** @param {unknown} t */
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
+
+/** Texto de un algoritmo con cada movimiento junto (no se parte por dentro, sí entre movimientos). @param {string} alg */
+const htmlAlg = (alg) => alg.trim().split(/\s+/).map((m) => `<span class="whitespace-nowrap">${esc(m)}</span>`).join(' ');
+
+/** Hash del modo aprender en la herramienta con un método y una etapa. @param {Tutorial} t @param {{ metodo: string, etapa: string }} pr */
+export const hashPracticar = (t, pr) => `${t.herramienta}?aprender=${encodeURIComponent(pr.metodo)}&etapa=${encodeURIComponent(pr.etapa)}`;
+
+// ---------- Índice ----------
+/** @param {Tutorial} t */
+function tarjeta(t) {
+  return `<li><a href="#/tutorials/${esc(t.id)}" class="tarjeta-tutorial flex h-full min-h-11 flex-col gap-1.5 rounded-2xl border border-linea bg-superficie p-5 text-tinta no-underline transition-colors hover:border-borde hover:bg-realce" data-tutorial="${esc(t.id)}">
+  <span class="font-display text-xl font-bold tracking-tight">${esc(t.nombre)}</span>
+  <span class="text-sm text-tenue">${esc(t.resumen)}</span>
+</a></li>`;
+}
+
+function htmlIndice() {
+  const basicos = TUTORIALES.filter((t) => t.tipo === 'basico');
+  const consejos = TUTORIALES.filter((t) => t.tipo === 'consejos');
+  return `<div class="flex flex-col gap-2.5">
+  <a class="${VOLVER}" href="#/">${FLECHA_ATRAS}Inicio</a>
+  <p class="m-0 font-mono text-sm text-acento-texto">Tutorials</p>
+  <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">Tutorials</h1>
+  <p class="m-0 max-w-180 text-tenue">Cómo se resuelve cada puzzle, paso a paso y con sus algoritmos (puedes verlos en el puzzle y practicarlos en el modo aprender), y consejos para los que no tienen un método propio.</p>
+</div>
+<section class="mt-10" aria-labelledby="t-basicos">
+  <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-basicos">Básicos</h2>
+  <p class="mt-2 mb-0 max-w-180 text-tenue">La notación, la estrategia por etapas y los algoritmos de cada etapa.</p>
+  <ul class="lista-tutoriales mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">${basicos.map(tarjeta).join('')}</ul>
+</section>
+<section class="mt-10" aria-labelledby="t-consejos">
+  <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-consejos">Consejos de resolución</h2>
+  <p class="mt-2 mb-0 max-w-180 text-tenue">Para los puzzles sin método propio: qué los hace distintos, por dónde empezar y qué herramientas usar.</p>
+  <ul class="lista-tutoriales mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">${consejos.map(tarjeta).join('')}</ul>
+</section>`;
+}
+
+// ---------- Un tutorial ----------
+/**
+ * @param {Tutorial} t
+ * @param {AlgoritmoTutorial} a
+ * @param {string} clave identificador del algoritmo en la página
+ * @param {EtapaTutorial | null} et
+ * @param {boolean} compacto fila de una tabla (sin texto ni practicar)
+ */
+function htmlAlgoritmo(t, a, clave, et, compacto) {
+  const practicar = !compacto && et && et.practicar
+    ? `<a class="practicar ${ENLACE_BOTON}" href="${esc(hashPracticar(t, et.practicar))}">Practicar en el modo aprender</a>` : '';
+  return `<li class="algoritmo flex min-w-0 flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4" data-alg="${esc(clave)}">
+  <h4 class="m-0 text-base font-semibold">${esc(a.nombre)}</h4>
+  <p class="alg-texto m-0 font-mono text-base leading-relaxed wrap-break-word">${htmlAlg(a.alg)}</p>
+  ${a.texto ? `<p class="m-0 text-sm text-tenue">${esc(a.texto)}</p>` : ''}
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>${practicar}
+  </div>
+  <div class="reproductor-tutorial flex flex-col gap-2" id="rep-${esc(clave)}" hidden></div>
+</li>`;
+}
+
+/** @param {Tutorial} t */
+function htmlTutorial(t) {
+  /** @type {Map<string, { a: AlgoritmoTutorial, puzzle: string }>} */
+  const algs = new Map();
+  let n = 0;
+  /** @param {AlgoritmoTutorial} a */
+  const registrar = (a) => { const k = `a${n++}`; algs.set(k, { a, puzzle: a.puzzle || t.puzzle }); return k; };
+  const etiqueta = t.tipo === 'basico' ? 'Tutorials · Básicos' : 'Tutorials · Consejos';
+  let h = `<div class="flex flex-col gap-2.5">
+  <a class="${VOLVER}" href="#/tutorials">${FLECHA_ATRAS}Tutorials</a>
+  <p class="m-0 font-mono text-sm text-acento-texto">${esc(etiqueta)}</p>
+  <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">${esc(t.nombre)}</h1>
+  <p class="m-0 max-w-180 text-tenue">${esc(t.resumen)}</p>
+  <div class="mt-1.5 flex flex-wrap gap-2"><a class="abrir-herramienta ${ENLACE_PRINCIPAL}" href="${esc(t.herramienta)}">Abrir ${esc(t.tipo === 'basico' ? `el ${t.nombre}` : 'la herramienta')}</a></div>
+</div>`;
+  if (t.notacion) {
+    h += `<section class="mt-10 max-w-200" aria-labelledby="t-notacion">
+  <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-notacion">Notación</h2>
+  ${t.notacion.texto.map((p) => `<p class="mt-3 mb-0">${esc(p)}</p>`).join('')}
+  <ul class="notacion mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">${t.notacion.giros.map((g) => `<li class="flex flex-col items-center gap-1 rounded-2xl border border-linea bg-superficie p-2">
+    <div class="vista vista-giro w-full" data-giro="${esc(g)}" role="img" aria-label="${esc(`El puzzle resuelto después de ${g}`)}"></div>
+    <span class="font-mono text-base font-medium">${esc(g)}</span></li>`).join('')}</ul>
+</section>`;
+  }
+  for (const [ip, parte] of t.partes.entries()) {
+    h += `<section class="parte mt-12 max-w-200" aria-labelledby="t-parte-${ip}">
+  <h2 class="m-0 font-display text-3xl font-bold tracking-tight" id="t-parte-${ip}">${esc(parte.titulo)}</h2>
+  ${(parte.texto || []).map((p) => `<p class="mt-3 mb-0">${esc(p)}</p>`).join('')}
+  <ol class="mt-6 flex list-none flex-col gap-8 p-0">`;
+    for (const [ie, et] of parte.etapas.entries()) {
+      const algsEt = (et.algoritmos || []).map((a) => htmlAlgoritmo(t, a, registrar(a), et, false)).join('');
+      const practicarSolo = et.practicar && !(et.algoritmos || []).length
+        ? `<p class="mt-3 mb-0"><a class="practicar ${ENLACE_BOTON}" href="${esc(hashPracticar(t, et.practicar))}">Practicar en el modo aprender</a></p>` : '';
+      const tabla = et.tabla
+        ? `<details class="tabla-algoritmos mt-4 rounded-2xl border border-linea bg-superficie">
+  <summary class="flex min-h-11 cursor-pointer items-center px-4 font-medium">${esc(et.tabla.titulo)} <span class="ml-2 font-mono text-sm text-tenue">(${et.tabla.algoritmos.length})</span></summary>
+  <ul class="grid list-none gap-3 p-3 sm:grid-cols-2">${et.tabla.algoritmos.map((a) => htmlAlgoritmo(t, a, registrar(a), et, true)).join('')}</ul>
+</details>` : '';
+      h += `<li class="etapa">
+    <h3 class="m-0 flex items-baseline gap-3 font-display text-xl font-bold tracking-tight"><span class="font-mono text-sm text-acento-texto">${String(ie + 1).padStart(2, '0')}</span>${esc(et.titulo)}</h3>
+    ${et.texto.map((p) => `<p class="mt-2 mb-0">${esc(p)}</p>`).join('')}
+    ${algsEt ? `<ul class="mt-4 grid list-none gap-3 p-0 lg:grid-cols-2">${algsEt}</ul>` : ''}${practicarSolo}${tabla}
+  </li>`;
+    }
+    h += '</ol></section>';
+  }
+  if (t.fuentes.length) {
+    h += `<section class="mt-12 max-w-200 border-t border-linea pt-6" aria-labelledby="t-fuentes">
+  <h2 class="m-0 font-display text-lg font-bold" id="t-fuentes">Fuentes</h2>
+  <ul class="mt-2 mb-0 flex flex-col gap-1 pl-5 text-sm text-tenue">${t.fuentes.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+</section>`;
+  }
+  return { html: h, algs };
+}
+
+// ---------- Dibujos y reproductor ----------
+/**
+ * @param {Puzzle<any>} p
+ * @param {string} vista giro del puzzle entero antes de dibujar
+ */
+const base = (p, vista) => (vista ? p.aplicarSecuencia(p.estadoResuelto(), p.parsear(vista)) : p.estadoResuelto());
+
+/**
+ * Reproductor 2D de un algoritmo dentro de su tarjeta: el caso (o el resuelto) y paso a paso hasta el final; y un
+ * enlace que abre el caso en la herramienta (#/<sección>/<puzzle>?caso=…: main.js lo pone en el editor).
+ * @param {HTMLElement} caja @param {Puzzle<any>} p @param {AlgoritmoTutorial} a @param {string} vista
+ * @param {string | null} herramienta hash de la herramienta del puzzle (sin él, no hay enlace)
+ */
+function montarReproductor(caja, p, a, vista, herramienta) {
+  const movs = p.parsear(a.alg);
+  const e0 = a.inicio === 'resuelto' ? base(p, vista) : p.aplicarSecuencia(base(p, vista), p.invertir(movs));
+  const estados = [e0];
+  for (const m of movs) estados.push(p.aplicarMovimiento(estados[estados.length - 1], m));
+  let k = 0;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let reloj = null;
+  caja.innerHTML = `<div class="vista vista-reproductor rounded-2xl bg-lienzo p-2"></div>
+<p class="paso m-0 text-sm text-tenue tabular-nums" aria-live="polite"></p>
+<p class="movs m-0 flex flex-wrap gap-1 font-mono text-sm">${movs.map((m, i) => `<span data-i="${i}" class="${MOV}">${esc(m)}</span>`).join('')}</p>
+<div class="flex flex-wrap items-center gap-2">
+  <button type="button" class="${BOTON_ICONO}" data-acc="inicio" aria-label="Al principio">⏮</button>
+  <button type="button" class="${BOTON_ICONO}" data-acc="atras" aria-label="Paso anterior">◀</button>
+  <button type="button" class="${BOTON}" data-acc="play">Reproducir</button>
+  <button type="button" class="${BOTON_ICONO}" data-acc="adelante" aria-label="Paso siguiente">▶</button>
+  ${herramienta ? `<a class="abrir-caso ${ENLACE_BOTON}" href="${esc(`${herramienta}?caso=${encodeURIComponent(p.formatear(a.inicio === 'resuelto' ? [] : [...p.parsear(vista), ...p.invertir(movs)]) || vista)}`)}">Abrir en la herramienta</a>` : ''}
+</div>`;
+  const vistaEl = /** @type {HTMLElement} */ (caja.querySelector('.vista-reproductor'));
+  const pasoEl = /** @type {HTMLElement} */ (caja.querySelector('.paso'));
+  const play = /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="play"]'));
+  const parar = () => { if (reloj) clearInterval(reloj); reloj = null; play.textContent = 'Reproducir'; };
+  function pintar() {
+    vistaEl.innerHTML = p.renderizar(estados[k]);
+    const svg = vistaEl.querySelector('svg');
+    if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', k === 0 ? (a.inicio === 'resuelto' ? 'El puzzle resuelto' : 'El caso que resuelve el algoritmo') : `Después de ${movs.slice(0, k).join(' ')}`); }
+    pasoEl.textContent = k === 0 ? `${a.inicio === 'resuelto' ? 'Resuelto' : 'El caso'}: pulsa ▶ para aplicar el algoritmo (${movs.length} movimientos).`
+      : `Paso ${k} de ${movs.length}: ${movs[k - 1]}${k === movs.length ? ' · hecho' : ''}`;
+    caja.querySelectorAll('[data-i]').forEach((el) => {
+      const i = Number(/** @type {HTMLElement} */ (el).dataset.i);
+      el.className = i === k - 1 ? MOV_ACTUAL : MOV;
+      if (i === k - 1) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+    });
+    /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="inicio"]')).disabled = k === 0;
+    /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="atras"]')).disabled = k === 0;
+    /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="adelante"]')).disabled = k === movs.length;
+  }
+  caja.addEventListener('click', (ev) => {
+    const b = /** @type {HTMLElement} */ (ev.target).closest('[data-acc]');
+    if (!b) return;
+    const acc = /** @type {HTMLElement} */ (b).dataset.acc;
+    if (acc === 'play') {
+      if (reloj) { parar(); return; }
+      if (k === movs.length) k = 0;
+      play.textContent = 'Pausa';
+      reloj = setInterval(() => { if (k >= movs.length || !caja.isConnected) { parar(); return; } k++; pintar(); }, 700);
+      pintar();
+      return;
+    }
+    parar();
+    if (acc === 'inicio') k = 0;
+    else if (acc === 'atras') k = Math.max(0, k - 1);
+    else if (acc === 'adelante') k = Math.min(movs.length, k + 1);
+    pintar();
+  });
+  pintar();
+  return { parar };
+}
+
+/**
+ * Pinta la sección en el contenedor: el índice (id null) o un tutorial. Devuelve el título de la página, o null si el
+ * tutorial no existe.
+ * @param {HTMLElement} contenedor
+ * @param {string | null} id
+ * @param {ApiTutoriales} api
+ */
+export function mostrarTutoriales(contenedor, id, api) {
+  if (!id) {
+    contenedor.innerHTML = htmlIndice();
+    return 'Tutorials';
+  }
+  const t = tutorial(id);
+  if (!t) return null;
+  const { html, algs } = htmlTutorial(t);
+  contenedor.innerHTML = html;
+  /** @type {Map<string, Promise<Puzzle<any>>>} */
+  const puzzles = new Map();
+  /** @param {string} pid */
+  const puzzle = (pid) => { if (!puzzles.has(pid)) puzzles.set(pid, api.cargarPuzzle(pid)); return /** @type {Promise<Puzzle<any>>} */ (puzzles.get(pid)); };
+  // dibujos de la notación (el puzzle del tutorial: se construye al abrir la página)
+  const giros = contenedor.querySelectorAll('.vista-giro');
+  if (giros.length) {
+    puzzle(t.puzzle).then((p) => {
+      if (!contenedor.isConnected) return;
+      const b = base(p, t.vista || '');
+      giros.forEach((el) => {
+        const g = /** @type {HTMLElement} */ (el).dataset.giro || '';
+        el.innerHTML = p.renderizar(p.aplicarSecuencia(b, p.parsear(g)));
+        const svg = el.querySelector('svg');
+        if (svg) svg.setAttribute('aria-hidden', 'true');
+      });
+    }).catch(() => {});
+  }
+  // «Ver en el puzzle»: el reproductor se monta la primera vez que se abre
+  /** @type {Map<string, { parar: () => void }>} */
+  const montados = new Map();
+  contenedor.addEventListener('click', async (ev) => {
+    const b = /** @type {HTMLElement} */ (ev.target).closest('button.ver');
+    if (!b) return;
+    const li = /** @type {HTMLElement} */ (b.closest('[data-alg]'));
+    const clave = li.dataset.alg || '';
+    const caja = /** @type {HTMLElement} */ (li.querySelector('.reproductor-tutorial'));
+    const abrir = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(abrir));
+    b.textContent = abrir ? 'Ocultar' : 'Ver en el puzzle';
+    caja.hidden = !abrir;
+    if (!abrir) { const m = montados.get(clave); if (m) m.parar(); return; }
+    if (montados.has(clave)) return;
+    const d = algs.get(clave);
+    if (!d) return;
+    caja.innerHTML = '<p class="m-0 text-sm text-tenue">Cargando el puzzle…</p>';
+    try {
+      const p = await puzzle(d.puzzle);
+      const cat = /** @type {{ categoria?: string }} */ (p).categoria;
+      const herramienta = d.a.efecto.bloques ? null : d.puzzle === t.puzzle && t.tipo === 'basico' ? t.herramienta : cat ? `#/${cat}/${p.id}` : null;
+      montados.set(clave, montarReproductor(caja, p, d.a, d.puzzle === t.puzzle ? t.vista || '' : '', herramienta));
+    } catch (err) {
+      caja.innerHTML = `<p class="m-0 text-sm text-tenue">No se pudo cargar el puzzle: ${esc(/** @type {Error} */ (err).message)}</p>`;
+    }
+  });
+  return `${t.nombre} · Tutorials`;
+}
+
+export { TUTORIALES };

@@ -19,6 +19,7 @@
           <li><a href="#/puzzles" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Puzzles</a></li>
           <li><a href="#/funciones" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Funciones</a></li>
           <li><a href="#/como-funciona" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Cómo funciona</a></li>
+          <li><a href="#/tutorials" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Tutorials</a></li>
         </ul>
       </nav>
       <div class="flex items-center gap-2">
@@ -31,10 +32,11 @@
       </div>
     </div>
     <nav class="border-t border-paper-200 md:hidden dark:border-ink-800" aria-label="Partes de la portada">
-      <ul class="contenedor flex justify-around text-sm font-medium text-ink-600 dark:text-ink-300">
+      <ul class="contenedor flex flex-wrap justify-around text-sm font-medium text-ink-600 dark:text-ink-300">
         <li><a href="#/puzzles" class="inline-flex min-h-11 items-center px-2 hover:text-ink-950 dark:hover:text-paper-50">Puzzles</a></li>
         <li><a href="#/funciones" class="inline-flex min-h-11 items-center px-2 hover:text-ink-950 dark:hover:text-paper-50">Funciones</a></li>
         <li><a href="#/como-funciona" class="inline-flex min-h-11 items-center px-2 hover:text-ink-950 dark:hover:text-paper-50">Cómo funciona</a></li>
+        <li><a href="#/tutorials" class="inline-flex min-h-11 items-center px-2 hover:text-ink-950 dark:hover:text-paper-50">Tutorials</a></li>
       </ul>
     </nav>
   </header>
@@ -214,6 +216,7 @@
       <p class="etiqueta-seccion m-0 font-mono text-sm text-acento-texto" id="etiqueta-seccion"></p>
       <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-seccion" tabindex="-1">WCA Puzzles</h1>
       <p class="seccion-intro m-0 max-w-180 text-tenue" id="intro-seccion"></p>
+      <a class="enlace-tutorial inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-acento-texto no-underline hover:underline" id="enlace-tutorial" href="#/tutorials" hidden></a>
       <nav class="selector mt-1.5 flex flex-wrap gap-2" id="selector" aria-label="Puzzle"></nav>
       <div class="cab-colores flex"><button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue boton-colores" id="colores" aria-haspopup="dialog" title="Cambia los colores y sus nombres para que coincidan con tu puzzle" hidden><span class="muestras inline-flex gap-0.5" id="colores-muestras" aria-hidden="true"></span>Colores</button></div>
     </div>
@@ -379,6 +382,9 @@
     </section>
     </div>
   </div>
+  <!-- Tutorials (sesión «Tutorials»): el contenido lo pinta el trozo de los tutoriales (src/tutoriales/), que se
+       carga al entrar en la sección (#codigo-tutoriales). -->
+  <div class="seccion-herramienta seccion-tutoriales" id="tutoriales" hidden></div>
   </main>
   <footer class="pie tw border-t border-paper-200 bg-paper-50 text-ink-700 dark:border-ink-800 dark:bg-ink-950 dark:text-ink-400">
     <div class="contenedor flex flex-col gap-3 pt-6 text-sm md:flex-row md:items-center md:justify-between">
@@ -391,6 +397,7 @@
           <li><a href="#/puzzles" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Puzzles</a></li>
           <li><a href="#/funciones" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Funciones</a></li>
           <li><a href="#/como-funciona" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Cómo funciona</a></li>
+          <li><a href="#/tutorials" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">Tutorials</a></li>
           <li><a href="https://github.com/Manker-73/Cubo-solver" rel="noopener" target="_blank" class="inline-flex min-h-11 items-center hover:text-ink-950 dark:hover:text-paper-50">GitHub</a></li>
         </ul>
       </nav>
@@ -402,3 +409,4 @@
   </footer>
 </div>
 <script>/*SCRIPT*/</script>
+<script type="text/plain" id="codigo-tutoriales">/*TUTORIALES*/</script>

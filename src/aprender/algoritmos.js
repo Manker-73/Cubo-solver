@@ -115,3 +115,104 @@ export const PRINCIPIANTES = {
   derecha: "U R U' R' U' F' U F",
   izquierda: "U' L' U L U F U' F'",
 };
+
+// Los que usaban los métodos de otros puzzles: aquí para que el modo aprender y los tutoriales (src/tutoriales/)
+// tengan una sola fuente (sesión «Tutorials»; mismos textos y orden que antes).
+
+/** 2x2 (Ortega): los siete casos de orientar las esquinas (como la OCLL del 3x3; sin capas anchas). [nombre, alg] */
+export const OLL_2x2 = [
+  ['Sune', "R U R' U R U2 R'"],
+  ['Antisune', "R U2 R' U' R U' R'"],
+  ['H', "R U2 R' U' R U R' U' R U' R'"],
+  ['Pi', "R U2 R2 U' R2 U' R2 U2 R"],
+  ['U (Headlights)', "R2 D' R U2 R' D R U2 R"],
+  ['T', "R U R' U' R' F R F'"],
+  ['L (Bowtie)', "F R' F' R U R U' R'"],
+];
+
+/** 2x2 (Ortega): PBL, las dos capas a la vez (el modo aprender usa solo las que respetan las dos caras). */
+export const PBL_2x2 = [
+  { nombre: 'T-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+  { nombre: 'Y-perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
+  { nombre: 'Doble diagonal', alg: 'R2 F2 R2' },
+  { nombre: 'Doble contigua', alg: "R2 U' B2 U2 R2 U' R2" },
+  { nombre: 'Contigua arriba y diagonal abajo', alg: "R U' R F2 R' U R'" },
+  { nombre: 'Diagonal arriba y contigua abajo', alg: "R' U R' F2 R F' R" },
+  { nombre: 'Contigua abajo', alg: "x2 R U R' U' R' F R2 U' R' U' R U R' F' x2" },
+  { nombre: 'Diagonal abajo', alg: "x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2" },
+];
+
+/** Pyraminx: última capa (escritos a mano, notación WCA; se comprueban al cargar: no tocan la primera capa). */
+export const ULTIMA_CAPA_PYRAMINX = [
+  { nombre: 'Ciclo de tres aristas', alg: "R U R' U R U R'" },
+  { nombre: 'Ciclo de tres aristas', alg: "R U' R' U' R U' R'" },
+  { nombre: 'Ciclo de tres aristas', alg: "L' U' L U' L' U' L" },
+  { nombre: 'Ciclo de tres aristas', alg: "L' U L U L' U L" },
+  { nombre: 'Voltear dos aristas', alg: "R' L R L' U L' U' L" },
+  { nombre: 'Voltear dos aristas', alg: "L R' L' R U' R U R'" },
+  { nombre: 'Voltear dos aristas', alg: "R U' R' U R' L R L'" },
+];
+
+/** Cubos grandes: emparejar aristas (sin romper los centros: el modo aprender lo comprueba). */
+export const EMPAREJAR_ARISTAS = [
+  { nombre: 'Emparejar', alg: "Uw' R U R' F R' F' R Uw" },
+  { nombre: 'Emparejar', alg: "Uw R U R' F R' F' R Uw'" },
+  { nombre: 'Emparejar', alg: "Dw R U R' F R' F' R Dw'" },
+  { nombre: 'Emparejar', alg: "Dw' R U R' F R' F' R Dw" },
+  { nombre: 'Emparejar dos', alg: "Dw R F' U R' F Dw'" },
+  { nombre: 'Emparejar dos', alg: "Dw' R F' U R' F Dw" },
+  { nombre: 'Emparejar dos', alg: "Uw R F' U R' F Uw'" },
+  { nombre: 'Emparejar dos', alg: "Uw' R F' U R' F Uw" },
+];
+
+// 5x5: paridad de las aristas (dos piezas de una arista al revés)
+// r2 B2 U2 l U2 r' U2 r U2 F2 r F2 l' B2 r2 con r y l = solo la segunda capa (en WCA, r = Rw R')
+export const PARIDAD_ARISTA_5 = { nombre: 'Paridad de aristas', alg: "Rw2 R2 B2 U2 Lw L' U2 Rw' R U2 Rw R' U2 F2 Rw R' F2 Lw' L B2 Rw2 R2" };
+
+/** 4x4: paridad OLL (voltea una arista entera). */
+export const PARIDAD_OLL_4 = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
+
+/** 4x4: paridad PLL (intercambia dos aristas enteras). */
+// r2 U2 r2 Uw2 r2 Uw2 con r = la capa interior (en notación WCA, Rw2 R2)
+export const PARIDAD_PLL_4 = "Rw2 R2 U2 Rw2 R2 Uw2 Rw2 R2 Uw2";
+
+// ---------- Solo en los tutoriales (puzzles o etapas sin modo aprender todavía; sesión «Tutorials») ----------
+// Cada uno lo comprueba tests/tutoriales.test.mjs sobre el modelo del puzzle (qué piezas cambia y cuáles no).
+
+/** 6x6 y 7x7: las paridades del 4x4 con las capas anchas de tres (3Rw, 3Uw…) y la de aristas del 5x5 por capas. */
+export const PARIDADES_GRANDES = {
+  oll6: "3Rw U2 x 3Rw U2 3Rw U2 3Rw' U2 3Lw U2 3Rw' U2 3Rw U2 3Rw' U2 3Rw'",
+  pll6: '3Rw2 R2 U2 3Rw2 R2 3Uw2 3Rw2 R2 3Uw2',
+  // la del 5x5 tal cual (capa 2) y con la capa 3 (3Rw Rw' en lugar de Rw R')
+  arista7capa2: PARIDAD_ARISTA_5.alg,
+  arista7capa3: "3Rw2 Rw2 B2 U2 3Lw Lw' U2 3Rw' Rw U2 3Rw Rw' U2 F2 3Rw Rw' F2 3Lw' Lw B2 3Rw2 Rw2",
+};
+
+/** Skewb: sledgehammer (conmutador de cuatro giros que no toca la capa de arriba) y algoritmos de centros. */
+export const SKEWB = {
+  sledgehammer: "R' B R B'",
+  sledgehammerEspejo: "L B' L' B",
+  centros3: "R U' L B R' B' R U R",
+  centros2y2: "R U' L U' R' L U' L",
+};
+
+/** Megaminx (por capas, como el 3x3 de principiantes). Giros de 72° (R) y de 144° (R2, R2'). */
+export const MEGAMINX = {
+  sexy: "R U R' U'",
+  derecha: "U R U' R' U' F' U F",
+  estrella: "F R U R' U' F'",
+  sune: "R U R' U R U2' R'",
+  esquinas: "R U2' L' U2 R' U2' L U2",
+  girarEsquina: "R' DR' R DR",
+};
+
+/** Square-1 (buscados con el solver de la app: los de menos barras para cada caso; scripts/tutoriales-square1.mjs). */
+export const SQUARE1 = {
+  esquinasEntreCapas: '(3,-4) / (0,-3) / (4,4) / (5,2) / (3,-2)',
+  aristasEntreCapas: '(0,5) / (1,1) / (-1,6)',
+  esquinasContiguas: '(3,-4) / (0,3) / (4,4) / (-1,2) / (3,-2)',
+  esquinasDiagonal: '(0,2) / (1,-5) / (2,2) / (-3,3) / (0,-2)',
+  paridad: '/ (0,3) / (1,-4) / (2,-2) / (4,-4) / (1,-4) / (3,0) / (6,-2) / (0,-3) / (-1,-4) / (4,1) / (-1,2) / (0,-3) / (-3,6) / (-3,4)',
+  cicloAristas: '(0,2) / (1,1) / (-1,-4) / (0,3) / (1,4) / (-1,2) / (0,3) / (1,4) / (-1,3)',
+  dosParesAristas: '(0,2) / (1,-5) / (-1,5) / (3,0) / (1,-5) / (-1,5) / (-3,-2)',
+};

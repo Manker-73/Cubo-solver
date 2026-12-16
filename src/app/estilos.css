@@ -81,6 +81,9 @@ main:focus { outline: none; }
 .vista svg polygon.resaltada { stroke: var(--color-acento-texto); stroke-width: 0.09; }
 .vista svg.con-resalte polygon:not(.resaltada) { opacity: 0.45; }
 .leyenda-red svg { max-height: 190px; }
+/* Tutorials (sesión «Tutorials»): los dibujos de la notación, pequeños; el reproductor de un algoritmo, centrado */
+.vista-giro svg { max-height: 120px; margin: 0 auto; }
+.vista-reproductor svg { max-height: 300px; margin: 0 auto; }
 .vista-3d .lienzo-3d { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; filter: drop-shadow(0 0 0.7px var(--contorno)) drop-shadow(0 0 0.7px var(--contorno)); }
 .vista-3d .lienzo-3d:active { cursor: grabbing; }
 .etiquetas-3d { position: absolute; inset: 0; pointer-events: none; }
