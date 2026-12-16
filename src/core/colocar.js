@@ -58,6 +58,8 @@ export function crearModeloColocar(puzzle, opciones = {}) {
   const porPieza = new Map();
   v.geometria.pegatinas.forEach((q, k) => {
     if (q.indice == null) return;
+    // (con `sitios`, la vista dibuja también los sitios vacíos: no son piezas)
+    if (cp.sitios && resuelto[q.indice] < 0) return;
     // (shape mods con colores: `valores` = identidad de cada cara; `colores`, lo que se dibuja)
     color[q.indice] = (v.valores || v.colores)[k];
     const clave = String(q.pieza);
@@ -69,6 +71,28 @@ export function crearModeloColocar(puzzle, opciones = {}) {
   const tuplas = [...porPieza.values()];
   const huecoDePegatina = new Int16Array(n).fill(-1);
   tuplas.forEach((t, k) => t.forEach((i) => { huecoDePegatina[i] = k; }));
+  // huecos: la casa de cada pieza (hueco k = casa de la pieza k) y, si el puzzle da `sitios` (noche 19, Super
+  // Floppy: 4 esquinas que van por 12 sitios), los sitios que no son la casa de ninguna pieza, después
+  // Un sitio reúne todas las pegatinas que puede tener (en el Super Floppy, una arista girada 90° tiene
+  // pegatinas en otras caras de su casilla): las que no son de la casa se añaden a su hueco.
+  const huecos = tuplas.map((t) => t.slice());
+  if (cp.sitios) {
+    /** @type {Map<string, number[]>} */
+    const porSitio = new Map();
+    puzzle.vista3D(cp.sitios).geometria.pegatinas.forEach((q) => {
+      if (q.indice == null) return;
+      const clave = String(q.pieza);
+      if (!porSitio.has(clave)) porSitio.set(clave, []);
+      const l = /** @type {number[]} */ (porSitio.get(clave));
+      if (!l.includes(q.indice)) l.push(q.indice);
+    });
+    for (const t of porSitio.values()) {
+      const casa = t.find((i) => huecoDePegatina[i] >= 0);
+      const h = casa === undefined ? huecos.length : huecoDePegatina[casa];
+      if (h === huecos.length) huecos.push([]);
+      for (const i of t) if (huecoDePegatina[i] < 0) { huecoDePegatina[i] = h; huecos[h].push(i); }
+    }
+  }
   // órbita de cada pieza: hueco -> tuplas (posiciones de sus pegatinas, en el orden de la pieza)
   /** @type {Array<Map<number, number[][]>>} */
   const orbitas = tuplas.map((t) => {
@@ -133,6 +157,12 @@ export function crearModeloColocar(puzzle, opciones = {}) {
   }
   const tipoDe = new Int16Array(tuplas.length);
   tipos.forEach((t) => t.piezas.forEach((k) => { tipoDe[k] = t.id; }));
+  // tipo de cada sitio que no es casa de ninguna pieza: el de las piezas que pueden ir a él
+  const tipoSitio = huecos.slice(tuplas.length).map((_, j) => {
+    const k = orbitas.findIndex((o) => o.has(tuplas.length + j));
+    if (k < 0) throw new Error(`${puzzle.nombre}: ninguna pieza puede ir a uno de los sitios.`);
+    return tipoDe[k];
+  });
   const nombreColor = (/** @type {number} */ c) => (puzzle.paleta[c] ? puzzle.paleta[c].nombre.toLowerCase() : '?');
   // bloques
   const bloqueDe = new Int16Array(tuplas.length).fill(-1);
@@ -202,8 +232,9 @@ export function crearModeloColocar(puzzle, opciones = {}) {
     /** Tuplas (posiciones de las pegatinas) con las que la pieza k cabe en el hueco h. */
     opciones: (k, h) => orbitas[k].get(h) || [],
     /** Pegatinas del hueco h. */
-    pegatinasHueco: (h) => tuplas[h],
-    tipoHueco: (h) => tipoDe[h],
+    pegatinasHueco: (h) => huecos[h],
+    tipoHueco: (h) => (h < tuplas.length ? tipoDe[h] : tipoSitio[h - tuplas.length]),
+    nHuecos: huecos.length,
     resuelto,
   };
 }
@@ -223,11 +254,12 @@ function nombreGenerico(tam, fija) {
  * @returns {SesionColocar}
  */
 export function crearSesionColocar(M) {
-  const nH = M.piezas.length;
+  // huecos (con `sitios`, más que piezas: Super Floppy) y piezas
+  const nH = M.nHuecos, nP = M.piezas.length;
   /** @type {Array<ColocadaEnHueco | null>} */
   let enHueco = new Array(nH).fill(null);
   /** hueco de cada pieza colocada (o −1). */
-  let huecoDe = /** @type {Int16Array} */ (new Int16Array(nH).fill(-1));
+  let huecoDe = /** @type {Int16Array} */ (new Int16Array(nP).fill(-1));
   /** colocación elegida de cada bloque (índice en sus colocaciones, o −1) y su hueco de referencia. */
   let colBloque = /** @type {Int16Array} */ (new Int16Array(M.bloques.length).fill(-1));
   let ancla = /** @type {Int16Array} */ (new Int16Array(M.bloques.length).fill(-1));
@@ -239,6 +271,8 @@ export function crearSesionColocar(M) {
   };
   const tipoNombre = (/** @type {number} */ h) => M.tipos[M.tipoHueco(h)].singular;
 
+  const huecosLibresTipo = (/** @type {number} */ t) => { let c = 0; for (let h = 0; h < nH; h++) if (!enHueco[h] && M.tipoHueco(h) === t) c++; return c; };
+  const piezasLibresTipo = (/** @type {number} */ t) => M.tipos[t].piezas.filter((k) => huecoDe[k] < 0).length;
   /** Piezas del grupo g que no están colocadas. @param {number} g */
   const libresGrupo = (g) => M.grupos[g].piezas.filter((k) => huecoDe[k] < 0);
 
@@ -425,7 +459,7 @@ export function crearSesionColocar(M) {
     vaciar() {
       guardar();
       enHueco = new Array(nH).fill(null);
-      huecoDe = new Int16Array(nH).fill(-1);
+      huecoDe = new Int16Array(nP).fill(-1);
       colBloque = new Int16Array(M.bloques.length).fill(-1);
       ancla = new Int16Array(M.bloques.length).fill(-1);
     },
@@ -448,6 +482,8 @@ export function crearSesionColocar(M) {
           const c = S.candidatos(h);
           if (c.length !== 1) continue;
           if (bloquesFuera && !M.tipos[M.grupos[c[0].grupo].tipo].fija) continue;
+          // con más sitios que piezas (Super Floppy), un hueco puede quedarse vacío: no se adivina
+          if (nH > nP && huecosLibresTipo(M.tipoHueco(h)) !== piezasLibresTipo(M.tipoHueco(h))) continue;
           const d = disposiciones(c[0].grupo, h);
           // solo si no hay nada que elegir (una disposición): la orientación no se adivina
           if (d.length !== 1) continue;
@@ -465,7 +501,8 @@ export function crearSesionColocar(M) {
       for (const b of M.bloques) if (colBloque[b.id] < 0) bloques++;
       return { piezas, bloques };
     },
-    completo: () => enHueco.every(Boolean),
+    // todas las piezas puestas (sin `sitios`, lo mismo que todos los huecos llenos)
+    completo: () => huecoDe.every((h) => h >= 0),
     estado() {
       const e = new Array(M.n).fill(-1);
       enHueco.forEach((c) => { if (c) c.tupla.forEach((i, j) => { e[i] = M.piezas[c.pieza].valores[j]; }); });

@@ -311,10 +311,24 @@ const SEMI = 0.485;
 const cacheGeo = new Map();
 const CAMARA = { desde: [0.62, 0.95, 1], arriba: [0, 1, 0] };
 
-/** Geometría 3D: un cubo por pieza (el plástico de las caras sin pegatina, también). @param {EstadoPegatinas} e */
-function vista3D(e) {
+// Pegatinas que puede tener cada casilla (con cualquier pieza dentro, en cualquier orientación): las del
+// centro, las de cada arista en sus 4 orientaciones y las de una esquina en cada sitio. Es el «sitio» de
+// «Colocar piezas» (noche 19): la vista de colocar dibuja los 17 sitios, vacíos o no.
+const MASCARA = new Uint8Array(N);
+for (let d = 0; d < 6; d++) if (RESUELTO[d] >= 0) MASCARA[d] = 1;
+LADOS.forEach((L, a) => coloresArista[a].forEach((cols) => cols.forEach((c, d) => { if (c >= 0) MASCARA[L.arista * 6 + d] = 1; })));
+coloresEsquina.forEach((t) => t.forEach((cols, s) => cols.forEach((c, d) => { if (c >= 0) MASCARA[(ESQ0 + s) * 6 + d] = 1; })));
+/** Estado con todos los sitios ocupados (para `colocarPiezas.sitios`: solo cuenta dónde hay pegatina). */
+const SITIOS = /** @type {EstadoPegatinas} */ (Array.from(MASCARA, (m) => (m ? 0 : -1)));
+
+/**
+ * Geometría 3D: un cubo por pieza (el plástico de las caras sin pegatina, también). `todos` (vista de «Colocar
+ * piezas»): también los sitios vacíos, con sus pegatinas sin pintar para poder tocarlos.
+ * @param {EstadoPegatinas} e @param {boolean} [todos]
+ */
+function vista3DDe(e, todos = false) {
   // la geometría solo depende de qué caras tienen pegatina (la forma y dónde está el plástico)
-  const k = e.map((c) => (c >= 0 ? 1 : 0)).join('');
+  const k = (todos ? 't' : '') + e.map((c) => (c >= 0 ? 1 : 0)).join('');
   let geo = cacheGeo.get(k);
   if (!geo) {
     /** @type {Pegatina3D[]} */
@@ -322,7 +336,7 @@ function vista3D(e) {
     /** @type {number[]} */
     const indices = [];
     for (let p = 0; p < POS.length; p++) {
-      if (!ocupada(e, p)) continue;
+      if (!todos && !ocupada(e, p)) continue;
       const c = POS[p];
       for (let d = 0; d < 6; d++) {
         const n = NORMALES[d];
@@ -332,7 +346,7 @@ function vista3D(e) {
         const centro = /** @type {V3} */ ([0, 1, 2].map((i) => c[i] + n[i] * SEMI));
         const puntos = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => /** @type {V3} */ ([0, 1, 2].map((i) => centro[i] + (a * u[i] + b * w[i]) * SEMI)));
         const i = p * 6 + d;
-        const conPegatina = e[i] >= 0;
+        const conPegatina = todos ? (e[i] >= 0 || (MASCARA[i] === 1 && !ocupada(e, p))) : e[i] >= 0;
         pegatinas.push(/** @type {Pegatina3D} */ ({ puntos, normal: n, centro, pieza: `p${p}`, indice: conPegatina ? i : null, ...(conPegatina ? {} : { sinPegatina: true }), casilla: p }));
         indices.push(i);
       }
@@ -343,6 +357,7 @@ function vista3D(e) {
   }
   return { geometria: geo.geometria, colores: geo.indices.map((/** @type {number} */ i) => e[i]) };
 }
+const vista3D = (/** @type {EstadoPegatinas} */ e) => vista3DDe(e);
 
 /** @param {EstadoPegatinas} e @param {Movimiento} m */
 function giro3D(e, m) {
@@ -357,43 +372,77 @@ function giro3D(e, m) {
 }
 
 /**
- * Vista 2D: el puzzle visto desde arriba y desde abajo (proyección), como el Square-1. En cada columna se ve la
- * pieza más cercana; las que sobresalen (encima o debajo de una arista) llevan un borde grueso.
- * @param {EstadoPegatinas} e @param {OpcionesRender} [opciones]
+ * Vista 2D (noche 19): las tres capas vistas desde arriba (lo que está encima de las aristas, el plano y lo que
+ * está debajo). Cada casilla: el cuadro es su cara de arriba, el cuadrito de dentro la de abajo y las tiras las de
+ * los lados (derecha, izquierda, delante —abajo en el dibujo— y detrás). Así se ven y se pueden pintar todas las
+ * pegatinas. `todos` (vista de «Colocar piezas»): también los sitios vacíos, con borde discontinuo.
+ * @param {EstadoPegatinas} e @param {OpcionesRender} [opciones] @param {boolean} [todos]
  */
-function renderizar(e, opciones = {}) {
+function renderizarCapas(e, opciones = {}, todos = false) {
   const paleta = opciones.paleta || PALETA_CUBO;
-  const editables = opciones.editables ? new Set(opciones.editables) : null;
-  const a = 40, hueco = 3;
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 316 196" class="puzzle-svg' + (opciones.editable ? ' editable' : '') + '">';
-  [0, 1].forEach((vista) => {
-    const cx = vista === 0 ? 79 : 237, cy = 104, sy = vista === 0 ? 1 : -1;
-    s += `<text x="${cx}" y="13" font-size="11" text-anchor="middle" fill="currentColor" font-family="sans-serif">${vista === 0 ? 'arriba' : 'abajo (vista desde abajo)'}</text>`;
+  const a = 36, t = 6, paso = a + 2 * t + 3;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * (3 * paso + 14)} ${3 * paso + 40}" class="puzzle-svg${opciones.editable ? ' editable' : ''}">`;
+  const color = (/** @type {number} */ i) => (e[i] >= 0 && paleta[e[i]] ? paleta[e[i]].hex : '#8a8f9c');
+  [1, 0, -1].forEach((y, col) => {
+    const x0 = col * (3 * paso + 14) + 7 + 1.5 * paso, y0 = 22 + 1.5 * paso;
+    s += `<text x="${x0}" y="14" font-size="11" text-anchor="middle" fill="currentColor" font-family="sans-serif">${['encima', 'plano', 'debajo'][col]}</text>`;
     for (const x of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
-      // de fuera hacia dentro: la casilla que sobresale y luego la del plano
-      let p = -1, fuera = false;
-      const alto = indicePos.get(clave([x, sy, z]));
-      if (alto !== undefined && ocupada(e, alto)) { p = alto; fuera = true; }
-      else { const b = /** @type {number} */ (indicePos.get(clave([x, 0, z]))); if (ocupada(e, b)) p = b; }
-      if (p < 0) continue;
-      const i = p * 6 + (vista === 0 ? 0 : 3);
-      const col = e[i] >= 0 && paleta[e[i]] ? paleta[e[i]].hex : '#1b1b1f';
-      // desde abajo se ve como en un espejo: x cambia de lado
-      const px = cx + (vista === 0 ? x : -x) * (a + hueco) - a / 2, pz = cy + z * (a + hueco) - a / 2;
-      const editable = opciones.editable && e[i] >= 0 && (!editables || editables.has(i));
-      s += `<rect x="${px}" y="${pz}" width="${a}" height="${a}" rx="4" fill="${col}" stroke="${fuera ? 'currentColor' : '#111'}" stroke-width="${fuera ? 3 : 1.2}" data-i="${i}"${editable ? ' class="pegatina"' : ''}/>`;
-      if (fuera) s += `<text x="${px + a - 6}" y="${pz + 12}" font-size="10" text-anchor="end" fill="#111" font-family="sans-serif" pointer-events="none">${vista === 0 ? '▲' : '▼'}</text>`;
+      const p = indicePos.get(clave([x, y, z]));
+      if (p === undefined) continue;
+      const vacio = !ocupada(e, p);
+      if (vacio && !todos) continue;
+      const cx = x0 + x * paso, cz = y0 + z * paso;
+      // en un sitio vacío (colocar) se dibujan las pegatinas que puede tener, sin pintar
+      const hay = (/** @type {number} */ d) => (vacio ? MASCARA[p * 6 + d] === 1 : e[p * 6 + d] >= 0);
+      const peg = (/** @type {number} */ d, /** @type {string} */ forma) => {
+        const i = p * 6 + d;
+        // (todas las pegatinas que se ven se pueden pintar: no hace falta mirar `editables`)
+        const editable = !!opciones.editable;
+        return `<${forma} fill="${vacio ? 'none' : color(i)}" stroke="${vacio ? 'currentColor' : '#111'}" stroke-width="1"${vacio ? ' stroke-dasharray="3 2"' : ''} data-i="${i}"${editable ? ' class="pegatina"' : ''}/>`;
+      };
+      // cuerpo de la pieza
+      if (!vacio) s += `<rect x="${cx - a / 2 - t}" y="${cz - a / 2 - t}" width="${a + 2 * t}" height="${a + 2 * t}" rx="4" fill="#1b1b1f"/>`;
+      if (hay(0)) s += peg(0, `rect x="${cx - a / 2}" y="${cz - a / 2}" width="${a}" height="${a}" rx="3"`);
+      if (hay(3)) s += peg(3, `rect x="${cx - a / 6}" y="${cz - a / 6}" width="${a / 3}" height="${a / 3}" rx="2"`);
+      if (hay(1)) s += peg(1, `rect x="${cx + a / 2 + 1}" y="${cz - a / 2}" width="${t - 1}" height="${a}"`);
+      if (hay(4)) s += peg(4, `rect x="${cx - a / 2 - t}" y="${cz - a / 2}" width="${t - 1}" height="${a}"`);
+      if (hay(2)) s += peg(2, `rect x="${cx - a / 2}" y="${cz + a / 2 + 1}" width="${a}" height="${t - 1}"`);
+      if (hay(5)) s += peg(5, `rect x="${cx - a / 2}" y="${cz - a / 2 - t}" width="${a}" height="${t - 1}"`);
     }
   });
-  s += '<text x="158" y="190" font-size="10" text-anchor="middle" fill="currentColor" font-family="sans-serif">borde grueso: pieza que sobresale encima o debajo de una arista</text>';
+  s += `<text x="${(3 * (3 * paso + 14)) / 2}" y="${3 * paso + 36}" font-size="10" text-anchor="middle" fill="currentColor" font-family="sans-serif">desde arriba · cuadro: arriba · cuadrito: abajo · tiras: lados (delante, abajo en el dibujo)</text>`;
   return s + '</svg>';
 }
+const renderizar = (/** @type {EstadoPegatinas} */ e, /** @type {OpcionesRender} */ opciones = {}) => renderizarCapas(e, opciones);
+const renderizarColocar = (/** @type {EstadoPegatinas} */ e, /** @type {OpcionesRender} */ opciones = {}) => renderizarCapas(e, opciones, true);
 
 /** @param {EstadoPegatinas} estado */
 function validar(estado) {
   const r = compactar(estado);
   return 'errores' in r ? { valido: false, errores: r.errores } : { valido: true, errores: [] };
 }
+
+// «Colocar piezas» (noche 19): sobre un adaptador con el mismo estado que dibuja los 17 sitios, vacíos o no
+// (`colocarPiezas.sitios`: las esquinas van por 12 sitios y solo hay 4; los demás se quedan vacíos).
+const GENERADORES = LADOS.map((L) => L.letra);
+/** @param {number[]} t @returns {[string, string]} */
+const nombreTipo = (t) => (t.length === 2 ? ['Centro', 'centro'] : t.length === 3 ? ['Aristas (giran en su sitio)', 'arista'] : ['Esquinas', 'esquina']);
+const ADAPTADOR = definirPuzzle({
+  id: 'superfloppy',
+  nombre: 'Super Floppy',
+  capacidades: { scramble: false, validar: true, resolver: false, editar: true },
+  paleta: PALETA_CUBO,
+  estadoResuelto: () => /** @type {EstadoPegatinas} */ (RESUELTO.slice()),
+  aplicarMovimiento: aplicar,
+  estaResuelto: (e) => clave(e) === clave(RESUELTO),
+  invertirMovimiento,
+  infoMovimiento: (m) => ({ eje: m[0], clave: m[0] }),
+  generarScramble: () => [],
+  renderizar: renderizarColocar,
+  vista3D: (e) => vista3DDe(e, true),
+  validar,
+  colocarPiezas: { generadores: GENERADORES, sitios: SITIOS, nombreTipo },
+});
 
 export default definirPuzzle({
   id: 'superfloppy',
@@ -416,10 +465,10 @@ export default definirPuzzle({
   renderizar,
   vista3D,
   giro3D,
-  // Pintar, aún no: la forma cambia con los giros y hay pegatinas que no se ven (pendiente; DECISIONES.md).
-  // El estado se introduce con los giros de la mezcla.
-  pegatinasEditables: () => [],
-  avisoPintar: 'El Super Floppy aún no se puede pintar ni colocar pieza a pieza: su forma cambia con los giros. Mezcla tu puzzle con el scramble de la app y pulsa «Cargar scramble actual».',
+  // Pintar (noche 19): las pegatinas que se ven; la forma (dónde hay esquinas) no cambia al pintar: para
+  // cambiarla, «Colocar piezas» (las esquinas por sus 12 sitios).
+  pegatinasEditables: (e = RESUELTO) => e.flatMap((c, i) => (c >= 0 ? [i] : [])),
+  colocarPiezas: { generadores: GENERADORES, adaptador: ADAPTADOR, desdeColocar: (/** @type {EstadoPegatinas} */ e) => e },
   inicializar,
   estaInicializado: () => !!dist,
   validar,

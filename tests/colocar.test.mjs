@@ -66,16 +66,18 @@ function colocarComoUsuario(M, S, e) {
     S.autoRellenar();
   }
   // 2) piezas sueltas, hueco a hueco
-  for (let h = 0; h < M.piezas.length; h++) {
+  for (let h = 0; h < M.nHuecos; h++) {
     const peg = M.pegatinasHueco(h);
     const quiero = peg.map((i) => objetivo[i]);
+    // (Super Floppy: un sitio vacío en el estado se deja vacío)
+    if (quiero.every((c) => c < 0) && !S.colocada(h)) continue;
     const col = () => { const cc = S.colores(); return peg.map((i) => cc[i]).join(','); };
     if (S.colocada(h)) {
       // colocada sola (o de un bloque): si es suelta y no quedó como en el estado, tocarla y Girar
       if (S.colocada(h).bloque >= 0 || col() === quiero.join(',')) continue;
       toques++;
     } else {
-      const clave = quiero.slice().sort((a, b) => a - b).join(',');
+      const clave = quiero.filter((c) => c >= 0).sort((a, b) => a - b).join(',');
       const cand = S.candidatos(h);
       const c = cand.find((x) => M.grupos[x.grupo].colores.slice().sort((a, b) => a - b).join(',') === clave);
       assert.ok(c, `hueco ${h}: la pieza que va ahí no está entre las que ofrece la lista`);
@@ -176,6 +178,15 @@ for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) {
   });
 }
 
+// Super Floppy (noche 19): las 4 esquinas por sus 12 sitios (los demás, vacíos) y las 4 aristas en sus 4
+// orientaciones, sobre el adaptador que dibuja todos los sitios; estados de scrambles de estado aleatorio
+test('colocar: ida y vuelta, Super Floppy (esquinas por sus 12 sitios)', { timeout: 600000 }, () => {
+  const p = wca('superfloppy');
+  const ad = p.colocarPiezas.adaptador;
+  const r = idaYVuelta('Cuboids superfloppy', ad, ad, (rng) => p.superFloppy.scrambleDetallado(rng).estado, N_CASOS);
+  assert.ok(r.toquesMedia > 0);
+});
+
 const VENDADOS = [
   { nombre: 'vendado 3x3 pareja', crear: () => [puzzleConBloqueos(cubo3, EJEMPLOS_BLOQUEOS.find((x) => x.id === 'pareja').bloques), cubo3], n: N_CASOS },
   { nombre: 'vendado 3x3 varios', crear: () => [puzzleConBloqueos(cubo3, EJEMPLOS_BLOQUEOS.find((x) => x.id === 'varios').bloques), cubo3], n: N_CASOS },
@@ -205,6 +216,8 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
     // (sesión «shape mods con colores») con colores
     fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
+    // (noche 19) Super Floppy: sobre su adaptador (17 sitios para 9 piezas); solo el centro se pone solo
+    superfloppy: { piezas: 9, solas: 1 },
   };
   for (let p of PUZZLES) {
     if (!esperado[p.id]) { assert.equal(p.colocarPiezas, undefined, `${p.id} no debería ofrecer colocar piezas`); continue; }
@@ -217,7 +230,9 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     // toda pegatina es de un hueco y todo hueco tiene al menos su propia pieza
     // (salvo, en el Ghost Cube, la posición de la forma —capas alineadas o en forma de cubo—, que no es una pieza)
     const forma = wca(id).shapeMod ? wca(id).shapeMod.posForma : -1;
-    assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || i === forma), id);
+    // (Super Floppy: las caras de una casilla que nunca llevan pegatina no son de ningún hueco)
+    const sitios = p.colocarPiezas.sitios;
+    assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || i === forma || (sitios && sitios[i] < 0)), id);
     M.piezas.forEach((pz, k) => assert.ok(M.opciones(k, k).length >= 1, `${id}: la pieza ${k} no cabe en su casa`));
     // la sesión vacía da un estado vacío y la llena (con la casa de cada pieza) el resuelto
     const S2 = crearSesionColocar(M);
@@ -225,7 +240,7 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
       const g = M.piezas[h].grupo;
       S2.colocar(h, g);
       let v = 0;
-      while (S2.colores().filter((c, i) => M.huecoDePegatina[i] === h).join() !== M.piezas[h].colores.slice().join() && v++ < 6) {
+      while (S2.colores().filter((c, i) => M.huecoDePegatina[i] === h && c >= 0).join() !== M.piezas[h].colores.slice().join() && v++ < 6) {
         const peg = M.pegatinasHueco(h), cc = S2.colores();
         if (peg.every((i, j) => cc[i] === M.piezas[h].colores[j])) break;
         S2.girar(h);

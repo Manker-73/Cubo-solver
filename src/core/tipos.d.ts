@@ -189,6 +189,11 @@ export interface Pegatina3D {
   expandir?: boolean[];
   /** Cara sin pegatina (shape mods con colores: el plástico de un corte que queda a la vista). */
   sinPegatina?: boolean;
+  /**
+   * (noche 19, Clover) Malla ya teselada: se dibuja tal cual (sin encoger `puntos`), con la normal de cada vértice y
+   * su distancia al borde de la pegatina (el sombreador oscurece el borde). `puntos` queda como contorno aproximado.
+   */
+  malla?: { posiciones: Float32Array; normales: Float32Array; borde: Float32Array };
 }
 
 export interface Camara3D {
@@ -429,6 +434,11 @@ export interface ColocarPiezas {
    */
   adaptador?: Puzzle<EstadoPegatinas>;
   desdeColocar?(estado: EstadoPegatinas): unknown;
+  /**
+   * (noche 19, Super Floppy) Estado con TODOS los sitios ocupados (los valores dan igual; solo cuenta dónde hay
+   * pegatina): los sitios que no son la casa de ninguna pieza son huecos extra, que pueden quedarse vacíos.
+   */
+  sitios?: EstadoPegatinas;
 }
 
 export interface PiezaColocar {
@@ -486,6 +496,8 @@ export interface ModeloColocar {
   opciones(pieza: number, hueco: number): number[][];
   pegatinasHueco(hueco: number): number[];
   tipoHueco(hueco: number): number;
+  /** Huecos: los de las piezas (hueco k = casa de la pieza k) y, con sitios, los demás detrás. */
+  nHuecos: number;
   resuelto: EstadoPegatinas;
 }
 
@@ -536,7 +548,7 @@ export interface SesionColocar {
 // ---------------------------------------------------------------------------
 
 /** Sección de la app en la que aparece un puzzle del registro. */
-export type Categoria = 'wca' | 'cuboids' | 'shapemods';
+export type Categoria = 'wca' | 'cuboids' | 'shapemods' | 'others';
 
 export type PuzzleRegistrado = Puzzle<unknown> & { categoria: Categoria };
 

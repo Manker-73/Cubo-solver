@@ -128,7 +128,45 @@ test('Super Floppy: vista 3D (la forma cambia; el giro anima su capa) y 2D', () 
   assert.equal(partes[0].pegatinas.length, 3 * 6); // las seis caras de la arista y de sus 2 esquinas
   assert.ok(Math.abs(partes[0].angulo + Math.PI / 2) < 1e-9);
   assert.match(p.renderizar(e), /<svg/);
-  // pintar, aún no (con aviso)
-  assert.deepEqual(p.pegatinasEditables(e), []);
-  assert.match(p.avisoPintar, /aún no/);
+});
+
+test('Super Floppy: pintar y «Colocar piezas» (noche 19)', async () => {
+  const { crearModeloColocar, crearSesionColocar } = await import('../src/core/colocar.js');
+  const e = p.aplicarSecuencia(p.estadoResuelto(), ['R', "F'", 'L2']);
+  // pintar: las pegatinas que se ven (sin aviso); pintar una mal se rechaza con un mensaje
+  assert.equal(p.avisoPintar, undefined);
+  const ed = p.pegatinasEditables(e);
+  assert.deepEqual(ed, e.flatMap((c, i) => (c >= 0 ? [i] : [])));
+  assert.match(p.renderizar(e, { editable: true, editables: ed }), /class="pegatina"/);
+  const i = ed.find((k) => k >= 5 * 6);
+  debeRechazar(p, p.pintar(e, i, (e[i] + 1) % 6), 'no es ninguna esquina');
+  // colocar: 17 huecos (centro, 4 aristas, 12 sitios de esquina) para 9 piezas; tipos con nombre
+  const ad = p.colocarPiezas.adaptador;
+  const M = crearModeloColocar(ad);
+  assert.equal(M.piezas.length, 9);
+  assert.equal(M.nHuecos, 17);
+  assert.deepEqual(M.tipos.map((t) => t.nombre).sort(), ['Aristas (giran en su sitio)', 'Centro (fija)', 'Esquinas']);
+  // las esquinas caben en los 12 sitios; cada arista, en su sitio con 4 orientaciones
+  const esquina = M.grupos.find((g) => M.tipos[g.tipo].singular === 'esquina');
+  const sitiosEsquina = [...Array(17).keys()].filter((h) => M.tipoHueco(h) === esquina.tipo);
+  assert.equal(sitiosEsquina.length, 12);
+  for (const h of sitiosEsquina) assert.equal(M.opciones(esquina.piezas[0], h).length, 1, `sitio ${h}`);
+  const arista = M.piezas.find((pz) => M.tipos[pz.tipo].singular === 'arista');
+  assert.equal(M.opciones(arista.id, arista.id).length, 4);
+  // una esquina no cabe en el hueco de una arista (mensaje claro); lo vacío no se rellena solo
+  const S = crearSesionColocar(M);
+  assert.throws(() => S.colocar(arista.id, esquina.id), /no cabe ahí: es un hueco de arista/);
+  assert.deepEqual(S.autoRellenar().length, 1); // solo el centro (fijo)
+  // con tres esquinas puestas, la cuarta no se coloca sola (podría ir en cualquiera de los 9 sitios libres)
+  const gruposEsq = M.grupos.filter((g) => g.tipo === esquina.tipo);
+  gruposEsq.slice(0, 3).forEach((g, k) => S.colocar(sitiosEsquina[k + 6], g.id));
+  assert.deepEqual(S.autoRellenar(), []);
+  assert.equal(S.completo(), false);
+  // la vista de colocar dibuja los 17 sitios y los vacíos se pueden tocar
+  const vc = ad.vista3D(S.colores());
+  assert.equal(new Set(vc.geometria.pegatinas.map((q) => q.pieza)).size, 17);
+  for (const h of sitiosEsquina) assert.ok(vc.geometria.pegatinas.some((q) => q.indice != null && M.huecoDePegatina[q.indice] === h), `sitio ${h} sin pegatina que tocar`);
+  const svg = ad.renderizar(S.colores(), { editable: true });
+  const tocables = [...svg.matchAll(/data-i="(\d+)"/g)].map((m) => M.huecoDePegatina[+m[1]]);
+  assert.deepEqual([...new Set(tocables)].sort((a, b) => a - b), [...Array(17).keys()]);
 });
