@@ -23,8 +23,15 @@ export const CARAS = {
 /** Las 24 formas de sujetar un cubo. */
 const ROTACIONES = ['', 'y', 'y2', "y'", 'x', "x'", 'x2', 'z', "z'", 'z2', 'x y', 'x y2', "x y'", "x' y", "x' y2", "x' y'", 'z y', 'z y2', "z y'", "z' y", "z' y2", "z' y'", 'x2 y', "x2 y'"];
 
-/** Nombre del tipo de una pieza por su número de pegatinas. */
+/** Nombre del tipo de una pieza por su número de pegatinas (el de los cubos; algunos puzzles tienen el suyo). */
 const TIPO = { 1: 'centros', 2: 'aristas', 3: 'esquinas' };
+/** @type {Record<string, Record<number, string>>} */
+const TIPO_PUZZLE = {
+  pyraminx: { 2: 'aristas', 3: 'puntas y centros' },
+  '3x3x1': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
+  superfloppy: { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
+  clover: { 1: 'pétalos', 2: 'hojas' },
+};
 
 /**
  * @param {string} id puzzle del registro
@@ -47,7 +54,7 @@ export async function crearEfecto(id, opciones = {}) {
   });
   const piezas = [...porPieza.values()].map((pegatinas) => ({
     pegatinas,
-    tipo: id === 'pyraminx' && pegatinas.length === 3 ? 'puntas y centros' : TIPO[pegatinas.length] || `piezas de ${pegatinas.length}`,
+    tipo: (TIPO_PUZZLE[id] || TIPO)[pegatinas.length] || `piezas de ${pegatinas.length}`,
     caras: [...new Set(pegatinas.map((i) => caras[s0[i]]))],
   }));
   const ident = Array.from({ length: n }, (_, i) => i);

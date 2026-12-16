@@ -9,6 +9,7 @@ import { crearEfecto } from './tutoriales-efecto.mjs';
 import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
 import { rngConSemilla } from '../src/core/rng.js';
+import { SQUARE1 } from '../src/aprender/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
 function* algoritmosDe(t) {
@@ -36,6 +37,19 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
       if (cambian.aristas.size !== ef.square1.aristas) fallos.push(`aristas que cambian: ${cambian.aristas.size}, dice ${ef.square1.aristas}`);
     }
     if (!cambian.esquinas.size && !cambian.aristas.size) fallos.push('no hace nada');
+    return fallos;
+  }
+  if (ef.centros) {
+    // shape mods (estado por piezas, sesión «Shape Mods con colores»): solo cambia la orientación de los centros, y
+    // repetido `veces` veces vuelve al resuelto
+    const p = await cargarPuzzle(id);
+    const s0 = p.estadoResuelto();
+    const movs = p.parsear(a.alg);
+    let e = p.aplicarSecuencia(s0, movs);
+    for (const k of ['cp', 'co', 'ep', 'eo']) if (JSON.stringify(e[k]) !== JSON.stringify(s0[k])) fallos.push(`cambia ${k}`);
+    if (JSON.stringify(e.ct) === JSON.stringify(s0.ct)) fallos.push('no gira ningún centro');
+    for (let i = 1; i < ef.centros.veces; i++) { if (p.estaResuelto(e)) fallos.push(`resuelto tras ${i} veces`); e = p.aplicarSecuencia(e, movs); }
+    if (!p.estaResuelto(e)) fallos.push(`no vuelve al resuelto tras ${ef.centros.veces} veces`);
     return fallos;
   }
   if (!cache.has(id)) cache.set(id, await crearEfecto(id));
@@ -71,7 +85,13 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
   if (ef.orden) { const n = E.orden(a.alg); if (n !== ef.orden) fallos.push(`orden ${n}, dice ${ef.orden}`); }
   if (ef.bloques) {
     const v = crear3x3Vendado(ef.bloques);
-    try { v.aplicarSecuencia(v.estadoResuelto(), v.parsear(a.alg)); } catch (err) { fallos.push(`con esos bloques no se puede: ${err.message}`); }
+    // aplicarSecuencia no rechaza los giros bloqueados: se comprueba cada uno en el estado al que se llega
+    let e = v.estadoResuelto();
+    for (const m of v.parsear(a.alg)) {
+      const l = v.movimientoLegal(e, m);
+      if (!l.legal) { fallos.push(`con esos bloques no se puede hacer ${v.formatear([m])}: ${l.motivo}`); break; }
+      e = v.aplicarSecuencia(e, [m]);
+    }
   }
   return fallos;
 }
@@ -83,7 +103,7 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
 async function secuenciasSinComprobar(t) {
   // un movimiento escrito: cara o capas (con w o número), punta del Pyraminx, cara del Megaminx o giro del Square-1;
   // las rotaciones sueltas (x, y, z) no cuentan (la «y» es también una palabra)
-  const MOV = /^(\d*[URFDLB]w?|[urlb]|DBR|DBL|DR|DL|BR|BL)(2'|2|'|\+\+|--)?$|^\(-?\d+,-?\d+\)$|^\/$/;
+  const MOV = /^(\d*[URFDLB]w?|[urlb]|[URFDLB]{2,3})(2'|2|'|\+\+|--)?$|^\(-?\d+,-?\d+\)$|^\/$/;
   const algs = [...algoritmosDe(t)].map(({ a }) => ` ${a.alg} `);
   // los párrafos y las descripciones (la notación nombra las caras una a una: no son secuencias)
   const textos = t.partes.flatMap((x) => [...(x.texto || []), ...x.etapas.flatMap((et) => [...et.texto, ...(et.algoritmos || []).map((a) => a.texto)])]);
@@ -140,4 +160,20 @@ for (const t of TUTORIALES) {
 test('tutoriales: ids únicos y cuenta de algoritmos', () => {
   assert.equal(new Set(TUTORIALES.map((t) => t.id)).size, TUTORIALES.length);
   console.log(`algoritmos comprobados: ${contados.algoritmos}`);
+});
+
+test('tutoriales: el comprobador detecta efectos falsos', async () => {
+  const cache = new Map();
+  const falso = async (puzzle, alg, efecto) => (await comprobarAlgoritmo(puzzle, { nombre: 'x', alg, texto: '', efecto }, cache)).length > 0;
+  const T = "R U R' U' R' F R2 U' R' U' R U R' F'";
+  assert.ok(await falso('3x3', T, { cambia: { esquinas: 2, aristas: 0 } }), 'T-perm cambia aristas');
+  assert.ok(await falso('3x3', "R U R' U R U2 R'", { capa: 'D' }), 'Sune no es de la capa D');
+  assert.ok(await falso('3x3', "R U R' U'", { orden: 5 }), 'el sexy tiene orden 6');
+  assert.ok(await falso('3x3', T, { caraIgual: ['U'], soloGiran: true }), 'T-perm mueve piezas');
+  assert.ok(await falso('3x3', "R U R' U'", { bloques: [['UFR', 'UF', 'UR', 'FR', 'U', 'F', 'R']] }), 'R está bloqueado');
+  assert.ok(await falso('square1', SQUARE1.paridad, { square1: { esquinas: 0, aristas: 4 } }), 'la paridad cambia dos aristas');
+  assert.ok(await falso('axis', "U R L U2 R' L' U R L U2 R' L'", { centros: { veces: 3 } }), 'el giro de centros es de orden 2');
+  assert.ok(await falso('axis', 'U', { centros: { veces: 4 } }), 'U mueve aristas y esquinas');
+  assert.ok(await falso('3x3x1', 'R F R F', { cambia: { aristas: 3 } }), 'en el Floppy mueve esquinas');
+  assert.ok(!(await falso('3x3', T, { cambia: { esquinas: 2, aristas: 2 }, capa: 'U', caraIgual: ['U'] })), 'lo cierto pasa');
 });

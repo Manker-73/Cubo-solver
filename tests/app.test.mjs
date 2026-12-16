@@ -1894,3 +1894,57 @@ test('app: la portada no crea ningún contexto WebGL (se comprueba al abrir un p
   assert.deepEqual(errores, []);
   w.close();
 });
+
+// Sesión «Tutorials»: el índice no construye puzzles; un tutorial construye solo el suyo; «Ver» reproduce el
+// algoritmo; «Abrir en la herramienta» carga el caso; «Practicar» abre el modo aprender en esa etapa; y cada
+// herramienta enlaza su tutorial o sus consejos.
+test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las herramientas)', async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/tutorials', esperarHerramienta: false });
+  if (!ctx) return;
+  const { w, doc, hasta } = ctx;
+  try {
+    await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
+    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 14, 'catorce tarjetas (10 básicos y 4 consejos)');
+    assert.deepEqual([...w.cuboSolver.construidos()], [], 'el índice no construye puzzles');
+    assert.equal(doc.getElementById('herramienta').hidden, true);
+    // tutorial del 3x3
+    w.location.hash = '#/tutorials/3x3';
+    await hasta(() => doc.querySelectorAll('.algoritmo').length > 0 && doc.querySelector('.vista-giro svg'));
+    assert.match(doc.title, /3x3/);
+    assert.deepEqual([...w.cuboSolver.construidos()], ['3x3'], 'solo el 3x3');
+    // el Sune (los primeros algoritmos empiezan en el resuelto: su «caso» es el cubo resuelto)
+    const sune = [...doc.querySelectorAll('li.algoritmo')].find((li) => li.querySelector('h4, h5, strong, .nombre')?.textContent.trim() === 'Sune') || [...doc.querySelectorAll('li.algoritmo')].find((li) => li.textContent.includes('Sune'));
+    const caja = sune.querySelector('.reproductor-tutorial');
+    sune.querySelector('button.ver').click();
+    await hasta(() => !caja.hidden && caja.querySelector('svg'));
+    caja.querySelector('[data-acc="adelante"]').click();
+    assert.match(caja.querySelector('.paso').textContent, /1/);
+    // abrir el caso en la herramienta y volver
+    const caso = caja.querySelector('.abrir-caso').getAttribute('href');
+    w.location.hash = caso;
+    await hasta(() => !doc.getElementById('herramienta').hidden && /caso/i.test(doc.getElementById('mensajes').textContent));
+    assert.equal(w.cuboSolver.resuelto(), false, 'el editor tiene el caso');
+    assert.match(doc.getElementById('enlace-tutorial').getAttribute('href'), /#\/tutorials\/3x3$/);
+    w.history.back();
+    await hasta(() => !doc.getElementById('tutoriales').hidden && doc.querySelectorAll('.algoritmo').length > 0);
+    // practicar una etapa: el modo aprender con ese método, en esa etapa
+    const practicar = [...doc.querySelectorAll('a.practicar')].find((a) => /Segunda/.test(decodeURIComponent(a.getAttribute('href'))));
+    w.location.hash = practicar.getAttribute('href');
+    await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('.mensaje.error'));
+    assert.equal(doc.querySelector('.mensaje.error'), null, doc.getElementById('mensajes').textContent);
+    assert.equal(doc.getElementById('sel-metodo').value, 'principiantes');
+    assert.match(doc.getElementById('mensajes').textContent, /Segunda capa/);
+    // los enlaces de cada herramienta
+    for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboids/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/others/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx']]) {
+      w.location.hash = hash;
+      await hasta(() => !doc.getElementById('enlace-tutorial').hidden && doc.getElementById('enlace-tutorial').getAttribute('href') === `#/tutorials/${destino}`);
+    }
+    w.location.hash = '#/wca/fto';
+    await hasta(() => doc.getElementById('enlace-tutorial').hidden);
+    // los consejos de los vendados enlazan la herramienta
+    w.location.hash = '#/tutorials/bandaged';
+    await hasta(() => doc.querySelector('.abrir-herramienta') && doc.querySelectorAll('.algoritmo').length === 2);
+    assert.equal(doc.querySelector('.abrir-herramienta').getAttribute('href'), '#/bandaged');
+    assert.deepEqual(ctx.errores, []);
+  } finally { w.close(); }
+});
