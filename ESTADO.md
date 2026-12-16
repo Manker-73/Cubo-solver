@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «Tutorials» (16–17/12/2026): en curso.
+> Sesión «Tutorials» (16–17/12/2026): sección `#/tutorials` (menú, pie y tarjeta en la portada) ✔ · básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx ✔ · consejos de vendados, cuboides, shape mods y Clover ✔ · **166 algoritmos comprobados** sobre el modelo ✔ · secuencias de los textos comprobadas ✔ · el comprobador detecta efectos falsos ✔ · «Ver», «Abrir en la herramienta» y «Practicar» ✔ · enlaces desde cada herramienta ✔ · modo aprender sin cambios (mismas constantes, ahora en `algoritmos.js`) ✔ · contenido en otro script, cargado al entrar ✔ · portada Pages +2,1 KB gz, carga igual ✔ · Chromium 84 páginas (360/768/1280 × oscuro/claro) sin fallos ✔ · FTO ✘ (fuera, como se pidió).
 
 > Noche 19 (16/12/2026): **Super Floppy** pintar (2D y 3D) ✔ · «Colocar piezas» con las esquinas por sus 12 sitios (`colocarPiezas.sitios`) ✔ · 200 estados ida y vuelta con acciones de usuario (16,9 toques de media) ✔ · rechazos con mensaje ✔ · Chromium 8 combinaciones (pintar y colocar) ✔ · **Clover Cube sin jumbling** (Others) ✔ · s = √2, r = 1 (Ruwix + comprobaciones del usuario; no contradice el modelo) ✔ · |G| = 6!⁴·2⁸ (Schreier–Sims) ✔ · módulo de cortes esféricos en `src/core/` ✔ · validador con un rechazo por restricción ✔ · scramble de estado aleatorio ✔ · solver en dos fases con presupuesto de nodos: 1000/1000 + 1000/1000, media 38,9 giros, 129 ms (máx. 399 ms) ✔ · «Colocar piezas» ✔ · 3D con malla, plástico de los cortes y giros animados (regla giro3D) ✔ · 2D con arcos ✔ · huellas y sabotaje ✔ · Chromium 8 combinaciones (portada → Others → Clover → scramble → resolver → reproducir; pintar; colocar) ✔ · fps con GPU real ✘ (solo SwiftShader) · jumbling ✘ (no se pedía) · Action «Tests (rápido)» ✔ (7ae7ced) · Pages ✔ (app-6cc6c88d.js con el Clover) · artifact actualizado ✔.
 
@@ -23,6 +23,54 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: sección «Tutorials» (16–17/12/2026)
+
+### Qué hay
+- **`#/tutorials`**: índice con 14 tarjetas (Básicos y Consejos) y `#/tutorials/<id>` por puzzle. Enlace en la cabecera
+  (escritorio y móvil), el pie y una tarjeta en la portada («14 guías»). Nombre en inglés, contenido en español.
+- **Básicos** (10): 2x2 (por capas y Ortega), 3x3 (por capas y CFOP, con las 57 OLL y las 21 PLL plegadas), 4x4–7x7
+  (centros, emparejar aristas, como un 3x3 y paridades; 6x6 con `3Rw` y 7x7 con las dos aristas de paridad), Pyraminx,
+  Skewb, Square-1 y Megaminx. Notación con un dibujo 2D por giro, etapas con estrategia propia y algoritmos.
+- **Consejos** (4): vendados (con un bloque 2x2x2: conmutador y conjugado legales; enlace a la herramienta), cuboides
+  (Floppy, Domino, Tower), shape mods (giro de centros del Axis) y Clover (conmutador de pétalos y conjugado). Cada uno:
+  en qué se diferencia, por dónde empezar, qué buscar, herramientas, paridades y errores típicos.
+- Cada algoritmo: «Ver en el puzzle» (reproductor 2D en la tarjeta), «Abrir en la herramienta» (`?caso=`) y, si el puzzle
+  tiene modo aprender, «Practicar en el modo aprender» (`?aprender=&etapa=`: elige el método, resuelve el scramble y salta
+  a esa etapa). Cada herramienta enlaza su tutorial o sus consejos (el FTO no tiene).
+
+### Verificación
+- `tests/tutoriales.test.mjs`: **166 algoritmos** aplicados al modelo de su puzzle, cada uno con lo que dice su texto
+  (piezas que cambia, capa, caras, orden, orientación, legalidad con bloques, centros); toda secuencia escrita en los
+  textos es un trozo de un algoritmo comprobado; las etapas de «Practicar» existen en el modo aprender; el comprobador
+  detecta 9 efectos falsos.
+- `tests/app.test.mjs`: índice sin construir puzzles, tutorial del 3x3 (solo construye el 3x3), «Ver», caso en la
+  herramienta y vuelta atrás, «Practicar» (método y etapa), enlaces desde vendados, cuboides, shape mods, Clover y
+  Pyraminx (y ninguno en el FTO), consejos de los vendados con el enlace a la herramienta.
+- Chromium (`scripts/comprobar-tutoriales.py`): índice + 14 páginas × 360/768/1280 × oscuro/claro = 84 páginas, sin
+  scroll horizontal, objetivos ≥ 44 px, foco visible, ningún algoritmo más ancho que su tarjeta, JetBrains Mono, sin
+  errores de consola. Encontró un fallo real (abrir `#/tutorials` directamente; ver DECISIONES), ya arreglado.
+- Tamaño: `dist/index.html` 692,1 → 758,2 KB (tutoriales 57,7 KB como texto, no se ejecuta hasta entrar); Pages:
+  `app` 549,8 → 555,2 KB, estilos 40,7 → 42,8 KB, `tutoriales-<hash>.js` 57,7 KB aparte.
+- Carga (`medir-carga.py`, mediana de 3–5): **Pages**, Fast 3G ×4: portada fría 2,96 → 2,92 s, con caché 0,38 → 0,35 s,
+  267,2 → 269,3 KB gz. **Un solo HTML** (artifact): 266,6 → 285,8 KB gz; portada fría Fast 3G ×4 3,39 → 3,55 s,
+  Slow 3G ×4 8,20 → 8,10 s (ruido del mismo orden).
+
+### En pausa (17/12/2026, límite de uso hasta las 3:00)
+- Hecho y subido: todo lo de arriba (commits f87d995, f013adf, 6cc7120). `npm run tipos` limpio; `test:solo -- tutoriales
+  diseno aprender registro` pasa (101 s).
+- `test:humo`: 76 pasan, **1 falla**: «app: navegación entre secciones…» (`tests/app.test.mjs:1276`) espera las tarjetas
+  de la portada `['#/wca', …, '#/others']` y ahora sale también `'#/tutorials'` (la tarjeta nueva). Es el test, no la app:
+  hay que añadir `'#/tutorials'` a esa lista.
+- **Siguiente**: arreglar esa línea y pasar `node --test --test-name-pattern="navegación entre secciones" tests/app.test.mjs`
+  y `test:humo`; commit y push; esperar la Action «Tests (rápido)» (la de 6cc7120 debería fallar por lo mismo) y Pages,
+  anotarlas aquí; republicar `dist/artifact.html` en el artifact de siempre; resumen final de la sesión.
+
+### Pendiente
+- Tutorial del FTO (se dejó fuera) y quizá del Megaminx con modo aprender cuando lo haya.
+- Consejos de los vendados con un ejemplo de 4x4/5x5; el reproductor de los consejos de vendados no dibuja los bloques.
+- **Comprobar con puzzles físicos**: que los textos de estrategia se entienden con el puzzle en la mano (sobre todo
+  Square-1 y Megaminx) y la notación del Skewb y del Clover tal como la dibuja la app.
 
 ## Noche 19: Super Floppy con pintar y «Colocar piezas»; Clover Cube sin jumbling (16/12/2026)
 
