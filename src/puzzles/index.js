@@ -14,7 +14,7 @@
 // coincide con su puzzle construido (nombre, coste, capacidades).
 //
 // `categoria`: sección de la app en la que aparece cada puzzle (ver src/app/secciones.js): 'wca' = WCA
-// Puzzles, 'cuboids' = Cuboids (noche 15), 'shapemods' = Shape Mods (noche 16). Es un dato del registro,
+// Puzzles, 'cuboids' = Cuboids (noche 15), 'shapemods' = Shape Mods (noche 16), 'others' = Others (noche 19). Es un dato del registro,
 // no de la interfaz común: los módulos de los puzzles no lo conocen. El 3x3 vendado (Bandaged Cubes) es el
 // 3x3 de esta lista envuelto por puzzleConBloqueos; el 4x4 y el 5x5 vendados (noche 13), los de esta lista
 // con el estado de identidades (nxn-identidad.js), en BANDAGED.
@@ -107,6 +107,9 @@ export const REGISTRO = conCategoria('wca', [
   shapeModGirado('fisher', 'Fisher Cube', [0, 1, 0], 45, 1 / 3, 1),
   shapeModGirado('windmill', 'Windmill Cube', [0, 1, 0], (Math.atan(1 / 2) * 180) / Math.PI, 1 / Math.sqrt(5), 1),
   shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
+])).concat(conCategoria('others', [
+  // Others (noche 19): el Clover Cube sin jumbling (cortes esféricos; docs/investigacion-clover.md)
+  { id: 'clover', nombre: 'Clover Cube', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./clover.js')).default },
 ]));
 
 /**
@@ -136,6 +139,9 @@ export const PUZZLES_PRONTO = [
   { id: '3x3x5', nombre: '3x3x5', categoria: 'cuboids' },
   // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
+  // (noche 19) Others: el Clover Cube ya está; el jumbling y los demás, pronto
+  { id: 'kilominx', nombre: 'Kilominx', categoria: 'others' },
+  { id: 'mas-others', nombre: 'Más puzzles', categoria: 'others' },
 ];
 
 /**

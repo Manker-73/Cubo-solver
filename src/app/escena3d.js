@@ -31,6 +31,16 @@ export function crearEscena3D(paleta) {
     const tri = []; // { k, cuerpo, a, b, c }
     const elev = ELEVAR * geo.radio;
     geo.pegatinas.forEach((p, k) => {
+      // (noche 19, Clover) malla ya teselada: tal cual, con la normal y la distancia al borde de cada vértice
+      if (p.malla) {
+        const P = p.malla.posiciones, Nn = p.malla.normales, B = p.malla.borde;
+        for (let v = 0; v + 8 < P.length; v += 9) {
+          const q = (/** @type {number} */ o) => [P[v + o], P[v + o + 1], P[v + o + 2]];
+          const nn = (/** @type {number} */ o) => [Nn[v + o], Nn[v + o + 1], Nn[v + o + 2]];
+          tri.push({ k, cuerpo: !!p.sinPegatina, v: [q(0), q(3), q(6)], n: [nn(0), nn(3), nn(6)], b: [B[v / 3], B[v / 3 + 1], B[v / 3 + 2]] });
+        }
+        return;
+      }
       const c = p.centro || p.puntos.reduce((s, q) => [s[0] + q[0] / p.puntos.length, s[1] + q[1] / p.puntos.length, s[2] + q[2] / p.puntos.length], [0, 0, 0]);
       const peg = p.puntos.map((q) => [0, 1, 2].map((i) => c[i] + (q[i] - c[i]) * ENCOGER + p.normal[i] * elev));
       // Piezas pegadas (cubos vendados): los lados marcados en p.expandir llegan al
@@ -93,7 +103,7 @@ export function crearEscena3D(paleta) {
       const tri = triangulosGeo || [];
       const n = tri.length * 3;
       const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-      const parte = new Float32Array(n), res = new Float32Array(n);
+      const parte = new Float32Array(n), res = new Float32Array(n), bor = new Float32Array(n).fill(1);
       const parteDe = new Int8Array(geometria ? geometria.pegatinas.length : 0);
       partes.forEach((p, j) => { for (const k of p.pegatinas) parteDe[k] = j + 1; });
       let v = 0;
@@ -102,13 +112,14 @@ export function crearEscena3D(paleta) {
         // (shape mods, noche 16: con la luz metálica el gris de siempre parece plata; el hueco vacío, más oscuro)
         const c = t.cuerpo ? COLOR_CUERPO : (rgb[colores[t.k]] || (geometria.material === 'metal' ? COLOR_HUECO_METAL : COLOR_SIN_PINTAR));
         const r = resaltadas ? (resaltadas.has(t.k) ? 1 : 0) : 1;
-        for (const q of t.v) {
-          pos.set(q, v * 3); nor.set(p.normal, v * 3); col.set(c, v * 3);
+        t.v.forEach((q, j) => {
+          pos.set(q, v * 3); nor.set(t.n ? t.n[j] : p.normal, v * 3); col.set(c, v * 3);
           parte[v] = parteDe[t.k]; res[v] = r;
+          if (t.b && !t.cuerpo) bor[v] = t.b[j];
           v++;
-        }
+        });
       }
-      return { pos, nor, col, parte, res, n };
+      return { pos, nor, col, parte, res, bor, n };
     },
     /** Centros actuales de las pegatinas (con el giro en curso) y sus colores: lo que se ve, sin dibujarlo. */
     foto() {
@@ -126,6 +137,13 @@ export function crearEscena3D(paleta) {
         let o = origen, d = dir;
         const j = partes.findIndex((q) => q.pegatinas.includes(k));
         if (j >= 0) { o = rots[j](origen); d = rots[j](dir); }
+        if (p.malla) {
+          // (Clover) por los triángulos de la malla; el plástico de los cortes no se elige
+          if (p.sinPegatina) return;
+          const t = rayoMalla(p.malla.posiciones, o, d);
+          if (t > 0 && t < tMin) { tMin = t; mejor = k; }
+          return;
+        }
         const den = d[0] * p.normal[0] + d[1] * p.normal[1] + d[2] * p.normal[2];
         if (den >= -1e-9) return; // de espaldas
         const q0 = p.puntos[0];
@@ -138,6 +156,26 @@ export function crearEscena3D(paleta) {
     },
   };
   return api;
+}
+
+/** Distancia (en unidades de dir) al primer triángulo de la malla que corta el rayo, o −1 (Möller–Trumbore). */
+function rayoMalla(P, o, d) {
+  let mejor = -1;
+  for (let v = 0; v + 8 < P.length; v += 9) {
+    const e1 = [P[v + 3] - P[v], P[v + 4] - P[v + 1], P[v + 5] - P[v + 2]], e2 = [P[v + 6] - P[v], P[v + 7] - P[v + 1], P[v + 8] - P[v + 2]];
+    const h = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+    const a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+    if (Math.abs(a) < 1e-12) continue;
+    const s = [o[0] - P[v], o[1] - P[v + 1], o[2] - P[v + 2]];
+    const u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / a;
+    if (u < 0 || u > 1) continue;
+    const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+    const w = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / a;
+    if (w < 0 || u + w > 1) continue;
+    const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / a;
+    if (t > 1e-9 && (mejor < 0 || t < mejor)) mejor = t;
+  }
+  return mejor;
 }
 
 function dentroPoligono(pts, n, x) {

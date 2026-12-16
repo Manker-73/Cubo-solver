@@ -118,5 +118,11 @@
   "total": "c182828a4c409cb1",
   "giros": { "B": "e5429e2fd7ff8c9c", "B'": "2e485768344e4f1c", "B2": "7ed14ece628a7363", "D": "a584eacb5145bf73", "D'": "7b430e6b685010fc", "D2": "ffa1075f013663a0", "F": "59b17a7c3d367d65", "F'": "a5d3b84e444a4049", "F2": "ac6f518c46177d72", "L": "27a01d3685342df8", "L'": "43450e2341359e33", "L2": "4d3a0cc66687983b", "R": "8dbced07e6d80b2f", "R'": "ce9ca6376140990c", "R2": "a63925790558a1bd", "U": "57d0fbcf81f1866e", "U'": "63a4d2f321df255c", "U2": "0c4e0548a4cb89e7"
   }
+ },
+ "clover": {
+  "secuencia": [ "UL", "DL", "BL", "FL", "UL", "DL", "FL", "BL", "DL", "UL", "FL", "BL", "BR", "UB", "UR", "BR", "UB", "UR", "BR", "UB", "UR", "BL", "UB", "UL", "FL", "DL", "BL", "UR", "UB", "UF", "UL", "BL", "DL", "DR", "BR", "UB", "UF" ],
+  "total": "c1f84322718c58f0",
+  "giros": { "BL": "1151ed4da894b6fa", "BR": "162af68bd669ce1b", "DB": "b37fcd9032651517", "DF": "30880f6e04e579ed", "DL": "8480d8fcd9b0add2", "DR": "68411a72a98c9c74", "FL": "9b9559a0efdf147d", "FR": "2cc4ff675d37ee83", "UB": "5a858fd0b0f01b55", "UF": "a9363b116ea5ab1e", "UL": "bfeb7edf4744b9e5", "UR": "af6f897ffa8f59d9"
+  }
  }
 }

@@ -52,7 +52,11 @@ PUZZLES = {
     'fisher': ('#/shapemods/fisher', 'Fisher Cube'),
     'windmill': ('#/shapemods/windmill', 'Windmill Cube'),
     'axis': ('#/shapemods/axis', 'Axis Cube'),
+    # (noche 19) PUZZLES=noche19: Super Floppy (esquinas por sus 12 sitios; los demás, vacíos) y Clover Cube
+    'superfloppy': ('#/cuboids/superfloppy', 'Super Floppy'),
+    'clover': ('#/others/clover', 'Clover Cube'),
 }
+NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']
 REPETIDOS = [0]  # toques 2D que cayeron en otro hueco y se repitieron (ver tocar_pegatina)
 CUBOIDS = ['cub331', 'cub332', 'cub223']
@@ -67,7 +71,8 @@ PLAN = """(objetivo) => {
   const quiero = objetivo.map((v) => (v < 0 ? -1 : color.get(v)));
   const bloques = M.bloques.map((bq) => ({ id: bq.id, ci: bq.colocaciones.findIndex((c) => c.tuplas.every((t, j) => t.every((i, k) => objetivo[i] === M.piezas[bq.piezas[j]].valores[k]))), hueco: 0 }));
   bloques.forEach((b) => { b.hueco = M.pegatinasHueco(M.bloques[b.id].colocaciones[b.ci].huecos[0])[0]; });
-  const huecos = M.piezas.map((_, h) => ({ h, peg: M.pegatinasHueco(h), quiero: M.pegatinasHueco(h).map((i) => quiero[i]) }));
+  // (noche 19, Super Floppy: más huecos que piezas; los que quedan vacíos en el objetivo no se tocan)
+  const huecos = Array.from({ length: M.nHuecos }, (_, h) => ({ h, peg: M.pegatinasHueco(h), quiero: M.pegatinasHueco(h).map((i) => quiero[i]) })).filter((x) => x.quiero.some((c) => c >= 0));
   return { bloques, huecos, grupos: M.grupos.map((g) => g.colores.slice().sort((a, b) => a - b).join()) };
 }"""
 VER = """(h) => { const ed = window.cuboSolver.colocar(); const S = ed.sesion; const c = S.colores(); const col = S.colocada(h);
@@ -135,7 +140,7 @@ async def colocar(pg, objetivo, modo, tactil, fallos, clave, capturar):
         await tocar_pegatina(hu['peg'][0])
         v = await pg.evaluate(VER, hu['h'])
         if not v['colocada']:
-            clave_c = ','.join(str(x) for x in sorted(hu['quiero']))
+            clave_c = ','.join(str(x) for x in sorted(c for c in hu['quiero'] if c >= 0))
             idx = await pg.evaluate("""(clave) => { const ed = window.cuboSolver.colocar();
               const b = [...document.querySelectorAll('#colocar-contexto .pieza-boton')].find((x) => ed.modelo.grupos[+x.dataset.grupo].colores.slice().sort((a, b2) => a - b2).join() === clave);
               return b ? b.dataset.grupo : null; }""", clave_c)
@@ -251,6 +256,7 @@ async def main():
     lista = os.environ.get('PUZZLES', 'wca3,band3,wca4,band4').split(',')
     if lista == ['resto']: lista = RESTO
     if lista == ['cuboids']: lista = CUBOIDS
+    if lista == ['noche19']: lista = NOCHE19
     if lista == ['shapemods']: lista = SHAPEMODS
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -259,7 +265,7 @@ async def main():
                 for tema in ('dark', 'light'):
                     for modo in ('2d', '3d'):
                         # los 4x4: una combinación por dispositivo (tardan más) salvo que se pidan todas
-                        if puzzle not in ('wca3', 'band3', *CUBOIDS) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
+                        if puzzle not in ('wca3', 'band3', *CUBOIDS, *NOCHE19) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
                             continue
                         if rapido and (tema, modo) != ('dark', '2d'): continue
                         todas = (dispositivo, tema, modo) in (('escritorio', 'dark', '3d'), ('movil', 'light', '2d'))

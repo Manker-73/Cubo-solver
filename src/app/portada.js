@@ -30,6 +30,12 @@ const DIBUJO_SHAPEMOD = `<svg class="mt-6 w-32 text-ink-950" viewBox="0 0 64 64"
   <rect x="0" y="48" width="14" height="16" rx="3" opacity=".3"/><rect x="17" y="48" width="22" height="16" rx="3" opacity=".3"/><rect x="42" y="48" width="22" height="16" rx="3" opacity=".8"/></g>
 </svg>`;
 // Cuboids: la cara de 3x2 de un 3x3x2 Domino.
+// Others (noche 19): una cara del Clover Cube (cuatro pétalos del centro a las esquinas)
+const DIBUJO_CLOVER = `<svg class="mt-6 w-24" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+  <rect x="1" y="1" width="38" height="38" rx="4" fill-opacity="0.18"/>
+  <path fill-opacity="0.75" d="M20 20 A19 19 0 0 0 39 1 A19 19 0 0 0 20 20 Z M20 20 A19 19 0 0 0 1 39 A19 19 0 0 0 20 20 Z"/>
+  <path fill-opacity="0.4" d="M20 20 A19 19 0 0 1 39 39 A19 19 0 0 1 20 20 Z M20 20 A19 19 0 0 1 1 1 A19 19 0 0 1 20 20 Z"/>
+</svg>`;
 const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
   <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
   <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
@@ -67,6 +73,12 @@ export const ESTILO_TARJETA = {
     chip: 'bg-cube-white/40',
     enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
     dibujo: DIBUJO_CUBOIDE,
+  },
+  others: {
+    tarjeta: 'bg-cube-yellow text-ink-950',
+    chip: 'bg-cube-white/40',
+    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    dibujo: DIBUJO_CLOVER,
   },
 };
 /** Una sección disponible sin aspecto propio (una nueva): neutra, en los colores del tema. */

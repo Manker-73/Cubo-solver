@@ -58,9 +58,9 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
     if (r.puzzle) assert.equal(v.puzzle, r.puzzle);
     if (r.consulta) assert.equal(v.consulta, r.consulta);
   }
-  // la lista de secciones: ids únicos y las disponibles (Cuboids desde la noche 15)
+  // la lista de secciones: ids únicos y las disponibles (Cuboids desde la noche 15, Others desde la 19)
   assert.equal(new Set(SECCIONES.map((s) => s.id)).size, SECCIONES.length);
-  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids']);
+  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids', 'others']);
   assert.ok(SECCIONES.every((s) => ['disponible', 'bloqueada'].includes(s.estado)));
 });
 
@@ -278,6 +278,9 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.ok(puzzlesDeSeccion('wca', datos).nombres.includes('FTO'));
   assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
   assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, true);
+  // (noche 19) Others: el Clover Cube y más pronto
+  assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube']);
+  assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);
   assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
   assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');
   // una sección nueva (sin aspecto propio) sale neutra; una bloqueada, con el candado

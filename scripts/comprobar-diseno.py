@@ -196,14 +196,16 @@ async def main():
                 n_bloq = await pg.evaluate("document.querySelectorAll('.tarjeta-bloqueada a, .tarjeta-bloqueada button').length")
                 if n_bloq:
                     fallos.append(f'{clave}: hay enlaces en las secciones bloqueadas')
-                await pg.locator('.tarjeta-bloqueada').first.click()
-                await pg.wait_for_timeout(200)
-                if await pg.evaluate("window.cuboSolver.estado().seccion") != 'portada':
-                    fallos.append(f'{clave}: un clic en una sección bloqueada navega')
-                await pg.goto(BASE + '#/others')
+                # (noche 19: Others ya está disponible; no queda ninguna bloqueada)
+                if await pg.locator('.tarjeta-bloqueada').count():
+                    await pg.locator('.tarjeta-bloqueada').first.click()
+                    await pg.wait_for_timeout(200)
+                    if await pg.evaluate("window.cuboSolver.estado().seccion") != 'portada':
+                        fallos.append(f'{clave}: un clic en una sección bloqueada navega')
+                await pg.goto(BASE + '#/no-existe')
                 await pg.wait_for_timeout(300)
                 if await pg.evaluate("location.hash") != '#/':
-                    fallos.append(f'{clave}: #/others (bloqueada) no redirige a la portada')
+                    fallos.append(f'{clave}: #/no-existe (desconocida) no redirige a la portada')
                 # foco visible con el teclado
                 await pg.keyboard.press('Tab')
                 await pg.keyboard.press('Tab')

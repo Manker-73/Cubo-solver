@@ -28,6 +28,7 @@ function movimientosDe(p) {
   }
   if (p.geo) return Object.keys(p.geo.giros3D);
   if (p.cuboide) return Object.keys(p.cuboide.G.movimientos); // cuboides (noche 15): capas y rotaciones
+  if (p.clover) return p.colocarPiezas.generadores; // Clover (noche 19): los 12 giros de 180°
   if (p.shapeMod) return null; // shape mods (noche 16): dependen del estado (Ghost Cube: forma de cubo o alineado)
   return null; // Square-1: dependen del estado
 }
@@ -266,7 +267,9 @@ test('3D: orientación de referencia del estado resuelto (colores por dirección
 });
 
 test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', () => {
-  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, superfloppy: 9, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26 };
+  const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, superfloppy: 9, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26,
+    // (noche 19) Clover: 24 pétalos + 12 hojas + el plástico de los cortes entre piezas de dentro sin pegatinas
+    clover: 37 };
   for (const p of PUZZLES) {
     const v = p.vista3D(p.estadoResuelto());
     const piezas = new Set(v.geometria.pegatinas.map((q) => q.pieza));

@@ -88,6 +88,33 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         scroll = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
         if scroll: fallos.append(f'{clave}/{pid}: scroll horizontal')
         aviso = await pg.evaluate("() => (document.getElementById('aviso-tablas') || {}).textContent || ''")
+        # (noche 19) Super Floppy: pintar una pegatina con otro color cambia el estado y el validador lo rechaza
+        if pid == 'superfloppy':
+            await pulsar(pg, '#resetear', tactil)
+            await pg.wait_for_timeout(200)
+            antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
+            await pulsar(pg, '#paleta button.color >> nth=2', tactil)
+            if modo == '3d':
+                caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+                pos = {'x': caja['width'] * 0.5, 'y': caja['height'] * 0.45}
+                if tactil: await pg.locator('#vista3d-editor canvas').tap(position=pos)
+                else: await pg.locator('#vista3d-editor canvas').click(position=pos)
+            else:
+                # (en el centro del cuadrado de arriba está el cuadradito de la cara de abajo: cerca de la esquina)
+                el = pg.locator('#editor svg .pegatina >> nth=4')
+                await el.scroll_into_view_if_needed()
+                if tactil: await el.tap(position={'x': 4, 'y': 4})
+                else: await el.click(position={'x': 4, 'y': 4})
+            await pg.wait_for_timeout(300)
+            if antes == await pg.evaluate('JSON.stringify(cuboSolver.editor())'): fallos.append(f'{clave}/{pid}: pintar no cambió el estado')
+            else:
+                await pulsar(pg, '#resolver', tactil)
+                await pg.wait_for_timeout(500)
+                msg = await pg.evaluate("document.getElementById('mensajes').textContent")
+                if 'no es posible' not in msg and 'no es válido' not in msg: fallos.append(f'{clave}/{pid}: tras pintar mal no sale el rechazo ({msg[:100]})')
+                datos['pintarSuperFloppy'] = msg[:90]
+            if (dispositivo, tema) in (('escritorio', 'light'), ('movil', 'dark')):
+                await pg.locator('#panel-editor, #editor').first.screenshot(path=f'{OUT}/cuboids-superfloppy-pintar-{dispositivo}-{tema}-{modo}.jpg', quality=75, type='jpeg')
         datos[pid] = {'scramble': len(scr), 'solucion': n, 'msResolver': msSol, 's': round(time.time() - t0, 1)}
     # rutas de siempre
     for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/bandaged', 'bandaged', '3x3'), ('#/cuboids/2x2x3', 'cuboids', '2x2x3')):

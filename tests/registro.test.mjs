@@ -14,7 +14,7 @@ test('registro: importarlo no construye ningún puzzle (ni ejecuta sus módulos)
     console.log(JSON.stringify({ construidos: m.puzzlesConstruidos(), entradas: m.REGISTRO.length }));`;
   const r = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' }));
   assert.deepEqual(r.construidos, []);
-  assert.equal(r.entradas, 20); // (sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy)
+  assert.equal(r.entradas, 21); // (sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover)
 });
 
 // los demás tests de este fichero recorren todos los puzzles, construidos
@@ -97,6 +97,8 @@ const EXTRAS = {
   fisher: ['shapeMod'],
   windmill: ['shapeMod'],
   axis: ['shapeMod'],
+  // (noche 19) Clover Cube: lo propio para los tests y las mediciones
+  clover: ['clover'],
 };
 /** Campos de `p` que no son de la interfaz ni están permitidos. */
 const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).filter((k) => !CAMPOS_INTERFAZ.has(k) && !extras.includes(k));

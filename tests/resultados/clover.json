@@ -1,0 +1,30 @@
+{
+  "scrambles": {
+    "scrambles": 1000,
+    "longitudMedia": 38.96,
+    "longitudMin": 15,
+    "longitudMax": 61,
+    "msPorScramble": 133.02
+  },
+  "casos": 1000,
+  "fecha": "2026-12-16T22:03:38.576Z",
+  "solver": {
+    "resueltos": "1000/1000 (100.0%)",
+    "longitudMediaSolucion": 38.87,
+    "longitudMaxSolucion": 60,
+    "msMedioSolucion": 128.51,
+    "msMaxSolucion": 398.5,
+    "msInicializacion": 0
+  },
+  "alAzar": {
+    "casos": 1000,
+    "longitudMedia": 38.71,
+    "longitudMax": 61,
+    "metodos": {
+      "pétalos óptimos + hojas": 958,
+      "búsqueda ponderada + hojas": 42
+    }
+  },
+  "triangulos3D": 21020,
+  "triangulosPegatinas": 9156
+}

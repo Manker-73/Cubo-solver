@@ -17,7 +17,7 @@ export const SECCIONES = [
   { id: 'bandaged', nombre: 'Bandaged Cubes', etiqueta: 'Bandaged', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración vendada de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
   { id: 'shapemods', nombre: 'Shape Mods', etiqueta: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
   { id: 'cuboids', nombre: 'Cuboids', etiqueta: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
-  { id: 'others', nombre: 'Others', descripcion: 'Clover Cube, Kilominx…', estado: 'bloqueada' },
+  { id: 'others', nombre: 'Others', etiqueta: 'Others', descripcion: 'Clover Cube · más pronto', descripcionCorta: 'Clover Cube · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles que no encajan en las otras secciones. El primero, el Clover Cube: gira por las aristas con cortes curvos (sin jumbling por ahora).' },
 ];
 
 /**
@@ -36,6 +36,7 @@ export const INTRO_SECCION = {
   wca: 'Scrambles oficiales, validador de estados y solucionador de los puzzles de la WCA, con la solución animada en 3D y el modo aprender.',
   cuboids: 'Cuboides: puzzles con forma de prisma cuyas caras no cuadradas solo giran media vuelta. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución óptima, en 2D y 3D.',
   shapemods: 'Shape mods: un 3x3 por dentro con otra forma por fuera. Los de un solo color (Mirror, Ghost) se distinguen por la forma de sus piezas; Fisher, Windmill y Axis tienen los seis colores. Scramble de estado aleatorio, validador (pintando o colocando piezas, con su forma) y solución, en 2D y 3D.',
+  others: 'Puzzles que no encajan en las otras secciones. Clover Cube: gira por las aristas (media vuelta) con cortes curvos; sin jumbling por ahora. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución, en 2D y 3D.',
   bandaged: 'Un 3x3, 4x4 o 5x5 con piezas pegadas entre sí: crea tus bloques tocando el cubo, carga ejemplos (o firmas de la comunidad en el 3x3), y obtén scrambles y soluciones con giros legales.',
 };
 
@@ -47,7 +48,7 @@ export const INTRO_SECCION = {
 export const ANCLAS_PORTADA = ['puzzles', 'funciones', 'como-funciona'];
 
 /** Secciones de catálogo: un selector con los puzzles del registro de su `categoria` (#/<id>/<puzzle>). */
-export const CATALOGOS = ['wca', 'cuboids', 'shapemods'];
+export const CATALOGOS = ['wca', 'cuboids', 'shapemods', 'others'];
 
 /** @param {string} id @returns {Seccion | null} */
 export const seccion = (id) => SECCIONES.find((s) => s.id === id) || null;
@@ -61,6 +62,7 @@ export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (secci
  *   #/wca, #/wca/<id>     -> { seccion: 'wca', puzzle: id | null }
  *   #/cuboids, #/cuboids/<id> -> { seccion: 'cuboids', puzzle: id | null } (noche 15)
  *   #/shapemods, #/shapemods/<id> -> { seccion: 'shapemods', puzzle: id | null } (noche 16)
+ *   #/others, #/others/<id> -> { seccion: 'others', puzzle: id | null } (noche 19: Clover Cube)
  *   #/bandaged[?bloqueos=…|?firma=…] -> { seccion: 'bandaged', consulta }
  *   #/bandaged?puzzle=4x4[&bloqueos=…] -> { seccion: 'bandaged', consulta, puzzle: '4x4' } (noche 13;
  *                         sin puzzle, el 3x3: los enlaces de antes siguen igual)

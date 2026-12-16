@@ -1273,9 +1273,9 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // el enlace de cada tarjeta (a.tarjeta-seccion) está dentro de su tarjeta (article[data-seccion]), con el nombre
   const tarjetas = [...doc.querySelectorAll('#secciones-disponibles a.tarjeta-seccion')];
   const tarjeta = (a) => a.closest('article[data-seccion]');
-  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids']);
-  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids']);
-  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids']);
+  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids', '#/others']);
+  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids', 'Others']);
+  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids', 'Abrir Others']);
   // los puzzles de cada tarjeta salen del registro (WCA: los 11, con el FTO) y de BANDAGED
   const chips = (a) => [...tarjeta(a).querySelectorAll('ul li')].map((li) => li.textContent);
   assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
@@ -1285,15 +1285,18 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.match(tarjeta(tarjetas[3]).textContent, /3x3x1.*3x3x2.*2x2x3.*más pronto/);
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
+  // Others (noche 19): el Clover Cube y «más pronto»
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*más pronto/);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
-  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids');
+  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids · Others');
   const movsHeroe = doc.getElementById('portada-scramble').textContent.split(' ');
   assert.equal(movsHeroe.length, 20);
   assert.ok(movsHeroe.every((m) => /^[RLUDFB]['2]?$/.test(m)), movsHeroe.join(' '));
   for (let i = 1; i < movsHeroe.length; i++) assert.notEqual(movsHeroe[i][0], movsHeroe[i - 1][0], 'sin dos giros seguidos de la misma cara');
-  // Bloqueadas: ni enlaces ni botones ni enfocables; con candado y "Próximamente"
+  // Bloqueadas: ni enlaces ni botones ni enfocables; con candado y "Próximamente" (desde la noche 19, ninguna: Others
+  // ya tiene el Clover Cube; la comprobación sigue para cuando se anuncie otra)
   const bloq = [...doc.querySelectorAll('#secciones-bloqueadas .tarjeta-bloqueada')];
-  assert.deepEqual(bloq.map((x) => x.querySelector('.nombre').textContent), ['Others']);
+  assert.deepEqual(bloq.map((x) => x.querySelector('.nombre').textContent), []);
   for (const x of bloq) {
     assert.equal(x.querySelector('a, button, [tabindex], [href]'), null, 'una sección bloqueada no es un enlace');
     assert.match(x.textContent, /Próximamente/);
@@ -1302,7 +1305,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // «Más en camino» (antes, una tarjeta aparte): ahora en la introducción de «01 · Puzzles»
   assert.match(doc.getElementById('puzzles-intro').textContent, /Más en camino/);
   // Un clic en una sección bloqueada no navega
-  bloq[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  if (bloq.length) bloq[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await espera(100);
   assert.equal(w.cuboSolver.estado().seccion, 'portada');
   // Clic en WCA Puzzles: la herramienta con el 3x3 (o el último elegido) y la URL #/wca/3x3
@@ -1364,7 +1367,8 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   await herramientaLista(ctx, 'bandaged', '3x3');
   assert.deepEqual(ordenPaneles(doc), ['panel-bloqueos', 'panel-resolver', 'panel-scramble']);
   // Secciones bloqueadas o desconocidas por URL: vuelven a la portada
-  for (const h of ['#/others', '#/others/clover', '#/shape-mods', '#/nada', '#algo']) {
+  // (noche 19: #/others ya abre el Clover Cube; se prueba abajo)
+  for (const h of ['#/shape-mods', '#/nada', '#algo', '#/others-no']) {
     w.location.hash = '#/wca/3x3';
     await herramientaLista(ctx, 'wca', '3x3');
     w.location.hash = h;
@@ -1372,6 +1376,12 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
     assert.equal(w.location.hash, '#/', h);
     assert.equal(doc.getElementById('herramienta').hidden, true, h);
   }
+  // Others (noche 19): #/others abre el Clover Cube con su URL
+  // (sin esperar al scramble: el del Clover sale del solver, con sus tablas; lo prueba «cada puzzle con solver»)
+  w.location.hash = '#/others';
+  await hasta(() => w.cuboSolver.estado().seccion === 'others' && w.cuboSolver.estado().puzzle === 'clover');
+  await esperaHash(ctx, /^#\/others\/clover$/);
+  assert.equal(doc.getElementById('t-seccion').textContent, 'Others');
   // "Cómo funciona": la portada con el foco en esa parte
   w.location.hash = '#/como-funciona';
   await hasta(() => doc.activeElement && doc.activeElement.id === 'como-funciona');

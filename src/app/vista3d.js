@@ -12,11 +12,12 @@ import { crearEscena3D } from './escena3d.js';
 import { pegatinasDePiezas } from '../core/modelo3d.js';
 
 const VS = `
-attribute vec3 a_pos; attribute vec3 a_nor; attribute vec3 a_col; attribute float a_parte; attribute float a_res;
+attribute vec3 a_pos; attribute vec3 a_nor; attribute vec3 a_col; attribute float a_parte; attribute float a_res; attribute float a_bor;
 uniform mat4 u_proy; uniform mat3 u_vista; uniform mat3 u_rot1; uniform mat3 u_rot2;
 uniform float u_hayRes; uniform float u_modo; uniform float u_metal;
-varying vec3 v_col; varying float v_alfa;
+varying vec3 v_col; varying float v_alfa; varying float v_bor;
 void main() {
+  v_bor = a_bor;
   vec3 p = a_pos; vec3 n = a_nor;
   if (a_parte > 0.5 && a_parte < 1.5) { p = u_rot1 * p; n = u_rot1 * n; }
   else if (a_parte > 1.5) { p = u_rot2 * p; n = u_rot2 * n; }
@@ -44,12 +45,14 @@ void main() {
 }`;
 const FS = `
 precision mediump float;
-varying vec3 v_col; varying float v_alfa; uniform float u_pasada;
+varying vec3 v_col; varying float v_alfa; varying float v_bor; uniform float u_pasada;
 void main() {
+  // (noche 19, Clover) borde negro de las pegatinas con malla: distancia al borde por vértice (las demás llevan 1)
+  vec3 col = v_col * mix(0.08, 1.0, smoothstep(0.022, 0.05, v_bor));
   // pasada 0: opaco; pasada 1: solo lo transparente
   if (u_pasada < 0.5 && v_alfa < 0.99) discard;
   if (u_pasada > 0.5 && v_alfa > 0.99) discard;
-  gl_FragColor = vec4(v_col, v_alfa);
+  gl_FragColor = vec4(col, v_alfa);
 }`;
 
 const FOV = 24 * Math.PI / 180;
@@ -106,10 +109,10 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
   let verEtiquetas = false, etiquetasDe = null;
 
   const loc = {};
-  for (const a of ['a_pos', 'a_nor', 'a_col', 'a_parte', 'a_res']) loc[a] = gl.getAttribLocation(prog, a);
+  for (const a of ['a_pos', 'a_nor', 'a_col', 'a_parte', 'a_res', 'a_bor']) loc[a] = gl.getAttribLocation(prog, a);
   for (const u of ['u_proy', 'u_vista', 'u_rot1', 'u_rot2', 'u_hayRes', 'u_modo', 'u_pasada', 'u_metal']) loc[u] = gl.getUniformLocation(prog, u);
   const bufs = {};
-  for (const k of ['pos', 'nor', 'col', 'parte', 'res']) bufs[k] = gl.createBuffer();
+  for (const k of ['pos', 'nor', 'col', 'parte', 'res', 'bor']) bufs[k] = gl.createBuffer();
   let nVert = 0, versionSubida = -1;
 
   let base = mirarDesde([0.62, 0.72, 1], [0, 1, 0]); // orientación de la cámara del puzzle
@@ -123,7 +126,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
   function subir() {
     const b = escena.buffers();
     const put = (k, arr, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, bufs[k]); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(loc['a_' + k]); gl.vertexAttribPointer(loc['a_' + k], n, gl.FLOAT, false, 0, 0); };
-    put('pos', b.pos, 3); put('nor', b.nor, 3); put('col', b.col, 3); put('parte', b.parte, 1); put('res', b.res, 1);
+    put('pos', b.pos, 3); put('nor', b.nor, 3); put('col', b.col, 3); put('parte', b.parte, 1); put('res', b.res, 1); put('bor', b.bor, 1);
     nVert = b.n;
     versionSubida = escena.version;
   }
