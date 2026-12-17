@@ -1273,9 +1273,9 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // el enlace de cada tarjeta (a.tarjeta-seccion) está dentro de su tarjeta (article[data-seccion]), con el nombre
   const tarjetas = [...doc.querySelectorAll('#secciones-disponibles a.tarjeta-seccion')];
   const tarjeta = (a) => a.closest('article[data-seccion]');
-  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids', '#/others']);
-  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids', 'Others']);
-  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids', 'Abrir Others']);
+  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids', '#/others', '#/tutorials']);
+  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids', 'Others', 'Tutorials']);
+  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids', 'Abrir Others', 'Abrir Tutorials']);
   // los puzzles de cada tarjeta salen del registro (WCA: los 11, con el FTO) y de BANDAGED
   const chips = (a) => [...tarjeta(a).querySelectorAll('ul li')].map((li) => li.textContent);
   assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
@@ -1288,7 +1288,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*más pronto/);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
-  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids · Others');
+  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids · Others · Tutorials');
   const movsHeroe = doc.getElementById('portada-scramble').textContent.split(' ');
   assert.equal(movsHeroe.length, 20);
   assert.ok(movsHeroe.every((m) => /^[RLUDFB]['2]?$/.test(m)), movsHeroe.join(' '));
