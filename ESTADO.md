@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «Tutorials» (16–17/12/2026): sección `#/tutorials` (menú, pie y tarjeta en la portada) ✔ · básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx ✔ · consejos de vendados, cuboides, shape mods y Clover ✔ · **166 algoritmos comprobados** sobre el modelo ✔ · secuencias de los textos comprobadas ✔ · el comprobador detecta efectos falsos ✔ · «Ver», «Abrir en la herramienta» y «Practicar» ✔ · enlaces desde cada herramienta ✔ · modo aprender sin cambios (mismas constantes, ahora en `algoritmos.js`) ✔ · contenido en otro script, cargado al entrar ✔ · portada Pages +2,1 KB gz, carga igual ✔ · Chromium 84 páginas (360/768/1280 × oscuro/claro) sin fallos ✔ · FTO ✘ (fuera, como se pidió).
+> Sesión «Tutorials» (16–17/12/2026): sección `#/tutorials` (menú, pie y tarjeta en la portada) ✔ · básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx ✔ · consejos de vendados, cuboides, shape mods y Clover ✔ · **166 algoritmos comprobados** sobre el modelo ✔ · secuencias de los textos comprobadas ✔ · el comprobador detecta efectos falsos ✔ · «Ver», «Abrir en la herramienta» y «Practicar» ✔ · enlaces desde cada herramienta ✔ · modo aprender sin cambios (mismas constantes, ahora en `algoritmos.js`) ✔ · contenido en otro script, cargado al entrar ✔ · portada Pages +2,1 KB gz, carga igual ✔ · Chromium 84 páginas (360/768/1280 × oscuro/claro) sin fallos ✔ · Action «Tests (rápido)» ✔ (5248211) · Pages ✔ · artifact ✘ (servidor de artifacts sin conectar) · FTO ✘ (fuera, como se pidió).
 
 > Noche 19 (16/12/2026): **Super Floppy** pintar (2D y 3D) ✔ · «Colocar piezas» con las esquinas por sus 12 sitios (`colocarPiezas.sitios`) ✔ · 200 estados ida y vuelta con acciones de usuario (16,9 toques de media) ✔ · rechazos con mensaje ✔ · Chromium 8 combinaciones (pintar y colocar) ✔ · **Clover Cube sin jumbling** (Others) ✔ · s = √2, r = 1 (Ruwix + comprobaciones del usuario; no contradice el modelo) ✔ · |G| = 6!⁴·2⁸ (Schreier–Sims) ✔ · módulo de cortes esféricos en `src/core/` ✔ · validador con un rechazo por restricción ✔ · scramble de estado aleatorio ✔ · solver en dos fases con presupuesto de nodos: 1000/1000 + 1000/1000, media 38,9 giros, 129 ms (máx. 399 ms) ✔ · «Colocar piezas» ✔ · 3D con malla, plástico de los cortes y giros animados (regla giro3D) ✔ · 2D con arcos ✔ · huellas y sabotaje ✔ · Chromium 8 combinaciones (portada → Others → Clover → scramble → resolver → reproducir; pintar; colocar) ✔ · fps con GPU real ✘ (solo SwiftShader) · jumbling ✘ (no se pedía) · Action «Tests (rápido)» ✔ (7ae7ced) · Pages ✔ (app-6cc6c88d.js con el Clover) · artifact actualizado ✔.
 
@@ -56,15 +56,12 @@
   267,2 → 269,3 KB gz. **Un solo HTML** (artifact): 266,6 → 285,8 KB gz; portada fría Fast 3G ×4 3,39 → 3,55 s,
   Slow 3G ×4 8,20 → 8,10 s (ruido del mismo orden).
 
-### En pausa (17/12/2026, límite de uso hasta las 3:00)
-- Hecho y subido: todo lo de arriba (commits f87d995, f013adf, 6cc7120). `npm run tipos` limpio; `test:solo -- tutoriales
-  diseno aprender registro` pasa (101 s).
-- `test:humo`: 76 pasan, **1 falla**: «app: navegación entre secciones…» (`tests/app.test.mjs:1276`) espera las tarjetas
-  de la portada `['#/wca', …, '#/others']` y ahora sale también `'#/tutorials'` (la tarjeta nueva). Es el test, no la app:
-  hay que añadir `'#/tutorials'` a esa lista.
-- **Siguiente**: arreglar esa línea y pasar `node --test --test-name-pattern="navegación entre secciones" tests/app.test.mjs`
-  y `test:humo`; commit y push; esperar la Action «Tests (rápido)» (la de 6cc7120 debería fallar por lo mismo) y Pages,
-  anotarlas aquí; republicar `dist/artifact.html` en el artifact de siempre; resumen final de la sesión.
+### Cierre (17/12/2026)
+- Tras la pausa: el test «app: navegación entre secciones» esperaba las tarjetas de la portada sin la de Tutorials (por
+  eso falló la Action de 47b7e57); arreglado en 5248211. `test:humo` 77/77 en local.
+- **Action «Tests (rápido)» ✔ (5248211)** · **Pages ✔** (`tutoriales-<hash>.js` aparte).
+- Artifact **no republicado**: el servidor de artifacts no estaba conectado en esta sesión. `dist/artifact.html` está
+  al día con 5248211 (el build no cambia): hay que republicarlo en el artifact de siempre en la próxima sesión.
 
 ### Pendiente
 - Tutorial del FTO (se dejó fuera) y quizá del Megaminx con modo aprender cuando lo haya.
