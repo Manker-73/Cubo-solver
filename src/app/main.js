@@ -9,6 +9,7 @@ import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
+import { bloquesDesdeFirma } from '../puzzles/nxn-bloqueos.js';
 import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta, tutorialDe } from './secciones.js';
 import * as C from './clases.js';
 import { crearTema } from './tema.js';
@@ -521,6 +522,7 @@ const FASES_ANALISIS = {
 const cancelados = new Set(); // vendados cuyo análisis ha cancelado el usuario
 const progresos = new Map(); // clave del vendado -> { texto, fraccion }
 function alProgresoAnalisis(peticion, { fase, fraccion }) {
+  if (peticion.op === 'algoritmos' && oyenteAlgoritmos) oyenteAlgoritmos(fase, fraccion);
   const f = FASES_ANALISIS[fase];
   if (!f || !peticion.bloqueos) return;
   progresos.set(`${peticion.puzzle}#${claveBloqueos(peticion.bloqueos)}`, { texto: `paso ${f.n} de 5, ${f.texto}`, fraccion: f.desde + (f.hasta - f.desde) * Math.max(0, Math.min(1, fraccion)) });
@@ -1457,8 +1459,40 @@ function cargarTutoriales() {
   return promesaTutoriales;
 }
 let turnoTutoriales = 0;
-/** #/tutoriales (id null) o #/tutoriales/<id>. @param {string | null} id @param {boolean} navegacion */
-async function mostrarTutoriales(id, navegacion) {
+// «Con tu cubo» en los consejos de los bandaged (sesión «conmutadores y conjugados para tu 3x3 bandaged»): el buscador
+// de algoritmos va al Worker de los vendados (op 'algoritmos', con sus avisos de progreso) y se puede cancelar.
+/** @type {((fase: string, fraccion: number) => void) | null} */
+let oyenteAlgoritmos = null;
+let algoritmosEnMarcha = 0;
+/** Cancela la búsqueda de algoritmos en marcha (mata el Worker de los vendados: sus tablas se rehacen al pedirlas). */
+function cancelarAlgoritmos() {
+  oyenteAlgoritmos = null;
+  const r = motor.cancelar((m) => m.op === 'algoritmos' || m.op === 'conjugado');
+  if (r.perdidas.length) for (const l of [...st.listos]) if (l.includes('#') || r.perdidas.includes('principal')) st.listos.delete(l);
+  return r.canceladas;
+}
+const apiBandaged = {
+  /** @param {string[][]} bloques @param {(fase: string, fraccion: number) => void} [alProgreso] */
+  algoritmos(bloques, alProgreso) {
+    oyenteAlgoritmos = alProgreso || null;
+    algoritmosEnMarcha++;
+    const pr = motor.pedir('algoritmos', '3x3', { bloqueos: bloques });
+    pr.finally(() => { algoritmosEnMarcha--; if (oyenteAlgoritmos === alProgreso) oyenteAlgoritmos = null; }).catch(() => {});
+    return pr;
+  },
+  /** @param {string[][]} bloques @param {object} pedido */
+  conjugado: (bloques, pedido) => motor.pedir('conjugado', '3x3', { bloqueos: bloques, opciones: pedido }),
+  cancelar: cancelarAlgoritmos,
+  /** Los bloques del 3x3 de Bandaged Cubes (los aplicados o, si no se ha abierto, los últimos guardados). */
+  bloquesDelCubo: () => (st.vendado === '3x3' ? st.bloqueos : st.bloqueosPor['3x3'] || leerBloqueosGuardados('3x3')),
+  /** Los ejemplos de Bandaged Cubes del 3x3, con los bloques (las firmas, traducidas). */
+  async ejemplos() {
+    const p = await cargarPuzzle('3x3');
+    return (p.ejemplosBloqueos || []).map((e) => ({ id: e.id, nombre: e.nombre, bloques: e.firma ? bloquesDesdeFirma(e.firma) : e.bloques }));
+  },
+};
+/** #/tutoriales (id null) o #/tutoriales/<id>. @param {string | null} id @param {boolean} navegacion @param {string} [consulta] */
+async function mostrarTutoriales(id, navegacion, consulta = '') {
   const turno = ++turnoTutoriales;
   const caja = $('tutoriales');
   document.title = 'Tutoriales · Cubo-solver';
@@ -1470,7 +1504,7 @@ async function mostrarTutoriales(id, navegacion) {
   }
   if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
   const dentro = document.createElement('div');
-  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques) });
+  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques), bandaged: apiBandaged, consulta });
   if (titulo === null) { reemplazarURL('#/tutoriales'); mostrarTutoriales(null, navegacion); return; }
   caja.replaceChildren(dentro);
   document.title = `${titulo} · Cubo-solver`;
@@ -1482,6 +1516,7 @@ async function mostrarTutoriales(id, navegacion) {
 }
 /** Enlace discreto de la herramienta a su tutorial o a sus consejos. */
 function pintarEnlaceTutorial() {
+  pintarEnlaceAlgoritmos();
   const a = $('enlace-tutorial');
   const id = tutorialDe(st.seccion, st.p && (st.seccion === 'bandaged' ? st.vendado : st.p.id));
   a.hidden = !id;
@@ -1489,6 +1524,13 @@ function pintarEnlaceTutorial() {
   const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover'].includes(id);
   a.setAttribute('href', `#/tutoriales/${id}`);
   a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
+}
+/** Bandaged Cubes, 3x3 con bloques: enlace a «Con tu cubo» (los algoritmos para esos bloques) en los consejos. */
+function pintarEnlaceAlgoritmos() {
+  const a = $('enlace-algoritmos');
+  const con = st.seccion === 'bandaged' && st.vendado === '3x3' && st.bloqueos.length > 0;
+  a.hidden = !con;
+  if (con) a.setAttribute('href', `#/tutoriales/bandaged?bloqueos=${encodeURIComponent(claveBloqueos(st.bloqueos))}`);
 }
 /** Lee ?caso=… o ?aprender=…&etapa=… de la URL de una herramienta. @param {string} consulta @param {string} id */
 function leerPendienteRuta(consulta, id) {
@@ -1632,6 +1674,9 @@ function aplicarRuta({ navegacion = false } = {}) {
   $('app').dataset.seccion = r.seccion;
   $('herramienta').dataset.seccion = herramienta ? r.seccion : '';
   if (herramienta) ordenarPaneles(r.seccion);
+  // una búsqueda de algoritmos de «Con tu cubo» que siga en marcha ya no la ve nadie: se para (si la página nueva es la
+  // misma, empieza otra)
+  if (algoritmosEnMarcha) cancelarAlgoritmos();
   if (!herramienta) {
     if (editorColocar) editorColocar.cerrar();
   if (panelColores) panelColores.cerrar();
@@ -1639,7 +1684,7 @@ function aplicarRuta({ navegacion = false } = {}) {
     repSol.cancelar();
     repScr.cancelar();
     st.seccion = tutoriales ? 'tutorials' : 'portada';
-    if (tutoriales) { mostrarTutoriales(r.puzzle || null, navegacion); return; }
+    if (tutoriales) { mostrarTutoriales(r.puzzle || null, navegacion, r.consulta || ''); return; }
     document.title = 'Cubo-solver · scrambles, validador y solucionador de puzzles';
     if (r.ancla) {
       // #/puzzles, #/funciones, #/como-funciona: esa parte arriba (bajo la cabecera fija: scroll-margin) y el foco en

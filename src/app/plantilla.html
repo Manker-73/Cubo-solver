@@ -216,7 +216,10 @@
       <p class="etiqueta-seccion m-0 font-mono text-sm text-acento-texto" id="etiqueta-seccion"></p>
       <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-seccion" tabindex="-1">WCA Puzzles</h1>
       <p class="seccion-intro m-0 max-w-180 text-tenue" id="intro-seccion"></p>
-      <a class="enlace-tutorial inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-acento-texto no-underline hover:underline" id="enlace-tutorial" href="#/tutoriales" hidden></a>
+      <div class="flex flex-wrap gap-x-5">
+        <a class="enlace-tutorial inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-acento-texto no-underline hover:underline" id="enlace-tutorial" href="#/tutoriales" hidden></a>
+        <a class="enlace-algoritmos inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-acento-texto no-underline hover:underline" id="enlace-algoritmos" href="#/tutoriales/bandaged" hidden>Conmutadores y conjugados para tus bloques →</a>
+      </div>
       <nav class="selector mt-1.5 flex flex-wrap gap-2" id="selector" aria-label="Puzzle"></nav>
       <div class="cab-colores flex"><button type="button" class="boton pequeno inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-3 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue boton-colores" id="colores" aria-haspopup="dialog" title="Cambia los colores y sus nombres para que coincidan con tu puzzle" hidden><span class="muestras inline-flex gap-0.5" id="colores-muestras" aria-hidden="true"></span>Colores</button></div>
     </div>
@@ -333,6 +336,7 @@
         <label class="text-sm font-semibold" for="bloq-config">Cargar</label>
         <select class="min-h-11 max-w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-sm text-tinta flex-[1_1_220px]" id="bloq-config"></select>
       </div>
+      <p class="bloq-credito m-0 text-sm text-tenue" id="bloq-credito" hidden></p>
       <ul class="bloq-grupos m-0 flex list-none flex-col gap-1.5 p-0 empty:hidden" id="bloq-grupos"></ul>
       <p class="aviso m-0 text-sm text-tenue tabular-nums" id="bloq-ayuda" hidden></p>
       <div class="mensajes flex flex-col gap-1.5 empty:hidden" id="bloq-errores" aria-live="polite"></div>

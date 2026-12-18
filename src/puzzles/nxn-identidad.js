@@ -377,6 +377,13 @@ export const EJEMPLOS_NXN = {
     { id: 'centros', nombre: 'Los nueve centros de U unidos', bloques: [['U11', 'U12', 'U13', 'U21', 'U', 'U23', 'U31', 'U32', 'U33']] },
     { id: 'opuestos', nombre: 'Centros opuestos U y D unidos por el núcleo', bloques: [['U', 'núcleo', 'D']] },
     { id: 'varios', nombre: 'Varios bloques (pareja, barra y centro + arista)', bloques: [['UFR', 'UF3'], ['DBL', 'DB1', 'DB', 'DB3', 'DBR'], ['F12', 'UF']] },
+    // (sesión «conmutadores y conjugados para tu 3x3 bandaged») diseñado por TheMaoiSha; su análisis es el de la sesión
+    // «análisis que no acaba» (tests/bloqueos.test.mjs, MAOISHA)
+    {
+      id: 'maoisha', nombre: '5x5 de TheMaoiSha',
+      bloques: 'B.B23.BL-B13.BL3-B31.B32.B33.BL1-D.D21.DL-D11.DL3-D31.D32.D33.DL1-DB.DB1.DB3.DBL.DBR-F.F21.FL-F11.F12.F13.FL3.L13.U31.U32.U33.UF.UF1.UF3.UFL.UL3-F31.FL1-FR1.R31.R32-R13.R23.UR1-U.U21.UL-U11.UL1'.split('-').map((g) => g.split('.')),
+      credito: { autor: 'TheMaoiSha', titulo: 'Mi MAYOR RETO RUBIK en TODA mi VIDA | Resuelvo y analizo mi creación RUBIK más EXTREMA!', url: 'https://youtu.be/p8F3ApBOzqE' },
+    },
   ],
 };
 

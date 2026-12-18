@@ -775,17 +775,25 @@ export function buscarAlgoritmos(p, opciones = {}) {
     /** @type {Set<string>} */
     const conjuntos = new Set();
     const dePiezas = (/** @type {Hallazgo} */ h) => [...h.ciclos.flat(), ...h.giran].map(clave).sort().join();
-    for (const pasada of [0, 1]) {
+    // raíz de la forma: [A, B] sin B (los que solo cambian B son la misma idea); [S: X] con la raíz de X
+    /** @param {Forma} f @returns {string} */
+    const raiz = (f) => (f.clase === 'conmutador' ? nombreMovs(f.A) : f.clase === 'conjugado' ? nombreMovs(f.S) + ':' + raiz(f.X) : f.clase === 'potencia' ? nombreMovs(f.W) : '');
+    /** @type {Set<string>} */
+    const raices = new Set();
+    // primera pasada: piezas distintas y raíces distintas (variedad); segunda: piezas distintas; tercera: el resto
+    for (const pasada of [0, 1, 2]) {
       for (const h of todos) {
         if (elegidos.length >= GUARDADOS_POR_TIPO) break;
-        const cj = dePiezas(h);
-        if (pasada === 0 ? conjuntos.has(cj) : elegidos.some((e) => e.alg === nombreMovs(h.palabra))) continue;
-        if (pasada === 1 && !conjuntos.has(cj)) continue;
+        const cj = dePiezas(h), rz = raiz(h.forma);
+        if (elegidos.some((e) => e.alg === nombreMovs(h.palabra))) continue;
+        if (pasada === 0 && (conjuntos.has(cj) || (rz && raices.has(rz)))) continue;
+        if (pasada === 1 && conjuntos.has(cj)) continue;
         const efecto = { tipo: h.tipo, ciclos: h.ciclos.map((c) => c.map(clave)), giran: h.giran.map(clave) };
         const alg = nombreMovs(h.palabra);
         const fallo = comprobarAlgoritmo(p, alg, efecto);
         if (fallo) continue; // (no debería pasar: si pasa, no se muestra)
         conjuntos.add(cj);
+        raices.add(rz);
         elegidos.push({ tipo: h.tipo, alg, largo: h.palabra.length, forma: textoForma(h.forma), clase: h.forma.clase, efecto, descripcion: describir(efecto) });
       }
     }
@@ -810,8 +818,8 @@ export function buscarAlgoritmos(p, opciones = {}) {
 export function describir(e) {
   const flecha = (/** @type {string[]} */ c) => c.join(' → ');
   switch (e.tipo) {
-    case 'aristas3': return `Mueve en ciclo tres aristas: ${flecha(e.ciclos[0])} (la de ${e.ciclos[0][0]} va a ${e.ciclos[0][1]}…).`;
-    case 'esquinas3': return `Mueve en ciclo tres esquinas: ${flecha(e.ciclos[0])} (la de ${e.ciclos[0][0]} va a ${e.ciclos[0][1]}…).`;
+    case 'aristas3': return `Tres aristas en ciclo: ${flecha(e.ciclos[0])}.`;
+    case 'esquinas3': return `Tres esquinas en ciclo: ${flecha(e.ciclos[0])}.`;
     case 'giro2esquinas': return `Gira en su sitio las esquinas ${e.giran[0]} y ${e.giran[1]}.`;
     case 'volteo2aristas': return `Voltea en su sitio las aristas ${e.giran[0]} y ${e.giran[1]}.`;
     case 'parejasEsquinas': return `Cambia las esquinas ${e.ciclos[0].join(' y ')}, y las esquinas ${e.ciclos[1].join(' y ')}.`;

@@ -22,7 +22,8 @@ export const CONSEJOS_VENDADOS = {
   tipo: 'consejos',
   puzzle: '3x3',
   herramienta: '#/bandaged',
-  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros bandaged sencillos.',
+  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros bandaged sencillos, y conmutadores y conjugados buscados para tus bloques.',
+  conTuCubo: true,
   partes: [{
     titulo: 'Consejos',
     etapas: [
@@ -169,7 +170,7 @@ export const CONSEJOS_VENDADOS = {
       },
     ],
   }],
-  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos bandaged de la herramienta.', 'Jaap Scherphuis, «Bandaged Rubik\'s Cube / Siamese Cubes» (jaapsch.net/puzzles/siamese.htm): el cubo con una pieza de 1x1x3, la barra abajo a la izquierda y el Siamese Cubes de Tony Fischer.', 'Las 120 colocaciones de las esquinas con la barra, las 24 posiciones de la barra y todos los ejemplos: calculados y comprobados en la app (Schreier–Sims y el modelo de los bandaged).'],
+  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos bandaged de la herramienta.', 'Jaap Scherphuis, «Bandaged Rubik\'s Cube / Siamese Cubes» (jaapsch.net/puzzles/siamese.htm): el cubo con una pieza de 1x1x3, la barra abajo a la izquierda y el Siamese Cubes de Tony Fischer.', 'Las 120 colocaciones de las esquinas con la barra, las 24 posiciones de la barra y todos los ejemplos: calculados y comprobados en la app (Schreier–Sims y el modelo de los bandaged).', '«Con tu cubo»: los algoritmos se buscan en tu navegador para tus bloques (conmutadores [A, B], conjugados [S: X] y, si no hay ninguno corto, el grupo de las secuencias que conservan la forma dice si existen).'],
 };
 
 /** @type {Tutorial} */

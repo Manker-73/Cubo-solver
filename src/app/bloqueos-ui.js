@@ -158,6 +158,25 @@ export function crearPanelBloqueos(ctx) {
   }
 
   // ---------- panel ----------
+  /**
+   * Crédito del ejemplo cuyos bloques son los aplicados (p. ej. el 5x5 de TheMaoiSha), con el enlace a su vídeo; se
+   * muestra igual si se ha elegido en la lista o se ha abierto con un enlace.
+   */
+  function pintarCredito(base, aplicados) {
+    const p = $('bloq-credito');
+    const clave = claveBloqueos(aplicados);
+    const e = clave ? (base.ejemplosBloqueos || []).find((x) => x.credito && x.bloques && claveBloqueos(x.bloques) === clave) : null;
+    p.hidden = !e;
+    p.textContent = '';
+    if (!e) return;
+    const a = document.createElement('a');
+    a.href = e.credito.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'font-medium text-acento-texto underline';
+    a.textContent = `«${e.credito.titulo}»`;
+    p.append(`${e.nombre}: diseñado por ${e.credito.autor}. Lo resuelve y lo analiza en su vídeo `, a, '.');
+  }
   function nombreGrupo(g) {
     return g.length ? g.join(' + ') : '(vacío: toca piezas en el cubo)';
   }
@@ -187,6 +206,7 @@ export function crearPanelBloqueos(ctx) {
     if (panel.hidden) return;
     const aplicados = ctx.aplicados();
     $('bloq-resumen').textContent = aplicados.length ? `${aplicados.length} ${aplicados.length === 1 ? 'bloque' : 'bloques'}` : 'Sin bloqueos';
+    pintarCredito(base, aplicados);
     const ul = $('bloq-grupos');
     ul.innerHTML = '';
     grupos.forEach((g, i) => {

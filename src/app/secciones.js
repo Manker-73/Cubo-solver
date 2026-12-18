@@ -134,7 +134,8 @@ export function leerRuta(hash = '', search = '') {
   const id = sec.id;
   const antigua = sec.antigua ? { rutaAntigua: true } : {};
   if (CATALOGOS.includes(id)) return consulta ? { seccion: id, puzzle: partes[1] || null, consulta, ...antigua } : { seccion: id, puzzle: partes[1] || null, ...antigua };
-  if (id === 'tutorials') return { seccion: 'tutorials', puzzle: partes[1] || null, ...antigua };
+  // (la consulta de los tutoriales: ?bloqueos=… de «Con tu cubo» en los consejos de los bandaged)
+  if (id === 'tutorials') return consulta ? { seccion: 'tutorials', puzzle: partes[1] || null, consulta, ...antigua } : { seccion: 'tutorials', puzzle: partes[1] || null, ...antigua };
   if (id === 'bandaged') {
     const puzzle = new URLSearchParams(consulta).get('puzzle');
     if (puzzle) return { seccion: 'bandaged', consulta, puzzle };

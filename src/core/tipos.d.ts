@@ -622,6 +622,8 @@ export interface EjemploBloqueos {
   id: string;
   nombre: string;
   bloques: DefinicionBloqueos;
+  /** (sesión «conmutadores y conjugados para tu 3x3 bandaged») Quién lo diseñó, con un enlace (se muestra en «Tus bloques»). */
+  credito?: { autor: string; titulo: string; url: string };
 }
 
 export interface PiezaSoporte {
@@ -952,4 +954,6 @@ export interface Tutorial {
   notacion?: { texto: string[]; giros: string[] };
   partes: ParteTutorial[];
   fuentes: string[];
+  /** (sesión «conmutadores y conjugados para tu 3x3 bandaged») Con la sección «Con tu cubo» (src/tutoriales/con-tu-cubo.js). */
+  conTuCubo?: boolean;
 }

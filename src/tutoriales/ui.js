@@ -7,12 +7,16 @@
 
 import { TUTORIALES, tutorial } from './indice.js';
 import { hashDe } from '../app/secciones.js';
+import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
+/** @import { ApiBandaged } from './con-tu-cubo.js' */
 /**
  * Lo que la app da a los tutoriales: el registro perezoso y, para los consejos de los vendados, el puzzle con bloques
- * (puzzleConBloqueos, que ya está en el script de la app: el de los tutoriales no lo trae otra vez).
- * @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>>, conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any> }} ApiTutoriales
+ * (puzzleConBloqueos, que ya está en el script de la app: el de los tutoriales no lo trae otra vez), el buscador de
+ * algoritmos de «Con tu cubo» (en el Worker) y la consulta de la URL (?bloqueos=…).
+ * @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>>, conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any>,
+ *   bandaged?: ApiBandaged, consulta?: string }} ApiTutoriales
  */
 
 const BOTON = 'boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
@@ -104,8 +108,9 @@ function htmlTutorial(t) {
   <p class="m-0 font-mono text-sm text-acento-texto">${esc(etiqueta)}</p>
   <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">${esc(t.nombre)}</h1>
   <p class="m-0 max-w-180 text-tenue">${esc(t.resumen)}</p>
-  <div class="mt-1.5 flex flex-wrap gap-2"><a class="abrir-herramienta ${ENLACE_PRINCIPAL}" href="${esc(t.herramienta)}">Abrir ${esc(t.tipo === 'basico' ? `el ${t.nombre}` : 'la herramienta')}</a></div>
+  <div class="mt-1.5 flex flex-wrap gap-2"><a class="abrir-herramienta ${ENLACE_PRINCIPAL}" href="${esc(t.herramienta)}">Abrir ${esc(t.tipo === 'basico' ? `el ${t.nombre}` : 'la herramienta')}</a>${t.conTuCubo ? `<a class="ir-con-tu-cubo ${ENLACE_BOTON}" href="#con-tu-cubo">Con tu cubo</a>` : ''}</div>
 </div>`;
+  if (t.conTuCubo) h += htmlConTuCubo();
   if (t.notacion) {
     h += `<section class="mt-10 max-w-200" aria-labelledby="t-notacion">
   <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-notacion">Notación</h2>
@@ -245,6 +250,19 @@ export function mostrarTutoriales(contenedor, id, api) {
   if (!t) return null;
   const { html, algs } = htmlTutorial(t);
   contenedor.innerHTML = html;
+  // «Con tu cubo» (consejos de los bandaged): los algoritmos de los bloques del usuario, con el mismo «Ver en el puzzle»
+  const seccionCtc = /** @type {HTMLElement | null} */ (contenedor.querySelector('#con-tu-cubo'));
+  if (seccionCtc && api.bandaged) {
+    let nc = 0;
+    montarConTuCubo(seccionCtc, {
+      bandaged: api.bandaged, consulta: api.consulta || '', cargarPuzzle: api.cargarPuzzle, conBloqueos: api.conBloqueos, hashVendado,
+      registrar: (a) => { const k = `c${nc++}`; algs.set(k, { a, puzzle: '3x3' }); return k; },
+    });
+    if (/(^|&)bloqueos=/.test(api.consulta || '')) setTimeout(() => { if (seccionCtc.isConnected && seccionCtc.scrollIntoView) seccionCtc.scrollIntoView({ block: 'start' }); }, 0);
+  } else if (seccionCtc) { seccionCtc.remove(); const l = contenedor.querySelector('.ir-con-tu-cubo'); if (l) l.remove(); }
+  // el enlace «Con tu cubo» de la cabecera: la sección, sin cambiar el hash (que es la ruta)
+  const irCtc = contenedor.querySelector('.ir-con-tu-cubo');
+  if (irCtc) irCtc.addEventListener('click', (ev) => { ev.preventDefault(); const s = contenedor.querySelector('#con-tu-cubo'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); });
   /** @type {Map<string, Promise<Puzzle<any>>>} */
   const puzzles = new Map();
   /** @param {string} pid */
