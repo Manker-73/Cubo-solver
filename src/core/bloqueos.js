@@ -2768,13 +2768,13 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
   return definirPuzzle({
     ...puzzle,
     id: puzzle.id,
-    nombre: puzzle.nombre + ' vendado',
+    nombre: puzzle.nombre + ' bandaged',
     bloqueos: definicion,
     claveBloqueos: claveBloqueos(definicion),
     capacidades: { scramble: true, validar: true, resolver: true, editar: !!puzzle.capacidades.editar },
     descripcion: sop.iguales
-      ? 'Cubo vendado: BFS con la solución óptima si el espacio es pequeño; si no, dos fases: geometría (búsqueda) y permutación con tablas de Minkwitz (soluciones largas, siempre comprobadas giro a giro).'
-      : 'Cubo vendado: búsqueda directa (BFS o IDA*/Kociemba con legalidad) o dos fases (geometría y permutación).',
+      ? 'Cubo bandaged: BFS con la solución óptima si el espacio es pequeño; si no, dos fases: geometría (búsqueda) y permutación con tablas de Minkwitz (soluciones largas, siempre comprobadas giro a giro).'
+      : 'Cubo bandaged: búsqueda directa (BFS o IDA*/Kociemba con legalidad) o dos fases (geometría y permutación).',
     tipoScramble: 'vendado',
     estaResuelto,
     aplicarMovimiento,

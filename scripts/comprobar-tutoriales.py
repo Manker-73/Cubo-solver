@@ -1,7 +1,7 @@
 # Comprobación en Chromium real de la sección Tutorials (sesión «Tutorials»; opcional: Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-tutoriales.py
 # A 360, 768 y 1280 px, en tema oscuro y claro, sin red:
-#   - índice (#/tutorials): las 14 tarjetas, sin puzzles construidos;
+#   - índice (#/tutoriales): las 14 tarjetas, sin puzzles construidos;
 #   - cada tutorial y cada página de consejos: algoritmos, dibujos de la notación, sin scroll horizontal, objetivos
 #     ≥ 44 px, ningún algoritmo más ancho que su tarjeta y sin errores en consola;
 #   - consejos de vendados: todos los «Ver» con sus bloques, capturas de la barra, la pareja y las dos barras, y un
@@ -58,7 +58,7 @@ async def main():
                 errores = []
                 pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
                 pag.on('pageerror', lambda e: errores.append(str(e)))
-                await pag.goto(BASE + '#/tutorials')
+                await pag.goto(BASE + '#/tutoriales')
                 await pag.wait_for_selector('.tarjeta-tutorial')
                 r = await pag.evaluate(PAGINA)
                 construidos = await pag.evaluate('() => [...window.cuboSolver.construidos()]')
@@ -69,7 +69,7 @@ async def main():
                 if r['pequenos']: resumen['fallos'].append(f'{clave} índice: pequeños {r["pequenos"]}')
                 if ancho == 1280: await pag.screenshot(path=os.path.join(OUT, f'tutoriales-indice-{tema}.jpg'), quality=70, full_page=True)
                 for i in IDS:
-                    await pag.goto(BASE + '#/tutorials/' + i)
+                    await pag.goto(BASE + '#/tutoriales/' + i)
                     await pag.wait_for_selector('#t-tutoriales')
                     await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                     await pag.wait_for_timeout(150)
@@ -86,7 +86,7 @@ async def main():
                 # consejos de vendados (sesión «conmutadores de vendados»): todos los «Ver» abiertos, sin scroll ni
                 # reproductores más anchos que su tarjeta; capturas de la barra a mitad de «Girar dos esquinas» (de pie
                 # tras L', unida) y de un ejemplo abierto en Bandaged Cubes
-                await pag.goto(BASE + '#/tutorials/bandaged')
+                await pag.goto(BASE + '#/tutoriales/bandaged')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 n = await pag.locator('li.algoritmo').count()
                 for k in range(n):
@@ -116,7 +116,7 @@ async def main():
                 await pag.go_back()
                 await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 # 3x3: ver, foco, abrir caso, practicar
-                await pag.goto(BASE + '#/tutorials/3x3')
+                await pag.goto(BASE + '#/tutoriales/3x3')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 sune = pag.locator('li.algoritmo', has_text='Sune').first
                 await sune.locator('button.ver').click()

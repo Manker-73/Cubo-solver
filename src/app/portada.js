@@ -51,44 +51,53 @@ const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidde
 </div>`;
 
 /**
+ * Botón para entrar en una sección (sesión «botones de las secciones»): el de WCA Puzzles, igual en todas las tarjetas
+ * (antes, las demás tenían un enlace subrayado). Blanco con el texto casi negro: contraste ≥ 4,5:1 sobre cualquier
+ * tarjeta (lo comprueba tests/diseno.test.mjs). El borde fino (ring) lo separa de la tarjeta de Tutoriales en el tema
+ * oscuro, que es casi blanca.
+ */
+export const BOTON_SECCION = 'tarjeta-seccion inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-cube-white px-5 font-medium text-ink-950 ring-1 ring-ink-950/20 transition hover:bg-cube-yellow';
+
+/**
  * Aspecto de la tarjeta de cada sección disponible (los textos de la tarjeta, sus contrastes, los comprueba
  * tests/diseno.test.mjs con los colores de tailwind.css). `ancha`: ocupa dos columnas.
+ * `enlace`: el sitio del botón en la tarjeta (su margen; el botón es BOTON_SECCION en todas).
  * @type {Record<string, { tarjeta: string, chip: string, enlace: string, dibujo?: string }>}
  */
 export const ESTILO_TARJETA = {
   wca: {
     tarjeta: 'md:col-span-2 bg-cube-blue text-cube-white',
     chip: 'bg-ink-950/25',
-    enlace: 'mt-8 rounded-xl bg-cube-white px-5 text-ink-950 transition hover:bg-cube-yellow',
+    enlace: 'mt-8',
   },
   bandaged: {
     tarjeta: 'bg-cube-orange text-ink-950',
     chip: 'bg-cube-white/40',
-    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_VENDADO,
   },
   shapemods: {
     tarjeta: 'bg-cube-green text-ink-950',
     chip: 'bg-cube-white/40',
-    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_SHAPEMOD,
   },
   cuboids: {
     tarjeta: 'bg-cube-red text-ink-950',
     chip: 'bg-cube-white/40',
-    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_CUBOIDE,
   },
   others: {
     tarjeta: 'bg-cube-yellow text-ink-950',
     chip: 'bg-cube-white/40',
-    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-ink-950/40',
+    enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_CLOVER,
   },
   tutorials: {
     tarjeta: 'md:col-span-2 lg:col-span-3 bg-ink-900 text-paper-50 dark:bg-paper-100 dark:text-ink-950',
     chip: 'bg-cube-white/15 dark:bg-ink-950/10',
-    enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4 hover:decoration-current/40',
+    enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_TUTORIALES,
   },
 };
@@ -96,7 +105,7 @@ export const ESTILO_TARJETA = {
 const ESTILO_NEUTRO = {
   tarjeta: 'border border-paper-200 bg-paper-100 text-ink-900 dark:border-ink-800 dark:bg-ink-900 dark:text-paper-100',
   chip: 'bg-paper-200 dark:bg-ink-800',
-  enlace: 'mt-auto pt-6 underline decoration-2 underline-offset-4',
+  enlace: 'mt-auto pt-6',
 };
 
 /** @param {string} t */
@@ -137,7 +146,7 @@ export function htmlTarjetas(datos) {
   <p class="mt-3 max-w-md">${esc(s.resumen || s.descripcion)}</p>
   <ul class="mt-6 flex flex-wrap gap-2 font-mono text-sm" aria-label="Puzzles de ${esc(s.nombre)}">${chips}</ul>
   ${e.dibujo || ''}
-  <a href="${esc(datos.hashDe({ seccion: s.id }))}" class="tarjeta-seccion inline-flex min-h-11 items-center gap-2 self-start font-medium ${e.enlace}" data-seccion="${esc(s.id)}">Abrir ${esc(s.nombre)}${FLECHA}</a>
+  <p class="${e.enlace} flex"><a href="${esc(datos.hashDe({ seccion: s.id }))}" class="${BOTON_SECCION}" data-seccion="${esc(s.id)}">Abrir ${esc(s.nombre)}${FLECHA}</a></p>
 </article>`;
     } else {
       // bloqueada: ni enlace ni botón ni enfocable (no se puede abrir)

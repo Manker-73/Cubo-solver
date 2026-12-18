@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECCIONES, leerRuta, hashDe, disponible, etiquetaHerramienta, tutorialDe } from '../src/app/secciones.js';
 import * as CLASES from '../src/app/clases.js';
-import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA } from '../src/app/portada.js';
+import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA, BOTON_SECCION } from '../src/app/portada.js';
 import { REGISTRO, PUZZLES_PRONTO, BANDAGED } from '../src/puzzles/index.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { buscarRedundancia } from '../src/core/scramble.js';
@@ -28,11 +28,12 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.deepEqual(leerRuta('#/wca', ''), { seccion: 'wca', puzzle: null });
   assert.deepEqual(leerRuta('#/wca/megaminx', ''), { seccion: 'wca', puzzle: 'megaminx' });
   assert.deepEqual(leerRuta('#/bandaged', ''), { seccion: 'bandaged', consulta: '' });
-  // Cuboids (noche 15): como WCA Puzzles
-  assert.deepEqual(leerRuta('#/cuboids', ''), { seccion: 'cuboids', puzzle: null });
-  assert.deepEqual(leerRuta('#/cuboids/3x3x2', ''), { seccion: 'cuboids', puzzle: '3x3x2' });
-  assert.equal(hashDe({ seccion: 'cuboids', puzzle: '2x2x3' }), '#/cuboids/2x2x3');
-  assert.equal(hashDe({ seccion: 'cuboids' }), '#/cuboids');
+  // Cuboides (noche 15): como WCA Puzzles; desde la sesión «nombres en español», en #/cuboides
+  assert.deepEqual(leerRuta('#/cuboides', ''), { seccion: 'cuboids', puzzle: null });
+  assert.deepEqual(leerRuta('#/cuboides/3x3x2', ''), { seccion: 'cuboids', puzzle: '3x3x2' });
+  assert.equal(hashDe({ seccion: 'cuboids', puzzle: '2x2x3' }), '#/cuboides/2x2x3');
+  assert.equal(hashDe({ seccion: 'cuboids' }), '#/cuboides');
+  assert.equal(hashDe({ seccion: 'others', puzzle: 'clover' }), '#/otros/clover');
   // Shape Mods (noche 16)
   assert.deepEqual(leerRuta('#/shapemods', ''), { seccion: 'shapemods', puzzle: null });
   assert.deepEqual(leerRuta('#/shapemods/ghost', ''), { seccion: 'shapemods', puzzle: 'ghost' });
@@ -58,10 +59,11 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
     if (r.puzzle) assert.equal(v.puzzle, r.puzzle);
     if (r.consulta) assert.equal(v.consulta, r.consulta);
   }
-  // Tutorials (sesión «Tutorials»): índice, un tutorial y los enlaces de los tutoriales a las herramientas
-  assert.deepEqual(leerRuta('#/tutorials', ''), { seccion: 'tutorials', puzzle: null });
-  assert.deepEqual(leerRuta('#/tutorials/3x3', ''), { seccion: 'tutorials', puzzle: '3x3' });
-  assert.equal(hashDe({ seccion: 'tutorials', puzzle: 'bandaged' }), '#/tutorials/bandaged');
+  // Tutoriales (sesión «Tutorials»): índice, un tutorial y los enlaces de los tutoriales a las herramientas
+  assert.deepEqual(leerRuta('#/tutoriales', ''), { seccion: 'tutorials', puzzle: null });
+  assert.deepEqual(leerRuta('#/tutoriales/3x3', ''), { seccion: 'tutorials', puzzle: '3x3' });
+  assert.equal(hashDe({ seccion: 'tutorials', puzzle: 'bandaged' }), '#/tutoriales/bandaged');
+  assert.equal(hashDe({ seccion: 'tutorials' }), '#/tutoriales');
   assert.deepEqual(leerRuta('#/wca/3x3?aprender=cfop&etapa=OLL', ''), { seccion: 'wca', puzzle: '3x3', consulta: 'aprender=cfop&etapa=OLL' });
   assert.deepEqual(leerRuta('#/wca/3x3', ''), { seccion: 'wca', puzzle: '3x3' });
   assert.equal(tutorialDe('wca', '3x3'), '3x3');
@@ -184,7 +186,10 @@ test('diseño: etiqueta de cada herramienta («WCA · 3x3»)', () => {
   assert.equal(etiquetaHerramienta('wca', '3x3'), 'WCA · 3x3');
   assert.equal(etiquetaHerramienta('bandaged', '4x4'), 'Bandaged · 4x4');
   assert.equal(etiquetaHerramienta('shapemods', 'Mirror Blocks'), 'Shape Mods · Mirror Blocks');
-  assert.equal(etiquetaHerramienta('cuboids'), 'Cuboids');
+  assert.equal(etiquetaHerramienta('cuboids'), 'Cuboides');
+  assert.equal(etiquetaHerramienta('cuboids', '3x3x2 Domino'), 'Cuboides · 3x3x2 Domino');
+  assert.equal(etiquetaHerramienta('others', 'Clover Cube'), 'Otros · Clover Cube');
+  assert.equal(etiquetaHerramienta('tutorials'), 'Tutoriales');
   for (const s of SECCIONES.filter((x) => x.estado === 'disponible')) assert.ok(s.etiqueta, s.id);
 });
 
@@ -280,7 +285,8 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   const { disponibles, bloqueadas } = htmlTarjetas(datos);
   for (const s of SECCIONES) {
     if (s.estado === 'disponible') {
-      assert.match(disponibles, new RegExp(`<a href="#/${s.id}" class="tarjeta-seccion `), s.id);
+      // (sesión «botones de las secciones») el botón de cada tarjeta, el mismo que el de WCA Puzzles
+      assert.ok(disponibles.includes(`<a href="${hashDe({ seccion: s.id })}" class="${BOTON_SECCION}" data-seccion="${s.id}">`), s.id);
       for (const n of puzzlesDeSeccion(s.id, datos).nombres) assert.ok(disponibles.includes(`>${n}</li>`), `${s.id}: ${n}`);
       assert.ok(ESTILO_TARJETA[s.id], `${s.id}: con su aspecto`);
     } else {
@@ -296,6 +302,12 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);
   assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
   assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');
+  // todos los botones iguales: ni subrayados ni otro estilo; con el texto casi negro sobre blanco (≥ 4,5:1, en PARES_TW)
+  assert.equal((disponibles.match(/class="tarjeta-seccion /g) || []).length, SECCIONES.filter((s) => s.estado === 'disponible').length);
+  assert.equal((disponibles.match(new RegExp(`class="${BOTON_SECCION}"`, 'g')) || []).length, SECCIONES.filter((s) => s.estado === 'disponible').length);
+  assert.doesNotMatch(disponibles, /underline/);
+  assert.match(BOTON_SECCION, /\bmin-h-11\b/);
+  assert.match(BOTON_SECCION, /\bbg-cube-white\b.*\btext-ink-950\b/);
   // una sección nueva (sin aspecto propio) sale neutra; una bloqueada, con el candado
   const otra = htmlTarjetas({ ...datos, secciones: [{ id: 'nueva', nombre: 'Nueva', descripcion: 'x', estado: 'disponible' }, { id: 'wca', nombre: 'WCA Puzzles', descripcion: 'y', estado: 'bloqueada' }] });
   assert.match(otra.disponibles, /bg-paper-100/);
@@ -316,4 +328,43 @@ test('diseño: el scramble del titular es de 3x3, sin redundancias y cambia con 
     vistos.add(movs.join(' '));
   }
   assert.equal(vistos.size, 200);
+});
+
+// ---------- Nombres en español (sesión «botones de las secciones y nombres en español») ----------
+// Cada ruta de antes (#/cuboids, #/others, #/tutorials) lleva a la misma sección con rutaAntigua (main.js reescribe la
+// URL con hashDe), con su subruta y sus parámetros; y la URL nueva es la ruta en español.
+test('diseño: las rutas antiguas llevan a las nuevas (con subrutas y parámetros)', () => {
+  const casos = [
+    ['#/cuboids', '#/cuboides', { seccion: 'cuboids', puzzle: null }],
+    ['#/cuboids/3x3x2', '#/cuboides/3x3x2', { seccion: 'cuboids', puzzle: '3x3x2' }],
+    ['#/cuboids/3x3x2?caso=R2%20U2', '#/cuboides/3x3x2?caso=R2%20U2', { seccion: 'cuboids', puzzle: '3x3x2', consulta: 'caso=R2%20U2' }],
+    ['#/others', '#/otros', { seccion: 'others', puzzle: null }],
+    ['#/others/clover', '#/otros/clover', { seccion: 'others', puzzle: 'clover' }],
+    ['#/others/clover?aprender=x&etapa=y', '#/otros/clover?aprender=x&etapa=y', { seccion: 'others', puzzle: 'clover', consulta: 'aprender=x&etapa=y' }],
+    ['#/tutorials', '#/tutoriales', { seccion: 'tutorials', puzzle: null }],
+    ['#/tutorials/3x3', '#/tutoriales/3x3', { seccion: 'tutorials', puzzle: '3x3' }],
+    ['#/tutorials/bandaged', '#/tutoriales/bandaged', { seccion: 'tutorials', puzzle: 'bandaged' }],
+  ];
+  for (const [vieja, nueva, r] of casos) {
+    assert.deepEqual(leerRuta(vieja, ''), { ...r, rutaAntigua: true }, vieja);
+    assert.equal(hashDe(leerRuta(vieja, '')), nueva, vieja);
+    // la nueva es la misma ruta, sin redirigir
+    assert.deepEqual(leerRuta(nueva, ''), r, nueva);
+  }
+  // las que no cambian, sin rutaAntigua
+  for (const h of ['#/wca/3x3', '#/bandaged', '#/shapemods/axis']) assert.equal(leerRuta(h, '').rutaAntigua, undefined, h);
+  // nombres en la URL y en la interfaz
+  assert.deepEqual(SECCIONES.map((s) => hashDe({ seccion: s.id })), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/tutoriales']);
+  assert.deepEqual(SECCIONES.map((s) => s.nombre), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Tutoriales']);
+});
+
+// Ningún texto visible (cadenas de src/ con prosa, texto de plantilla.html, la cabecera que escribe el build) dice
+// «vendado/a/os/as» ni usa los nombres de antes de las secciones (Tutorials, Cuboids, Others).
+test('diseño: ningún texto visible con «vendado» ni con los nombres antiguos en inglés', async () => {
+  const { textosProhibidos, cadenasJS, textosHTML } = await import('./textos-visibles.mjs');
+  assert.deepEqual(textosProhibidos(), []);
+  // el detector los encuentra (que no pase por no mirar)
+  const malos = (lista) => lista.filter(({ texto }) => /vendad[oa]s?/i.test(texto) && /\s/.test(texto) || /\b(Tutorials|Cuboids|Others)\b/.test(texto)).length;
+  assert.equal(malos(cadenasJS("// un comentario vendado\nconst a = 'vendado'; const b = `En el ${n} vendado`; const c = \"Abrir Cuboids\"; /* Others */")), 2);
+  assert.equal(malos(textosHTML('<!-- Tutorials --><p title="Cubos vendados">Tutorials</p><script>x("Others")</script>')), 2);
 });

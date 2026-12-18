@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Sesión «botones de las secciones y nombres en español» (18/12/2026): los botones de Bandaged Cubes, Shape Mods, Cuboides, Otros y Tutoriales en la portada, iguales que el de WCA Puzzles (44 px, contraste 18,3:1, sin subrayado) ✔ · Cuboides / Otros / Tutoriales en menú, portada, títulos, etiquetas y pie ✔ · rutas `#/cuboides`, `#/otros`, `#/tutoriales`; las antiguas redirigen con subruta y parámetros ✔ · 34 textos visibles cambiados («vendado» → «bandaged» y nombres en español) ✔ · test de textos visibles (con sabotaje) ✔ · Chromium 360/768/1280 claro y oscuro ✔ · Action/Pages/artifact: pendiente.
+
 > Sesión «conmutadores de vendados» (18/12/2026): el reproductor de los consejos dibuja los bloques unidos ✔ · «Abrir en la herramienta» abre Bandaged Cubes con los bloques y el caso (`?bloqueos=…&caso=…`) ✔ · nombre del 3x3 con una barra (Jaap: «bandaged cube» con una pieza de 1x1x3; «1x1x3 Block»; no es el Siamese Cubes) ✔ · apartado de la barra: giros bloqueados, sitio cómodo (DL), estrategia, 7 ejemplos ✔ · conmutador de 3 esquinas ✘ (**no existe**: con la barra, 120 colocaciones de las esquinas, demostrado; en su lugar, dos parejas) · otros vendados: pareja (2), 1x2x2 (1), dos barras (1) ✔ · **177 algoritmos comprobados** (11 nuevos; piezas exactas, legalidad desde el resuelto y desde el caso) ✔ · sabotaje ✔ · app: cada ejemplo en Bandaged y vuelta ✔ · `test:humo` 77/77 ✔ · Chromium 84 páginas + los 13 reproductores (360/768/1280 × oscuro/claro) sin fallos ✔ · Bandaged sin cambios de scrambles ni soluciones ✔ · HTML 758,2 → 766,6 KB · Action «Tests (rápido)» de d56aba4 ✔ (run 50378522948; la primera vez falló el checkout con un 503 de GitHub, relanzada) · Pages ✔ · artifact actualizado ✔ (misma URL).
 
 > Sesión «Tutorials» (16–17/12/2026): sección `#/tutorials` (menú, pie y tarjeta en la portada) ✔ · básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx ✔ · consejos de vendados, cuboides, shape mods y Clover ✔ · **166 algoritmos comprobados** sobre el modelo ✔ · secuencias de los textos comprobadas ✔ · el comprobador detecta efectos falsos ✔ · «Ver», «Abrir en la herramienta» y «Practicar» ✔ · enlaces desde cada herramienta ✔ · modo aprender sin cambios (mismas constantes, ahora en `algoritmos.js`) ✔ · contenido en otro script, cargado al entrar ✔ · portada Pages +2,1 KB gz, carga igual ✔ · Chromium 84 páginas (360/768/1280 × oscuro/claro) sin fallos ✔ · Action «Tests (rápido)» ✔ (5248211) · Pages ✔ · artifact ✘ (servidor de artifacts sin conectar) · FTO ✘ (fuera, como se pidió).
@@ -25,6 +27,37 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: botones de las secciones y nombres en español (18/12/2026)
+
+**Hecho**
+- Portada: el botón para entrar en cada sección es el mismo en todas las tarjetas (`BOTON_SECCION` en
+  `src/app/portada.js`: blanco, texto casi negro, `min-h-11`, esquinas redondeadas, con un borde fino para que se vea
+  sobre la tarjeta casi blanca de Tutoriales en el tema oscuro). Antes solo WCA Puzzles tenía botón; Bandaged Cubes,
+  Shape Mods, Cuboides, Otros y Tutoriales eran texto subrayado. Las secciones bloqueadas siguen sin botón.
+  Los otros enlaces a secciones (menú de la cabecera y del pie, «Volver», «Tutorial de…» en las herramientas) son
+  navegación, no tarjetas: se quedan como estaban.
+- Nombres: Cuboids → **Cuboides**, Others → **Otros**, Tutorials → **Tutoriales** en el menú, el pie, la portada (tarjetas,
+  etiqueta del titular), los títulos (`document.title`), las etiquetas («Cuboides · 3x3x2 Domino») y los tutoriales.
+- Rutas: `#/cuboides`, `#/otros`, `#/tutoriales` (con sus subrutas). Las antiguas (`#/cuboids…`, `#/others…`,
+  `#/tutorials…`) llevan a las nuevas con la subruta y los parámetros (`#/cuboids/3x3x2?caso=…` → `#/cuboides/3x3x2`
+  con el caso en el editor).
+- **34 textos visibles cambiados**: 8 en `secciones.js` (nombre y etiqueta de las tres secciones, y los resúmenes de
+  Bandaged Cubes y Tutoriales); 5 en `plantilla.html` («Tutoriales» en cabecera, menú móvil y pie; la etiqueta del
+  titular; la ayuda «cubo bandaged»); 2 en `main.js` (aviso de Bandaged Cubes y el título); 3 en `bloqueos.js`
+  (nombre del puzzle y método del solver); 1 en `nxn-identidad.js`; 8 en los consejos; 6 en los tutoriales; y la meta
+  description de `scripts/build.mjs`. La cita de Jaap («bandaged cube») se queda.
+- Código, ficheros, variables y la documentación .md interna: sin cambios de nombre (ids `cuboids`, `others`, `tutorials`).
+
+**Verificación**
+- `tests/diseno.test.mjs` 12/12: rutas nuevas, etiquetas, botones iguales (sin `underline`), rutas antiguas → nuevas
+  (9 casos, con y sin parámetros), y `textosProhibidos()` vacío (con dos sabotajes de muestra que el detector encuentra).
+- `tests/app.test.mjs`: los tests de portada, navegación, Cuboides, Tutoriales y consejos, más uno nuevo de
+  redirecciones en la página (7 rutas antiguas, una con `?caso=`, el enlace de un tutorial y el texto de Bandaged Cubes).
+- Sabotaje manual: volver a poner «Cubo vendado» en `bloqueos.js` → falla `textos visibles`; deshecho.
+- Chromium (`scripts/comprobar-secciones-es.py`): portada y cada sección a 360/768/1280 px, claro y oscuro: 0 fallos;
+  botones de 44 px, contraste 18,3:1, foco visible, sin scroll horizontal; capturas antes/después en `docs/capturas/`
+  (`botones-antes-*`, `botones-despues-*`, no se suben).
 
 ## Sesión: conmutadores y conjugados para vendados sencillos (18/12/2026)
 

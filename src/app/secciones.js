@@ -1,11 +1,15 @@
 // @ts-check
-// Secciones de la app y navegación por hash (#/, #/wca, #/wca/<id>, #/bandaged, #/cuboids, #/cuboids/<id>,
-// #/shapemods, #/shapemods/<id>, #/tutorials, #/tutorials/<id>).
+// Secciones de la app y navegación por hash (#/, #/wca, #/wca/<id>, #/bandaged, #/cuboides, #/cuboides/<id>,
+// #/shapemods, #/shapemods/<id>, #/otros, #/otros/<id>, #/tutoriales, #/tutoriales/<id>).
+// Sesión «nombres en español»: Cuboids, Others y Tutorials pasan a llamarse Cuboides, Otros y Tutoriales, con rutas
+// en español; los ids internos (y la `categoria` del registro) siguen siendo cuboids, others y tutorials, y las rutas
+// de antes (#/cuboids…) llevan a las nuevas.
 //
 // SECCIONES es la única lista: la portada pinta una tarjeta por sección y el router
 // solo deja entrar en las 'disponible'. Añadir una sección o desbloquearla es
 // cambiar una línea aquí (y, si es una herramienta nueva, decir en main.js qué
-// puzzles muestra). Los nombres van en inglés: así se llaman en la comunidad.
+// puzzles muestra). WCA Puzzles, Bandaged Cubes y Shape Mods van en inglés (así se llaman en la comunidad); las
+// demás, en español.
 // Sin DOM: lo usan main.js y los tests.
 // Tipos: Seccion y Ruta en src/core/tipos.d.ts.
 
@@ -14,11 +18,11 @@
 /** @type {Seccion[]} */
 export const SECCIONES = [
   { id: 'wca', nombre: 'WCA Puzzles', etiqueta: 'WCA', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D, con el modo aprender.' },
-  { id: 'bandaged', nombre: 'Bandaged Cubes', etiqueta: 'Bandaged', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración vendada de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
+  { id: 'bandaged', nombre: 'Bandaged Cubes', etiqueta: 'Bandaged', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración bandaged de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
   { id: 'shapemods', nombre: 'Shape Mods', etiqueta: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
-  { id: 'cuboids', nombre: 'Cuboids', etiqueta: 'Cuboids', descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
-  { id: 'others', nombre: 'Others', etiqueta: 'Others', descripcion: 'Clover Cube · más pronto', descripcionCorta: 'Clover Cube · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles que no encajan en las otras secciones. El primero, el Clover Cube: gira por las aristas con cortes curvos (sin jumbling por ahora).' },
-  { id: 'tutorials', nombre: 'Tutorials', etiqueta: 'Tutorials', descripcion: 'Cómo se resuelve cada puzzle · consejos para los demás', descripcionCorta: 'Básicos y consejos', estado: 'disponible', estilo: 'suave', resumen: 'Cómo se resuelve cada puzzle de la WCA, con su notación y los algoritmos de cada etapa (para verlos en el puzzle y practicarlos), y consejos para vendados, cuboides, shape mods y el Clover.' },
+  { id: 'cuboids', nombre: 'Cuboides', etiqueta: 'Cuboides', ruta: 'cuboides', rutasAntiguas: ['cuboids'], descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
+  { id: 'others', nombre: 'Otros', etiqueta: 'Otros', ruta: 'otros', rutasAntiguas: ['others'], descripcion: 'Clover Cube · más pronto', descripcionCorta: 'Clover Cube · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles que no encajan en las otras secciones. El primero, el Clover Cube: gira por las aristas con cortes curvos (sin jumbling por ahora).' },
+  { id: 'tutorials', nombre: 'Tutoriales', etiqueta: 'Tutoriales', ruta: 'tutoriales', rutasAntiguas: ['tutorials'], descripcion: 'Cómo se resuelve cada puzzle · consejos para los demás', descripcionCorta: 'Básicos y consejos', estado: 'disponible', estilo: 'suave', resumen: 'Cómo se resuelve cada puzzle de la WCA, con su notación y los algoritmos de cada etapa (para verlos en el puzzle y practicarlos), y consejos para los bandaged, cuboides, shape mods y el Clover.' },
 ];
 
 /**
@@ -31,7 +35,7 @@ export const TUTORIALES_BASICOS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'py
 export const TUTORIALES_CONSEJOS = ['bandaged', 'cuboids', 'shapemods', 'clover'];
 
 /**
- * Tutorial o consejos de un puzzle de una herramienta (el id de #/tutorials/<id>), o null si no tiene.
+ * Tutorial o consejos de un puzzle de una herramienta (el id de #/tutoriales/<id>), o null si no tiene.
  * @param {string} seccionId @param {string | null | undefined} puzzle id del registro
  */
 export function tutorialDe(seccionId, puzzle) {
@@ -72,6 +76,19 @@ export const CATALOGOS = ['wca', 'cuboids', 'shapemods', 'others'];
 
 /** @param {string} id @returns {Seccion | null} */
 export const seccion = (id) => SECCIONES.find((s) => s.id === id) || null;
+/** Nombre de una sección en la URL. @param {string} id */
+export const rutaDe = (id) => { const s = seccion(id); return (s && s.ruta) || id; };
+/**
+ * Sección de un nombre de la URL: la nueva (#/cuboides), su id (wca) o una ruta antigua (#/cuboids, que redirige).
+ * @param {string} nombre @returns {{ id: string, antigua: boolean } | null}
+ */
+function seccionDeRuta(nombre) {
+  for (const s of SECCIONES) {
+    if ((s.ruta || s.id) === nombre) return { id: s.id, antigua: false };
+    if ((s.rutasAntiguas || []).includes(nombre)) return { id: s.id, antigua: true };
+  }
+  return null;
+}
 /** @param {string} id */
 export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (seccion(id)).estado === 'disponible';
 
@@ -80,12 +97,14 @@ export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (secci
  *   #/  (o nada)          -> { seccion: 'portada' }
  *   #/como-funciona       -> { seccion: 'portada', ancla: 'como-funciona' } (igual #/puzzles y #/funciones)
  *   #/wca, #/wca/<id>     -> { seccion: 'wca', puzzle: id | null }
- *   #/cuboids, #/cuboids/<id> -> { seccion: 'cuboids', puzzle: id | null } (noche 15)
+ *   #/cuboides, #/cuboides/<id> -> { seccion: 'cuboids', puzzle: id | null } (noche 15)
  *   #/shapemods, #/shapemods/<id> -> { seccion: 'shapemods', puzzle: id | null } (noche 16)
- *   #/others, #/others/<id> -> { seccion: 'others', puzzle: id | null } (noche 19: Clover Cube)
+ *   #/otros, #/otros/<id> -> { seccion: 'others', puzzle: id | null } (noche 19: Clover Cube)
  *   #/<catálogo>/<id>?caso=…|?aprender=…&etapa=… -> { …, consulta } (sesión «Tutorials»: el caso de un
  *                         algoritmo en el editor, o el modo aprender con un método y una etapa)
- *   #/tutorials, #/tutorials/<id> -> { seccion: 'tutorials', puzzle: id | null } (sesión «Tutorials»)
+ *   #/tutoriales, #/tutoriales/<id> -> { seccion: 'tutorials', puzzle: id | null } (sesión «Tutorials»)
+ *   #/cuboids…, #/others…, #/tutorials… (las rutas de antes) -> lo mismo, con rutaAntigua: true (main.js reescribe
+ *                         la URL con hashDe, con la subruta y los parámetros)
  *   #/bandaged[?bloqueos=…|?firma=…] -> { seccion: 'bandaged', consulta }
  *   #/bandaged?puzzle=4x4[&bloqueos=…] -> { seccion: 'bandaged', consulta, puzzle: '4x4' } (noche 13;
  *                         sin puzzle, el 3x3: los enlaces de antes siguen igual)
@@ -110,21 +129,25 @@ export function leerRuta(hash = '', search = '') {
   const partes = ruta.split('/').filter(Boolean).map((x) => decodeURIComponent(x));
   if (!partes.length) return { seccion: 'portada' };
   if (ANCLAS_PORTADA.includes(partes[0]) && partes.length === 1) return { seccion: 'portada', ancla: partes[0] };
-  if (!disponible(partes[0])) return { seccion: 'portada', redirigir: true };
-  if (CATALOGOS.includes(partes[0])) return consulta ? { seccion: partes[0], puzzle: partes[1] || null, consulta } : { seccion: partes[0], puzzle: partes[1] || null };
-  if (partes[0] === 'tutorials') return { seccion: 'tutorials', puzzle: partes[1] || null };
-  if (partes[0] === 'bandaged') {
+  const sec = seccionDeRuta(partes[0]);
+  if (!sec || !disponible(sec.id)) return { seccion: 'portada', redirigir: true };
+  const id = sec.id;
+  const antigua = sec.antigua ? { rutaAntigua: true } : {};
+  if (CATALOGOS.includes(id)) return consulta ? { seccion: id, puzzle: partes[1] || null, consulta, ...antigua } : { seccion: id, puzzle: partes[1] || null, ...antigua };
+  if (id === 'tutorials') return { seccion: 'tutorials', puzzle: partes[1] || null, ...antigua };
+  if (id === 'bandaged') {
     const puzzle = new URLSearchParams(consulta).get('puzzle');
     if (puzzle) return { seccion: 'bandaged', consulta, puzzle };
     return { seccion: 'bandaged', consulta: conConfig(consulta) ? consulta : '' };
   }
-  return { seccion: partes[0] };
+  return { seccion: id, ...antigua };
 }
 
-/** Hash de una ruta (lo contrario de leerRuta). @param {Ruta} ruta */
+/** Hash de una ruta (lo contrario de leerRuta; con las rutas en español). @param {Ruta} ruta */
 export function hashDe({ seccion: id, puzzle, consulta }) {
   if (!id || id === 'portada') return '#/';
-  if (CATALOGOS.includes(id) || id === 'tutorials') return puzzle ? `#/${id}/${encodeURIComponent(puzzle)}` : `#/${id}`;
+  const r = rutaDe(id);
+  if (CATALOGOS.includes(id) || id === 'tutorials') return `#/${r}${puzzle ? `/${encodeURIComponent(puzzle)}` : ''}${consulta ? `?${consulta}` : ''}`;
   if (id === 'bandaged') return consulta ? `#/bandaged?${consulta}` : '#/bandaged';
-  return `#/${id}`;
+  return `#/${r}`;
 }

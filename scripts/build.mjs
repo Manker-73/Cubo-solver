@@ -50,7 +50,7 @@ function documento(cuerpo, cabeza = '') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Scrambles oficiales, validador de estados y soluciones animadas en 3D para tus puzzles (WCA y cubos vendados), con métodos humanos explicados paso a paso.">
+<meta name="description" content="Scrambles oficiales, validador de estados y soluciones animadas en 3D para tus puzzles (WCA y cubos bandaged), con métodos humanos explicados paso a paso.">
 <meta name="theme-color" content="#060911">
 ${cabeza}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%23060911'/%3E%3Crect x='3' y='3' width='24' height='24' rx='5' fill='none' stroke='%23fbd530' stroke-width='2'/%3E%3Cpath d='M11 3v24M19 3v24M3 11h24M3 19h24' stroke='%23fbd530' stroke-width='2'/%3E%3C/svg%3E">
 ${cuerpo.slice(0, corte)}

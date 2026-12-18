@@ -380,7 +380,7 @@ function pintarSelector() {
       el.className = C.CHIP + ' con-solver';
       el.dataset.vendado = b.url;
       el.setAttribute('aria-pressed', String(st.vendado === b.url));
-      el.title = `${b.url} vendado: crea tus bloques, scramble y solución con giros legales`;
+      el.title = `${b.url} bandaged: crea tus bloques, scramble y solución con giros legales`;
       el.innerHTML = `<span class="${C.PUNTO.conSolver}" aria-hidden="true"></span>${b.url}`;
       el.addEventListener('click', () => {
         cambiarVendado(b.url);
@@ -1434,7 +1434,7 @@ function cargarTutoriales() {
   const g = /** @type {any} */ (globalThis);
   if (g.cuboTutoriales) return Promise.resolve(g.cuboTutoriales);
   if (promesaTutoriales) return promesaTutoriales;
-  // el script de la app va antes que el de los tutoriales en el HTML: al abrir #/tutorials directamente, la ruta se
+  // el script de la app va antes que el de los tutoriales en el HTML: al abrir #/tutoriales directamente, la ruta se
   // aplica cuando ese elemento aún no se ha leído
   const html = document.readyState === 'loading' ? new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true })) : Promise.resolve();
   promesaTutoriales = html.then(() => new Promise((ok, mal) => {
@@ -1457,11 +1457,11 @@ function cargarTutoriales() {
   return promesaTutoriales;
 }
 let turnoTutoriales = 0;
-/** #/tutorials (id null) o #/tutorials/<id>. @param {string | null} id @param {boolean} navegacion */
+/** #/tutoriales (id null) o #/tutoriales/<id>. @param {string | null} id @param {boolean} navegacion */
 async function mostrarTutoriales(id, navegacion) {
   const turno = ++turnoTutoriales;
   const caja = $('tutoriales');
-  document.title = 'Tutorials · Cubo-solver';
+  document.title = 'Tutoriales · Cubo-solver';
   if (!caja.firstChild) caja.innerHTML = '<p class="m-0 text-tenue">Cargando los tutoriales…</p>';
   let T;
   try { T = await cargarTutoriales(); } catch (err) {
@@ -1471,7 +1471,7 @@ async function mostrarTutoriales(id, navegacion) {
   if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
   const dentro = document.createElement('div');
   const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques) });
-  if (titulo === null) { reemplazarURL('#/tutorials'); mostrarTutoriales(null, navegacion); return; }
+  if (titulo === null) { reemplazarURL('#/tutoriales'); mostrarTutoriales(null, navegacion); return; }
   caja.replaceChildren(dentro);
   document.title = `${titulo} · Cubo-solver`;
   if (navegacion) {
@@ -1487,7 +1487,7 @@ function pintarEnlaceTutorial() {
   a.hidden = !id;
   if (!id) return;
   const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover'].includes(id);
-  a.setAttribute('href', `#/tutorials/${id}`);
+  a.setAttribute('href', `#/tutoriales/${id}`);
   a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
 }
 /** Lee ?caso=… o ?aprender=…&etapa=… de la URL de una herramienta. @param {string} consulta @param {string} id */
@@ -1622,6 +1622,8 @@ function vigilarResolverFijo() {
 function aplicarRuta({ navegacion = false } = {}) {
   const r = leerRuta(location.hash, location.search);
   if (r.redirigir) reemplazarURL('#/');
+  // una ruta de antes (#/cuboids…, #/others…, #/tutorials…): la nueva, con su subruta y sus parámetros
+  if (r.rutaAntigua) reemplazarURL(hashDe(r));
   const herramienta = CATALOGOS.includes(r.seccion) || r.seccion === 'bandaged';
   const tutoriales = r.seccion === 'tutorials';
   $('portada').hidden = herramienta || tutoriales;

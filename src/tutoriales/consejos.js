@@ -18,11 +18,11 @@ export const DOS_BARRAS = [['UFL', 'UF', 'UFR'], ['DBL', 'DB', 'DBR']];
 /** @type {Tutorial} */
 export const CONSEJOS_VENDADOS = {
   id: 'bandaged',
-  nombre: 'Cubos vendados',
+  nombre: 'Cubos bandaged',
   tipo: 'consejos',
   puzzle: '3x3',
   herramienta: '#/bandaged',
-  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros vendados sencillos.',
+  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros bandaged sencillos.',
   partes: [{
     titulo: 'Consejos',
     etapas: [
@@ -61,8 +61,8 @@ export const CONSEJOS_VENDADOS = {
       {
         titulo: 'Paridades',
         texto: [
-          'Las de siempre: en un 3x3 vendado no puedes dejar dos aristas cambiadas solas, ni una esquina girada sola. Si te pasa, hay un error antes (o el estado no es alcanzable: la herramienta lo comprueba).',
-          'En el 4x4 y el 5x5 vendados aparecen las paridades de esos cubos, y con bloques los algoritmos de siempre pueden no estar permitidos: la herramienta te dice si un estado se puede resolver.',
+          'Las de siempre: en un 3x3 bandaged no puedes dejar dos aristas cambiadas solas, ni una esquina girada sola. Si te pasa, hay un error antes (o el estado no es alcanzable: la herramienta lo comprueba).',
+          'En el 4x4 y el 5x5 bandaged aparecen las paridades de esos cubos, y con bloques los algoritmos de siempre pueden no estar permitidos: la herramienta te dice si un estado se puede resolver.',
         ],
       },
       {
@@ -77,7 +77,7 @@ export const CONSEJOS_VENDADOS = {
   }, {
     titulo: 'Un 3x3 con una barra (3x1x1)',
     texto: [
-      'Tres piezas pegadas en fila (esquina, arista y esquina) a lo largo de una arista del cubo. No tiene un nombre comercial propio: Jaap Scherphuis lo llama «bandaged cube» (cubo vendado) con una pieza de 1x1x3, y en las listas de vendados de la comunidad aparece como «1x1x3 Block».',
+      'Tres piezas pegadas en fila (esquina, arista y esquina) a lo largo de una arista del cubo. No tiene un nombre comercial propio: Jaap Scherphuis lo llama «bandaged cube» con una pieza de 1x1x3, y en las listas de cubos bandaged de la comunidad aparece como «1x1x3 Block».',
       'No es el «Siamese Cubes» de Tony Fischer, que son dos cubos unidos por una arista que comparten tres piezas (según Jaap, Ideal lo vendió en 1983 como «Rubik\'s Mate»). Pero cada una de sus dos mitades es exactamente este puzzle: lo de aquí sirve para las dos.',
     ],
     etapas: [
@@ -133,7 +133,7 @@ export const CONSEJOS_VENDADOS = {
       },
     ],
   }, {
-    titulo: 'Otros vendados sencillos',
+    titulo: 'Otros bandaged sencillos',
     texto: ['La misma idea con otros bloques pequeños: mira qué caras quedan libres y aparta el bloque con un giro cuando estorbe. Son los ejemplos de la herramienta.'],
     etapas: [
       {
@@ -169,7 +169,7 @@ export const CONSEJOS_VENDADOS = {
       },
     ],
   }],
-  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos vendados de la herramienta.', 'Jaap Scherphuis, «Bandaged Rubik\'s Cube / Siamese Cubes» (jaapsch.net/puzzles/siamese.htm): el cubo con una pieza de 1x1x3, la barra abajo a la izquierda y el Siamese Cubes de Tony Fischer.', 'Las 120 colocaciones de las esquinas con la barra, las 24 posiciones de la barra y todos los ejemplos: calculados y comprobados en la app (Schreier–Sims y el modelo de los vendados).'],
+  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos bandaged de la herramienta.', 'Jaap Scherphuis, «Bandaged Rubik\'s Cube / Siamese Cubes» (jaapsch.net/puzzles/siamese.htm): el cubo con una pieza de 1x1x3, la barra abajo a la izquierda y el Siamese Cubes de Tony Fischer.', 'Las 120 colocaciones de las esquinas con la barra, las 24 posiciones de la barra y todos los ejemplos: calculados y comprobados en la app (Schreier–Sims y el modelo de los bandaged).'],
 };
 
 /** @type {Tutorial} */
@@ -178,7 +178,7 @@ export const CONSEJOS_CUBOIDES = {
   nombre: 'Cuboides',
   tipo: 'consejos',
   puzzle: '3x3x2',
-  herramienta: '#/cuboids',
+  herramienta: '#/cuboides',
   resumen: 'Prismas cuyas caras no cuadradas solo giran media vuelta: menos movimientos, sin piezas volteadas, y casi todo se reduce a colocar.',
   notacion: {
     texto: [
@@ -311,7 +311,7 @@ export const CONSEJOS_CLOVER = {
   nombre: 'Clover Cube',
   tipo: 'consejos',
   puzzle: 'clover',
-  herramienta: '#/others/clover',
+  herramienta: '#/otros/clover',
   resumen: 'Gira por las aristas, media vuelta cada vez, con cortes curvos: pétalos que solo van a seis sitios y hojas que solo se voltean.',
   notacion: {
     texto: [

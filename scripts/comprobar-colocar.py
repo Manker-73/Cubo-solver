@@ -42,9 +42,9 @@ PUZZLES = {
     'fto': ('#/wca/fto', 'FTO'),
     'band5': ('#/bandaged?puzzle=5x5&bloqueos=UFR.UF3', 'Bandaged 5x5 (pareja)'),
     # Cuboids (noche 15): PUZZLES=cuboids, las 8 combinaciones de cada uno
-    'cub331': ('#/cuboids/3x3x1', '3x3x1 Floppy'),
-    'cub332': ('#/cuboids/3x3x2', '3x3x2 Domino'),
-    'cub223': ('#/cuboids/2x2x3', '2x2x3 Tower'),
+    'cub331': ('#/cuboides/3x3x1', '3x3x1 Floppy'),
+    'cub332': ('#/cuboides/3x3x2', '3x3x2 Domino'),
+    'cub223': ('#/cuboides/2x2x3', '2x2x3 Tower'),
     # Shape Mods (noche 16): PUZZLES=shapemods, las 8 combinaciones de cada uno (estado como marcas)
     'mirror': ('#/shapemods/mirror', 'Mirror Blocks'),
     'ghost': ('#/shapemods/ghost', 'Ghost Cube'),
@@ -53,8 +53,8 @@ PUZZLES = {
     'windmill': ('#/shapemods/windmill', 'Windmill Cube'),
     'axis': ('#/shapemods/axis', 'Axis Cube'),
     # (noche 19) PUZZLES=noche19: Super Floppy (esquinas por sus 12 sitios; los demás, vacíos) y Clover Cube
-    'superfloppy': ('#/cuboids/superfloppy', 'Super Floppy'),
-    'clover': ('#/others/clover', 'Clover Cube'),
+    'superfloppy': ('#/cuboides/superfloppy', 'Super Floppy'),
+    'clover': ('#/otros/clover', 'Clover Cube'),
 }
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']

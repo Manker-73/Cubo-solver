@@ -10,7 +10,7 @@
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 
-SECCIONES = [('wca', '#/wca/3x3'), ('bandaged', '#/bandaged'), ('cuboids', '#/cuboids/3x3x2'), ('shapemods', '#/shapemods/mirror')]
+SECCIONES = [('wca', '#/wca/3x3'), ('bandaged', '#/bandaged'), ('cuboids', '#/cuboides/3x3x2'), ('shapemods', '#/shapemods/mirror')]
 ANCHOS = [360, 768, 1280]
 TEMAS = ['oscuro', 'claro']
 CHROME = os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), None)

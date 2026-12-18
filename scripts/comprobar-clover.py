@@ -48,18 +48,18 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
     tactil = bool(opts.get('has_touch'))
     datos = {}
     await pg.goto(BASE + '#/')
-    await pg.wait_for_selector('a.tarjeta-seccion[href="#/others"]')
-    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/others"]'); const art = a.closest('article') || a;
+    await pg.wait_for_selector('a.tarjeta-seccion[href="#/otros"]')
+    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/otros"]'); const art = a.closest('article') || a;
       return { texto: art.textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
     if 'Clover Cube' not in tarjeta['texto'] or 'más pronto' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
-    if 'Others' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Others sigue bloqueada')
+    if 'Otros' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Otros sigue bloqueada')
     if modo == '3d':
-        await pg.locator('a.tarjeta-seccion[href="#/others"]').scroll_into_view_if_needed()
+        await pg.locator('a.tarjeta-seccion[href="#/otros"]').scroll_into_view_if_needed()
         await pg.screenshot(path=f'{OUT}/clover-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg')
     t0 = time.time()
-    await pulsar(pg, 'a.tarjeta-seccion[href="#/others"]', tactil)
-    await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'clover' && location.hash.startsWith('#/others')", timeout=60000)
+    await pulsar(pg, 'a.tarjeta-seccion[href="#/otros"]', tactil)
+    await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'clover' && location.hash.startsWith('#/otros')", timeout=60000)
     await pg.wait_for_function(LISTO, timeout=180000)
     datos['primerScramble_s'] = round(time.time() - t0, 1)
     t0 = time.time()

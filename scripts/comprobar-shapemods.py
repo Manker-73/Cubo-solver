@@ -157,7 +157,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         scroll = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
         if scroll: fallos.append(f'{clave}/{pid}: scroll horizontal')
         datos[pid] = {'scramble': len(scr), 'solucion': n, 'msResolver': msSol, 'formasBandeja': formas, 's': round(time.time() - t0, 1)}
-    for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/cuboids/2x2x3', 'cuboids', '2x2x3'), ('#/shapemods/mirror', 'shapemods', 'mirror')):
+    for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/cuboides/2x2x3', 'cuboids', '2x2x3'), ('#/shapemods/mirror', 'shapemods', 'mirror')):
         await pg.evaluate(f"location.hash = '{h}'")
         await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'", timeout=60000)
     resumen[clave] = datos

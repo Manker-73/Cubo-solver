@@ -659,6 +659,15 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - **Rutas de la portada**: `ANCLAS_PORTADA` (`#/puzzles`, `#/funciones`, `#/como-funciona`) → `{ seccion:
   'portada', ancla }`; `aplicarRuta` la sube (con `scroll-margin` bajo la cabecera; suave salvo «reducir
   movimiento») y le da el foco. Un clic en un enlace a la ruta actual la vuelve a aplicar.
+- **Nombres y rutas en español** (sesión «botones de las secciones y nombres en español»): cada sección de
+  `SECCIONES` puede dar `ruta` (lo que va en la URL: `cuboides`, `otros`, `tutoriales`) y `rutasAntiguas`
+  (`cuboids`, `others`, `tutorials`). `hashDe` escribe siempre la ruta (`rutaDe(id)`); `leerRuta` acepta las dos y,
+  con una antigua, devuelve `rutaAntigua: true`, y `aplicarRuta` reescribe la URL con `hashDe(r)` (sin entrada nueva
+  en el historial), conservando subruta y parámetros. Los ids internos (`cuboids`, `others`, `tutorials`, la
+  `categoria` del registro, `data-seccion`) no cambian. El botón de cada tarjeta de la portada es `BOTON_SECCION`
+  (el mismo para todas; la tarjeta solo elige el margen). `tests/textos-visibles.mjs` saca las cadenas de prosa de
+  `src/` (sin comentarios), el texto de `plantilla.html` y la cabecera de `scripts/build.mjs`, y
+  `tests/diseno.test.mjs` exige que ninguna diga «vendado/a/os/as» ni Tutorials / Cuboids / Others.
 - Fuentes: Space Grotesk 700 (títulos de la portada, la cabecera y el pie; desde la sesión «herramientas con el estilo
   nuevo», también los de las herramientas, y Bricolage se quita) se suma a Inter y JetBrains Mono.
 - Lo comprueban: `tests/diseno.test.mjs` (rutas, contraste de los colores de Tailwind en oklch, que cada color de

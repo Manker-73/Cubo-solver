@@ -15,7 +15,7 @@ CHROME = os.environ.get('CHROME') or next((c for c in [
     r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'] if os.path.exists(c)), None)
 LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
 WCA = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto']
-RUTAS = (['#/'] + [f'#/wca/{p}' for p in WCA] + ['#/cuboids/3x3x1', '#/cuboids/3x3x2', '#/cuboids/2x2x3', '#/shapemods/mirror', '#/shapemods/ghost']
+RUTAS = (['#/'] + [f'#/wca/{p}' for p in WCA] + ['#/cuboides/3x3x1', '#/cuboides/3x3x2', '#/cuboides/2x2x3', '#/shapemods/mirror', '#/shapemods/ghost']
          + ['#/bandaged', '#/bandaged?puzzle=4x4', '#/bandaged?puzzle=5x5'])
 APRENDER = [('3x3', 'cfop'), ('3x3', 'principiantes'), ('2x2', 'ortega'), ('4x4', 'cfop'), ('pyraminx', 'principiantes'), ('skewb', 'principiantes'), ('square1', 'principiantes')]
 TAPAR = ['#aviso-tablas', '#modo-calculo', '#mensajes', '#t-sol', '.tiempo', '#info-sol', '#sol-resumen']  # textos con tiempos medidos

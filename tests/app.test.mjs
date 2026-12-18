@@ -1273,9 +1273,9 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // el enlace de cada tarjeta (a.tarjeta-seccion) está dentro de su tarjeta (article[data-seccion]), con el nombre
   const tarjetas = [...doc.querySelectorAll('#secciones-disponibles a.tarjeta-seccion')];
   const tarjeta = (a) => a.closest('article[data-seccion]');
-  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboids', '#/others', '#/tutorials']);
-  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboids', 'Others', 'Tutorials']);
-  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboids', 'Abrir Others', 'Abrir Tutorials']);
+  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/tutoriales']);
+  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Tutoriales']);
+  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboides', 'Abrir Otros', 'Abrir Tutoriales']);
   // los puzzles de cada tarjeta salen del registro (WCA: los 11, con el FTO) y de BANDAGED
   const chips = (a) => [...tarjeta(a).querySelectorAll('ul li')].map((li) => li.textContent);
   assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
@@ -1288,7 +1288,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*más pronto/);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
-  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboids · Others · Tutorials');
+  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboides · Otros · Tutoriales');
   const movsHeroe = doc.getElementById('portada-scramble').textContent.split(' ');
   assert.equal(movsHeroe.length, 20);
   assert.ok(movsHeroe.every((m) => /^[RLUDFB]['2]?$/.test(m)), movsHeroe.join(' '));
@@ -1367,7 +1367,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   await herramientaLista(ctx, 'bandaged', '3x3');
   assert.deepEqual(ordenPaneles(doc), ['panel-bloqueos', 'panel-resolver', 'panel-scramble']);
   // Secciones bloqueadas o desconocidas por URL: vuelven a la portada
-  // (noche 19: #/others ya abre el Clover Cube; se prueba abajo)
+  // (noche 19: #/otros ya abre el Clover Cube; se prueba abajo)
   for (const h of ['#/shape-mods', '#/nada', '#algo', '#/others-no']) {
     w.location.hash = '#/wca/3x3';
     await herramientaLista(ctx, 'wca', '3x3');
@@ -1376,12 +1376,12 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
     assert.equal(w.location.hash, '#/', h);
     assert.equal(doc.getElementById('herramienta').hidden, true, h);
   }
-  // Others (noche 19): #/others abre el Clover Cube con su URL
+  // Others (noche 19): #/otros abre el Clover Cube con su URL
   // (sin esperar al scramble: el del Clover sale del solver, con sus tablas; lo prueba «cada puzzle con solver»)
-  w.location.hash = '#/others';
+  w.location.hash = '#/otros';
   await hasta(() => w.cuboSolver.estado().seccion === 'others' && w.cuboSolver.estado().puzzle === 'clover');
-  await esperaHash(ctx, /^#\/others\/clover$/);
-  assert.equal(doc.getElementById('t-seccion').textContent, 'Others');
+  await esperaHash(ctx, /^#\/otros\/clover$/);
+  assert.equal(doc.getElementById('t-seccion').textContent, 'Otros');
   // "Cómo funciona": la portada con el foco en esa parte
   w.location.hash = '#/como-funciona';
   await hasta(() => doc.activeElement && doc.activeElement.id === 'como-funciona');
@@ -1634,16 +1634,16 @@ test('app: colocar piezas en pantalla completa (WCA 3x3 y 4x4, Bandaged 3x3 y 4x
 
 // ===========================================================================
 // Noche 15: Cuboids. Portada → Cuboids → cada puzzle → scramble → cargar → resolver → reproducir;
-// «Colocar piezas» con los tres; rutas nuevas (#/cuboids, #/cuboids/<id>) y las de siempre.
+// «Colocar piezas» con los tres; rutas nuevas (#/cuboides, #/cuboides/<id>) y las de siempre.
 // ===========================================================================
 test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta, errores } = ctx;
-  doc.querySelector('a.tarjeta-seccion[href="#/cuboids"]').click();
+  doc.querySelector('a.tarjeta-seccion[href="#/cuboides"]').click();
   await herramientaLista(ctx, 'cuboids', '3x3x1');
-  await esperaHash(ctx, /^#\/cuboids\/3x3x1$/);
-  assert.equal(doc.getElementById('t-seccion').textContent, 'Cuboids');
+  await esperaHash(ctx, /^#\/cuboides\/3x3x1$/);
+  assert.equal(doc.getElementById('t-seccion').textContent, 'Cuboides');
   assert.equal(doc.getElementById('panel-bloqueos').hidden, true);
   assert.deepEqual(ordenPaneles(doc), ['panel-scramble', 'panel-resolver']);
   // selector: los tres y los anunciados bloqueados
@@ -1655,7 +1655,7 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, res
   for (const [id, nombre] of [['3x3x1', '3x3x1 Floppy'], ['3x3x2', '3x3x2 Domino'], ['2x2x3', '2x2x3 Tower']]) {
     chipDe(doc, nombre).click();
     await herramientaLista(ctx, 'cuboids', id);
-    assert.equal(w.location.hash, `#/cuboids/${id}`);
+    assert.equal(w.location.hash, `#/cuboides/${id}`);
     doc.getElementById('nuevo').click();
     await herramientaLista(ctx, 'cuboids', id);
     await hasta(() => !doc.getElementById('cargar').disabled, 120000);
@@ -1670,20 +1670,20 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, res
   }
   console.log('  [toques en la app]', JSON.stringify(toques));
   // la URL elige el puzzle; uno que no existe se queda con el actual; el último se recuerda
-  w.location.hash = '#/cuboids/3x3x2';
+  w.location.hash = '#/cuboides/3x3x2';
   await herramientaLista(ctx, 'cuboids', '3x3x2');
-  w.location.hash = '#/cuboids/nada';
-  await esperaHash(ctx, /^#\/cuboids\/3x3x2$/);
+  w.location.hash = '#/cuboides/nada';
+  await esperaHash(ctx, /^#\/cuboides\/3x3x2$/);
   w.location.hash = '#/wca/skewb';
   await herramientaLista(ctx, 'wca', 'skewb');
   assert.equal(doc.getElementById('t-seccion').textContent, 'WCA Puzzles');
   assert.ok(!chipDe(doc, '3x3x1 Floppy'), 'los cuboides no salen en WCA Puzzles');
-  w.location.hash = '#/cuboids';
+  w.location.hash = '#/cuboides';
   await herramientaLista(ctx, 'cuboids', '3x3x2');
-  await esperaHash(ctx, /^#\/cuboids\/3x3x2$/);
+  await esperaHash(ctx, /^#\/cuboides\/3x3x2$/);
   // un puzzle de otra sección por la ruta de Cuboids no se abre allí
-  w.location.hash = '#/cuboids/3x3';
-  await esperaHash(ctx, /^#\/cuboids\/3x3x2$/);
+  w.location.hash = '#/cuboides/3x3';
+  await esperaHash(ctx, /^#\/cuboides\/3x3x2$/);
   w.location.hash = '#/bandaged';
   await herramientaLista(ctx, 'bandaged', '3x3');
   w.location.hash = '#/wca';
@@ -1899,7 +1899,7 @@ test('app: la portada no crea ningún contexto WebGL (se comprueba al abrir un p
 // algoritmo; «Abrir en la herramienta» carga el caso; «Practicar» abre el modo aprender en esa etapa; y cada
 // herramienta enlaza su tutorial o sus consejos.
 test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las herramientas)', async (t) => {
-  const ctx = await abrir(t, { url: 'https://localhost/#/tutorials', esperarHerramienta: false });
+  const ctx = await abrir(t, { url: 'https://localhost/#/tutoriales', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta } = ctx;
   try {
@@ -1908,7 +1908,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
     assert.deepEqual([...w.cuboSolver.construidos()], [], 'el índice no construye puzzles');
     assert.equal(doc.getElementById('herramienta').hidden, true);
     // tutorial del 3x3
-    w.location.hash = '#/tutorials/3x3';
+    w.location.hash = '#/tutoriales/3x3';
     await hasta(() => doc.querySelectorAll('.algoritmo').length > 0 && doc.querySelector('.vista-giro svg'));
     assert.match(doc.title, /3x3/);
     assert.deepEqual([...w.cuboSolver.construidos()], ['3x3'], 'solo el 3x3');
@@ -1924,7 +1924,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
     w.location.hash = caso;
     await hasta(() => !doc.getElementById('herramienta').hidden && /caso/i.test(doc.getElementById('mensajes').textContent));
     assert.equal(w.cuboSolver.resuelto(), false, 'el editor tiene el caso');
-    assert.match(doc.getElementById('enlace-tutorial').getAttribute('href'), /#\/tutorials\/3x3$/);
+    assert.match(doc.getElementById('enlace-tutorial').getAttribute('href'), /#\/tutoriales\/3x3$/);
     w.history.back();
     await hasta(() => !doc.getElementById('tutoriales').hidden && doc.querySelectorAll('.algoritmo').length > 0);
     // practicar una etapa: el modo aprender con ese método, en esa etapa
@@ -1935,14 +1935,14 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
     assert.equal(doc.getElementById('sel-metodo').value, 'principiantes');
     assert.match(doc.getElementById('mensajes').textContent, /Segunda capa/);
     // los enlaces de cada herramienta
-    for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboids/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/others/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx']]) {
+    for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboides/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/otros/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx']]) {
       w.location.hash = hash;
-      await hasta(() => !doc.getElementById('enlace-tutorial').hidden && doc.getElementById('enlace-tutorial').getAttribute('href') === `#/tutorials/${destino}`);
+      await hasta(() => !doc.getElementById('enlace-tutorial').hidden && doc.getElementById('enlace-tutorial').getAttribute('href') === `#/tutoriales/${destino}`);
     }
     w.location.hash = '#/wca/fto';
     await hasta(() => doc.getElementById('enlace-tutorial').hidden);
     // los consejos de los vendados enlazan la herramienta
-    w.location.hash = '#/tutorials/bandaged';
+    w.location.hash = '#/tutoriales/bandaged';
     await hasta(() => doc.querySelector('.abrir-herramienta') && doc.querySelectorAll('.algoritmo').length === 13);
     assert.equal(doc.querySelector('.abrir-herramienta').getAttribute('href'), '#/bandaged');
     assert.deepEqual(ctx.errores, []);
@@ -1953,7 +1953,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
 // unidos (los polígonos del 3x3 con esos bloques, no los del 3x3 normal) y su «Abrir en la herramienta» abre Bandaged
 // Cubes con esos bloques y el caso en el editor (un estado legal, sin resolver); y se vuelve a los consejos.
 test('app: consejos de vendados (bloques en el reproductor y cada ejemplo en Bandaged Cubes)', async (t) => {
-  const ctx = await abrir(t, { url: 'https://localhost/#/tutorials/bandaged', esperarHerramienta: false });
+  const ctx = await abrir(t, { url: 'https://localhost/#/tutoriales/bandaged', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta } = ctx;
   const { CONSEJOS_VENDADOS } = await import('../src/tutoriales/consejos.js');
@@ -1993,6 +1993,65 @@ test('app: consejos de vendados (bloques en el reproductor y cada ejemplo en Ban
       w.history.back();
       await hasta(() => !doc.getElementById('tutoriales').hidden && doc.querySelectorAll('.algoritmo').length === ejemplos.length);
     }
+    assert.deepEqual(ctx.errores, []);
+  } finally { w.close(); }
+});
+
+// Sesión «botones de las secciones y nombres en español»: cada ruta de antes (#/cuboids, #/others, #/tutorials, con
+// subrutas y parámetros) acaba en la nueva, con la sección, el puzzle y lo que pidan sus parámetros (el caso en el
+// editor); los botones de la portada son todos iguales (el de WCA Puzzles); y el texto visible de cada sección, sin
+// «vendado» ni los nombres en inglés.
+test('app: las rutas antiguas redirigen a las nuevas (sin y con parámetros) y los nombres en español', { timeout: 600000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/', esperarHerramienta: false });
+  if (!ctx) return;
+  const { w, doc, hasta } = ctx;
+  const PROHIBIDO = /vendad[oa]s?|\bTutorials\b|\bCuboids\b|\bOthers\b/i;
+  try {
+    // botones de la portada: todos con las mismas clases que el de WCA Puzzles
+    const botones = [...doc.querySelectorAll('#portada a.tarjeta-seccion')];
+    assert.equal(botones.length, 6);
+    assert.ok(botones.every((a) => a.className === botones[0].className), botones.map((a) => a.className).join(' | '));
+    assert.doesNotMatch(botones[0].className, /underline/);
+    assert.doesNotMatch(doc.getElementById('portada').textContent, PROHIBIDO);
+    const casos = [
+      ['#/cuboids', /^#\/cuboides\/[\w-]+$/, 'cuboids', null],
+      ['#/cuboids/3x3x2', /^#\/cuboides\/3x3x2$/, 'cuboids', '3x3x2'],
+      ['#/others', /^#\/otros\/clover$/, 'others', 'clover'],
+      ['#/others/clover', /^#\/otros\/clover$/, 'others', 'clover'],
+      ['#/tutorials', /^#\/tutoriales$/, 'tutorials', null],
+      ['#/tutorials/3x3', /^#\/tutoriales\/3x3$/, 'tutorials', null],
+      ['#/tutorials/bandaged', /^#\/tutoriales\/bandaged$/, 'tutorials', null],
+    ];
+    for (const [vieja, nueva, seccion, puzzle] of casos) {
+      w.location.hash = '#/';
+      await hasta(() => w.cuboSolver.estado().seccion === 'portada');
+      w.location.hash = vieja;
+      await hasta(() => nueva.test(w.location.hash) && w.cuboSolver.estado().seccion === seccion && (!puzzle || w.cuboSolver.estado().puzzle === puzzle));
+      if (seccion === 'tutorials') {
+        await hasta(() => doc.getElementById('t-tutoriales'));
+        assert.match(doc.title, /Tutoriales/);
+        assert.doesNotMatch(doc.getElementById('tutoriales').textContent + doc.title, PROHIBIDO, vieja);
+      } else {
+        assert.equal(doc.getElementById('t-seccion').textContent, seccion === 'cuboids' ? 'Cuboides' : 'Otros');
+        assert.doesNotMatch(doc.getElementById('herramienta').textContent + doc.title, PROHIBIDO, vieja);
+      }
+    }
+    // con parámetros: el caso llega al editor de la sección nueva
+    w.location.hash = '#/';
+    await hasta(() => w.cuboSolver.estado().seccion === 'portada');
+    w.location.hash = '#/cuboids/3x3x2?caso=' + encodeURIComponent('R2 U2 R2');
+    await hasta(() => /^#\/cuboides\/3x3x2$/.test(w.location.hash) && /caso/i.test(doc.getElementById('mensajes').textContent));
+    assert.equal(w.cuboSolver.resuelto(), false, 'el caso está en el editor');
+    assert.match(doc.getElementById('etiqueta-seccion').textContent, /^Cuboides · /);
+    // y en un tutorial: su enlace a la herramienta ya es la ruta nueva
+    w.location.hash = '#/tutorials/cuboids';
+    await hasta(() => /^#\/tutoriales\/cuboids$/.test(w.location.hash) && doc.querySelector('#tutoriales .abrir-herramienta'));
+    assert.equal(doc.querySelector('#tutoriales .abrir-herramienta').getAttribute('href'), '#/cuboides');
+    // Bandaged Cubes: los textos de la herramienta y de sus consejos, con «bandaged»
+    w.location.hash = '#/bandaged';
+    await hasta(() => w.cuboSolver.estado().seccion === 'bandaged' && doc.getElementById('scramble').textContent.length > 0);
+    assert.doesNotMatch(doc.getElementById('herramienta').textContent, PROHIBIDO);
+    assert.match(doc.getElementById('herramienta').textContent, /cubo bandaged/);
     assert.deepEqual(ctx.errores, []);
   } finally { w.close(); }
 });

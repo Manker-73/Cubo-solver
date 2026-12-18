@@ -1982,3 +1982,30 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   de bloqueos y humo sin cambios).
 - El reproductor dibuja con `puzzleConBloqueos` que la app pasa en la `api`: importarlo en el script de los tutoriales
   habría duplicado `bloqueos.js` (~100 KB) en ese script.
+
+
+# Sesión: botones de las secciones y nombres en español (18/12/2026)
+
+## Qué cambia de nombre y qué no
+- Solo lo visible: «Cuboides», «Otros», «Tutoriales» y «bandaged» en lugar de «vendado». Los ids internos (`cuboids`,
+  `others`, `tutorials`), los nombres de ficheros, funciones y variables (`vendado.js`, `crear3x3Vendado`…) y los .md
+  no cambian (lo pedía la sesión). La URL es visible, así que también cambia: `SECCIONES[i].ruta`.
+- Gramática: «bandaged» va como adjetivo invariable en inglés: «cubo bandaged», «cubos bandaged», «3x3 bandaged».
+  «Vendados» sustantivado pasa a «los bandaged» («consejos para los bandaged»).
+- La cita de Jaap Scherphuis queda «bandaged cube», sin la traducción «(cubo vendado)».
+
+## Rutas antiguas
+- Se leen en `leerRuta` (con `rutaAntigua: true`) y `aplicarRuta` reescribe la URL con `replaceState` (no deja la
+  antigua en el historial). Se guardan subruta y parámetros (`?caso=`, `?aprender=`…): lo que haya detrás del nombre
+  de la sección no cambia. Los enlaces guardados por los usuarios siguen funcionando.
+
+## Botones de la portada
+- Un solo `BOTON_SECCION` (el de WCA Puzzles); la tarjeta solo elige su margen. Se le añade `ring-1 ring-ink-950/20`:
+  en el tema oscuro la tarjeta de Tutoriales es casi blanca (`paper-100`) y el botón blanco no se distinguía.
+- Los enlaces del menú y del pie no son «botones de sección»: se quedan como enlaces de navegación de texto.
+
+## Cómo se buscan los textos visibles
+- `tests/textos-visibles.mjs` tokeniza el JS de `src/` (salta comentarios y expresiones regulares) y toma las cadenas
+  con espacios (prosa; los identificadores sueltos como `'vendado'` no son texto visible), el texto y los atributos
+  visibles de `plantilla.html` y la cabecera de `scripts/build.mjs`. Los nombres en inglés se buscan como palabra
+  entera y con mayúscula (`Others` no salta con «others» en un id).

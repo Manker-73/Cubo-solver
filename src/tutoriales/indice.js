@@ -1,6 +1,6 @@
 // @ts-check
 // Todos los tutoriales (sesión «Tutorials»): los básicos de cada puzzle y los consejos por categoría. El orden es el de
-// la página #/tutorials. Solo datos: lo carga el trozo de los tutoriales (src/tutoriales/entrada.js) al entrar en la
+// la página #/tutoriales. Solo datos: lo carga el trozo de los tutoriales (src/tutoriales/entrada.js) al entrar en la
 // sección, y los tests.
 
 import { TUTORIAL_2x2, TUTORIAL_3x3 } from './cubos.js';

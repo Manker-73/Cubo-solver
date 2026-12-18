@@ -25,7 +25,7 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
-RECORRIDO = [('#/wca/3x3', '3x3'), ('#/bandaged', '3x3'), ('#/cuboids/2x2x3', '2x2x3'), ('#/shapemods/mirror', 'mirror')]
+RECORRIDO = [('#/wca/3x3', '3x3'), ('#/bandaged', '3x3'), ('#/cuboides/2x2x3', '2x2x3'), ('#/shapemods/mirror', 'mirror')]
 LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
 P_PAGES, P_ANFITRION, P_ARTIFACT = 8781, 8782, 8783
 

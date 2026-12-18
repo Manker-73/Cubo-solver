@@ -4,7 +4,7 @@
 #
 # En escritorio 1280 / móvil 390 (táctil) × oscuro / claro × 2D / 3D:
 #   - portada: la tarjeta «Cuboids» es un enlace con los tres puzzles y «más pronto»; un toque la abre;
-#   - para 3x3x1, 3x3x2, 2x2x3 y Super Floppy: elegir el chip (la URL pasa a #/cuboids/<id>), Nuevo scramble, Cargar,
+#   - para 3x3x1, 3x3x2, 2x2x3 y Super Floppy: elegir el chip (la URL pasa a #/cuboides/<id>), Nuevo scramble, Cargar,
 #     Resolver, unos pasos animados con el reproductor y luego hasta «Resuelto»; la solución deja el
 #     puzzle resuelto; tiempo de las tablas y de la solución;
 #   - las rutas de siempre (#/wca/3x3, #/bandaged) siguen funcionando;
@@ -46,15 +46,15 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
     tactil = bool(opts.get('has_touch'))
     await pg.goto(BASE + '#/')
-    await pg.wait_for_selector('a.tarjeta-seccion[href="#/cuboids"]')
-    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboids"]'); const r = a.getBoundingClientRect(); const art = a.closest('article') || a;
+    await pg.wait_for_selector('a.tarjeta-seccion[href="#/cuboides"]')
+    tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboides"]'); const r = a.getBoundingClientRect(); const art = a.closest('article') || a;
       return { texto: art.textContent, alto: r.height, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
     if 'más pronto' not in tarjeta['texto'] or '3x3x2' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
-    if 'Cuboids' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Cuboids sigue bloqueada')
+    if 'Cuboides' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Cuboides sigue bloqueada')
     if (dispositivo, modo) == ('escritorio', '3d') or (dispositivo, modo) == ('movil', '2d'):
         await pg.screenshot(path=f'{OUT}/cuboids-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
-    await pulsar(pg, 'a.tarjeta-seccion[href="#/cuboids"]', tactil)
+    await pulsar(pg, 'a.tarjeta-seccion[href="#/cuboides"]', tactil)
     await pg.wait_for_function(LISTO, timeout=120000)
     datos = {}
     for pid, nombre in CUBOIDES:
@@ -62,7 +62,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         chip = pg.locator('#selector .chip', has_text=nombre).first
         if tactil: await chip.tap()
         else: await chip.click()
-        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/cuboids/{pid}'", timeout=60000)
+        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/cuboides/{pid}'", timeout=60000)
         await pg.wait_for_function(LISTO, timeout=120000)
         await pulsar(pg, '#nuevo', tactil)
         await pg.wait_for_function(LISTO, timeout=120000)
@@ -117,7 +117,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
                 await pg.locator('#panel-editor, #editor').first.screenshot(path=f'{OUT}/cuboids-superfloppy-pintar-{dispositivo}-{tema}-{modo}.jpg', quality=75, type='jpeg')
         datos[pid] = {'scramble': len(scr), 'solucion': n, 'msResolver': msSol, 's': round(time.time() - t0, 1)}
     # rutas de siempre
-    for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/bandaged', 'bandaged', '3x3'), ('#/cuboids/2x2x3', 'cuboids', '2x2x3')):
+    for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/bandaged', 'bandaged', '3x3'), ('#/cuboides/2x2x3', 'cuboids', '2x2x3')):
         await pg.evaluate(f"location.hash = '{h}'")
         await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'", timeout=60000)
     resumen[clave] = datos

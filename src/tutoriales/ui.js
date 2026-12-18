@@ -1,11 +1,12 @@
 // @ts-check
-// Páginas de la sección Tutorials (sesión «Tutorials»): el índice (#/tutorials) y cada tutorial (#/tutorials/<id>).
+// Páginas de la sección Tutorials (sesión «Tutorials»): el índice (#/tutoriales) y cada tutorial (#/tutoriales/<id>).
 // Va en el trozo de los tutoriales (src/tutoriales/entrada.js), que la página carga al entrar en la sección: la portada
 // no lo descarga ni lo ejecuta. No importa ningún puzzle: los pide a la app (`api.cargarPuzzle`, el registro perezoso),
 // y solo los de la página que se abre (para los dibujos de la notación y el reproductor de los algoritmos).
 // Clases de Tailwind siempre enteras (tailwind.css tiene este fichero en sus @source).
 
 import { TUTORIALES, tutorial } from './indice.js';
+import { hashDe } from '../app/secciones.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /**
@@ -41,7 +42,7 @@ export const hashPracticar = (t, pr) => `${t.herramienta}?aprender=${encodeURICo
 // ---------- Índice ----------
 /** @param {Tutorial} t */
 function tarjeta(t) {
-  return `<li><a href="#/tutorials/${esc(t.id)}" class="tarjeta-tutorial flex h-full min-h-11 flex-col gap-1.5 rounded-2xl border border-linea bg-superficie p-5 text-tinta no-underline transition-colors hover:border-borde hover:bg-realce" data-tutorial="${esc(t.id)}">
+  return `<li><a href="#/tutoriales/${esc(t.id)}" class="tarjeta-tutorial flex h-full min-h-11 flex-col gap-1.5 rounded-2xl border border-linea bg-superficie p-5 text-tinta no-underline transition-colors hover:border-borde hover:bg-realce" data-tutorial="${esc(t.id)}">
   <span class="font-display text-xl font-bold tracking-tight">${esc(t.nombre)}</span>
   <span class="text-sm text-tenue">${esc(t.resumen)}</span>
 </a></li>`;
@@ -52,8 +53,8 @@ function htmlIndice() {
   const consejos = TUTORIALES.filter((t) => t.tipo === 'consejos');
   return `<div class="flex flex-col gap-2.5">
   <a class="${VOLVER}" href="#/">${FLECHA_ATRAS}Inicio</a>
-  <p class="m-0 font-mono text-sm text-acento-texto">Tutorials</p>
-  <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">Tutorials</h1>
+  <p class="m-0 font-mono text-sm text-acento-texto">Tutoriales</p>
+  <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">Tutoriales</h1>
   <p class="m-0 max-w-180 text-tenue">Cómo se resuelve cada puzzle, paso a paso y con sus algoritmos (puedes verlos en el puzzle y practicarlos en el modo aprender), y consejos para los que no tienen un método propio.</p>
 </div>
 <section class="mt-10" aria-labelledby="t-basicos">
@@ -97,9 +98,9 @@ function htmlTutorial(t) {
   let n = 0;
   /** @param {AlgoritmoTutorial} a */
   const registrar = (a) => { const k = `a${n++}`; algs.set(k, { a, puzzle: a.puzzle || t.puzzle }); return k; };
-  const etiqueta = t.tipo === 'basico' ? 'Tutorials · Básicos' : 'Tutorials · Consejos';
+  const etiqueta = t.tipo === 'basico' ? 'Tutoriales · Básicos' : 'Tutoriales · Consejos';
   let h = `<div class="flex flex-col gap-2.5">
-  <a class="${VOLVER}" href="#/tutorials">${FLECHA_ATRAS}Tutorials</a>
+  <a class="${VOLVER}" href="#/tutoriales">${FLECHA_ATRAS}Tutoriales</a>
   <p class="m-0 font-mono text-sm text-acento-texto">${esc(etiqueta)}</p>
   <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">${esc(t.nombre)}</h1>
   <p class="m-0 max-w-180 text-tenue">${esc(t.resumen)}</p>
@@ -238,7 +239,7 @@ function montarReproductor(caja, p, a, vista, herramienta, dibujo = p) {
 export function mostrarTutoriales(contenedor, id, api) {
   if (!id) {
     contenedor.innerHTML = htmlIndice();
-    return 'Tutorials';
+    return 'Tutoriales';
   }
   const t = tutorial(id);
   if (!t) return null;
@@ -284,7 +285,7 @@ export function mostrarTutoriales(contenedor, id, api) {
       const p = await puzzle(d.puzzle);
       const cat = /** @type {{ categoria?: string }} */ (p).categoria;
       const bloques = d.a.efecto.bloques;
-      const herramienta = bloques ? '#/bandaged' : d.puzzle === t.puzzle && t.tipo === 'basico' ? t.herramienta : cat ? `#/${cat}/${p.id}` : null;
+      const herramienta = bloques ? '#/bandaged' : d.puzzle === t.puzzle && t.tipo === 'basico' ? t.herramienta : cat ? hashDe({ seccion: cat, puzzle: p.id }) : null;
       // los vendados: los estados son los del 3x3 y los dibuja el puzzle con esos bloques (las piezas unidas, como en
       // Bandaged Cubes)
       const dibujo = bloques && api.conBloqueos ? api.conBloqueos(p, bloques) : p;
@@ -293,7 +294,7 @@ export function mostrarTutoriales(contenedor, id, api) {
       caja.innerHTML = `<p class="m-0 text-sm text-tenue">No se pudo cargar el puzzle: ${esc(/** @type {Error} */ (err).message)}</p>`;
     }
   });
-  return `${t.nombre} · Tutorials`;
+  return `${t.nombre} · Tutoriales`;
 }
 
 export { TUTORIALES };

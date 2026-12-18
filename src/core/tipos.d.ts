@@ -591,6 +591,10 @@ export interface Seccion {
   resumen?: string;
   estado: 'disponible' | 'bloqueada';
   estilo?: 'acento' | 'suave';
+  /** Nombre de la sección en la URL (#/<ruta>), si no es su id (sesión «nombres en español»: #/cuboides…). */
+  ruta?: string;
+  /** Rutas de antes que llevan a esta sección (redirigen a la nueva, con sus subrutas y parámetros). */
+  rutasAntiguas?: string[];
 }
 
 /** Ruta leída de la URL (`leerRuta`) y argumento de `hashDe`. */
@@ -602,6 +606,8 @@ export interface Ruta {
   ancla?: string;
   redirigir?: boolean;
   antigua?: boolean;
+  /** Se ha entrado por una ruta antigua de la sección (#/cuboids…): main.js reescribe la URL con hashDe. */
+  rutaAntigua?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -925,7 +931,7 @@ export interface ParteTutorial {
 }
 
 export interface Tutorial {
-  /** Ruta: #/tutorials/<id>. */
+  /** Ruta: #/tutoriales/<id>. */
   id: string;
   nombre: string;
   tipo: 'basico' | 'consejos';
