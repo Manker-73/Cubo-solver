@@ -1687,6 +1687,22 @@ function caminoBFS(A, S, previos = [-1, -1]) {
   return null;
 }
 
+/**
+ * Camino óptimo del estado S al resuelto por el BFS completo, o null (sin BFS, o sin camino). Lo usa el buscador de
+ * algoritmos de los vendados (bloqueos-algoritmos.js) en los espacios pequeños.
+ * @param {Analisis} A @param {Int16Array} S
+ */
+export function caminoOptimo(A, S) { return A.bfs ? caminoBFS(A, S) : null; }
+
+/**
+ * Distancia exacta del estado S al resuelto (BFS completo), o -1 (sin BFS o inalcanzable).
+ * @param {Analisis} A @param {Int16Array} S
+ */
+export function distanciaOptima(A, S) {
+  if (!A.bfs) return -1;
+  return A.bfs.tabla.distancia(A.mod.empaquetar(S, new Uint32Array(A.mod.palabras)));
+}
+
 /** Soluciones de la fase 1 (geometría): las más cortas y algo más largas. @param {Analisis} A @param {Int16Array} S @returns {number[][]} */
 export function solucionesFase1(A, S, { maxSol = 12, holgura = 2, msMax = 300 } = {}) {
   const { mod, geo } = A;

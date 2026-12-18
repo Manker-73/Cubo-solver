@@ -7,6 +7,7 @@
 // Lo explica ARQUITECTURA.md, "Tipos" (y la tabla de la interfaz común, de la que sale esto).
 
 import type { ModeloBloqueos, DatosAnalisis } from './bloqueos.js';
+import type { ResultadoAlgoritmos, ResultadoConjugado, PedidoConjugado, OpcionesAlgoritmos } from './bloqueos-algoritmos.js';
 
 // ---------------------------------------------------------------------------
 // Básicos
@@ -676,7 +677,7 @@ export interface OpcionesBusquedaRapida {
 
 /** Análisis de una configuración (`puzzleVendado.analisis()`). */
 /** Fases del análisis de un vendado, en orden (la interfaz les pone nombre). */
-export type FaseAnalisis = 'geometrias' | 'grupo' | 'tablas' | 'permutaciones' | 'mezcla';
+export type FaseAnalisis = 'geometrias' | 'grupo' | 'tablas' | 'permutaciones' | 'mezcla' | 'algoritmos';
 
 export type CalidadPractico = {
   mezcla: number; muestras: number; longitudMedia?: number;
@@ -816,7 +817,11 @@ export type Peticion =
   | (PeticionPuzzle & { op: 'scramble'; opciones?: { modo?: 'practico' | 'mezclado'; giros?: number } })
   | (PeticionPuzzle & { op: 'validar'; estado: unknown; opciones?: OpcionesValidar })
   | (PeticionPuzzle & { op: 'resolver'; estado: unknown; opciones?: OpcionesResolver })
-  | (PeticionPuzzle & { op: 'aprender'; estado: unknown; opciones?: { metodo?: string } });
+  | (PeticionPuzzle & { op: 'aprender'; estado: unknown; opciones?: { metodo?: string } })
+  /** (sesión «conmutadores y conjugados para tu 3x3 bandaged») Algoritmos útiles de un 3x3 con bloques. */
+  | (PeticionPuzzle & { op: 'algoritmos'; opciones?: Omit<OpcionesAlgoritmos, 'alProgreso'> })
+  /** Conjugado de uno de esos algoritmos que mueve una pieza concreta. */
+  | (PeticionPuzzle & { op: 'conjugado'; opciones: PedidoConjugado });
 
 export type Operacion = Peticion['op'];
 
@@ -830,6 +835,8 @@ export interface RespuestasPorOperacion {
   validar: Validacion;
   resolver: RespuestaResolver;
   aprender: ResultadoAprender & { ms: number };
+  algoritmos: ResultadoAlgoritmos;
+  conjugado: ResultadoConjugado;
 }
 
 export type Respuesta = RespuestasPorOperacion[Operacion];

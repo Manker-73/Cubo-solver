@@ -7,6 +7,7 @@ import { cargarPuzzle, existePuzzle, puzzlesConstruidos } from '../puzzles/index
 import { rngSeguro } from '../core/rng.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { leerAnalisis, guardarAnalisis } from './analisis-guardado.js';
+import { buscarAlgoritmos, conjugadoParaPieza } from '../core/bloqueos-algoritmos.js';
 
 /**
  * Mensajes con el Worker: Peticion, RespuestasPorOperacion, MensajeAlWorker y MensajeDelWorker
@@ -56,6 +57,8 @@ export async function puzzleDePeticion(msg) {
  *   validar   (estado, opciones.secuencia) -> { valido, errores, resultado ('valido' | 'imposible' | 'sin-comprobar'), avisos }
  *   resolver  (estado)        -> { ok, movimientos, errores, ms, fases }
  *   aprender  (estado, opciones.metodo) -> guion del método humano (ver src/aprender/guion.js)
+ *   algoritmos (con bloqueos, 3x3) -> conmutadores y conjugados útiles (src/core/bloqueos-algoritmos.js)
+ *   conjugado  (opciones: tipo, pieza, algoritmos) -> el de la preparación más corta que mueve esa pieza
  * (Tipos de cada petición y su respuesta: Peticion y RespuestasPorOperacion en src/core/tipos.d.ts.)
  * alProgreso: avisos del análisis de un vendado (fase y fracción), sea cual sea la petición que lo provoca.
  * @param {Peticion} msg
@@ -113,6 +116,12 @@ export async function atender(msg, alProgreso) {
       const t0 = ahora();
       const r = p.aprender(msg.estado, (msg.opciones || {}).metodo);
       return { ...r, ms: ahora() - t0 };
+    }
+    case 'algoritmos': case 'conjugado': {
+      if (!msg.bloqueos || !msg.bloqueos.length || !('modeloBloqueos' in p)) return { ok: false, errores: ['Sin bloques es un 3x3 normal: mira el tutorial del 3x3.'] };
+      const pv = /** @type {PuzzleVendado<EstadoPegatinas>} */ (/** @type {unknown} */ (p));
+      if (msg.op === 'conjugado') return conjugadoParaPieza(pv, msg.opciones);
+      return buscarAlgoritmos(pv, { ...(msg.opciones || {}), ...(alProgreso ? { alProgreso } : {}) });
     }
     default:
       // solo con un mensaje que no cumple Peticion (para el tipo, msg aquí es `never`)
