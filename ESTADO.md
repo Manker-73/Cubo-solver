@@ -1,5 +1,7 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
+> Sesión «conmutadores de vendados» (18/12/2026): el reproductor de los consejos dibuja los bloques unidos ✔ · «Abrir en la herramienta» abre Bandaged Cubes con los bloques y el caso (`?bloqueos=…&caso=…`) ✔ · nombre del 3x3 con una barra (Jaap: «bandaged cube» con una pieza de 1x1x3; «1x1x3 Block»; no es el Siamese Cubes) ✔ · apartado de la barra: giros bloqueados, sitio cómodo (DL), estrategia, 7 ejemplos ✔ · conmutador de 3 esquinas ✘ (**no existe**: con la barra, 120 colocaciones de las esquinas, demostrado; en su lugar, dos parejas) · otros vendados: pareja (2), 1x2x2 (1), dos barras (1) ✔ · **177 algoritmos comprobados** (11 nuevos; piezas exactas, legalidad desde el resuelto y desde el caso) ✔ · sabotaje ✔ · app: cada ejemplo en Bandaged y vuelta ✔ · `test:humo` 77/77 ✔ · Chromium 84 páginas + los 13 reproductores (360/768/1280 × oscuro/claro) sin fallos ✔ · Bandaged sin cambios de scrambles ni soluciones ✔ · HTML 758,2 → 766,6 KB · Action «Tests (rápido)» y Pages: pendiente · artifact: pendiente.
+
 > Sesión «Tutorials» (16–17/12/2026): sección `#/tutorials` (menú, pie y tarjeta en la portada) ✔ · básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx ✔ · consejos de vendados, cuboides, shape mods y Clover ✔ · **166 algoritmos comprobados** sobre el modelo ✔ · secuencias de los textos comprobadas ✔ · el comprobador detecta efectos falsos ✔ · «Ver», «Abrir en la herramienta» y «Practicar» ✔ · enlaces desde cada herramienta ✔ · modo aprender sin cambios (mismas constantes, ahora en `algoritmos.js`) ✔ · contenido en otro script, cargado al entrar ✔ · portada Pages +2,1 KB gz, carga igual ✔ · Chromium 84 páginas (360/768/1280 × oscuro/claro) sin fallos ✔ · Action «Tests (rápido)» ✔ (5248211) · Pages ✔ · artifact ✘ (servidor de artifacts sin conectar) · FTO ✘ (fuera, como se pidió).
 
 > Noche 19 (16/12/2026): **Super Floppy** pintar (2D y 3D) ✔ · «Colocar piezas» con las esquinas por sus 12 sitios (`colocarPiezas.sitios`) ✔ · 200 estados ida y vuelta con acciones de usuario (16,9 toques de media) ✔ · rechazos con mensaje ✔ · Chromium 8 combinaciones (pintar y colocar) ✔ · **Clover Cube sin jumbling** (Others) ✔ · s = √2, r = 1 (Ruwix + comprobaciones del usuario; no contradice el modelo) ✔ · |G| = 6!⁴·2⁸ (Schreier–Sims) ✔ · módulo de cortes esféricos en `src/core/` ✔ · validador con un rechazo por restricción ✔ · scramble de estado aleatorio ✔ · solver en dos fases con presupuesto de nodos: 1000/1000 + 1000/1000, media 38,9 giros, 129 ms (máx. 399 ms) ✔ · «Colocar piezas» ✔ · 3D con malla, plástico de los cortes y giros animados (regla giro3D) ✔ · 2D con arcos ✔ · huellas y sabotaje ✔ · Chromium 8 combinaciones (portada → Others → Clover → scramble → resolver → reproducir; pintar; colocar) ✔ · fps con GPU real ✘ (solo SwiftShader) · jumbling ✘ (no se pedía) · Action «Tests (rápido)» ✔ (7ae7ced) · Pages ✔ (app-6cc6c88d.js con el Clover) · artifact actualizado ✔.
@@ -23,6 +25,42 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: conmutadores y conjugados para vendados sencillos (18/12/2026)
+
+### Qué hay
+- **Reproductor con bloques**: los ejemplos de los consejos de vendados se dibujan con el 3x3 con esos bloques (piezas
+  unidas, como en Bandaged Cubes). «Abrir en la herramienta» abre `#/bandaged?bloqueos=…&caso=…` (el formato de
+  bloqueos de la app) con el caso en el editor; Bandaged Cubes lee `?caso=` como las demás herramientas.
+- **Un 3x3 con una barra (3x1x1)**, apartado propio: nombre en la comunidad (Jaap Scherphuis: «bandaged cube» con una
+  pieza de 1x1x3, una mitad del Siamese Cubes de Tony Fischer; «1x1x3 Block» en las listas de vendados), qué giros
+  bloquea según dónde esté, ponerla en DL (U y R libres), estrategia, conmutadores y conjugados, y qué hacer si estorba
+  o está al revés. 7 ejemplos: dar la vuelta a la barra (L' F' D'), tres aristas ([R U R' U', U' R2 U]), dos parejas
+  de esquinas ((R U R' U') ×3), girar dos esquinas ([L' F D2 F' L, U2], la barra sale y vuelve), conjugado con R'
+  (dos esquinas vecinas), tres aristas de arriba (U-perm de dos caras) y apartar la barra con D2 (conjugado).
+- **Otros vendados sencillos**: pareja 1x1x2 (Niklas con U que aparta la pareja; tres aristas del medio sin R), bloque
+  1x2x2 (tres esquinas de arriba empezando con U) y dos barras (tres aristas del medio con U D' para apartar las
+  barras).
+- **No existe un conmutador de tres esquinas con la barra**: las esquinas solo tienen 120 colocaciones (Schreier–Sims;
+  ver DECISIONES). El texto lo explica y da lo mínimo (dos parejas).
+
+### Verificación
+- `tests/tutoriales.test.mjs`: 177 algoritmos (11 nuevos) con sus piezas exactas, legalidad desde el resuelto y desde
+  el caso; giros libres de cada bloque, 24 posiciones de la barra (diámetro 3), grupo con la barra = `grupoFase2` y
+  120 colocaciones de las esquinas sin ninguna de 1–3 esquinas; A-perm inalcanzable; enlace con el formato de
+  `textoDeBloqueos`. El comprobador detecta 6 efectos falsos nuevos; sabotaje a mano (piezas, orden) detectado.
+- `tests/app.test.mjs`: los 13 ejemplos de los consejos de vendados se dibujan con sus bloques (los polígonos del 3x3
+  con bloques, distintos de los del 3x3), se abren en Bandaged Cubes (bloques de la URL, caso en el editor = el del
+  reproductor, sin errores) y se vuelve.
+- `test:humo` 77/77. Chromium (`comprobar-tutoriales.py`, ampliado): 84 páginas y los 13 reproductores abiertos a la vez
+  en 360/768/1280 × oscuro/claro, sin scroll ni fallos; un ejemplo abierto en la herramienta.
+- Tamaño: `dist/index.html` 758,2 → 766,6 KB (tutoriales 57,7 → 66,1 KB, solo se ejecuta al entrar); app 555,3 KB.
+
+### Pendiente
+- Comprobar con un puzzle físico (una barra hecha con cinta o un 1x1x3 Block) que los textos se entienden y que los
+  ejemplos se hacen bien con el cubo en la mano (sobre todo «Girar dos esquinas», donde la barra sale y vuelve).
+- Con dos barras, demostrar cuántas colocaciones tienen las esquinas (los lazos de hasta 7 giros dan 4; no está probado
+  que sean todas).
 
 ## Sesión: sección «Tutorials» (16–17/12/2026)
 
@@ -65,7 +103,7 @@
 
 ### Pendiente
 - Tutorial del FTO (se dejó fuera) y quizá del Megaminx con modo aprender cuando lo haya.
-- Consejos de los vendados con un ejemplo de 4x4/5x5; el reproductor de los consejos de vendados no dibuja los bloques.
+- Consejos de los vendados con un ejemplo de 4x4/5x5 (el reproductor ya dibuja los bloques: sesión «conmutadores de vendados»).
 - **Comprobar con puzzles físicos**: que los textos de estrategia se entienden con el puzzle en la mano (sobre todo
   Square-1 y Megaminx) y la notación del Skewb y del Clover tal como la dibuja la app.
 

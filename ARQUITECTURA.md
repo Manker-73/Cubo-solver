@@ -619,7 +619,8 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   `consejos.js` (vendados, cuboides, shape mods, Clover) e `indice.js` (`TUTORIALES`, `tutorial(id)`). Tipos en
   `tipos.d.ts`: `Tutorial { id, nombre, tipo: 'basico'|'consejos', puzzle, herramienta, resumen, vista?, notacion?,
   partes: [{ titulo, texto?, etapas: [{ titulo, texto, algoritmos?, tabla?, practicar? }] }], fuentes }` y
-  `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle? }`. Los algoritmos salen de
+  `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle? }` (`efecto.piezas`: las piezas que cambian, exactas;
+  `efecto.bloqueAlReves`: los bloques acaban en su sitio, al revés). Los algoritmos salen de
   `src/aprender/algoritmos.js` (una sola fuente con el modo aprender).
 - `ui.js` pinta el índice (tarjetas por sección) y cada tutorial: notación con un dibujo 2D por giro, etapas numeradas,
   tarjetas de algoritmo (JetBrains Mono, movimientos sin partir) con «Ver en el puzzle» (reproductor 2D en la tarjeta),
@@ -631,6 +632,12 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - Tests: `tests/tutoriales.test.mjs` (cada algoritmo contra el modelo con `tests/tutoriales-efecto.mjs`; secuencias de
   los textos; etapas de «Practicar»; el comprobador detecta efectos falsos), `tests/app.test.mjs` (navegación) y
   `scripts/comprobar-tutoriales.py` (Chromium, 360/768/1280, oscuro y claro).
+- Vendados (sesión «conmutadores de vendados», 18/12/2026): la `api` lleva también `conBloqueos(p, bloques)`
+  (`puzzleConBloqueos`, que ya está en el script de la app; el de los tutoriales no lo trae). Un algoritmo con
+  `efecto.bloques` se reproduce con los estados del 3x3 y se dibuja con el 3x3 con esos bloques (piezas unidas, como en
+  Bandaged Cubes). Su «Abrir en la herramienta» es `#/bandaged?bloqueos=<claveBloqueos>&caso=<movimientos>`
+  (`hashVendado` en `ui.js`); la ruta de Bandaged Cubes lee `?caso=` con `leerPendienteRuta` como las demás
+  herramientas y `aplicarPendienteRuta` lo pone en el editor del puzzle con esos bloques.
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
 - **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,

@@ -4,6 +4,8 @@
 #   - índice (#/tutorials): las 14 tarjetas, sin puzzles construidos;
 #   - cada tutorial y cada página de consejos: algoritmos, dibujos de la notación, sin scroll horizontal, objetivos
 #     ≥ 44 px, ningún algoritmo más ancho que su tarjeta y sin errores en consola;
+#   - consejos de vendados: todos los «Ver» con sus bloques, capturas de la barra, la pareja y las dos barras, y un
+#     ejemplo abierto en Bandaged Cubes (caso cargado, un bloque);
 #   - 3x3: «Ver» reproduce el Sune, «Abrir en la herramienta» lo carga y «Practicar» abre el modo aprender;
 #   - foco visible con el teclado en los enlaces y botones de un tutorial.
 # Capturas del tutorial del 3x3 y de los consejos de los vendados en docs/capturas/tutoriales-*.jpg y resumen en
@@ -81,6 +83,38 @@ async def main():
                         await pag.screenshot(path=os.path.join(OUT, f'tutoriales-{i}-{ancho}-{tema}.jpg'), quality=70, full_page=ancho != 360)
                         if ancho == 360:
                             await pag.screenshot(path=os.path.join(OUT, f'tutoriales-{i}-{ancho}-{tema}-arriba.jpg'), quality=70)
+                # consejos de vendados (sesión «conmutadores de vendados»): todos los «Ver» abiertos, sin scroll ni
+                # reproductores más anchos que su tarjeta; capturas de la barra a mitad de «Girar dos esquinas» (de pie
+                # tras L', unida) y de un ejemplo abierto en Bandaged Cubes
+                await pag.goto(BASE + '#/tutorials/bandaged')
+                await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
+                n = await pag.locator('li.algoritmo').count()
+                for k in range(n):
+                    await pag.locator('li.algoritmo').nth(k).locator('button.ver').click()
+                    await pag.locator('li.algoritmo').nth(k).locator('.reproductor-tutorial svg').wait_for()
+                r = await pag.evaluate(PAGINA)
+                sin = await pag.evaluate('() => [...document.querySelectorAll("#tutoriales li.algoritmo")].filter((li) => !li.querySelector(".vista-reproductor svg") || !li.querySelector("a.abrir-caso")).length')
+                if sin: resumen['fallos'].append(f'{clave} vendados: {sin} ejemplos sin dibujo o sin enlace')
+                if r['scroll']: resumen['fallos'].append(f'{clave} vendados con los reproductores: scroll horizontal')
+                if r['anchos']: resumen['fallos'].append(f'{clave} vendados con los reproductores: más anchos que su tarjeta {r["anchos"][:3]}')
+                if r['pequenos']: resumen['fallos'].append(f'{clave} vendados con los reproductores: pequeños {r["pequenos"][:4]}')
+                giro = pag.locator('li.algoritmo', has_text='Girar dos esquinas').first
+                await giro.locator('[data-acc="adelante"]').click()
+                await giro.locator('.reproductor-tutorial').scroll_into_view_if_needed()
+                await pag.screenshot(path=os.path.join(OUT, f'tutoriales-bandaged-barra-{ancho}-{tema}.jpg'), quality=75)
+                for nombre in ('Una pareja', 'Dos barras'):
+                    li = pag.locator('li.algoritmo', has_text='Tres aristas del medio' if nombre == 'Dos barras' else 'Tres esquinas').last if nombre == 'Dos barras' else pag.locator('li.algoritmo', has_text="L' U R U' L U R' U'").first
+                    await li.locator('.reproductor-tutorial').scroll_into_view_if_needed()
+                    await pag.screenshot(path=os.path.join(OUT, f'tutoriales-bandaged-{nombre.split()[-1].lower()}-{ancho}-{tema}.jpg'), quality=75)
+                await pag.locator('li.algoritmo', has_text='Conjugado: dos esquinas vecinas').first.locator('.abrir-caso').click()
+                await pag.wait_for_function("() => !document.getElementById('herramienta').hidden && /tutorial/i.test(document.getElementById('mensajes').textContent)", timeout=60000)
+                await pag.wait_for_timeout(300)
+                est = await pag.evaluate('() => ({ ...window.cuboSolver.estado(), resuelto: window.cuboSolver.resuelto(), error: !!document.querySelector(".mensaje.error") })')
+                if est['seccion'] != 'bandaged' or est['bloqueos'] != 1 or est['resuelto'] or est['error']: resumen['fallos'].append(f'{clave} vendados: el caso no se abre bien en la herramienta {est}')
+                await pag.locator('#editor').scroll_into_view_if_needed()
+                await pag.screenshot(path=os.path.join(OUT, f'tutoriales-bandaged-herramienta-{ancho}-{tema}.jpg'), quality=75)
+                await pag.go_back()
+                await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 # 3x3: ver, foco, abrir caso, practicar
                 await pag.goto(BASE + '#/tutorials/3x3')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')

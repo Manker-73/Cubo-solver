@@ -1934,8 +1934,51 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
 - «Abrir en la herramienta»: `#/wca/3x3?caso=<movimientos>` carga el caso en el editor con un aviso. «Practicar»:
   `?aprender=<método>&etapa=<nombre>` elige el método, carga el scramble, resuelve con el modo aprender y salta a esa
   etapa. La consulta se quita de la URL al aplicarla (no cambia enlaces guardados: solo añade parámetros nuevos).
-- Megaminx: no tiene modo aprender, así que su tutorial no tiene «Practicar». Los consejos de los vendados reproducen
-  sobre un 3x3 normal (el reproductor no dibuja los bloques); la legalidad está comprobada en el test.
+- Megaminx: no tiene modo aprender, así que su tutorial no tiene «Practicar». Los consejos de los vendados reproducían
+  sobre un 3x3 normal (sin los bloques); desde la sesión «conmutadores de vendados» se dibujan con sus bloques.
 
 ## Lo que no se hizo
 - FTO (se pidió dejarlo fuera). Consejos de los vendados con un ejemplo del 4x4/5x5 (solo el 3x3 con un 2x2x2).
+
+# Sesión: conmutadores y conjugados para vendados sencillos (18/12/2026)
+
+## El nombre del 3x3 con una barra 3x1x1
+- No tiene un nombre comercial propio. Jaap Scherphuis («Bandaged Rubik's Cube / Siamese Cubes»,
+  jaapsch.net/puzzles/siamese.htm) lo describe como un cubo vendado hecho pegando las tres piezas de una arista: «one
+  large 1x1x3 moving piece». En las listas de vendados de la comunidad aparece como «1x1x3 Block» (nombre informal).
+- «Siamese Cube(s)» es otro puzzle: dos cubos unidos por una arista que comparten tres piezas (Tony Fischer; según la
+  misma página, Ideal lo produjo en 1983 como «Rubik's Mate»). Cada mitad es exactamente este puzzle: el texto lo
+  aclara.
+- La barra «cómoda» abajo a la izquierda (DL) es la de la guía de Jaap («the bandaged piece lies along the bottom left
+  edge, between the D and L faces»).
+
+## Lo que pedía el prompt y no existe: un conmutador de tres esquinas con la barra
+- Con la barra en su sitio, las seis esquinas sueltas solo tienen **120 colocaciones** (de 720): demostrado con
+  Schreier–Sims (lazos legales de hasta 4 giros que dejan la barra igual generan un grupo de orden 595.954.630.656.000,
+  el `grupoFase2` exacto del análisis, y su proyección en las esquinas tiene 120 elementos). Ninguna colocación salvo
+  la identidad deja quietas tres o más: no hay algoritmos que muevan solo dos o tres esquinas. La herramienta lo dice
+  igual (la A-perm da «no se puede llegar»). Es el mismo grupo que el de las esquinas con dos caras (<R, U>), y por lo
+  mismo: con la barra en DL, solo U y R giran sin tocarla.
+- En su lugar: «Dos parejas de esquinas» ((R U R' U') tres veces, lo mínimo posible) y el texto explica por qué. El
+  test lo comprueba (orden del grupo, 120, ninguna con 1–3 esquinas movidas, A-perm inalcanzable).
+- Tampoco hay ningún conmutador [A, B] de hasta 16 giros (A hasta 6, B un giro, con legalidad) que mueva solo tres
+  aristas de arriba: el de tres aristas es [R U R' U', U' R2 U] (arriba detrás y las dos de la derecha del medio), y
+  para las tres de arriba se da la U-perm de dos caras (no es un conmutador; se dice).
+- Con dos barras (UF y DB), las cuatro esquinas sueltas parecen tener solo 4 colocaciones (lazos de hasta 7 giros), pero
+  no está demostrado que esos lazos generen todo el grupo (orden la mitad de `grupoFase2`, que cuenta también las barras
+  cambiadas): el texto no lo afirma.
+
+## Cómo se buscaron los ejemplos
+- Búsqueda exhaustiva de conmutadores [A, B] y conjugados con legalidad giro a giro sobre el modelo de los vendados
+  (scripts temporales, no en el repo), eligiendo los más cortos y explicables. El más bonito: «Girar dos esquinas» =
+  [L' F D2 F' L, U2], donde A saca la barra (L' la pone de pie, F se la lleva) y la devuelve. La vuelta de la barra
+  (al revés en su sitio) se hace con L' F' D' (o D F L); la barra tiene 24 posiciones y el diámetro es 3.
+- Cada ejemplo declara sus piezas exactas (`efecto.piezas`) además del número por tipo, y la legalidad se comprueba
+  desde el resuelto y desde el caso que ve el reproductor (que tiene que acabar resuelto).
+
+## La herramienta
+- Bandaged Cubes lee ahora `?caso=` (como las demás herramientas desde la sesión «Tutorials»). No cambia nada más: sin
+  `caso` la ruta hace lo mismo que antes, y los scrambles y las soluciones son los mismos con la misma semilla (tests
+  de bloqueos y humo sin cambios).
+- El reproductor dibuja con `puzzleConBloqueos` que la app pasa en la `api`: importarlo en el script de los tutoriales
+  habría duplicado `bloqueos.js` (~100 KB) en ese script.
