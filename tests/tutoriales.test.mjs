@@ -58,6 +58,7 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
   try { res = E.efecto(a.alg); } catch (err) { return [`no se puede aplicar: ${err.message}`]; }
   const { cambios, porTipo } = res;
   if (!cambios.length && !ef.orden) fallos.push('no cambia nada');
+  if (ef.bloqueAlReves && ef.cambia) fallos.push('bloqueAlReves no dice qué piezas cambian');
   if (ef.respeta) for (const c of ef.respeta) { const n = cambios.filter((x) => x.caras.includes(c)).length; if (n) fallos.push(`cambian ${n} piezas de la cara ${c}`); }
   if (ef.capa) { const n = cambios.filter((x) => !x.caras.includes(ef.capa)).length; if (n) fallos.push(`cambian ${n} piezas fuera de la capa ${ef.capa}`); }
   if (ef.cambia) {
@@ -83,16 +84,40 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
   }
   if (ef.sinColor) { const n = E.sinColorDeCara(a.alg, ef.sinColor.cara, ef.sinColor.tipo); if (n !== ef.sinColor.n) fallos.push(`${ef.sinColor.tipo} sin el color de ${ef.sinColor.cara}: ${n}, dice ${ef.sinColor.n}`); }
   if (ef.orden) { const n = E.orden(a.alg); if (n !== ef.orden) fallos.push(`orden ${n}, dice ${ef.orden}`); }
+  if (ef.piezas) {
+    // las piezas que cambian, exactas (por las letras de sus caras, en cualquier orden)
+    const norma = (x) => [...x].sort().join('');
+    const hay = cambios.map((x) => norma(x.caras.join(''))).sort();
+    const dice = ef.piezas.map(norma).sort();
+    if (hay.join() !== dice.join()) fallos.push(`cambian ${hay.join(' ')}, dice ${dice.join(' ')}`);
+  }
   if (ef.bloques) {
     const v = crear3x3Vendado(ef.bloques);
-    // aplicarSecuencia no rechaza los giros bloqueados: se comprueba cada uno en el estado al que se llega
-    let e = v.estadoResuelto();
-    for (const m of v.parsear(a.alg)) {
-      const l = v.movimientoLegal(e, m);
-      if (!l.legal) { fallos.push(`con esos bloques no se puede hacer ${v.formatear([m])}: ${l.motivo}`); break; }
-      e = v.aplicarSecuencia(e, [m]);
+    // aplicarSecuencia no rechaza los giros bloqueados: se comprueba cada uno en el estado al que se llega, desde el
+    // resuelto y desde el caso que resuelve (el que ve el reproductor y abre la herramienta), que tiene que acabar
+    // resuelto
+    /** @param {any} e @param {string[]} movs @param {string} desde */
+    const recorrer = (e, movs, desde) => {
+      for (const m of movs) {
+        const l = v.movimientoLegal(e, m);
+        if (!l.legal) { fallos.push(`${desde}, con esos bloques no se puede hacer ${v.formatear([m])}: ${l.motivo}`); return null; }
+        e = v.aplicarSecuencia(e, [m]);
+      }
+      return e;
+    };
+    const movs = v.parsear(a.alg);
+    const fin = recorrer(v.estadoResuelto(), movs, 'desde el resuelto');
+    const caso = recorrer(v.estadoResuelto(), v.invertir(movs), 'al preparar el caso');
+    if (caso) { const e = recorrer(caso, movs, 'desde el caso'); if (e && !v.estaResuelto(e)) fallos.push('desde el caso no acaba resuelto'); }
+    if (fin && ef.bloqueAlReves) {
+      const antes = v.piezasDeBloques(), ahora = v.piezasDeBloques(fin);
+      ahora.forEach((b, k) => {
+        const p0 = antes[k].pegatinas;
+        if ([...b.pegatinas].sort((x, y) => x - y).join() !== [...p0].sort((x, y) => x - y).join()) fallos.push(`el bloque ${k + 1} no acaba en su sitio`);
+        else if (b.pegatinas.join() === p0.join()) fallos.push(`el bloque ${k + 1} acaba del derecho`);
+      });
     }
-  }
+  } else if (ef.bloqueAlReves) fallos.push('bloqueAlReves sin bloques');
   return fallos;
 }
 
@@ -175,5 +200,89 @@ test('tutoriales: el comprobador detecta efectos falsos', async () => {
   assert.ok(await falso('axis', "U R L U2 R' L' U R L U2 R' L'", { centros: { veces: 3 } }), 'el giro de centros es de orden 2');
   assert.ok(await falso('axis', 'U', { centros: { veces: 4 } }), 'U mueve aristas y esquinas');
   assert.ok(await falso('3x3x1', 'R F R F', { cambia: { aristas: 3 } }), 'en el Floppy mueve esquinas');
+  // los de los vendados sencillos (sesión «conmutadores de vendados»)
+  const barra = [['DFL', 'DL', 'DBL']];
+  assert.ok(await falso('3x3', "R U R' U2 R2 U2 R U' R' U' R2 U", { bloques: barra, cambia: { aristas: 3 }, piezas: ['UB', 'RF', 'UR'] }), 'otras aristas');
+  assert.ok(await falso('3x3', "R U R' U' R U R' U' R U R' U'", { bloques: barra, cambia: { esquinas: 3 } }), 'cambia cuatro esquinas');
+  assert.ok(await falso('3x3', "L' U' L U L' U' L U L' U' L U", { bloques: barra, cambia: { esquinas: 4 } }), 'con la barra en DL, U queda bloqueado');
+  assert.ok(await falso('3x3', "R U' R U R U R U' R' U' R2", { bloques: barra, bloqueAlReves: true }), 'no da la vuelta a la barra');
+  assert.ok(await falso('3x3', "L' F' D' D F L L' F' D'", { bloques: [['UFR', 'UF']], bloqueAlReves: true }), 'la pareja no acaba en su sitio');
+  assert.ok(!(await falso('3x3', "L' F' D'", { bloques: barra, bloqueAlReves: true })), 'la vuelta de la barra pasa');
+  assert.ok(!(await falso('3x3', "L' F D2 F' L U2 L' F D2 F' L U2", { bloques: barra, cambia: { esquinas: 2 }, soloGiran: true, piezas: ['UFR', 'BLU'] })), 'las piezas en otro orden pasan');
   assert.ok(!(await falso('3x3', T, { cambia: { esquinas: 2, aristas: 2 }, capa: 'U', caraIgual: ['U'] })), 'lo cierto pasa');
+});
+
+// Lo que dicen los textos de los consejos de vendados (sesión «conmutadores de vendados»): qué giros quedan libres con
+// cada bloque, las 24 posiciones de la barra y que las esquinas, con la barra, solo tienen 120 colocaciones (ninguna
+// mueve solo tres: ni dos ni tres esquinas solas), demostrado con Schreier–Sims sobre el grupo exacto.
+test('consejos de vendados: giros libres, posiciones de la barra y esquinas', async () => {
+  const { BARRA, PAREJA, BLOQUE_1x2x2, DOS_BARRAS } = await import('../src/tutoriales/consejos.js');
+  const caras = (b) => [...new Set(crear3x3Vendado(b).analisis().legalesResuelto.map((m) => m[0]))].sort().join('');
+  assert.equal(caras(BARRA), 'DLRU', 'barra en DL: F y B bloqueados');
+  assert.equal(caras(PAREJA), 'BDFLU', 'pareja: solo R bloqueado');
+  assert.equal(caras(BLOQUE_1x2x2), 'BDLU', '1x2x2: R y F bloqueados');
+  assert.equal(caras(DOS_BARRAS), 'BDFU', 'dos barras: R y L bloqueados');
+  const v = crear3x3Vendado(BARRA);
+  const info = v.analisis();
+  assert.equal(info.geometrias, 24);
+  assert.equal(info.diametroGeometria, 3);
+  // U y R no tocan la barra; D y L se la llevan
+  const peg = v.piezasDeBloques()[0].pegatinas.join();
+  for (const [m, quieta] of [['U', true], ['R', true], ['D', false], ['L', false]]) {
+    assert.equal(v.piezasDeBloques(v.aplicarSecuencia(v.estadoResuelto(), [m]))[0].pegatinas.join() === peg, quieta, m);
+  }
+  // el grupo con la barra en su sitio: generado por los lazos legales de hasta 4 giros que la dejan igual; tiene el
+  // orden exacto del análisis (grupoFase2), así que es todo, y sus esquinas solo se colocan de 120 maneras
+  const { ordenGrupo } = await import('../src/core/grupo.js');
+  const p = await cargarPuzzle('3x3');
+  const s0 = p.estadoResuelto();
+  const id = s0.map((_, i) => i);
+  const pegs = v.piezasDeBloques()[0].pegatinas;
+  const TODOS = ['U', 'R', 'F', 'D', 'L', 'B'].flatMap((c) => [c, `${c}'`, `${c}2`]);
+  const gens = [];
+  const vistos = new Set();
+  const dfs = (A, e, d) => {
+    if (A.length && pegs.every((i) => e[i] === s0[i])) { const P = p.aplicarSecuencia(id, A); const k = P.join(); if (!vistos.has(k)) { vistos.add(k); gens.push(P); } }
+    if (!d) return;
+    for (const m of TODOS) {
+      if (A.length && A[A.length - 1][0] === m[0]) continue;
+      if (!v.movimientoLegal(e, m).legal) continue;
+      dfs([...A, m], v.aplicarSecuencia(e, [m]), d - 1);
+    }
+  };
+  dfs([], v.estadoResuelto(), 4);
+  assert.equal(ordenGrupo(gens).toString(), info.grupoFase2);
+  const vista = p.vista3D(s0).geometria.pegatinas;
+  /** @type {Map<string, number[]>} */
+  const porPieza = new Map();
+  vista.forEach((q) => { if (q.indice == null) return; const k = String(q.pieza); if (!porPieza.has(k)) porPieza.set(k, []); const l = porPieza.get(k); if (!l.includes(q.indice)) l.push(q.indice); });
+  const esquinas = [...porPieza.values()].filter((l) => l.length === 3);
+  const dondeEsq = new Map(); esquinas.forEach((l, k) => l.forEach((i) => dondeEsq.set(i, k)));
+  const proy = gens.map((P) => esquinas.map((l) => dondeEsq.get(P[l[0]])));
+  assert.equal(ordenGrupo(proy), 120n);
+  // ninguna colocación deja quietas tres o más de las seis esquinas sueltas salvo la identidad: ningún algoritmo mueve
+  // solo dos o tres esquinas
+  const mul = (a, b) => b.map((x) => a[x]);
+  const ident = esquinas.map((_, k) => k);
+  const elems = new Map([[ident.join(), ident]]);
+  const cola = [ident];
+  while (cola.length) { const g = cola.shift(); for (const s of proy) { const h = mul(s, g); if (!elems.has(h.join())) { elems.set(h.join(), h); cola.push(h); } } }
+  assert.equal(elems.size, 120);
+  for (const g of elems.values()) { const movidas = g.filter((x, i) => x !== i).length; assert.ok(movidas === 0 || movidas >= 4, `una colocación mueve ${movidas} esquinas`); }
+  // y la herramienta lo dice igual: tres esquinas de arriba en ciclo (A-perm) no se puede alcanzar
+  const aPerm = p.aplicarSecuencia(s0, p.parsear("R' F R' B2 R F' R' B2 R2"));
+  assert.equal(v.validar(aPerm).valido, false);
+  assert.equal(v.validar(p.aplicarSecuencia(s0, p.parsear("R U R' U' R U R' U' R U R' U'"))).valido, true);
+});
+
+test('consejos de vendados: «Abrir en la herramienta» usa el formato de bloqueos de la app', async () => {
+  const { hashVendado } = await import('../src/tutoriales/ui.js');
+  const { textoDeBloqueos, bloqueosDeURL } = await import('../src/app/bloqueos-ui.js');
+  const { claveBloqueos } = await import('../src/core/bloqueos.js');
+  const { DOS_BARRAS } = await import('../src/tutoriales/consejos.js');
+  const h = hashVendado(DOS_BARRAS, "F2 U D' R2 D U' F2");
+  const consulta = h.replace(/^#\/bandaged\?/, '');
+  assert.equal(new URLSearchParams(consulta).get('bloqueos'), textoDeBloqueos(DOS_BARRAS));
+  assert.equal(claveBloqueos(bloqueosDeURL({ hash: '#' + consulta, search: '' })), claveBloqueos(DOS_BARRAS));
+  assert.equal(new URLSearchParams(consulta).get('caso'), "F2 U D' R2 D U' F2");
 });

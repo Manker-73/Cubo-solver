@@ -882,8 +882,15 @@ export interface EfectoAlgoritmo {
   orientaCara?: string;
   /** (Square-1) Piezas que cambian de sitio, por capa y tipo; la capa del medio, igual. */
   square1?: { esquinas: number; aristas: number };
-  /** (vendados) Bloques del 3x3 en los que todos sus giros son legales. */
+  /**
+   * (vendados) Bloques del 3x3 con los que todos sus giros son legales (desde el resuelto y desde su caso). El
+   * reproductor los dibuja unidos y «Abrir en la herramienta» abre Bandaged Cubes con ellos.
+   */
   bloques?: string[][];
+  /** Las piezas que cambian, exactas, por sus caras en el resuelto (UFR, UF…; el orden de las letras no importa). */
+  piezas?: string[];
+  /** (vendados) Cada bloque acaba en las posiciones de su sitio, pero al revés (las piezas sueltas pueden cambiar). */
+  bloqueAlReves?: boolean;
   /** (shape mods) Solo cambia la orientación de los centros: el resto queda resuelto y con `veces` repeticiones, todo. */
   centros?: { veces: number };
 }

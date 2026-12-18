@@ -1470,7 +1470,7 @@ async function mostrarTutoriales(id, navegacion) {
   }
   if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
   const dentro = document.createElement('div');
-  const titulo = T.mostrar(dentro, id, { cargarPuzzle });
+  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques) });
   if (titulo === null) { reemplazarURL('#/tutorials'); mostrarTutoriales(null, navegacion); return; }
   caja.replaceChildren(dentro);
   document.title = `${titulo} · Cubo-solver`;
@@ -1676,11 +1676,14 @@ function aplicarRuta({ navegacion = false } = {}) {
       const sc = new URLSearchParams(r.consulta).get('scramble');
       if (sc && /^(\d+|mezclado)$/.test(sc)) fijarEleccionScramble(sc, { guardar: true });
     }
+    const id = bandagedDe(st.vendado).id;
+    // ?caso=… (los ejemplos de los consejos de los vendados): al editor, cuando estén elegidos esos bloques
+    leerPendienteRuta(r.consulta || '', id);
     reemplazarURL(hashVendado());
     const clave = (p) => (p && p.claveBloqueos) || '';
     const quiero = st.bloqueos.length ? claveBloqueos(st.bloqueos) : '';
-    const id = bandagedDe(st.vendado).id;
     if (entra || !st.p || st.p.id !== id || clave(st.p) !== quiero) seleccionar(id);
+    else aplicarPendienteRuta();
   }
   if (navegacion && entra) {
     subirArriba();

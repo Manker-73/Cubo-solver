@@ -8,6 +8,12 @@
 
 /** Bloque de ejemplo de los vendados: un 2x2x2 pegado en la esquina de arriba a la derecha delante. */
 const BLOQUE_2x2x2 = [['UFR', 'UF', 'UR', 'FR', 'U', 'F', 'R']];
+/** La barra (3x1x1: esquina, arista y esquina) en su sitio cómodo: abajo a la izquierda, como en la guía de Jaap. */
+export const BARRA = [['DFL', 'DL', 'DBL']];
+/** Otros vendados sencillos (los mismos que los ejemplos de Bandaged Cubes). */
+export const PAREJA = [['UFR', 'UF']];
+export const BLOQUE_1x2x2 = [['UFR', 'UF', 'UR', 'U']];
+export const DOS_BARRAS = [['UFL', 'UF', 'UFR'], ['DBL', 'DB', 'DBR']];
 
 /** @type {Tutorial} */
 export const CONSEJOS_VENDADOS = {
@@ -16,7 +22,7 @@ export const CONSEJOS_VENDADOS = {
   tipo: 'consejos',
   puzzle: '3x3',
   herramienta: '#/bandaged',
-  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores.',
+  resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros vendados sencillos.',
   partes: [{
     titulo: 'Consejos',
     etapas: [
@@ -68,8 +74,102 @@ export const CONSEJOS_VENDADOS = {
         ],
       },
     ],
+  }, {
+    titulo: 'Un 3x3 con una barra (3x1x1)',
+    texto: [
+      'Tres piezas pegadas en fila (esquina, arista y esquina) a lo largo de una arista del cubo. No tiene un nombre comercial propio: Jaap Scherphuis lo llama «bandaged cube» (cubo vendado) con una pieza de 1x1x3, y en las listas de vendados de la comunidad aparece como «1x1x3 Block».',
+      'No es el «Siamese Cubes» de Tony Fischer, que son dos cubos unidos por una arista que comparten tres piezas (según Jaap, Ideal lo vendió en 1983 como «Rubik\'s Mate»). Pero cada una de sus dos mitades es exactamente este puzzle: lo de aquí sirve para las dos.',
+    ],
+    etapas: [
+      {
+        titulo: 'Qué giros bloquea',
+        texto: [
+          'Un giro se bloquea si su capa corta la barra. Si la barra está en la arista entre dos caras, las caras de sus dos extremos no pueden girar; las dos caras que la contienen sí giran, pero se la llevan con ellas; y las dos caras opuestas a esas giran libres, sin tocarla.',
+          'Con la barra abajo a la izquierda (en DL, entre la cara de abajo y la izquierda): F y B están bloqueados; D y L giran llevándose la barra; U y R giran sin tocarla.',
+        ],
+      },
+      {
+        titulo: 'Ponla en un sitio cómodo',
+        texto: [
+          'Antes de nada, lleva la barra abajo a la izquierda, a DL, como en la guía de Jaap. Desde cualquier arista se llega girando las caras que la contienen. Ahí U y R quedan libres: todo lo que hagas solo con U y R deja la barra quieta.',
+          'La barra puede estar en su sitio pero al revés (con sus dos esquinas cambiadas). Arréglalo al principio con el algoritmo de abajo: en total la barra tiene 24 posiciones, y ninguna está a más de 3 giros de la suya.',
+        ],
+        algoritmos: [
+          { nombre: 'Dar la vuelta a la barra', alg: "L' F' D'", texto: 'Desde la barra al revés en su sitio, la deja bien. Desordena otras piezas: hazlo antes de resolver nada.', efecto: { bloques: BARRA, bloqueAlReves: true } },
+        ],
+      },
+      {
+        titulo: 'Estrategia',
+        texto: [
+          'Primero la barra (en DL y del derecho). Después, alrededor de ella, las capas de abajo y de la izquierda: la barra ya es casi una fila de cada una. Usa U y R para traer las piezas, y D o L solo si luego devuelves la barra a su sitio.',
+          'Al final quedan las capas de arriba y de la derecha, que se mueven con U y R sin tocar la barra. Lo que no salga solo con U y R (esquinas giradas, piezas lejos), con los conmutadores de abajo.',
+          'Ojo con las esquinas: con la barra quieta, las seis esquinas sueltas solo se pueden colocar de 120 maneras (en un 3x3, de 720). No existe ningún algoritmo que mueva solo tres esquinas: lo mínimo es cambiar dos parejas. Colócalas pronto y deja las aristas para el final.',
+        ],
+      },
+      {
+        titulo: 'Conmutadores y conjugados',
+        texto: [
+          'Un conmutador hecho solo con U y R nunca toca la barra. Si necesitas otra cara, saca la barra y devuélvela dentro de la primera parte (A): al deshacer A, la barra vuelve sola.',
+          'Un conjugado (S, el algoritmo y S al revés) lleva otras piezas a donde actúa el algoritmo. Si S no rompe la barra, deshacerlo tampoco.',
+        ],
+        algoritmos: [
+          { nombre: 'Tres aristas (conmutador)', alg: "R U R' U2 R2 U2 R U' R' U' R2 U", texto: "A = R U R' U' y B = U' R2 U, escritos seguidos y simplificados. Mueve en ciclo la arista de arriba detrás y las dos de la derecha de la capa del medio. Solo usa U y R.", efecto: { bloques: BARRA, cambia: { aristas: 3 }, piezas: ['UB', 'RF', 'RB'], orden: 3 } },
+          { nombre: 'Dos parejas de esquinas', alg: "R U R' U' R U R' U' R U R' U'", texto: "El conmutador R U R' U' tres veces: las aristas vuelven a su sitio y quedan cambiadas dos parejas de esquinas (las dos de arriba detrás, y la de arriba delante a la derecha con la de debajo de ella).", efecto: { bloques: BARRA, cambia: { esquinas: 4 }, piezas: ['UBL', 'UBR', 'UFR', 'DFR'], orden: 2 } },
+          { nombre: 'Girar dos esquinas', alg: "L' F D2 F' L U2 L' F D2 F' L U2", texto: "A = L' F D2 F' L y B = U2. En A, L' pone la barra de pie en la cara de delante, F se la lleva, y al final todo vuelve: la barra acaba en su sitio. Gira dos esquinas de arriba en diagonal, una en cada sentido, sin moverlas.", efecto: { bloques: BARRA, cambia: { esquinas: 2 }, soloGiran: true, piezas: ['UBL', 'UFR'], orden: 3 } },
+          { nombre: 'Conjugado: dos esquinas vecinas', alg: "R' L' F D2 F' L U2 L' F D2 F' L U2 R", texto: "S = R' lleva la esquina de arriba detrás a la derecha a donde gira el conmutador anterior, y R la devuelve. Ahora giran las dos esquinas de arriba detrás, no las de la diagonal.", efecto: { bloques: BARRA, cambia: { esquinas: 2 }, soloGiran: true, piezas: ['UBL', 'UBR'], orden: 3 } },
+          { nombre: 'Tres aristas de arriba', alg: "R U' R U R U R U' R' U' R2", texto: 'No es un conmutador, pero solo usa U y R: la permutación de tres aristas de la última capa del 3x3 vale tal cual.', efecto: { bloques: BARRA, cambia: { aristas: 3 }, piezas: ['UL', 'UR', 'UF'], capa: 'U', orden: 3 } },
+        ],
+      },
+      {
+        titulo: 'Si la barra estorba',
+        texto: [
+          'Si lo que necesitas usa una cara bloqueada, o una que se lleva la barra a mitad del algoritmo, mueve la barra con un giro, haz el algoritmo y deshaz ese giro: es un conjugado.',
+          "Por ejemplo, el de las dos parejas de esquinas en espejo (L' U' L U tres veces) no se puede hacer con la barra abajo a la izquierda: L' la pone de pie y entonces U está bloqueado. Con D2 antes, la barra pasa a la derecha, L queda libre, y D2 al final la devuelve.",
+          'Si la barra está en su sitio pero al revés, no sigas con otra cosa: dale la vuelta primero.',
+        ],
+        algoritmos: [
+          { nombre: 'Apartar la barra con D2', alg: "D2 L' U' L U L' U' L U L' U' L U D2", texto: 'D2 lleva la barra abajo a la derecha; en medio, el conmutador con L cambia dos parejas de esquinas; D2 la devuelve.', efecto: { bloques: BARRA, cambia: { esquinas: 4 }, piezas: ['UBL', 'UBR', 'UFL', 'DBR'], orden: 2 } },
+        ],
+      },
+    ],
+  }, {
+    titulo: 'Otros vendados sencillos',
+    texto: ['La misma idea con otros bloques pequeños: mira qué caras quedan libres y aparta el bloque con un giro cuando estorbe. Son los ejemplos de la herramienta.'],
+    etapas: [
+      {
+        titulo: 'Una pareja (1x1x2)',
+        texto: [
+          'Una esquina y una arista pegadas, arriba delante a la derecha. Solo bloquea R, cuya capa corta la pareja; U y F se la llevan, y las demás giran libres.',
+          'Casi todo lo del 3x3 vale: si un algoritmo necesita R, gira antes U para apartar la pareja y deshazlo después.',
+        ],
+        algoritmos: [
+          { nombre: 'Tres esquinas', alg: "L' U R U' L U R' U'", texto: 'Un conmutador clásico: cada U aparta la pareja justo antes de girar R, y la U siguiente la vuelve a poner. Tres esquinas de arriba en ciclo.', efecto: { bloques: PAREJA, cambia: { esquinas: 3 }, piezas: ['UBL', 'UBR', 'UFL'], orden: 3 } },
+          { nombre: 'Tres aristas del medio', alg: 'U2 F2 U2 L2 U2 F2 U2 L2', texto: 'Solo medias vueltas y nada de R: tres aristas de la capa del medio en ciclo.', efecto: { bloques: PAREJA, cambia: { aristas: 3 }, piezas: ['FR', 'FL', 'BL'], orden: 3 } },
+        ],
+      },
+      {
+        titulo: 'Un bloque 1x2x2',
+        texto: [
+          'Cuatro piezas de arriba pegadas: la esquina de delante a la derecha, sus dos aristas y el centro. Bloquea R y F. Con U el bloque gira entero, y las otras tres caras giran libres.',
+          'Como el bloque está en la capa de arriba, un giro de U lo aparta de R (o de F): así se usan esas caras.',
+        ],
+        algoritmos: [
+          { nombre: 'Tres esquinas de arriba', alg: "U R U' L' U R' U' L", texto: 'Empieza con U para dejar R libre. Tres esquinas de arriba en ciclo, y el bloque vuelve a su sitio.', efecto: { bloques: BLOQUE_1x2x2, cambia: { esquinas: 3 }, piezas: ['UBL', 'UBR', 'UFL'], orden: 3 } },
+        ],
+      },
+      {
+        titulo: 'Dos barras (3x1x1)',
+        texto: [
+          'Una barra arriba delante y otra abajo detrás. R y L cortan las dos, así que están bloqueados; U y F se llevan la de arriba, y D y B la de abajo.',
+          "Para usar R, gira las dos barras a la vez: tras U y D', las dos quedan fuera del camino de R2.",
+        ],
+        algoritmos: [
+          { nombre: 'Tres aristas del medio', alg: "U D' R2 U' D F2 D' U R2 D U' F2", texto: "A = U D' R2 U' D (aparta las barras, R2, y las devuelve) y B = F2. Tres aristas de la capa del medio en ciclo.", efecto: { bloques: DOS_BARRAS, cambia: { aristas: 3 }, piezas: ['FR', 'BR', 'FL'], orden: 3 } },
+        ],
+      },
+    ],
   }],
-  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos vendados de la herramienta.'],
+  fuentes: ['Conmutadores y conjugados: técnicas generales de la teoría de grupos aplicada a los puzzles.', 'Bandaged Cube Explorer (Andreas Nortmann), de donde vienen las firmas de los cubos vendados de la herramienta.', 'Jaap Scherphuis, «Bandaged Rubik\'s Cube / Siamese Cubes» (jaapsch.net/puzzles/siamese.htm): el cubo con una pieza de 1x1x3, la barra abajo a la izquierda y el Siamese Cubes de Tony Fischer.', 'Las 120 colocaciones de las esquinas con la barra, las 24 posiciones de la barra y todos los ejemplos: calculados y comprobados en la app (Schreier–Sims y el modelo de los vendados).'],
 };
 
 /** @type {Tutorial} */

@@ -1943,8 +1943,56 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
     await hasta(() => doc.getElementById('enlace-tutorial').hidden);
     // los consejos de los vendados enlazan la herramienta
     w.location.hash = '#/tutorials/bandaged';
-    await hasta(() => doc.querySelector('.abrir-herramienta') && doc.querySelectorAll('.algoritmo').length === 2);
+    await hasta(() => doc.querySelector('.abrir-herramienta') && doc.querySelectorAll('.algoritmo').length === 13);
     assert.equal(doc.querySelector('.abrir-herramienta').getAttribute('href'), '#/bandaged');
+    assert.deepEqual(ctx.errores, []);
+  } finally { w.close(); }
+});
+
+// Sesión «conmutadores de vendados»: cada ejemplo de los consejos de los vendados se ve con sus bloques dibujados
+// unidos (los polígonos del 3x3 con esos bloques, no los del 3x3 normal) y su «Abrir en la herramienta» abre Bandaged
+// Cubes con esos bloques y el caso en el editor (un estado legal, sin resolver); y se vuelve a los consejos.
+test('app: consejos de vendados (bloques en el reproductor y cada ejemplo en Bandaged Cubes)', async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/tutorials/bandaged', esperarHerramienta: false });
+  if (!ctx) return;
+  const { w, doc, hasta } = ctx;
+  const { CONSEJOS_VENDADOS } = await import('../src/tutoriales/consejos.js');
+  const { claveBloqueos } = await import('../src/core/bloqueos.js');
+  const p3 = await cargarPuzzle('3x3');
+  const ejemplos = CONSEJOS_VENDADOS.partes.flatMap((x) => x.etapas).flatMap((et) => et.algoritmos || []);
+  /** @param {string} svg */
+  const puntos = (svg) => [...svg.matchAll(/points="([^"]+)"/g)].map((m) => m[1]).sort().join('|');
+  try {
+    await hasta(() => doc.querySelectorAll('.algoritmo').length === ejemplos.length);
+    for (const [k, a] of ejemplos.entries()) {
+      const li = doc.querySelectorAll('li.algoritmo')[k];
+      assert.equal(li.querySelector('h4').textContent, a.nombre);
+      const caja = li.querySelector('.reproductor-tutorial');
+      if (li.querySelector('button.ver').getAttribute('aria-expanded') !== 'true') li.querySelector('button.ver').click();
+      await hasta(() => !caja.hidden && caja.querySelector('svg') && caja.querySelector('.abrir-caso'));
+      // el dibujo: el del 3x3 con esos bloques (el estado que se ve: el caso, o el resuelto)
+      const movs = p3.parsear(a.alg);
+      const e0 = a.inicio === 'resuelto' ? p3.estadoResuelto() : p3.aplicarSecuencia(p3.estadoResuelto(), p3.invertir(movs));
+      const v = crear3x3Vendado(a.efecto.bloques);
+      const svg = caja.querySelector('.vista-reproductor').innerHTML;
+      assert.equal(puntos(svg), puntos(v.renderizar(e0)), `${a.nombre}: los bloques, unidos`);
+      assert.notEqual(puntos(svg), puntos(p3.renderizar(e0)), `${a.nombre}: no es el dibujo del 3x3 sin bloques`);
+      // a la herramienta y vuelta
+      const href = caja.querySelector('.abrir-caso').getAttribute('href');
+      assert.match(href, /^#\/bandaged\?bloqueos=/);
+      w.location.hash = href;
+      await hasta(() => !doc.getElementById('herramienta').hidden && w.cuboSolver.estado().seccion === 'bandaged'
+        && w.cuboSolver.estado().bloqueos === a.efecto.bloques.length
+        && (a.inicio === 'resuelto' || /caso/i.test(doc.getElementById('mensajes').textContent)));
+      assert.equal(doc.querySelector('.mensaje.error'), null, `${a.nombre}: ${doc.getElementById('mensajes').textContent}`);
+      assert.equal(claveBloqueos(new URLSearchParams(w.location.hash.split('?')[1]).get('bloqueos').split('-').map((g) => g.split('.'))), claveBloqueos(a.efecto.bloques));
+      if (a.inicio !== 'resuelto') {
+        assert.equal(w.cuboSolver.resuelto(), false, `${a.nombre}: el editor tiene el caso`);
+        assert.deepEqual([...w.cuboSolver.editor()], [...e0], `${a.nombre}: el caso del reproductor`);
+      }
+      w.history.back();
+      await hasta(() => !doc.getElementById('tutoriales').hidden && doc.querySelectorAll('.algoritmo').length === ejemplos.length);
+    }
     assert.deepEqual(ctx.errores, []);
   } finally { w.close(); }
 });

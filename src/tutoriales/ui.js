@@ -8,7 +8,11 @@
 import { TUTORIALES, tutorial } from './indice.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
-/** @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>> }} ApiTutoriales */
+/**
+ * Lo que la app da a los tutoriales: el registro perezoso y, para los consejos de los vendados, el puzzle con bloques
+ * (puzzleConBloqueos, que ya está en el script de la app: el de los tutoriales no lo trae otra vez).
+ * @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>>, conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any> }} ApiTutoriales
+ */
 
 const BOTON = 'boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
 const BOTON_ICONO = 'boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:text-tenue';
@@ -24,6 +28,12 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Texto de un algoritmo con cada movimiento junto (no se parte por dentro, sí entre movimientos). @param {string} alg */
 const htmlAlg = (alg) => alg.trim().split(/\s+/).map((m) => `<span class="whitespace-nowrap">${esc(m)}</span>`).join(' ');
+
+/**
+ * Hash de Bandaged Cubes con unos bloques (el formato de la URL de la herramienta: grupos separados por «-», piezas por
+ * «.», como claveBloqueos) y el caso que resuelve el algoritmo. @param {string[][]} bloques @param {string} caso
+ */
+export const hashVendado = (bloques, caso) => `#/bandaged?bloqueos=${encodeURIComponent(bloques.filter((g) => g.length >= 2).map((g) => g.slice().sort().join('.')).sort().join('-'))}${caso ? `&caso=${encodeURIComponent(caso)}` : ''}`;
 
 /** Hash del modo aprender en la herramienta con un método y una etapa. @param {Tutorial} t @param {{ metodo: string, etapa: string }} pr */
 export const hashPracticar = (t, pr) => `${t.herramienta}?aprender=${encodeURIComponent(pr.metodo)}&etapa=${encodeURIComponent(pr.etapa)}`;
@@ -137,6 +147,15 @@ function htmlTutorial(t) {
 
 // ---------- Dibujos y reproductor ----------
 /**
+ * Enlace «Abrir en la herramienta» de un algoritmo: el caso que resuelve (o el resuelto) en el editor.
+ * @param {string} herramienta @param {Puzzle<any>} p @param {AlgoritmoTutorial} a @param {string} vista @param {Movimiento[]} movs
+ */
+function enlaceCaso(herramienta, p, a, vista, movs) {
+  const caso = p.formatear(a.inicio === 'resuelto' ? [] : [...p.parsear(vista), ...p.invertir(movs)]) || vista;
+  if (a.efecto.bloques) return hashVendado(a.efecto.bloques, caso);
+  return `${herramienta}?caso=${encodeURIComponent(caso)}`;
+}
+/**
  * @param {Puzzle<any>} p
  * @param {string} vista giro del puzzle entero antes de dibujar
  */
@@ -144,11 +163,13 @@ const base = (p, vista) => (vista ? p.aplicarSecuencia(p.estadoResuelto(), p.par
 
 /**
  * Reproductor 2D de un algoritmo dentro de su tarjeta: el caso (o el resuelto) y paso a paso hasta el final; y un
- * enlace que abre el caso en la herramienta (#/<sección>/<puzzle>?caso=…: main.js lo pone en el editor).
+ * enlace que abre el caso en la herramienta (#/<sección>/<puzzle>?caso=…: main.js lo pone en el editor; los de los
+ * vendados, #/bandaged?bloqueos=…&caso=…).
  * @param {HTMLElement} caja @param {Puzzle<any>} p @param {AlgoritmoTutorial} a @param {string} vista
  * @param {string | null} herramienta hash de la herramienta del puzzle (sin él, no hay enlace)
+ * @param {Puzzle<any>} [dibujo] el que dibuja los estados (el puzzle con bloques: los bloques, unidos); por defecto, p
  */
-function montarReproductor(caja, p, a, vista, herramienta) {
+function montarReproductor(caja, p, a, vista, herramienta, dibujo = p) {
   const movs = p.parsear(a.alg);
   const e0 = a.inicio === 'resuelto' ? base(p, vista) : p.aplicarSecuencia(base(p, vista), p.invertir(movs));
   const estados = [e0];
@@ -164,14 +185,14 @@ function montarReproductor(caja, p, a, vista, herramienta) {
   <button type="button" class="${BOTON_ICONO}" data-acc="atras" aria-label="Paso anterior">◀</button>
   <button type="button" class="${BOTON}" data-acc="play">Reproducir</button>
   <button type="button" class="${BOTON_ICONO}" data-acc="adelante" aria-label="Paso siguiente">▶</button>
-  ${herramienta ? `<a class="abrir-caso ${ENLACE_BOTON}" href="${esc(`${herramienta}?caso=${encodeURIComponent(p.formatear(a.inicio === 'resuelto' ? [] : [...p.parsear(vista), ...p.invertir(movs)]) || vista)}`)}">Abrir en la herramienta</a>` : ''}
+  ${herramienta ? `<a class="abrir-caso ${ENLACE_BOTON}" href="${esc(enlaceCaso(herramienta, p, a, vista, movs))}">Abrir en la herramienta</a>` : ''}
 </div>`;
   const vistaEl = /** @type {HTMLElement} */ (caja.querySelector('.vista-reproductor'));
   const pasoEl = /** @type {HTMLElement} */ (caja.querySelector('.paso'));
   const play = /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="play"]'));
   const parar = () => { if (reloj) clearInterval(reloj); reloj = null; play.textContent = 'Reproducir'; };
   function pintar() {
-    vistaEl.innerHTML = p.renderizar(estados[k]);
+    vistaEl.innerHTML = dibujo.renderizar(estados[k]);
     const svg = vistaEl.querySelector('svg');
     if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', k === 0 ? (a.inicio === 'resuelto' ? 'El puzzle resuelto' : 'El caso que resuelve el algoritmo') : `Después de ${movs.slice(0, k).join(' ')}`); }
     pasoEl.textContent = k === 0 ? `${a.inicio === 'resuelto' ? 'Resuelto' : 'El caso'}: pulsa ▶ para aplicar el algoritmo (${movs.length} movimientos).`
@@ -262,8 +283,12 @@ export function mostrarTutoriales(contenedor, id, api) {
     try {
       const p = await puzzle(d.puzzle);
       const cat = /** @type {{ categoria?: string }} */ (p).categoria;
-      const herramienta = d.a.efecto.bloques ? null : d.puzzle === t.puzzle && t.tipo === 'basico' ? t.herramienta : cat ? `#/${cat}/${p.id}` : null;
-      montados.set(clave, montarReproductor(caja, p, d.a, d.puzzle === t.puzzle ? t.vista || '' : '', herramienta));
+      const bloques = d.a.efecto.bloques;
+      const herramienta = bloques ? '#/bandaged' : d.puzzle === t.puzzle && t.tipo === 'basico' ? t.herramienta : cat ? `#/${cat}/${p.id}` : null;
+      // los vendados: los estados son los del 3x3 y los dibuja el puzzle con esos bloques (las piezas unidas, como en
+      // Bandaged Cubes)
+      const dibujo = bloques && api.conBloqueos ? api.conBloqueos(p, bloques) : p;
+      montados.set(clave, montarReproductor(caja, p, d.a, d.puzzle === t.puzzle ? t.vista || '' : '', herramienta, dibujo));
     } catch (err) {
       caja.innerHTML = `<p class="m-0 text-sm text-tenue">No se pudo cargar el puzzle: ${esc(/** @type {Error} */ (err).message)}</p>`;
     }
