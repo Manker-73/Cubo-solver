@@ -2055,3 +2055,67 @@ test('app: las rutas antiguas redirigen a las nuevas (sin y con parámetros) y l
     assert.deepEqual(ctx.errores, []);
   } finally { w.close(); }
 });
+
+// Sesión «conmutadores y conjugados para tu 3x3 bandaged»: «Con tu cubo» en los consejos de los bandaged. Desde Bandaged
+// Cubes (bloques por enlace) se llega con el enlace de la herramienta; los algoritmos salen del Worker de los vendados;
+// «Cancelar» lo mata y lo deja libre (otra búsqueda va a un Worker nuevo); el 5x5 de TheMaoiSha se abre con su crédito.
+test('app: Con tu cubo: algoritmos para los bloques del enlace, cancelar y el 5x5 de TheMaoiSha', { timeout: 900000 }, async (t) => {
+  const reg = { workers: [], peticiones: [], respuestas: 0 };
+  const ctx = await abrir(t, { url: 'https://localhost/#/bandaged?bloqueos=DBL.DFL.DL', esperarHerramienta: false, beforeParse: (win) => instalarWorker(win, reg) });
+  if (!ctx) return;
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  try {
+    await hasta(() => !ver('enlace-algoritmos').hidden, 120000);
+    assert.equal(ver('enlace-algoritmos').getAttribute('href'), '#/tutoriales/bandaged?bloqueos=DBL.DFL.DL');
+    w.location.hash = ver('enlace-algoritmos').getAttribute('href');
+    await hasta(() => doc.querySelectorAll('#con-tu-cubo .ctc-tipo').length === 6, 300000);
+    assert.equal(doc.getElementById('ctc-config').value, 'url');
+    assert.ok(reg.peticiones.includes('algoritmos'));
+    const tipo = (id) => doc.querySelector(`#con-tu-cubo .ctc-tipo[data-tipo="${id}"]`);
+    assert.equal(tipo('esquinas3').dataset.estado, 'imposible');
+    assert.match(tipo('esquinas3').textContent, /120 maneras/);
+    assert.ok(tipo('aristas3').querySelectorAll('li.algoritmo').length > 0);
+    const giros = [...doc.querySelectorAll('#con-tu-cubo .ctc-giro')].map((g) => g.dataset.cara + (g.dataset.libre === '1' ? '+' : '-')).join(' ');
+    assert.equal(giros, 'U+ R+ F- D+ L+ B-');
+    // «Ver en el puzzle»: el reproductor con los bloques
+    const li = tipo('aristas3').querySelector('li.algoritmo');
+    li.querySelector('button.ver').click();
+    await hasta(() => li.querySelector('.vista-reproductor svg'), 60000);
+    const probar = li.querySelector('a.probar').getAttribute('href');
+    assert.match(probar, /^#\/bandaged\?bloqueos=DBL\.DFL\.DL&caso=/);
+    // cancelar a mitad: el Worker de los vendados muere sin responder y la página lo dice; buscar otra vez funciona
+    const select = doc.getElementById('ctc-config');
+    select.value = 'ej:pareja';
+    select.dispatchEvent(new w.Event('change'));
+    await hasta(() => !doc.querySelector('#con-tu-cubo .ctc-cancelar').hidden && w.__peticionesPendientes() > 0, 60000);
+    const antes = reg.workers.length;
+    const suyo = reg.workers[antes - 1];
+    doc.querySelector('#con-tu-cubo .ctc-cancelar').click();
+    assert.equal(suyo.pendientes.size, 0);
+    await new Promise((r) => { if (suyo.w.threadId === -1) r(); else suyo.w.once('exit', r); });
+    assert.ok(!reg.workers.filter((x) => x.w.threadId !== -1).some((x) => x === suyo), 'el Worker de la búsqueda ya no está');
+    assert.match(doc.querySelector('#con-tu-cubo .ctc-texto').textContent, /cancelada/);
+    doc.querySelector('#con-tu-cubo .ctc-buscar').click();
+    await hasta(() => doc.querySelectorAll('#con-tu-cubo .ctc-tipo').length === 6, 300000);
+    assert.equal(reg.workers.length, antes + 1, 'la búsqueda nueva va a un Worker nuevo');
+    assert.ok(tipo('esquinas3').querySelectorAll('li.algoritmo').length > 0, 'con la pareja hay 3-ciclos de esquinas');
+    // «Probar en la herramienta»: Bandaged Cubes con la barra y el caso en el editor
+    w.location.hash = probar;
+    await hasta(() => w.cuboSolver.estado().seccion === 'bandaged' && ver('bloq-resumen').textContent === '1 bloque', 120000);
+    // el 5x5 de TheMaoiSha desde los ejemplos, con su crédito
+    w.location.hash = '#/bandaged?puzzle=5x5';
+    await hasta(() => doc.querySelector('#bloq-config option[value="ej:maoisha"]'), 120000);
+    const sel = ver('bloq-config');
+    sel.value = 'ej:maoisha';
+    sel.dispatchEvent(new w.Event('change'));
+    await hasta(() => ver('bloq-resumen').textContent === '14 bloques' && !ver('bloq-credito').hidden, 120000);
+    assert.match(ver('bloq-credito').textContent, /TheMaoiSha/);
+    assert.equal(ver('bloq-credito').querySelector('a').getAttribute('href'), 'https://youtu.be/p8F3ApBOzqE');
+    assert.equal(ver('enlace-algoritmos').hidden, true, 'el buscador es solo del 3x3');
+    assert.deepEqual(errores, []);
+  } finally {
+    reg.workers.forEach((x) => x.terminate());
+    w.close();
+  }
+});

@@ -192,6 +192,7 @@ export function montarConTuCubo(caja, api) {
   /** @param {string[][]} b @param {any} a */
   function htmlTarjeta(b, a) {
     const clave = api.registrar({ nombre: a.descripcion, alg: a.alg, texto: '', efecto: { bloques: b } });
+    const enlace = api.hashVendado(b, invertirTexto(a.alg));
     const forma = a.clase === 'optimo' ? 'la secuencia más corta que lo hace (búsqueda completa)' : esc(a.forma);
     return `<li class="algoritmo ctc-algoritmo flex min-w-0 flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4" data-alg="${esc(clave)}" data-clase="${esc(a.clase)}">
   <h4 class="m-0 text-base font-semibold">${esc(a.descripcion)}</h4>
@@ -199,7 +200,7 @@ export function montarConTuCubo(caja, api) {
   <p class="ctc-forma m-0 text-sm text-tenue"><span class="font-medium text-tinta">${esc(FORMAS[/** @type {keyof typeof FORMAS} */ (a.clase)] || '')}</span>${a.clase === 'optimo' ? ': ' : ' '}<span class="${a.clase === 'optimo' ? '' : 'font-mono'} wrap-break-word">${forma}</span> · ${a.largo} giros</p>
   <div class="flex flex-wrap gap-2">
     <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>
-    <a class="probar ${ENLACE_BOTON}" href="${esc(api.hashVendado(b, invertirTexto(a.alg)))}">Probar en la herramienta</a>
+    <a class="probar ${ENLACE_BOTON}" href="${esc(enlace)}">Probar en la herramienta</a>
   </div>
   <div class="reproductor-tutorial flex flex-col gap-2" id="rep-${esc(clave)}" hidden></div>
 </li>`;

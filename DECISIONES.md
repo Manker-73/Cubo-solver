@@ -2009,3 +2009,62 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   con espacios (prosa; los identificadores sueltos como `'vendado'` no son texto visible), el texto y los atributos
   visibles de `plantilla.html` y la cabecera de `scripts/build.mjs`. Los nombres en inglés se buscan como palabra
   entera y con mayúscula (`Others` no salta con «others» en un id).
+
+# Sesión «conmutadores y conjugados para tu 3x3 bandaged» (18–19/12/2026)
+
+## Qué se busca y cómo
+- Algoritmos que salen de la forma resuelta, son legales giro a giro, dejan **cada bloque exactamente en su sitio** (no
+  vale cambiar dos bloques iguales entre sí) y mueven 2–4 piezas sueltas: 3-ciclo de aristas o de esquinas, girar dos
+  esquinas, voltear dos aristas, dos parejas de esquinas o de aristas.
+- **Conmutadores [A, B]** con B = un giro de cara o dos caras opuestas a la vez (U D', lo que mueve dos barras
+  paralelas) y A por profundización iterativa desde el resuelto (primero las A cortas; así los resultados son los más
+  cortos de cada nivel y no dependen del orden de la búsqueda).
+  - **Filtro necesario** (demostración): sea T el conjunto de piezas que mueve B (todas las de sus capas) y α la
+    permutación de posiciones de A. [A, B] = A B A⁻¹ B⁻¹ mueve como mucho T ∪ α⁻¹(T). Cada pieza q ∈ α⁻¹(T) \ T se
+    mueve (α⁻¹βα la lleva a otra de α⁻¹(T), y β⁻¹ no la devuelve porque q ∉ T), y cada r ∈ T \ α⁻¹(T) también (α⁻¹βα
+    la fija y β⁻¹ la mueve). Las dos diferencias tienen el mismo tamaño d, así que el conmutador mueve al menos 2·d
+    piezas. Como los tipos mueven ≤ 4, solo se prueban las A con d ≤ 2 para esa B.
+  - **Comprobación rápida**: con la inversa de A como permutación de puntos (se mantiene en la búsqueda), el efecto de
+    [A, B] sobre cada pieza son 4 consultas. Solo lo que mueve 2–4 piezas sueltas se simula con la legalidad giro a giro.
+    Esto bajó el coste por candidato unas 10 veces; antes, con el mismo presupuesto, A llegaba a un giro menos y se
+    perdían los volteos de aristas.
+- **Potencias** de conmutadores muy cortos ((R U R' U') ×3 con la barra) y **conjugados [S: X]** (S ≤ 3 giros, sin S
+  que se funda con el principio de X) de los 4 mejores de cada tipo.
+- **Óptimos**: si la configuración tiene el BFS completo de estados (espacio pequeño, p. ej. Meffert), para los tipos con
+  menos de 6 conmutadores/conjugados se toman los efectos de menor distancia y su camino óptimo. Además se da el mínimo
+  exacto de cada tipo («el más corto posible tiene N giros»).
+- **Presupuesto en pasos** (20 M; un paso ≈ un giro aplicado o una legalidad), nunca en tiempo: la misma configuración da
+  lo mismo en cualquier máquina (test con `conRelojLento` y con otro puzzle). 70 % para los conmutadores, el resto para
+  los conjugados. Escritorio ~1 s; Chromium con CPU ×4 hasta ~9 s con el análisis incluido.
+- **Selección** de los 6 que se muestran por tipo: primero conmutadores y conjugados, luego potencias, luego óptimos sin
+  forma; a igual clase, los más cortos. Primera pasada con piezas distintas y «raíz» distinta (la A de [A, B]): sin eso
+  los 6 primeros eran casi siempre `[D B U F, R]`, `[D B U F, R']`, `[D B U F, R2]`…
+
+## Qué no existe (demostrado)
+- Para cada tipo se generan todos sus elementos posibles sobre las piezas sueltas (cada pieza de a sobre b con las
+  biyecciones de pegatinas de las rotaciones del cubo que llevan a sobre b: 3 por esquina, 2 por arista) y se criban en
+  la cadena de Schreier–Sims del grupo de la fase 2 (las secuencias que salen de la forma resuelta y vuelven a ella).
+  Ninguno dentro y grupo exacto → **imposible**, con el motivo (colocaciones de las esquinas o aristas sueltas:
+  proyección de los generadores del grupo y otra cadena). Alguno dentro pero ningún algoritmo → **existe, pero no es
+  corto**. Grupo no exacto (geometrías que no caben y cota no alcanzada, p. ej. «Most signatures») → **sin comprobar**.
+- **Una pareja de esquinas y otra de aristas** no se busca: es impar en esquinas y en aristas, y un conmutador (y sus
+  potencias y conjugados) es siempre par en cada órbita, porque el signo es un homomorfismo. Saldría siempre «ninguno
+  corto», que confunde; para la paridad, un giro de cara antes.
+
+## Comprobación
+- Antes de devolver un algoritmo, `comprobarAlgoritmo` lo aplica con el puzzle (`aplicarMovimiento`, que lanza un error
+  si rompe un bloque) y saca el efecto de los colores, por otro camino que el buscador. Si no coincide, no se muestra.
+- Los tests lo comprueban por un tercer camino (colores pieza a pieza) y desarrollan la forma escrita ([A, B], [S: X],
+  (W) ×k) para ver que da el mismo algoritmo.
+- Sabotaje: anotar los ciclos al revés → la comprobación interna los tira todos; el test genérico no lo veía (sin
+  algoritmos, «ninguno corto» parecía válido). Ahora exige los algoritmos conocidos de los consejos (3-ciclos de 8 giros
+  con la pareja, etc.) y lo detecta.
+
+## Interfaz
+- «Con tu cubo» va en los consejos de los bandaged (`#/tutoriales/bandaged?bloqueos=…`), no en la herramienta: es
+  contenido para aprender y el script de los tutoriales ya tiene el reproductor con bloques. La herramienta enlaza con
+  «Conmutadores y conjugados para tus bloques →» (solo 3x3 con bloques).
+- El cálculo va al Worker de los vendados (op `algoritmos` y `conjugado`); «Cancelar» lo mata (como el análisis) y se
+  pierden sus tablas, que se rehacen al pedirlas. Al cambiar de página, la búsqueda en marcha se cancela.
+- El ejemplo del 5x5 de TheMaoiSha lleva `credito` (autor, título y enlace del vídeo); «Tus bloques» lo muestra cuando
+  los bloques aplicados son los del ejemplo, también si se llega por un enlace.

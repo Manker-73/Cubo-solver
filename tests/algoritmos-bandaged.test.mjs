@@ -141,9 +141,11 @@ function configuracionesAlAzar(n, semilla) {
   return r;
 }
 
-const EJEMPLOS = EJEMPLOS_BLOQUEOS.map((e) => ({ nombre: e.nombre, def: e.firma || e.bloques }));
+// algoritmos conocidos (los de los consejos): con la pareja, el 3-ciclo de esquinas de 8 giros y el de aristas
+const CONOCIDOS = { pareja: { esquinas3: 8, aristas3: 8 }, '1x2x2': { esquinas3: 8 }, barras: { aristas3: 12 }, '2x2x2': { aristas3: 8 } };
+const EJEMPLOS = EJEMPLOS_BLOQUEOS.map((e) => ({ nombre: e.nombre, def: e.firma || e.bloques, conocido: CONOCIDOS[e.id] }));
 const CONFIGS = [
-  { nombre: 'una barra 3x1x1', def: BARRA },
+  { nombre: 'una barra 3x1x1', def: BARRA, conocido: { aristas3: 10, parejasEsquinas: 12, giro2esquinas: 12 } },
   ...EJEMPLOS,
   ...configuracionesAlAzar(COMPLETO ? 8 : 3, 20261218).map((def, i) => ({ nombre: `al azar ${i + 1} (${def.map((g) => g.join('.')).join('-')})`, def })),
 ];
@@ -169,6 +171,13 @@ for (const c of CONFIGS) {
       // los mejores primero: conmutadores y conjugados por largo, luego potencias, luego óptimos sin forma
       const rango = (a) => (a.clase === 'potencia' ? 1 : a.clase === 'optimo' ? 2 : 0) * 1000 + a.largo;
       for (let i = 1; i < t.algoritmos.length; i++) assert.ok(rango(t.algoritmos[i - 1]) <= rango(t.algoritmos[i]));
+    }
+    // (si un tipo existe según el grupo, «sin-cortos», está bien; pero en una configuración con 3-ciclos de aristas
+    // de hasta 10 giros conocidos el buscador tiene que dar alguno: la comprobación interna no puede tirarlos todos)
+    if (c.conocido) for (const [id, max] of Object.entries(c.conocido)) {
+      const t = r.tipos.find((x) => x.id === id);
+      assert.equal(t.estado, 'encontrados', `${id}: ${t.motivo}`);
+      assert.ok(t.algoritmos[0].largo <= max, `${id}: el más corto tiene ${t.algoritmos[0].largo} giros`);
     }
     // giros del resuelto: libre = legal, y los que no lo son dicen qué bloque los impide
     for (const g of r.giros) {

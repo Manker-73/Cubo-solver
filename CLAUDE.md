@@ -21,6 +21,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
   * `perm.js`, `grupo.js`, `schreier.js`, `minkwitz.js`, `simetria.js`: Álgebra de grupos, permutaciones, paridades, índices de Lehmer, algoritmos de Schreier–Sims y Minkwitz, y simetrías.
   * `geometria.js`, `geopuzzle.js`, `modelo3d.js`, `render.js`: Modelado 3D genérico de poliedros mediante planos de corte, pegatinas, centroides, rotaciones y redes desplegadas en 2D.
   * `bloqueos.js`, `tabla-estados.js`, `calidad-practico.js`: Motor de restricciones y configuraciones *bandaged* (piezas pegadas o giros bloqueados).
+  * `bloqueos-algoritmos.js` (sesión «conmutadores y conjugados»): conmutadores, conjugados, potencias y óptimos para un 3x3 bandaged, con presupuesto en pasos; lo que no existe se demuestra con el grupo de la fase 2. Todo algoritmo se comprueba con el puzzle antes de mostrarse.
   * `bloqueos-geo.js`, `bloqueos-dificil.js`: geometrías de los vendados como colocaciones de bloques (BFS, bases de patrones, buscadores) y lo que usan las difíciles de deshacer (lazos cortos, cota fina del grupo). Todo análisis debe tener topes de **trabajo real** (nodos, elementos), no solo de pasos, y decir si el resultado es parcial.
   * `puzzle.js`, `piezas.js`, `scramble.js`, `rng.js`, `tipos.d.ts`: Contratos base de puzles, generación de mezclas y definiciones de tipos.
   * `colocar.js`: «Colocar piezas» genérico (noche 14): huecos, órbitas de cada pieza, bandeja por grupos de piezas iguales, bloques rígidos y la sesión con las acciones del usuario. Con `colocarPiezas.sitios`, huecos extra que no son de ninguna pieza (Super Floppy, noche 19).
@@ -39,7 +40,7 @@ Antes de diseñar cambios estructurales, tomar decisiones técnicas o planificar
   * `guion.js`, `algoritmos.js`, `motor-cubo.js`, `objetivos-cubo.js`: Motor de lecciones paso a paso y validación de objetivos.
   * `metodos-2x2.js`, `metodos-3x3.js`, `metodos-nxn.js`, `metodos-pyraminx.js`, `metodos-skewb.js`, `metodos-square1.js`: Métodos humanos en español (Principiantes, CFOP, Ortega, paridades y tablas OLL/PLL).
 
-* **`src/tutoriales/` — Sección «Tutoriales»** (sesión «Tutorials»): bundle aparte que solo se carga al entrar en `#/tutoriales` (`entrada.js`, `ui.js`, `indice.js`; datos en `cubos.js`, `grandes.js`, `wca.js` y `consejos.js`). Los algoritmos salen de `src/aprender/algoritmos.js` y cada uno declara su `efecto`, que comprueba `tests/tutoriales.test.mjs` sobre el modelo: ningún algoritmo ni secuencia escrita a mano sin comprobar.
+* **`src/tutoriales/` — Sección «Tutoriales»** (sesión «Tutorials»): bundle aparte que solo se carga al entrar en `#/tutoriales` (`entrada.js`, `ui.js`, `indice.js`; datos en `cubos.js`, `grandes.js`, `wca.js` y `consejos.js`; `con-tu-cubo.js`: algoritmos buscados para los bloques del usuario en los consejos de los bandaged, `#/tutoriales/bandaged?bloqueos=…`). Los algoritmos salen de `src/aprender/algoritmos.js` y cada uno declara su `efecto`, que comprueba `tests/tutoriales.test.mjs` sobre el modelo: ningún algoritmo ni secuencia escrita a mano sin comprobar.
 
 * **`src/app/` — Interfaz, WebGL y concurrencia**
   * `main.js`, `motor.js`, `secciones.js`, `reproductor.js`, `bloqueos-ui.js`, `servicio.js`, `tema.js`, `plantilla.html`, `estilos.css`: Lógica de aplicación, controles, temas claro/oscuro y UI de bloqueos.

@@ -84,7 +84,9 @@ if (nivel === 'completo') {
       // noche 14: colocar piezas en pantalla completa (WCA y Bandaged, 3x3 y 4x4)
       '^app: colocar piezas',
       // noche 15: Cuboids (portada, rutas, los tres puzzles y colocar piezas)
-      '^app: Cuboids'],
+      '^app: Cuboids',
+      // sesión «conmutadores y conjugados para tu 3x3 bandaged»: «Con tu cubo», cancelar y el 5x5 de TheMaoiSha
+      '^app: Con tu cubo'],
   }) || errTipos;
 } else if (nivel === 'solo') {
   const areas = resto.map((a) => ALIAS[a] || ALIAS[a.toLowerCase()] || a.toLowerCase());

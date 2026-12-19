@@ -552,6 +552,20 @@ pasa las opciones y el resultado; `Validacion` y `OpcionesValidar` en `tipos.d.t
 - Vista 3D: una pegatina con `expandir: [bool por lado]` llega hasta el borde por esos lados (sin el
   hueco negro); en 2D, `svgDePegatinas(..., { expandir })` hace lo mismo con la red.
 
+### Algoritmos para un 3x3 bandaged (sesión «conmutadores y conjugados para tu 3x3 bandaged»)
+- `src/core/bloqueos-algoritmos.js`: `buscarAlgoritmos(p)` sobre un `PuzzleVendado` del 3x3 (usa `modeloBloqueos` y el
+  análisis interno: grupo de la fase 2 y, si lo hay, el BFS completo con `caminoOptimo` / `distanciaOptima` de
+  bloqueos.js). Devuelve `{ giros, tipos, grupo, trabajo }`: giros del resuelto (libre, qué bloques lo impiden, qué
+  bloques se lleva), por tipo el estado (`encontrados`, `imposible`, `sin-cortos`, `sin-comprobar`, `sin-piezas`), el
+  motivo, el mínimo exacto si hay BFS y los algoritmos `{ alg, largo, forma, clase, efecto, descripcion }`.
+  `conjugadoParaPieza(p, { tipo, pieza, algoritmos })`, `comprobarAlgoritmo(p, alg, efecto)`. Decisiones y demostración
+  del filtro en DECISIONES.md.
+- Servicio: ops `algoritmos` y `conjugado` (con bloqueos; el progreso usa la fase `algoritmos` de `FaseAnalisis`).
+- Interfaz: `src/tutoriales/con-tu-cubo.js` (sección «Con tu cubo» de los consejos, `Tutorial.conTuCubo`), con la API
+  `bandaged` que le da `main.js` (`algoritmos`, `conjugado`, `cancelar`, `bloquesDelCubo`, `ejemplos`) y la consulta de la
+  ruta (`leerRuta` ya la devuelve también en `#/tutoriales/...`). Sus «Ver en el puzzle» usan el reproductor de `ui.js`
+  (se registran en el mismo mapa de algoritmos).
+
 ## Colocar piezas (noche 14)
 
 Introducir el estado de un puzzle físico colocando piezas y bloques (en lugar de pintar pegatinas). Tres capas:

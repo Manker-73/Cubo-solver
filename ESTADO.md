@@ -1,6 +1,6 @@
 # Estado del proyecto (noche 16 — 27/11/2026)
 
-> Sesión «conmutadores y conjugados para tu 3x3 bandaged» (18/12/2026, cortada por el límite de uso): buscador en el Worker (conmutadores, potencias, conjugados, óptimos del BFS; presupuesto en pasos, determinista) ✔ · tipos imposibles demostrados con Schreier–Sims ✔ · conjugado para una pieza ✔ · «Con tu cubo» en los consejos y enlace desde Bandaged Cubes ✔ · ejemplo «5x5 de TheMaoiSha» con crédito ✔ · tests del buscador 31/31 ✔ · `comprobar-con-tu-cubo.py` 6 combinaciones sin fallos ✔ (antes del último ajuste de variedad) · HTML 766,6 → 804,6 KB · tiempos Node (escritorio): barra 0,8 s, pareja 1,0 s, Meffert 0,3 s + análisis 0,9 s · **pendiente**: test de la app (jsdom) de «Con tu cubo» y de cancelar, `test:humo`, medir móvil ×4, DECISIONES/ARQUITECTURA, Action, Pages y artifact.
+> Sesión «conmutadores y conjugados para tu 3x3 bandaged» (18–19/12/2026): buscador en el Worker (conmutadores [A, B], potencias, conjugados [S: X] y óptimos del BFS; presupuesto en pasos, determinista) ✔ · tipos imposibles demostrados con Schreier–Sims (p. ej. 3-ciclo de esquinas con la barra: 120 colocaciones) ✔ · conjugado para una pieza ✔ · «Con tu cubo» en los consejos (giros libres y qué bloques los impiden, algoritmos por tipo, Ver, Probar, Cancelar) y enlace desde Bandaged Cubes ✔ · ejemplo «5x5 de TheMaoiSha» con crédito ✔ · tests del buscador 31/31 + app ✔ · sabotaje ✔ · `test:humo` ✔ · Chromium 6 combinaciones sin fallos ✔ · CPU ×4: hasta 8,7 s con el análisis ✔ · HTML 766,6 → 804,6 KB.
 
 > Sesión «botones de las secciones y nombres en español» (18/12/2026): los botones de Bandaged Cubes, Shape Mods, Cuboides, Otros y Tutoriales en la portada, iguales que el de WCA Puzzles (44 px, contraste 18,3:1, sin subrayado) ✔ · Cuboides / Otros / Tutoriales en menú, portada, títulos, etiquetas y pie ✔ · rutas `#/cuboides`, `#/otros`, `#/tutoriales`; las antiguas redirigen con subruta y parámetros ✔ · 34 textos visibles cambiados («vendado» → «bandaged» y nombres en español) ✔ · test de textos visibles (con sabotaje) ✔ · Chromium 360/768/1280 claro y oscuro ✔ · Action «Tests (rápido)» de eba4f57 ✔ · Pages ✔ · artifact actualizado ✔ (misma URL).
 
@@ -29,6 +29,70 @@
 > Investigación de carga (27/11/2026, sin cambios en la app): main descarga 376 KB (gzip; Pages no sirve brotli) y la portada tarda 4,2 s en un móvil con Fast 3G y CPU ×4; el texto del Worker duplica el 98,5 % del script y el registro construye los 16 puzzles al cargar. Prototipos medidos (rama `investigacion/carga`): Worker sin duplicar + registro perezoso + fuentes → 223 KB y 2,3 s, en un solo HTML. **Decidido y hecho** en la sesión «carga más rápida» (abajo); informe en `docs/investigacion-carga.md`, resumen en DECISIONES.md. Medir: `python scripts/medir-carga.py`. Action «Tests (rápido)» ✔ y Pages ✔ (c221dc7).
 
 > Progreso de la noche 16 (Shape Mods): modelo genérico `crearShapeMod({ id, nombre, cortes })` (estado por piezas de kociemba.js + centros que se ven; la forma de cada pieza se calcula una vez) ✔ · geometría del Mirror Blocks (orden de grosores publicado, 57 mm) y del Ghost Cube (ajuste publicado a una foto; supuestos documentados) ✔ · centros con orientación visible deducidos de la simetría de su forma ✔ · grupo demostrado (Schreier–Sims) y estados con la forma de cubo ✔ · «resuelto» = se ve como el cubo resuelto ✔ · validador con un rechazo por restricción ✔ · «Colocar piezas» con la forma de cada pieza en la bandeja ✔ · pintar desactivado con mensaje ✔ · solver Kociemba + fase de centros (ganchos opcionales en kociemba.js; el 3x3 de WCA da exactamente las mismas soluciones) ✔ · scramble de estado aleatorio exacto ✔ · vista 3D con material metálico y 2D en proyección ✔ · sección Shape Mods disponible con `#/shapemods` y `#/shapemods/<id>`, «más pronto» Fisher / Windmill / Axis ✔ · 1000/1000 resueltos en los dos ✔ · Chromium real (8 combinaciones) sin errores ✔ · modo aprender de un shape mod ✘ (no se pidió).
+
+## Sesión: conmutadores y conjugados para tu 3x3 bandaged (18–19/12/2026)
+
+Por qué y cómo: DECISIONES.md (misma sesión); cómo está hecho: ARQUITECTURA.md («Algoritmos para un 3x3 bandaged»).
+
+### Qué hay
+- `src/core/bloqueos-algoritmos.js`: para la configuración del usuario, los giros del resuelto (libres, qué bloques
+  impiden los demás, qué bloques se llevan) y algoritmos por tipo: 3-ciclo de aristas, 3-ciclo de esquinas, girar dos
+  esquinas, voltear dos aristas, dos parejas de esquinas y dos de aristas. Hasta 6 por tipo, con su forma.
+- Lo que no hay se explica: imposible (demostrado con el grupo), existe pero no es corto, sin comprobar (grupo no
+  exacto) o faltan piezas sueltas. Con BFS completo, «el más corto posible tiene N giros».
+- Conjugado para una pieza concreta (la preparación más corta que la lleva a donde actúa un algoritmo encontrado).
+- «Con tu cubo» (`#/tutoriales/bandaged?bloqueos=…`): configuración (la del enlace, la del 3x3 de Bandaged Cubes, la
+  barra o los ejemplos), dibujo, giros, algoritmos con «Ver en el puzzle» y «Probar en la herramienta», progreso y
+  «Cancelar». Bandaged Cubes enlaza con «Conmutadores y conjugados para tus bloques →» (3x3 con bloques; por enlace o firma).
+- Ejemplo «5x5 de TheMaoiSha» (diseñado por él; «Mi MAYOR RETO RUBIK en TODA mi VIDA | Resuelvo y analizo mi creación
+  RUBIK más EXTREMA!», https://youtu.be/p8F3ApBOzqE) en los ejemplos del 5x5, con el crédito en «Tus bloques».
+  Enlace directo: `#/bandaged?puzzle=5x5&bloqueos=B.B23.BL-B13.BL3-B31.B32.B33.BL1-D.D21.DL-D11.DL3-D31.D32.D33.DL1-DB.DB1.DB3.DBL.DBR-F.F21.FL-F11.F12.F13.FL3.L13.U31.U32.U33.UF.UF1.UF3.UFL.UL3-F31.FL1-FR1.R31.R32-R13.R23.UR1-U.U21.UL-U11.UL1`.
+
+### Resultados (Node, escritorio; `scripts/medir-algoritmos.mjs`)
+| Configuración | Buscador | Encontrados (efectos distintos) | Sin algoritmos |
+|---|---|---|---|
+| Barra 3x1x1 | 0,8 s | aristas3 388, giro2 30, volteo2 24, parejasE 165, parejasA ~300 | esquinas3 imposible (120 colocaciones) |
+| Pareja | 1,0 s | los seis tipos (3-ciclos de 8 giros) | — |
+| Centro + arista, 1x2x2, 1x2x3, varios | 0,6–1,0 s | casi todos | 1x2x3 y varios: esquinas3 imposible (120 / 20 colocaciones) |
+| 2x2x2 | 0,7 s | cinco tipos | volteo2: existe, ninguno corto |
+| Dos barras | 0,4 s | aristas3 32, parejasA 46 | esquinas3 y giro2 imposibles; volteo2 y parejasE: ninguno corto |
+| Quintamese | < 0,1 s | aristas3, parejasA | sin esquinas sueltas; volteo2 imposible |
+| Meffert | 0,3 s (+0,9 s análisis) | cinco tipos (con óptimos del BFS) | volteo2 imposible |
+| Casi bloqueado | < 0,1 s | — | todo imposible (demostrado) |
+| Bicube, CAB, twistypuzzles | < 0,1 s | — | faltan piezas sueltas |
+| Most signatures | 0,5 s | giro2 | esquinas3 sin comprobar (grupo no exacto); el resto, ninguno corto |
+
+Chromium (`scripts/medir-con-tu-cubo.py`, sin Worker para que llegue el freno; análisis + buscador, mediana de 3):
+
+| Configuración | ×1 | ×4 |
+|---|---|---|
+| una pareja | 1,5 s | 8,7 s |
+| una barra 3x1x1 | 1,3 s | 7,7 s |
+| un bloque 2x2x2 | 1,0 s | 5,7 s |
+| dos barras | 1,2 s | 6,9 s |
+| varios bloques | 1,4 s | 8,0 s |
+| 1x2x3 | 1,2 s | 7,3 s |
+| Meffert | 1,6 s | 4,9 s |
+| CAB 5-5 | 0,4 s | 0,4 s |
+
+### Verificación
+- `tests/algoritmos-bandaged.test.mjs` (31): ejemplos de la app, la barra y 8 al azar: cada algoritmo legal, conserva
+  los bloques y hace exactamente lo que dice (comprobado con colores, por otro camino), y su forma desarrollada da el
+  mismo algoritmo; los conocidos de los consejos salen; determinismo (reloj lento y otro puzzle); imposibles, sin
+  piezas, BFS de Meffert, presupuesto, conjugado por pieza, la comprobación rechaza efectos falsos.
+- Sabotaje (ciclos anotados al revés) detectado; deshecho.
+- `tests/app.test.mjs` «app: Con tu cubo» (en `test:humo`): enlace desde Bandaged Cubes, resultados del Worker, «Ver»,
+  cancelar mata ese Worker y la búsqueda siguiente va a uno nuevo, «Probar», 5x5 de TheMaoiSha con su crédito.
+- `test:humo` ✔ · `tipos` ✔ · diseño 12/12 · tutoriales ✔.
+- Chromium (`scripts/comprobar-con-tu-cubo.py`): 360/768/1280 × oscuro/claro, por enlace y por firma, Ver, Probar,
+  conjugado, cancelar, TheMaoiSha: 0 fallos, sin scroll ni errores de consola, objetivos ≥ 44 px.
+- Tamaño: `dist/index.html` 766,6 → 804,6 KB (app 555 → 578 KB; tutoriales 80,7 KB, solo al entrar).
+
+### Pendiente
+- Comprobar con cubos físicos algunos algoritmos generados (barra: `[D B U F, R]`, `[D F' L2 F D', R2]`).
+- Dos barras: volteos de aristas y dos parejas de esquinas existen pero no salen cortos (B de un giro o dos caras
+  opuestas no basta; probar B más largas o S más largas si interesa).
+- 4x4 y 5x5 (fuera de esta sesión).
 
 ## Sesión: botones de las secciones y nombres en español (18/12/2026)
 
