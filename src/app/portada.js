@@ -39,7 +39,7 @@ const DIBUJO_CLOVER = `<svg class="mt-6 w-24" viewBox="0 0 40 40" fill="currentC
 </svg>`;
 // Tutorials (sesión «Tutorials»): un algoritmo en notación, como en los tutoriales.
 const DIBUJO_TUTORIALES = `<p class="mt-6 flex flex-wrap gap-1.5 font-mono text-sm" aria-hidden="true">
-  <span class="rounded-md bg-cube-white/25 px-2 py-1">R</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U</span><span class="rounded-md bg-cube-white/25 px-2 py-1">R'</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U</span><span class="rounded-md bg-cube-white/25 px-2 py-1">R</span><span class="rounded-md bg-cube-white/25 px-2 py-1">U2</span><span class="rounded-md bg-cube-yellow px-2 py-1 text-ink-950">R'</span>
+  <span class="rounded-md bg-ink-950/25 px-2 py-1">R</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U</span><span class="rounded-md bg-ink-950/25 px-2 py-1">R'</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U</span><span class="rounded-md bg-ink-950/25 px-2 py-1">R</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U2</span><span class="rounded-md bg-cube-yellow px-2 py-1 text-ink-950">R'</span>
 </p>`;
 const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
   <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
@@ -53,10 +53,12 @@ const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidde
 /**
  * Botón para entrar en una sección (sesión «botones de las secciones»): el de WCA Puzzles, igual en todas las tarjetas
  * (antes, las demás tenían un enlace subrayado). Blanco con el texto casi negro: contraste ≥ 4,5:1 sobre cualquier
- * tarjeta (lo comprueba tests/diseno.test.mjs). El borde fino (ring) lo separa de la tarjeta de Tutoriales en el tema
- * oscuro, que es casi blanca.
+ * tarjeta (lo comprueba tests/diseno.test.mjs, con la transparencia). Sesión «color de Tutoriales»: blanco al 70 %
+ * para que se vea la tarjeta debajo; al pasar el ratón, al 90 %; al pulsar, opaco. Foco: contorno casi negro (el del
+ * resto de la app es amarillo o azul y no se vería sobre las tarjetas de esos colores). El borde fino (ring) lo separa
+ * de la tarjeta amarilla.
  */
-export const BOTON_SECCION = 'tarjeta-seccion inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-cube-white px-5 font-medium text-ink-950 ring-1 ring-ink-950/20 transition hover:bg-cube-yellow';
+export const BOTON_SECCION = 'tarjeta-seccion inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-cube-white/70 px-5 font-medium text-ink-950 ring-1 ring-ink-950/20 transition hover:bg-cube-white/90 active:bg-cube-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950';
 
 /**
  * Aspecto de la tarjeta de cada sección disponible (los textos de la tarjeta, sus contrastes, los comprueba
@@ -95,8 +97,8 @@ export const ESTILO_TARJETA = {
     dibujo: DIBUJO_CLOVER,
   },
   tutorials: {
-    tarjeta: 'md:col-span-2 lg:col-span-3 bg-ink-900 text-paper-50 dark:bg-paper-100 dark:text-ink-950',
-    chip: 'bg-cube-white/15 dark:bg-ink-950/10',
+    tarjeta: 'md:col-span-2 lg:col-span-3 bg-morado text-cube-white',
+    chip: 'bg-ink-950/25',
     enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_TUTORIALES,
   },

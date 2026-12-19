@@ -244,6 +244,8 @@ const PARES_TW = {
     ['ink-950', 'cube-red'], ['ink-950', 'cube-red', ['cube-white', 0.4]],
     ['ink-950', 'cube-yellow'], ['ink-950', 'cube-yellow', ['ink-950', 0.1]], ['paper-50', 'ink-950'], // llamada final
     ['ink-900', 'cube-white'],                      // «U» del desarrollo plano
+    // (sesión «color de Tutoriales») tarjeta morada con el texto blanco, sus chips y la notación
+    ['cube-white', 'morado'], ['cube-white', 'morado', ['ink-950', 0.25]], ['ink-950', 'cube-yellow'],
   ],
 };
 
@@ -267,6 +269,57 @@ test('diseño: contraste ≥ 4,5:1 de los colores de Tailwind (portada, cabecera
   assert.deepEqual(fallos, [], 'contraste insuficiente');
   // la razón de --color-acento-claro: el azul del cubo sobre paper-100 no llega
   assert.ok(contraste(c['cube-blue'], c['paper-100']) < 4.5);
+});
+
+// (sesión «color de Tutoriales») Las tarjetas y sus botones semitransparentes, leídos de las clases de verdad
+// (ESTILO_TARJETA y BOTON_SECCION), en cada tema: el fondo de la tarjeta (con su dark: si lo tiene), el texto, los
+// chips y el botón con su transparencia en reposo, con el ratón encima y pulsado; el contorno del foco, ≥ 3:1.
+test('diseño: contraste de las tarjetas de la portada y de sus botones semitransparentes en los dos temas', () => {
+  const c = coloresTailwind();
+  assert.ok(c.morado, 'falta --color-morado en el @theme');
+  /** clase de color (bg-, text-) de una lista para un tema; con dark:, la del tema oscuro */
+  const color = (clases, pre, tema) => {
+    const l = clases.split(/\s+/);
+    const oscura = l.find((x) => x.startsWith(`dark:${pre}-`));
+    const base = l.find((x) => x.startsWith(`${pre}-`) && c[x.slice(pre.length + 1).split('/')[0]]);
+    const k = (tema === 'oscuro' && oscura ? oscura.slice(5) : base);
+    assert.ok(k, `${pre}- en «${clases}»`);
+    const [nombre, alfa] = k.slice(pre.length + 1).split('/');
+    return { hex: c[nombre], alfa: alfa ? +alfa / 100 : 1, nombre };
+  };
+  const capa = (fondo, x) => (x.alfa < 1 ? encima(x.hex, x.alfa, fondo) : x.hex);
+  const b = BOTON_SECCION.split(/\s+/);
+  const reposo = b.find((x) => /^bg-cube-white\/\d+$/.test(x));
+  const raton = b.find((x) => /^hover:bg-/.test(x));
+  const pulsado = b.find((x) => /^active:bg-/.test(x));
+  const foco = b.find((x) => x.startsWith('focus-visible:outline-') && c[x.slice('focus-visible:outline-'.length)]);
+  assert.ok(reposo && raton && pulsado && foco, 'el botón tiene transparencia, estado con el ratón, pulsado y foco');
+  const alfa = (k) => +(k.split('/')[1] || 100) / 100;
+  assert.ok(alfa(reposo) < 1 && alfa(reposo) < alfa(raton) && alfa(raton) <= alfa(pulsado), 'menos transparente con el ratón y al pulsar');
+  const texto = color(BOTON_SECCION, 'text', 'claro').hex;
+  const fallos = [];
+  let tarjetas = 0;
+  for (const tema of ['claro', 'oscuro']) {
+    for (const [id, e] of Object.entries(ESTILO_TARJETA)) {
+      const fondo = color(e.tarjeta, 'bg', tema).hex;
+      const tinta = color(e.tarjeta, 'text', tema).hex;
+      const pares = [['texto', tinta, fondo], ['chip', tinta, capa(fondo, color(e.chip, 'bg', tema))]];
+      for (const [nombre, k] of [['botón', reposo], ['botón con el ratón', raton], ['botón pulsado', pulsado]]) {
+        pares.push([nombre, texto, alfa(k) < 1 ? encima(c['cube-white'], alfa(k), fondo) : c['cube-white']]);
+      }
+      for (const [nombre, t, f] of pares) {
+        const r = contraste(t, f);
+        if (r < 4.5) fallos.push(`${tema} · ${id} · ${nombre}: ${r.toFixed(2)}:1`);
+      }
+      const rf = contraste(c[foco.split('outline-')[1]], fondo);
+      if (rf < 3) fallos.push(`${tema} · ${id} · foco: ${rf.toFixed(2)}:1`);
+      tarjetas++;
+    }
+  }
+  assert.deepEqual(fallos, [], 'contraste insuficiente');
+  assert.equal(tarjetas, 2 * Object.keys(ESTILO_TARJETA).length);
+  // Tutoriales, morada (y no neutra)
+  assert.match(ESTILO_TARJETA.tutorials.tarjeta, /\bbg-morado\b/);
 });
 
 test('diseño: las clases de color que usan la portada, la cabecera y el pie tienen su par en el test de contraste', () => {
@@ -307,7 +360,7 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.equal((disponibles.match(new RegExp(`class="${BOTON_SECCION}"`, 'g')) || []).length, SECCIONES.filter((s) => s.estado === 'disponible').length);
   assert.doesNotMatch(disponibles, /underline/);
   assert.match(BOTON_SECCION, /\bmin-h-11\b/);
-  assert.match(BOTON_SECCION, /\bbg-cube-white\b.*\btext-ink-950\b/);
+  assert.match(BOTON_SECCION, /\bbg-cube-white\/\d+\b.*\btext-ink-950\b/);
   // una sección nueva (sin aspecto propio) sale neutra; una bloqueada, con el candado
   const otra = htmlTarjetas({ ...datos, secciones: [{ id: 'nueva', nombre: 'Nueva', descripcion: 'x', estado: 'disponible' }, { id: 'wca', nombre: 'WCA Puzzles', descripcion: 'y', estado: 'bloqueada' }] });
   assert.match(otra.disponibles, /bg-paper-100/);

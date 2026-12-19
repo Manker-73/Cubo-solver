@@ -679,7 +679,9 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   con una antigua, devuelve `rutaAntigua: true`, y `aplicarRuta` reescribe la URL con `hashDe(r)` (sin entrada nueva
   en el historial), conservando subruta y parámetros. Los ids internos (`cuboids`, `others`, `tutorials`, la
   `categoria` del registro, `data-seccion`) no cambian. El botón de cada tarjeta de la portada es `BOTON_SECCION`
-  (el mismo para todas; la tarjeta solo elige el margen). `tests/textos-visibles.mjs` saca las cadenas de prosa de
+  (el mismo para todas; la tarjeta solo elige el margen; blanco al 70 %, 90 % con el ratón, opaco al pulsar, foco
+  casi negro). Cada tarjeta tiene su color (WCA azul, Bandaged naranja, Shape Mods verde, Cuboides rojo, Otros
+  amarillo, Tutoriales `morado`), igual en los dos temas. `tests/textos-visibles.mjs` saca las cadenas de prosa de
   `src/` (sin comentarios), el texto de `plantilla.html` y la cabecera de `scripts/build.mjs`, y
   `tests/diseno.test.mjs` exige que ninguna diga «vendado/a/os/as» ni Tutorials / Cuboids / Others.
 - Fuentes: Space Grotesk 700 (títulos de la portada, la cabecera y el pie; desde la sesión «herramientas con el estilo

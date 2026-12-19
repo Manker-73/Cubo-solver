@@ -2068,3 +2068,24 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   pierden sus tablas, que se rehacen al pedirlas. Al cambiar de página, la búsqueda en marcha se cancela.
 - El ejemplo del 5x5 de TheMaoiSha lleva `credito` (autor, título y enlace del vídeo); «Tus bloques» lo muestra cuando
   los bloques aplicados son los del ejemplo, también si se llega por un enlace.
+
+# Sesión «color de Tutoriales y botones con transparencia» (19/12/2026)
+
+- **Morado de Tutoriales**: `--color-morado: oklch(55% 0.2 300)` (#864ad2) en el `@theme`. No se llama `cube-…`
+  porque no es un color de pegatina (el test exige seis). Misma luminosidad que el azul de WCA (55 %) y la saturación
+  de los demás (0,17–0,22). Con el texto oscuro (ink-950) como las tarjetas claras daba 3,7:1, así que lleva el texto
+  blanco como WCA: **4,91:1**; los chips y la notación, `bg-ink-950/25` (oscurecen: 7,16:1), como los de WCA. Con
+  L = 52 % daba 5,6:1, pero se rompía la línea de luminosidad; 55 % ya pasa.
+- Dónde: el color de cada sección solo se usa en su tarjeta de la portada (fondo, texto, chips, insignia, dibujo y
+  botón); dentro de las secciones todas usan el acento general (azul/amarillo). Tutoriales sigue igual: su página no
+  cambia, para no tener un caso distinto de las demás. La tarjeta ya no depende del tema (antes, ink-900 en claro y
+  paper-100 en oscuro).
+- **Botones de las tarjetas** (`BOTON_SECCION`): `bg-cube-white/70` en reposo, `hover:bg-cube-white/90`,
+  `active:bg-cube-white` (opaco). En reposo, el texto va de 11,7:1 (tarjeta roja) a 16,6:1 (amarilla); sobre
+  la morada, 12,1:1. El amarillo del ratón de antes se quita: sobre la tarjeta amarilla no se
+  distinguía. Foco: `focus-visible:outline-ink-950` (el contorno general es amarillo/azul y desaparecía sobre las
+  tarjetas de esos colores); ≥ 3,7:1 contra cada tarjeta.
+- Test: además de los pares de `PARES_TW`, uno nuevo lee las clases de verdad (`ESTILO_TARJETA`, `BOTON_SECCION`) y,
+  en cada tema, mide texto, chips y el botón en reposo / ratón / pulsado con su transparencia (≥ 4,5:1) y el foco
+  (≥ 3:1); exige que la transparencia baje con el ratón y al pulsar. Sabotaje: morado a L = 70 % → falla (2,68:1);
+  botón al 10 % → falla (4,43:1 sobre el morado).
