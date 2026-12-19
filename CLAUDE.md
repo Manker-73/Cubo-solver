@@ -121,6 +121,13 @@ Nadie estará esperando para aprobar permisos durante la sesión. En los primero
 ### Si la sesión se corta (límite de uso, reinicio)
 Al reanudar: `git status` y `git log` (local y `origin/main`), push de lo que falte, comprobar lo que esté a medias (`npm run tipos`, `npm run test:solo -- <área>`), relanzar lo que estuviera corriendo en segundo plano si hace falta, y seguir con el siguiente objetivo por orden de prioridad.
 
+### Sesiones rápidas
+Si el prompt dice que es una **sesión rápida**, o el cambio es pequeño y solo de aspecto o de texto (sin tocar solvers, modelos, scrambles, bloqueos ni la estructura de la app):
+- En «Antes de empezar», el commit de prueba no hace falta; basta con `git status`, `git pull` y `test:humo`.
+- Al terminar: `test:humo` y `test:solo` de las áreas tocadas, `npm run tipos`, build, capturas en Chromium solo de las pantallas que cambian (móvil y escritorio, oscuro y claro), commit, push, republicar el artifact y un resumen breve.
+- No esperes a la Action «Tests (rápido)» ni la anotes en ESTADO.md: la próxima sesión la comprobará al empezar (paso 4 de «Antes de empezar»).
+- La línea de progreso en ESTADO.md sí se añade, pero corta.
+
 ### Al terminar
 1. **Verificación completa**: el «Flujo de verificación» de arriba. Si un test falla, arréglalo o explica por qué en el resumen; nunca lo des por bueno.
 2. **Documentación**: `ESTADO.md` (sección de la noche con lo hecho, resultados medidos y pendiente, y la línea de progreso con ✔/✘ al principio), `DECISIONES.md` (decisiones, fuentes y lo que no funcionó), `ARQUITECTURA.md` y `README.md` si cambian, y este `CLAUDE.md` si cambia la estructura de archivos o las reglas.
