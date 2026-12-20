@@ -141,7 +141,7 @@ giros con dos métodos de la interfaz común (`src/core/modelo3d.js` explica el 
 | Método | Devuelve |
 |---|---|
 | `vista3D(estado)` | `{ geometria, colores }`. `geometria = { pegatinas, radio, camara }`; cada pegatina es `{ puntos, normal, centro, indice, pieza }`: polígono convexo 3D (la pegatina entera; la vista la encoge y pone el cuerpo negro detrás), normal hacia fuera, `indice` = el índice que entienden `pintar` / `usarHerramienta` (o `null` si no se edita) y `pieza` = clave de su pieza. `camara = { desde, arriba }`: desde dónde se mira en la orientación de referencia. `colores[k]` = color (índice de la paleta, −1 sin pintar) de la pegatina k. Si la forma no cambia, la geometría es siempre el mismo objeto (la vista solo cambia colores). |
-| `giro3D(estado, mov)` | `[{ eje, angulo, pegatinas }]`: partes que giran a la vez (radianes, regla de la mano derecha; `pegatinas` = índices en la geometría de `vista3D(estado)`). Una parte en casi todo; dos en el `(x,y)` del Square-1. |
+| `giro3D(estado, mov)` | `[{ eje, angulo, pegatinas }]`: partes que giran a la vez (radianes, regla de la mano derecha; `pegatinas` = índices en la geometría de `vista3D(estado)`). Una parte en casi todo; dos en el `(x,y)` del Square-1. Opcional `centro` (sesión «Siamese Cubes»): el eje pasa por ese punto en vez del origen (cada cubo de un Siamese gira alrededor de su centro). |
 | `reorientar3D(estado)` (opcional) | `{ partes, estado }`: giro del puzzle entero que lleva a la orientación de referencia (Megaminx: al final del scramble, para llegar a la vista previa). |
 
 **La regla** (la comprueban los tests, `comprobarGiro3D`): si se giran las pegatinas de
@@ -237,6 +237,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
 #/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube)
+#/siameses[/<id>]     Siamese Cubes (sesión «Siamese Cubes»): igual, con la categoria 'siamese' (Siamese 3 y Siamese 6)
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
 #/tutorials[/<id>]    Tutorials (sesión «Tutorials»): índice o un tutorial (básicos de los WCA y consejos)
 #/<catálogo>/<id>?caso=<movs>                      (desde un tutorial) carga el caso en el editor

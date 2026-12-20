@@ -13,7 +13,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 * Registro **perezoso** (`src/puzzles/index.js`, `crear()` con `import()`, `cargarPuzzle(id)`): nada debe construir puzzles al cargar la página (`tests/registro.test.mjs`, `tests/app.test.mjs`).
 * Bandaged: todo análisis con topes de **trabajo real** (nodos, elementos), no solo de pasos, y diciendo si el resultado es parcial; todo algoritmo se comprueba con el puzzle antes de mostrarse.
 * Tutoriales: algoritmos de `src/aprender/algoritmos.js`, cada uno con su `efecto` comprobado (`tests/tutoriales.test.mjs`); ninguna secuencia escrita a mano sin comprobar.
-* Textos visibles: «bandaged», nunca «vendado»; rutas en español (`#/cuboides`, `#/otros`, `#/tutoriales`; las antiguas redirigen) con los ids internos de siempre (`tests/diseno.test.mjs`).
+* Textos visibles: «bandaged», nunca «vendado»; rutas en español (`#/cuboides`, `#/otros`, `#/siameses`, `#/tutoriales`; las antiguas redirigen) con los ids internos de siempre (`tests/diseno.test.mjs`).
 * `docs/capturas/` no se sube a git; ninguna captura en el repositorio salvo una que la documentación necesite.
 
 ## Convenciones y Reglas de Desarrollo
@@ -38,7 +38,7 @@ Antes de dar por terminado un cambio:
    * **Salida de los tests**: el log completo a un fichero del scratchpad; en la conversación, solo los fallos y el resumen.
 2. **Tipos**: `npm run tipos` limpio, sin `any` ni `@ts-ignore` sin un comentario que lo justifique.
 3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o el modo Aprender, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal). No abras más capturas que las necesarias.
-4. **Build autónomo**: `node scripts/construir.mjs` (o `npm run build`); `dist/index.html` y `dist/artifact.html` sin errores.
+4. **Build autónomo**: `npm run build`; `dist/index.html` y `dist/artifact.html` sin errores.
 
 ## Flujo de una sesión de trabajo ("noche")
 El prompt de cada sesión solo trae su objetivo, restricciones y verificación; esta sección se aplica SIEMPRE, aunque no lo repita.

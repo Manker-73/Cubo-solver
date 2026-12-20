@@ -13,7 +13,7 @@ resumen (p. ej. `npm run test:humo > <scratchpad>/humo.log 2>&1; echo exit=$?; g
    ni `tests/huellas.json`. **No** `test:rapido` en local. Suite completa en GitHub si se tocaron solvers, modelos o bloqueos.
 2. `npm run tipos` limpio.
 3. Si cambió la UI, WebGL, bloqueos o el modo aprender: skill `comprobacion-visual`.
-4. Build: `node scripts/construir.mjs` (o lo que diga `package.json`); `dist/index.html` y `dist/artifact.html` sin errores.
+4. Build: `npm run build` (`scripts/construir.mjs` solo exporta las funciones del empaquetado); `dist/index.html` y `dist/artifact.html` sin errores.
    Anota el tamaño de `dist/index.html` antes → después.
 Si un test falla, arréglalo o explica por qué en el resumen; nunca lo des por bueno.
 

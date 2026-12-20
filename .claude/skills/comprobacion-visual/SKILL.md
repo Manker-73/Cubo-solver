@@ -6,7 +6,7 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 # Comprobación visual en Chromium
 
 ## Antes
-1. Build: `node scripts/construir.mjs`; los scripts abren `dist/index.html` por `file://`, sin red (cuentan las peticiones).
+1. Build: `npm run build` (`node scripts/construir.mjs` no construye nada: solo exporta funciones); los scripts abren `dist/index.html` por `file://`, sin red (cuentan las peticiones).
 2. `python scripts/comprobar-<x>.py > <scratchpad>/<x>.log 2>&1; echo exit=$?` y mira solo el final del log y los fallos.
 3. Las capturas y los JSON van a `docs/capturas/` (en `.gitignore`: **no se suben**).
 
@@ -21,7 +21,7 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 | Colocar piezas | `comprobar-colocar.py` |
 | Colores personalizados | `comprobar-colores.py` |
 | Cambio de puzzle, scrambles precargados, primer «Resolver» | `comprobar-cambios.py`, `comprobar-primer-resolver.py` |
-| Cuboides / Shape Mods / Clover / FTO | `comprobar-cuboides.py`, `comprobar-shapemods.py`, `comprobar-clover.py`, `comprobar-fto.py` |
+| Cuboides / Shape Mods / Clover / FTO / Siamese | `comprobar-cuboides.py`, `comprobar-shapemods.py`, `comprobar-clover.py`, `comprobar-fto.py`, `comprobar-siameses.py` |
 | Build, Pages, artifact, file:// | `comprobar-entornos.py`, `comprobar-fuentes.py` |
 | Cabecera, pie o portada que no deben tocar las herramientas | `comparar-secciones.py` (antes/después píxel a píxel) |
 | Tiempos de carga | `medir-carga.py`, `medir-primer-uso.py` (red y CPU simuladas) |

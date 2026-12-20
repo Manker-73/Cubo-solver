@@ -2,6 +2,47 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Siamese Cubes»: Siamese 3 y Siamese 6 (20/12/2026)
+
+Objetivo: una sección nueva con dos puzzles que son dos 3x3 con un bloque compartido que no se mueve nunca.
+Decisiones y cifras: [docs/decisiones/siamese.md](../decisiones/siamese.md).
+
+### Hecho
+- Modelo `crearSiames({ id, nombre, desplazamiento })` (`src/puzzles/siames.js`): unión de los dos cubos, bloque, pegatinas
+  que se ven (94 / 86), giros legales sacados de la geometría (comprobados contra la lista esperada: coinciden), notación
+  «b» para el cubo B, validador por mitades y 3D/2D.
+- Solver propio en dos fases por mitad (`src/puzzles/siames-solver.js`); el del motor de bloqueos no sirve con la barra del
+  Siamese 3 (Kociemba con el eje U/D entero bloqueado). El cubo B se resuelve con las tablas del A.
+- Sección Siamese Cubes (`#/siameses`, turquesa), tarjeta con el dibujo del escalón del Siamese 6; Tutoriales a dos
+  columnas en escritorio.
+- Herramientas: 3D (eje de giro en el centro de cada cubo: `ParteGiro3D.centro`), scramble de estado aleatorio, solver en el
+  Worker con progreso y «Cancelar» (`progresoResolver`), reproductor, pintar con validación, «Colocar piezas» con una
+  bandeja por cubo, ayuda de la notación.
+- Arreglado durante la sesión: «Cancelar» pulsado antes de que la petición llegara al Worker no paraba nada.
+
+### Medido
+| | Siamese 3 | Siamese 6 |
+|---|---|---|
+| Giros libres A / B | L, M, F, S / R, M, B, S | L, M, D / R, M, U |
+| Grupo de cada mitad | 14.302.911.135.744.000 (= Jaap) | 5.417.769.369.600 (= motor de bloqueos) |
+| Tablas (Node) | 2,1 s, 4,9 MB | 0,6 s, 2,9 MB |
+| Tablas (Chromium, en el Worker) | 1,8–4,9 s | 0,5–2,4 s |
+| Solución media (40 estados) | 39,3 (máx. 42), 1,25 s | 40,4 (máx. 47), 0,19 s |
+| Scramble medio | 40,2 | 40,5 |
+
+- `dist/index.html` 804,7 → 831,5 KB (+27 KB).
+- `comprobar-diseno.py`: 12 fallos a 360 px que ya estaban antes (mismo resultado con el `dist/` de aeb578e): la cabecera
+  mide 154 px y las anclas `#/puzzles`, `#/funciones` y `#/como-funciona` quedan en y = 112, debajo de ella.
+- Chromium (`scripts/comprobar-siameses.py`): 360 (CPU ×4) / 768 / 1280, oscuro y claro, sin errores de consola ni scroll
+  horizontal; scramble, resolver, reproducir hasta «Resuelto», pintar (rechazo) y «Cancelar». fps con SwiftShader como el
+  Clover (7–10 en escritorio).
+
+### Verificación
+- `tests/siameses.test.mjs` (giros legales, bloque fijo, grupos, scrambles, solver giro a giro, rechazos), colocar (ida y
+  vuelta y bandejas por cubo), vista 3D, registro, diseño (contraste en los dos temas), app (secciones).
+- Huellas de los dos puzzles; sabotaje (bR invertido) detectado por `humo: huellas` y deshecho.
+- `npm run tipos` limpio.
+
 ## Sesión rápida: dieta de documentación y skills del proyecto (20/12/2026)
 
 Objetivo: que cada sesión lea solo lo que necesita sin perder información. Solo documentación: `src/` no cambia.

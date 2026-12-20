@@ -87,6 +87,22 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   de dentro y de fuera). `giro3D`: los elementos con el bit de la arista, 180° alrededor de su eje.
 - **2D**: red en cruz con caminos SVG (arcos de radio 1).
 
+### Siamese Cubes (cómo está hecho, sesión «Siamese Cubes», 20/12/2026)
+- **Geometría** (`crearSiames`): los 27 cubitos de A y los de B = A + `desplazamiento`; la unión, el bloque (intersección)
+  y las pegatinas que se ven (una cara tapada por un cubito de la unión no es pegatina; las del bloque, una vez). `mapa[h][i]`
+  lleva la pegatina i del 3x3 del cubo h a la de la unión (−1 si está tapada).
+- **Giros**: para cada cubo, las capas sin cubitos del bloque (y las anchas), como permutación del 3x3 (`permCapa`) llevada
+  a la unión; prefijo «b» en el cubo B. Se comprueba al construir que ninguno mueve el bloque ni mezcla cubos.
+- **Solver** (`siames-solver.js`, genérico para una mitad: recibe sus giros como permutaciones de 54 pegatinas): dos fases
+  con H1 = cuartos del eje con más capas libres y medias vueltas del resto; el cubo B se pasa al A con `comoA` (rotación
+  del cubo entero hallada sola y cambio de colores) y la solución se traduce.
+- **3D**: geometría hecha a mano (cubitos de la unión); `giro3D` da la parte con `centro` = centro del cubo de ese giro
+  (`ParteGiro3D.centro`, genérico), y el sentido del ángulo se elige comparando con la permutación.
+- **2D**: dos redes del 3x3 lado a lado; tapadas de fondo; el bloque marcado y copiado en la red de B (no editable).
+- Para otro par de cubos siameses basta otro `desplazamiento` y registrarlo en `index.js`: los giros libres, la rotación
+  que lleva B a A y el H1 del solver (el eje con más capas libres) salen solos. Hay que añadir sus huellas, sus giros
+  esperados en `tests/siameses.test.mjs` y medir sus tablas.
+
 ### Shape mods (cómo está hecho, noche 16)
 - **Una definición por shape mod** en el registro: `crearShapeMod({ id, nombre, cortes, material })`, categoría `shapemods`.
   `cortes = { corte, semilado, centro, ejes?, desfase? }`: planos del mecanismo a ±corte (iguales en los tres ejes: si

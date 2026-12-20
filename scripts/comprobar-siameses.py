@@ -11,7 +11,7 @@
 #   - tiempos (tablas, scramble, solución) y fps de la vista 3D;
 #   - sin errores de consola ni scroll horizontal, tema pedido de verdad.
 # Capturas y resumen en docs/capturas/siameses-* (no se suben).
-import asyncio, json, os, sys, time, traceback
+import asyncio, json, os, re, sys, time, traceback
 from playwright.async_api import async_playwright
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +49,8 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
     d['scramble_s'] = round(time.time() - t0, 2)
     d['scramble'] = len((await pg.text_content('#scramble')).split())
     texto = await pg.evaluate("document.body.innerText")
+    m = re.search(r'Tablas de (?:' + id_.replace('siamese', 'Siamese ') + r') generadas en (\d+) ms', texto)
+    if m: d['tablas_ms'] = int(m.group(1))
     if 'llevan una b delante' not in texto: fallos.append(f'{clave} {id_}: no se ve la ayuda de la notación')
     await pg.screenshot(path=f'{OUT}/siameses-{id_}-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
     await pulsar(pg, '#cargar', tactil)
