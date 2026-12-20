@@ -1,133 +1,32 @@
 # Arquitectura
 
+<!-- índice de ARQUITECTURA.md (sesión «dieta de documentación») -->
+**Índice** (busca con grep el título de la sección antes de leer el fichero entero):
+
+- Interfaz común de un puzzle
+- Cómo añadir un puzzle → [docs/arquitectura/anadir-un-puzzle.md](docs/arquitectura/anadir-un-puzzle.md) (herramientas, Square-1, cubos grandes, cuboides, Super Floppy, Clover, shape mods, Megaminx, FTO)
+- Tipos
+- Vista 3D
+- Modo aprender
+- Bloqueos (puzzles vendados) → [docs/arquitectura/bloqueos.md](docs/arquitectura/bloqueos.md) (`soporteBloqueos`, modelo, análisis/scramble/solver, geometrías que no caben, geometrías difíciles y topes, validación, interfaz y Worker, algoritmos para un 3x3 bandaged)
+- Colocar piezas (noche 14)
+- Interfaz: secciones, navegación y temas (noche 11)
+- Tutoriales (sesión «Tutorials», 16–17/12/2026)
+- Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
+- Interfaz: herramientas con Tailwind (sesión «herramientas con el estilo nuevo», 14–15/12/2026)
+- Interfaz: arranque
+- Carga: un solo script y registro perezoso (sesión «carga más rápida», 27–28/11/2026)
+- Interfaz: cambio de puzzle, scrambles precargados y Workers
+- Interfaz: colores personalizados (sesión «colores personalizados», 09/12/2026)
+- Interfaz: Deshacer
+- Tests
+- Plan para las próximas noches
+- Mapa de ficheros → [docs/arquitectura/ficheros.md](docs/arquitectura/ficheros.md)
+
 Aplicación web sin servidor (HTML + JavaScript). El código fuente son módulos ES
 en `src/`; `npm run build` los empaqueta en un único fichero `dist/index.html`.
 
-```
-src/
-  core/           piezas reutilizables, no saben de ningún puzzle concreto
-    puzzle.js       definirPuzzle(): interfaz común + métodos por defecto
-    tipos.d.ts      TIPOS de los contratos (solo tipos, no se ejecuta): puzzle, bloqueos, modo aprender, 3D, secciones, Worker
-    perm.js         permutaciones, índices de Lehmer, paridad
-    rng.js          aleatorios (con semilla para tests, criptográficos en la app)
-    geometria.js    vectores, corte de polígonos, permutación de un giro, despliegue 2D
-    geopuzzle.js    puzzle de pegatinas a partir de caras + planos de corte + giros
-    piezas.js       modelo de piezas genérico + buscador IDA* con tablas de poda (BFS)
-    simetria.js     rotaciones del puzzle entero como permutaciones de colores
-    scramble.js     utilidades de scrambles de movimientos aleatorios
-    render.js       SVG a partir de polígonos 2D
-    modelo3d.js     vista 3D sin dibujar: modelo de pegatinas 3D, piezas, comprobación de giros
-    grupo.js        orden de un grupo de permutaciones (Schreier–Sims), para demostrar invariantes
-    bloqueos.js     BLOQUEOS (puzzles vendados), genérico: legalidad, geometrías, grupo de la fase 2, BFS, scramble, estrategias A y B, envoltorio puzzleConBloqueos
-    bloqueos-geo.js      geometrías de los vendados como colocaciones de bloques: BFS, bases de patrones, buscadores (A* con peso y en haz)
-    bloqueos-dificil.js  geometrías difíciles: sonda, lazos cortos que hacen algo, cota fina del grupo
-    schreier.js     cadena de estabilizadores con arrays tipados (orden, pertenencia, elemento al azar)
-    tabla-estados.js  tabla hash de estados empaquetados (BFS completo de los espacios pequeños)
-    colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario (noche 19: `sitios`, huecos extra que no son de ninguna pieza)
-    cortes-esfericos.js  CORTES ESFÉRICOS (noche 19): cubo cortado por esferas; firma de un punto, regiones de las caras (pegatinas) y trozos de las esferas (plástico) teselados con recorte implícito, normales, distancia al borde, centros simétricos
-  puzzles/        un módulo por puzzle
-    index.js        REGISTRO: la única lista de puzzles (con su `categoria`: sección de la app) y PUZZLES_PRONTO (anunciados)
-    nxn.js          cubos NxN (modelo de pegatinas, notación, dibujo, scramble aleatorio, simplificación de capas)
-    nxn-piezas.js   NxN: piezas y órbitas (esquinas, aristas centrales, wings, centros) deducidas de la geometría
-    nxn-grupo.js    NxN: demostración de las restricciones (Schreier–Sims + paridades por órbita)
-    cubo-grande.js  4x4–7x7: validador y solver por reducción (búsqueda + "aristas libres" + conmutadores + Kociemba)
-    tpr4.js         4x4: reducción por búsqueda en tres fases (centros y aristas, sin paridades)
-    nxn-centros.js  5x5–7x7: centros por búsqueda en tres etapas (IDA*, dos órbitas a la vez)
-    cubo-comun.js   piezas y mensajes compartidos por 2x2/3x3
-    cubo2.js        2x2 (validador, IDA* óptimo, estado aleatorio)
-    cubo3.js        3x3 (validador, Kociemba, estado aleatorio)
-    kociemba.js     algoritmo de dos fases (cubies, coordenadas, tablas, búsqueda; filtro de legalidad opcional; óptima por IDA* para comparar)
-    nxn-colocar.js  NxN: generadores y nombres de los tipos de pieza para «Colocar piezas» (wings, centros X, centros +…)
-    nxn-bloqueos.js soporte de bloqueos de los NxN (piezas y núcleo, M/E/S, capas, identificar por colores) y firmas de la comunidad
-    cubo3-bloqueos.js  3x3 vendado: Kociemba con legalidad (búsqueda directa), comparación sin bloqueos y ejemplos
-    vendado.js      fábrica crear3x3Vendado(bloques | firma) para tests y scripts
-    pyraminx.js     Pyraminx
-    skewb.js        Skewb
-    megaminx.js     Megaminx: scramble Pochmann, validador, editor, dibujo, notación
-    megaminx-geo.js     Megaminx: geometría, red, giros de las 12 caras y de Pochmann, 60 rotaciones
-    megaminx-piezas.js  Megaminx: piezas (12 centros, 20 esquinas, 30 aristas) y orientación libre
-    megaminx-grupo.js   Megaminx: restricciones (Schreier–Sims) y cota inferior por conteo
-    megaminx-busqueda.js  Megaminx: etapas (IDA* con tablas de poda de ≤ 3 piezas por región)
-    megaminx-solver.js  Megaminx: las etapas, orientaciones, simplificación y respaldo
-    megaminx-ultima.js  Megaminx: última capa con macros buscadas por colisiones
-    square1.js      Square-1: estado de colores, validador, editor, dibujo y scramble
-    square1-motor.js  Square-1: formas, paridad, tablas, solver en dos fases, estado aleatorio
-    fto.js          FTO: validador (orientación libre), editor, scramble de estado aleatorio, interfaz común
-    fto-geo.js      FTO: geometría (octaedro, cortes), red 2D, 16 giros, piezas (6 esquinas, 12 aristas, 24 triángulos), tétradas, 24 rotaciones
-    fto-grupo.js    FTO: restricciones (Schreier–Sims), número de posiciones y cota inferior por conteo
-    fto-solver.js   FTO: solver en tres fases (coordenadas propias + crearBuscador), estados aleatorios, simplificación
-    cuboide.js      CUBOIDES (noche 15): crearCuboide(a, b, c) = puzzle completo (validador con orientación libre, scramble, solver, colocar)
-    cuboide-geo.js  cuboides: caja troceada por los planos entre capas, giros de capa (90° solo en sección cuadrada), rotaciones, piezas, 3D
-    cuboide-grupo.js  cuboides: grupo de los giros de búsqueda (Schreier–Sims), colocaciones, órbitas, restricciones ℤ₂, identificación
-    cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
-    super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
-    clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
-    clover-datos.js Clover: palabras de la fase 2 (generado por scripts/clover-datos.mjs)
-    shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
-    shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
-    shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
-  aprender/       modo aprender: soluciones por métodos humanos, explicadas por etapas
-    guion.js          resultado común: etapas con objetivo, bloques con texto, algoritmo y piezas
-    motor-cubo.js     cubos 2x2/3x3: piezas por colores, IDA* con tablas de 1–3 piezas, búsqueda de algoritmos (macros)
-    algoritmos.js     OLL, PLL y los del método de principiantes (notación WCA; se comprueban al cargar)
-    objetivos-cubo.js objetivo de cada etapa comprobado sobre las pegatinas (lo usan los métodos y los tests)
-    metodos-3x3.js    3x3: por capas para principiantes y CFOP (también la etapa 3x3 del 4x4)
-    metodos-2x2.js    2x2: por capas y Ortega
-    metodos-nxn.js    4x4 y 5x5: reducción humana (centros —en el 5x5, X y cruz por separado—, aristas, 3x3 sobre un cubo virtual y paridades)
-    metodos-pyraminx.js  Pyraminx: puntas, centros, primera capa y última capa
-    metodos-skewb.js     Skewb: primera capa (arriba), esquinas de abajo (sledgehammers) y centros
-    metodos-square1.js   Square-1: forma de cubo, orientar, permutar y paridad (con las tablas de la fase 2 del solver)
-  app/            interfaz
-    plantilla.html, estilos.css   (cabecera, portada, herramienta; estilos.css: base, maqueta, dibujos y estados)
-    tailwind.css, clases.js       (tokens @theme de los dos temas; clases de los componentes de las herramientas)
-    fuentes/        subconjuntos woff2 (Inter, Space Grotesk, JetBrains Mono) que build.mjs incrusta; licencias OFL
-    secciones.js    SECCIONES (portada y menú) y rutas por hash: leerRuta / hashDe (sin DOM)
-    tema.js         tema oscuro por defecto / claro, guardado en localStorage
-    main.js         interfaz (solo usa la interfaz común): secciones, herramienta, navegación
-    motor.js        dos Web Workers (principal: tablas del solver, validar, resolver; fondo: scrambles) con cola por prioridades (o el hilo principal si no hay)
-    servicio.js     tablas, scrambles, validación y búsquedas (lo usan el Worker y el hilo principal)
-    entrada.js      punto de entrada del bundle, en la página Y en el Worker (sesión «carga más rápida»): en la página lee su propio texto (document.currentScript) para crear el Worker desde un blob y carga main.js; en el Worker carga worker.js
-    worker.js       lo que hace el Worker: responde a las peticiones con servicio.js
-    escena3d.js     escena 3D sin WebGL: triángulos, colores, giro en curso, resaltado, selección por rayo
-    vista3d.js      dibujo con WebGL (sin librerías), girar con ratón/dedo, animaciones, tocar para pintar
-    reproductor.js  reproductor de una secuencia (scramble o solución): pasos animados, atrás, play/pausa
-    bloqueos-ui.js  sección "Bloqueos": grupos tocando piezas (2D/3D), ejemplos, guardar, URL, firmas
-    colocar-ui.js   «Colocar piezas» en pantalla completa: puzzle vacío (2D/3D), bandeja, Girar / Siguiente posición / Quitar, validación en vivo
-tests/            node --test (npm test; niveles: ver "Tests" más abajo)
-  diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
-  humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros, vendado y modo aprender
-  colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
-  shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
-  kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
-  cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
-  clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
-  super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
-  huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
-  aprender-comprobar.mjs  objetivos por etapa y comprobación de una solución del modo aprender (aprender y humo)
-  util.mjs        CASOS, NIVEL, casosPor, guardarResultado, probarScrambles, probarSolver, debeRechazar
-  paralelo.mjs    reparte los casos de los tests largos entre worker_threads
-  trabajador.mjs  hilo de trabajo (importa el puzzle, genera sus tablas, resuelve)
-scripts/
-  build.mjs       genera dist/index.html y dist/artifact.html (con las fuentes en base64; SIN_FUENTES=1 sin ellas)
-  fuentes.sh      regenera los subconjuntos de src/app/fuentes/ (fonttools)
-  comprobar-fto.py     FTO en Chromium real: tiempos (escritorio y CPU ×4) y recorrido desde la portada en 4 modos (capturas fto-*.jpg)
-  comprobar-diseno.py  rediseño en Chromium real: portada, WCA (3x3 en 3D) y Bandaged, escritorio/móvil, oscuro/claro, sin red
-  construir.mjs   empaquetado con esbuild: un solo script (src/app/entrada.js) para la página y el Worker; el código de los solvers va una vez
-  bench.mjs       benchmark de todos los solvers (npm run bench)
-  tests.mjs       lanzador de los tests por niveles (test:humo, test:rapido, test:solo)
-  comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
-  comprobar-aprender.py  modo aprender en Chromium real (escritorio y móvil)
-  comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)
-  comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)
-  comprobar-colocar.py   «Colocar piezas» en Chromium real (WCA y Bandaged 3x3/4x4; PUZZLES=cuboids; escritorio/móvil, oscuro/claro, 2D/3D)
-  comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (8 combinaciones)
-  comprobar-shapemods.py Shape Mods en Chromium real: Mirror y Ghost: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
-  bfs-cuboide.mjs        BFS completo del 3x3x2 (406.425.600 posiciones, un byte cada una): número de Dios y distribución
-  comprobar-analisis.py  análisis del 5x5 difícil en Chromium real: fase, progreso, cancelar, resolver, reabrir el enlace
-  medir-analisis.py      tiempo del análisis de varias configuraciones, CPU ×1 y ×4 (y de un build anterior, para comparar)
-  calidad-dificil.mjs    cuánto mezclan los scrambles de ese 5x5 (estimación)
-  mezcla-bloqueos.mjs    cuánto hay que mezclar un cubo vendado con giros al azar (criterio de la longitud del scramble)
-```
+El mapa completo de ficheros está en [docs/arquitectura/ficheros.md](docs/arquitectura/ficheros.md).
 
 ## Interfaz común de un puzzle
 
@@ -181,138 +80,7 @@ Estas dos tablas están, como tipos, en `src/core/tipos.d.ts` (`DefinicionPuzzle
 
 ## Cómo añadir un puzzle
 
-1. Crear `src/puzzles/mipuzzle.js` que exporte `definirPuzzle({...})`, con `// @ts-check` en la primera línea (ver "Tipos").
-2. Añadir su entrada en `REGISTRO` (`src/puzzles/index.js`): `id`, `nombre`, `costeScramble`, `capacidades` y `crear: async () => (await import('./mipuzzle.js')).default` (el registro es perezoso: ver «Carga»). `tests/registro.test.mjs` comprueba que la entrada dice lo mismo que el puzzle construido. Si tiene campos propios, añadirlos a `EXTRAS` en ese test.
-3. Crear `tests/mipuzzle.test.mjs` usando `probarScrambles`, `probarSolver` y `debeRechazar` de `tests/util.mjs`.
-4. `npm run tipos` (menos de 1 s) y `npm run test:solo -- <área>`.
-
-La interfaz (`src/app/main.js`) solo usa la interfaz común: no hay que tocarla. Las tablas se
-generan donde las pida `servicio.js` (Worker o hilo principal) llamando a `inicializar()`; un
-puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
-`postMessage` (arrays y objetos simples).
-
-### Herramientas para puzzles nuevos
-- **Puzzle de cortes planos** (Megaminx, FTO, Dino…): `crearGeoPuzzle({caras, cortes, giros, rotaciones, red})` da pegatinas, permutaciones de cada giro, rotaciones del puzzle entero y la red 2D.
-- **Validador y solver**: `crearModeloPiezas({orbitas, movimientos, coloresResuelto})` identifica piezas por colores (detecta piezas inexistentes y especulares) y da coordenadas; `crearBuscador({coords, movs, ejes, podas, objetivo})` genera tablas de poda por BFS y resuelve con IDA*. Las tablas también sirven para decidir si una coordenada es alcanzable (validador). Las coordenadas pueden ser propias (`{nombre, tam, codificar(estadoPiezas), mover(idx, mov)}`; el FTO usa subconjuntos, tríos y paridades). Con `cierre: [índices de movs]` el objetivo es el subgrupo que generan esos giros (fases tipo Kociemba): cada tabla empieza con distancia 0 en lo que se alcanza desde `objetivo` con ellos y el objetivo se da por alcanzado cuando todas las tablas dan 0 (quien lo usa debe comprobar que basta).
-- **Orientación libre al pintar**: `permutacionesDeColor(rotaciones, …)` + `reetiquetar`.
-
-### Square-1 (cómo está hecho)
-- Casillas de 30° numeradas desde el corte por el frente; "/" legal si ninguna esquina cruza el corte (el modelo lanza error si no).
-- Fase 1: búsqueda por formas (máscaras de 12 bits) hasta la forma de cubo con la paridad adecuada; fase 2: en forma de cubo, con las dos alineaciones en las que "/" conserva el cubo. Detalles y demostraciones en DECISIONES.md.
-
-### Cubos grandes (cómo está hecho)
-- `nxn-piezas.js` agrupa las pegatinas en piezas (por cubie) y órbitas (por movimientos); vale para cualquier N.
-- `cubo-grande.js`: al inicializar busca 3-ciclos puros de cada órbita de centros y wings (conmutadores [X, A·B·A⁻¹] cuyos soportes se cortan en una pieza) y calcula, para cada trío de posiciones, el setup más corto; también conmutadores "múltiples" (2–4 3-ciclos a la vez).
-- Resolver (noche 4):
-  - **4x4**: `tpr4.js` reduce el cubo (centros + aristas emparejadas, sin paridad OLL ni PLL) en tres fases de búsqueda con tablas que se generan al inicializar; luego 3x3 con `cubo3.js`.
-  - **5x5–7x7**: centros con `nxn-centros.js` (búsqueda por grupos de dos órbitas, que deja además la paridad de las wings arreglada) → centros que falten (oblicuos del 6x6/7x7) con 3-ciclos simples y múltiples → **aristas libres** (noche 6): voraz con macros `S · A M A⁻¹ · S⁻¹` que no mueven ningún centro, un giro de cara de preparación y anticipación de un paso; se generan al inicializar (2.880 / 6.048 / 8.496) y cada una guarda qué comparaciones de pegatinas cambia → lo que quede, con 3-ciclos simples y múltiples (N par: hacia la asignación de aristas enteras a ranuras que se elige al acabar el voraz) → paridad PLL (N par, según la paridad de esa asignación) → 3x3 (objetivo 18).
-  - Límite de tiempo `tiempoMax` (10 s): recorta los pasos opcionales (anticipación, tiempo del 3x3, segundo intento del 4x4) si los anteriores ya han tardado; siempre devuelve una solución completa.
-  - Si una búsqueda no termina dentro de su límite, se usa el método de conmutadores de la noche 3 para lo que falte (siempre correcto). Detalles y cifras en DECISIONES.md y ESTADO.md.
-
-### Cuboides (cómo está hecho, noche 15)
-- **Una línea por cuboide** en el registro: `crearCuboide(a, b, c, { id, nombre, costeScramble })` con a = ancho (x, R/L),
-  b = fondo (z, F/B), c = alto (y, U/D); categoría `cuboids`. Todo lo demás se deduce de las medidas.
-- `cuboide-geo.js`: caja de lado 2/max por cubito, caras U R F D L B (los colores de `PALETA_CUBO`), planos de corte entre
-  capas. Por eje: n capas; giros de capa si n ≥ 2, de 90°/180° si la sección es cuadrada y solo de 180° si no (nombres
-  `U U' U2`, `R2`; sin el 2 si el puzzle no tiene ningún giro de 90°: 3x3x1); M/E/S en la capa del medio de 3, 2R… en las
-  interiores; rotaciones x, y, z (las que conservan la forma) y alias de lectura (`R` = `R2`…). **Giros de búsqueda**: todas
-  las capas menos la del medio (n impar) o la del lado negativo (n = 2): mismos conjuntos que csTimer y misma métrica que con
-  todos los giros exteriores (ver DECISIONES.md). Piezas = cubitos, con sus pegatinas en orden U, D, F, B, R, L (la primera es
-  la de referencia); tipo esquina/arista/centro por cuántos ejes está en un extremo; nombre de posición (`UFR`, `FR`, `R`…).
-  Vista 3D con `modelo3DPegatinas` (giros con su eje y su capa).
-- `cuboide-grupo.js`: imágenes de los giros, cadena de Schreier–Sims del grupo de búsqueda (orden, pertenencia, elemento
-  uniforme), rotaciones que están en el grupo, **colocaciones** de cada pieza (órbita de su tupla de pegatinas; la posición de la
-  referencia determina la tupla), órbitas de huecos, rasgos ℤ₂ (paridad por órbita, volteos en órbitas de 2 formas) y
-  restricciones = núcleo; `previsto` = orden si solo hay esas (los tests lo igualan al de Schreier–Sims). `identificar(colores)`
-  da la imagen de pegatinas o errores tipados (inexistente, repetida, falta, especular, órbita, orientación).
-- `cuboide-solver.js`: coordenadas = variaciones de las posiciones de referencia de las piezas de una órbita, con tabla de
-  movimientos; tabla exacta (BFS) si el espacio cabe (≤ 30 M índices) o bases de patrones (órbita entera + piezas de otra,
-  ≤ 3 M) con IDA*; todas las tablas desde los objetivos (resuelto y rotaciones del grupo); poda de ejes por orden de capa.
-- `cuboide.js`: validador con los 8 reetiquetados de colores (orientación libre, como el Skewb) y mensajes; `resolver`;
-  scramble = elemento uniforme → solución óptima → inversa (`cuboide.scrambleDetallado` da además el estado elegido);
-  `colocarPiezas` con las rotaciones entre los generadores; campo propio `cuboide` (geometría, grupo, solver, analizar…).
-- Límite conocido: con piezas que se ven iguales (centros de los lados del 3x3x4…) `identificar` lanza un error, y con n ≥ 4
-  par quitar una capa cambia la métrica: son lo que falta para el 2x2x4 / 3x3x4 / 3x3x5 (anunciados en `PUZZLES_PRONTO`).
-
-### Super Floppy (cómo está hecho, sesión «carga con caché + Super Floppy», 15/12/2026)
-- Modelo propio en `super-floppy.js` (no `crearCuboide`: la forma cambia con los giros, como en el Square-1). Estado =
-  colores por «cara de casilla»: 17 casillas (centro, 4 aristas, 12 sitios de esquina: los 4 del plano y encima/debajo de
-  cada arista) × 6 caras, −1 donde no hay pegatina. Cada giro (R, L, F, B × 90°/180°/−90°) es una permutación fija; un
-  lado sin ninguna esquina está bloqueado (versión oficial): `aplicarMovimiento` y `giro3D` lanzan, `sePuedeGirar(e, m)` lo dice.
-- Al construir se comprueba que la orientación de una esquina depende solo de su sitio; el estado compacto es (sitio de
-  cada esquina, orientación de cada arista): 12⁴·256 índices, 3.041.280 válidos. `inicializar()` hace el BFS completo
-  (un byte por índice, 5,3 MB; ~1,8 s en un portátil) y el solver baja por la tabla (óptimo). Scramble = estado uniforme →
-  solución → inversa.
-- Vista 3D: un cubo por pieza con sus seis caras (las de plástico con `sinPegatina`), algo encogido para que las caras que
-  se tocan no coincidan; la geometría se guarda por forma. 2D: vistas desde arriba y desde abajo, con borde grueso en las
-  piezas que sobresalen. Pintar y «Colocar piezas» (noche 19): se pintan las pegatinas de los sitios ocupados; «Colocar»
-  usa un adaptador que dibuja los 17 sitios y `colocarPiezas.sitios` (los 12 sitios de esquina son huecos aunque en el
-  resuelto solo se usen 4).
-
-### Clover Cube (cómo está hecho, noche 19)
-- **Geometría** (`src/core/cortes-esfericos.js`): cubo [-1,1]³ y una esfera por arista con centro en su punto medio y
-  radio 1 (pasa por las dos esquinas de la arista y es tangente a las otras en el centro de cada cara). La firma de un punto
-  (máscara de las esferas que lo contienen) identifica la pieza: pétalo = 2 bits (1 pegatina), hoja = 1 bit (2 pegatinas).
-  `regionesCaras` da las 48 pegatinas con su malla; `trozosCortes`, los 84 trozos de esfera que se ven al girar.
-- **Estado = 48 colores**; cada giro, una permutación (`DESTINO`) sacada de la rotación de 180° sobre el eje de la arista
-  (se comprueba que lleva centros a centros). `reducir()` pasa a (permutación de cada órbita de 6 pétalos, volteo de cada
-  hoja) con los mensajes del validador.
-- **Solver** (`inicializar()` en el Worker, ~1 s): tablas de pares de órbitas (Int8, 6 × 720²), IDA* de la fase 1 que sigue
-  buscando para minimizar el total, fase 2 por Dijkstra sobre los 512 patrones de hojas (`clover-datos.js`), búsqueda
-  ponderada y respaldo que siempre acaba; todo con presupuesto de nodos.
-- **3D**: `Pegatina3D.malla` (triángulos con normal y distancia al borde por vértice); escena3d.js la dibuja en lugar del
-  polígono y vista3d.js oscurece el borde con `a_bor`. El plástico de los cortes son trozos `sinPegatina` duplicados (pieza
-  de dentro y de fuera). `giro3D`: los elementos con el bit de la arista, 180° alrededor de su eje.
-- **2D**: red en cruz con caminos SVG (arcos de radio 1).
-
-### Shape mods (cómo está hecho, noche 16)
-- **Una definición por shape mod** en el registro: `crearShapeMod({ id, nombre, cortes, material })`, categoría `shapemods`.
-  `cortes = { corte, semilado, centro, ejes?, desfase? }`: planos del mecanismo a ±corte (iguales en los tres ejes: si
-  no, no giraría), cubo exterior de semilado dado con su centro (y, si está inclinado, sus ejes) en el marco del
-  mecanismo, y `desfase` = ángulos de las capas de abajo / medio / arriba alrededor de y en la forma de cubo (Ghost).
-  `cuboInclinado(arriba, giroMedio, centro)` (en `shapemod-geo.js`) da `ejes` y `centro` desde el eje de apilado.
-- `shapemod-geo.js` (numérico, sin @ts-check): pieza de cada hueco = caja grande recortada por los planos de su celda
-  y los del cuerpo (girado hacia atrás lo que gira su capa en la forma de cubo); `colocacion(estado)` da pieza y
-  rotación de cada hueco desde `cp, co, ep, eo, ct` (convención de kociemba.js); `periodos` (orientación visible de
-  cada centro por la simetría de su forma); `encajes()` (qué pieza y orientación deja en cada hueco la forma del
-  resuelto). Huecos 0–7 esquinas, 8–19 aristas, 20–25 centros, en el orden de kociemba.js.
-- `shapemod.js`: estado `{ cp, co, ep, eo, ct, cubo? }`; giros con `MOV_CUBO`; **marcas** (54 pegatinas + marcas de
-  orientación de los centros que se ven + la forma) con las permutaciones de los giros y de las 24 rotaciones
-  sacadas de la geometría; `normalizar` (marcas sujetadas de cualquier forma → estado de referencia y rotación Q);
-  validador (piezas que faltan o repetidas, centros imposibles, giro de esquinas, volteo de aristas, paridad y, si
-  todos los centros visibles tienen periodo par, la de los centros); `estaResuelto` = se ve como el cubo resuelto.
-  Solver: Kociemba (con `aceptar` y `filtroFase1` si hay centros que se ven) + `shapemod-centros.js`; la solución se
-  traduce a la orientación del usuario. 3D: cada cara de pieza es una pegatina (`material: 'metal'`), `giro3D` da
-  una parte (giro de cara) o dos (`A` / `A'` del Ghost). 2D: proyección del modelo 3D (dos vistas). «Colocar piezas»:
-  `colocarPiezas.adaptador` (puzzle cuyo estado son las marcas) y `desdeColocar`.
-- `kociemba.js`: ganchos opcionales `aceptar(sol)` y `filtroFase1(cam, n1)` en `resolverKociemba` (sin ellos, nada cambia).
-- Genérico nuevo: `colocarPiezas.{adaptador, desdeColocar, nombrePieza, miniatura}` (colocar.js / colocar-ui.js /
-  main.js), `avisoPintar` en los tipos, `Geometria3D.material` (shader de vista3d.js; hueco vacío más oscuro en escena3d.js).
-- **Con colores** (sesión «Shape Mods con colores»: Fisher, Windmill, Axis): `cortes.colores = true`. Las caras
-  exteriores llevan `color` (la cara del cuerpo: `ejes[0]` R/L, `ejes[1]` U/D, `ejes[2]` F/B → paleta del 3x3); las
-  de corte que quedan a la vista son plástico (`Pegatina3D.sinPegatina`: escena3d.js no dibuja la pegatina).
-  `mismaPieza` (forma + colores) decide `periodos` de los centros y `oriInvisible` de esquinas y aristas;
-  `canonico` lleva cada estado a su representante (orientaciones invisibles a 0, sumas arregladas, centros módulo
-  su periodo). Pintar: índice fijo por (pieza, cara) que viaja con la pieza; estado pintado = piezas + `pintura`;
-  `reconocer` busca en cada hueco la pieza/orientación con esa forma y esos colores. «Colocar piezas»: la vista del
-  adaptador da `colores` (dibujo: paleta del adaptador = marcas + 6 colores + plástico) y `Vista3D.valores`
-  (identidades sin la orientación que no se ve, `valorVisible`), que `colocar.js` prefiere. Marcas de centro: tantas
-  por casilla como el mayor periodo. Registro: `shapeModGirado(id, nombre, eje, grados, corte, semilado)` con
-  `cuboGirado` (shapemod-geo.js).
-
-### Megaminx (cómo está hecho)
-- `megaminx-geo.js`: el motor geométrico da las 132 pegatinas, la red (dos flores), los 48 giros de cara (`R`, `R'`, `R2`, `R2'`…), los de Pochmann (`R++`, `D--`, `U`) y las 60 rotaciones. `megaminx-piezas.js` agrupa las pegatinas en piezas por las capas en las que están y crea el modelo de piezas; los centros pintados dan la orientación (se reetiquetan los colores).
-- `megaminx-busqueda.js`: una etapa = caras permitidas + piezas objetivo. Los huecos (posición·orientación) se numeran dentro de la región de la etapa; tablas de poda exactas de grupos de ≤ 3 piezas que cubren todos los pares; IDA* con la heurística del máximo, que puede devolver varias soluciones de la longitud mínima.
-- `megaminx-solver.js`: 10 etapas que van retirando caras (Base 1–4, Anillo 1–3, F2L 1–3; ver DECISIONES.md), última capa con `megaminx-ultima.js` (dos macros de una biblioteca de ~10.800, encontradas al inicializar por colisiones de secuencias de U, F, R), todo en varias de las 60 orientaciones mientras quede tiempo; simplificación con conmutación de caras no vecinas.
-- Restricciones y cota inferior: `megaminx-grupo.js` (los tests las comprueban).
-
-### FTO (cómo está hecho)
-- `fto-geo.js`: octaedro con un corte por cara a 1/3 del inradio (`crearGeoPuzzle`), notación del Reglamento WCA 2027 (12f), colores de TNoodle, red de dos cuadrados (delante y detrás). Las piezas salen de las capas de cada pegatina. Las caras forman dos **tétradas** que no se tocan, A = {U, F, BR, BL} y B = {R, L, B, D}; ordenando las pegatinas de cada pieza desde una cara A, las aristas nunca se voltean y las esquinas solo giran media vuelta. Los triángulos son dos órbitas de 12 (los de A y los de B) y se tratan por su color (los tres de una cara son iguales).
-- `fto-grupo.js`: Schreier–Sims (órdenes por órbita, total = producto, 12 rotaciones en el grupo, |⟨R, L, B, D⟩| = 933.120), posiciones (3,14·10²²) y cota inferior por conteo (21).
-- `fto.js`: el FTO no tiene ninguna pieza fija. El validador elige el reetiquetado de colores (una de las 24 rotaciones) por las aristas (qué colores hacen de tétrada A) y da el estado de piezas en las 12 orientaciones del grupo. `resolver` reparte el tiempo entre ellas (rondas de 40 ms, ×3) y se queda con la solución más corta en `tiempoMax` (1 s).
-- `fto-solver.js`: tres fases (G0 → ⟨U, R, L, B, D⟩ → ⟨R, L, B, D⟩ → resuelto, como `fto3phase` de TNoodle) con coordenadas propias y `crearBuscador` (la fase 2 con `cierre`); tablas: 96.800 + 11,3 M + 4 × 35.200 + 3,7 M bytes (~2 s en escritorio). Una búsqueda propia sobre las tablas del buscador enumera varias soluciones de la fase 1, salta giros de caras opuestas en orden decreciente (conmutan) y comprueba que la fase 2 llega a G2.
-- Scramble de estado aleatorio exacto: se resuelve el estado elegido en 12 marcos girados (conjugación: girar el puzzle entero y traducir los nombres de los giros), así la solución lleva siempre al resuelto de referencia y el reparto es uniforme.
-- Vista 3D: `modelo3DGeo` (cámara casi de frente al vértice delantero, como se sujeta para mezclar).
+Pasos y notas de cada familia (cortes planos, Square-1, NxN, cuboides, Super Floppy, Clover, shape mods…): [docs/arquitectura/anadir-un-puzzle.md](docs/arquitectura/anadir-un-puzzle.md). Resumen operativo: skill `puzzle-nuevo` (`.claude/skills/puzzle-nuevo/SKILL.md`).
 
 ## Tipos
 
@@ -424,147 +192,7 @@ Para añadir un método: una función que reciba el estado, cree un guion con `c
 
 ## Bloqueos (puzzles vendados)
 
-El usuario agrupa piezas que quedan pegadas; un giro es **legal** solo si, para cada bloque, mueve
-todas sus piezas o ninguna. Es una capa genérica sobre la interfaz común:
-
-```js
-import { puzzleConBloqueos } from './core/bloqueos.js';
-const vendado = puzzleConBloqueos(cubo3, [['UFR', 'UF'], ['U', 'UL']]); // un puzzle más (definirPuzzle)
-```
-
-`puzzleConBloqueos(puzzle, bloques)` devuelve otro puzzle con la misma interfaz: `aplicarMovimiento`
-lanza un error con los giros ilegales, `generarScramble` y `resolver` solo usan giros legales,
-`validar` comprueba además que los bloques estén enteros y que el estado sea alcanzable, y `vista3D` /
-`renderizar` dibujan unidas las pegatinas vecinas de un mismo bloque. Extra: `analisis()` (geometrías,
-estados, avisos), `movimientoLegal(estado, mov)`, `bloquesIntactos(estado)`, `geometriaResuelta(estado)`.
-Sin bloques, delega todo en el puzzle original (mismo scramble y misma solución).
-
-### Qué necesita del puzzle: `soporteBloqueos`
-Nada de la capa sabe de cubos. El puzzle describe sus piezas y sus giros con **puntos** (las pegatinas y,
-si hace falta, puntos sin pegatina como el núcleo del 3x3):
-
-| Campo | Qué es |
-|---|---|
-| `puntos`, `nPegatinas` | número de puntos (los primeros `nPegatinas` son las pegatinas del estado) |
-| `piezas` | `[{ clave, tipo, puntos }]`: puntos de cada pieza en el puzzle resuelto (el primero, de referencia) |
-| `busqueda` | giros de los scrambles y las búsquedas (en el 3x3, los 18 de cara) |
-| `mapa(mov)`, `enCapa(mov)` | a dónde va cada punto; qué posiciones mueve el giro (también M/E/S y rotaciones) |
-| `rotaciones` | mapas de las rotaciones del puzzle entero (son libres: la solución sirve en cualquier orientación) |
-| `adyacentes(a, b)` | regla de validación de los bloques (piezas vecinas) |
-| `identificar(estado)`, `estadoDesde(donde)` | posiciones de los puntos a partir de los colores (piezas distinguibles) y al revés |
-| `ejeDe(familia)`, `pegatinas2D` | (opcionales) redundancias U D U; polígonos de la red para dibujar unidos los bloques |
-| `busquedaRapida(mod, S, opciones)` | (opcional) búsqueda directa propia del puzzle; en el 3x3, Kociemba con legalidad |
-| `iguales` | (opcional, noche 13) clases de piezas iguales (índices): se ven igual y se cuentan una vez |
-| `todos` | (opcional) todos los giros con nombre, para traducir una solución a la orientación del usuario |
-| `notacion(movs)` | (opcional) reescribe una secuencia (4x4: `3Uw` → `D` + rotación, y traduce lo que sigue) |
-
-Dos soportes:
-- `soporteBloqueosNxN(N)` (`nxn-bloqueos.js`): N = 2 y 3, estado de **colores** (las piezas se distinguen por sus colores). Es el del 3x3 vendado; no ha cambiado.
-- `soporteBloqueosIdentidad(N)` (`nxn-identidad.js`, noche 13): N ≥ 4, estado de **identidades** (`estado[pos]` = número de la pegatina que hay ahí; su color es ⌊i/N²⌋). Piezas con nombre (`UFR`, `UF1`/`UF2` o `UF1`/`UF`/`UF3`, `U11`…, `U`, `núcleo`), giros de búsqueda (4x4: U, R, F de 1 a 3 capas, con la esquina DBL fija; 5x5: las 6 caras de 1 y 2 capas y las capas interiores `2U`…, con los centros fijos), núcleo vecino de los seis centros fijos y `iguales` = los centros por tipo y color. Lo usa `crearCuboConIdentidad(colores, N)`, el puzzle base del 4x4/5x5 vendado (ids `vendado-4x4`, `vendado-5x5`): sin bloques delega en el cubo normal pasando a colores; pintar está desactivado (`pegatinasEditables` vacío y `avisoPintar`).
-
-Ya no queda nada específico del cubo en la capa (`src/core/bloqueos.js`): lo que cambia entre el 3x3 y el 4x4/5x5 lo dice el soporte (`iguales`, `todos`, `notacion`). Con `iguales`, la capa además cuenta los estados distinguibles, busca el resuelto «a la vista», usa Schreier–Sims aleatorio y construye las tablas de Minkwitz; sin él (3x3), hace exactamente lo de antes.
-
-### Modelo (`crearModeloBloqueos`)
-- Estado interno `S`: posición del punto seguido de cada pieza que se mueve con los giros de búsqueda
-  (en el 3x3, 20: esquinas y aristas; los centros y el núcleo quedan fijos porque se normaliza la
-  orientación). La legalidad mira la capa de las posiciones de las piezas de cada bloque.
-- **Geometría**: posiciones de las piezas de los bloques, bloque a bloque (orientación incluida), con
-  los bloques **congruentes** (misma forma por una rotación) ordenados, porque no se distinguen. Decide
-  la legalidad y se mueve con los giros sin mirar las piezas sueltas.
-- **Grupo de la fase 2**: las secuencias que salen de la geometría resuelta y vuelven a ella forman un
-  grupo (aunque el puzzle entero no lo sea). Se genera con los lazos del árbol del BFS de geometrías y
-  se cuenta con Schreier–Sims (`schreier.js`). Estados alcanzables = |geometrías| · |grupo de la fase 2|
-  (demostración en DECISIONES.md; el BFS completo da la misma cifra en todos los casos probados).
-
-### Análisis, scramble y solver
-1. `crearAnalisisBloqueos`: validación de los bloques, giros legales en el resuelto (si no hay, *totalmente
-   bloqueado*), BFS de geometrías (hasta 400.000), grupo de la fase 2, número de estados, BFS completo si
-   caben (≤ 2 millones: tabla hash con estados empaquetados en bits) y, si no, tablas de poda por
-   proyecciones (grupos de 4 piezas, legalidad relajada a lo que se ve de cada bloque).
-   Con piezas iguales (noche 13): grupo de la fase 2 por Schreier–Sims aleatorio con la base empezando por
-   todo lo que no son centros iguales sueltos (`schreier.js`: opciones `prefijo` y `sinSchreier`,
-   `completarAleatorio`), estados distinguibles (`contarSimetriaIguales`: estados / |K|), estados con el
-   aspecto del resuelto (objetivos del BFS) y, en espacio grande, las tablas de Minkwitz de la fase 2
-   (`tablasFase2` → `src/core/minkwitz.js`: generadores = los lazos más cortos que generan el grupo, como
-   palabras de giros legales; base en el orden aristas centrales, centros en cruz, esquinas, aristas,
-   centros).
-2. Scramble: espacio pequeño → estado uniforme de la tabla del BFS (y su solución óptima, invertida);
-   grande → paseo al azar "perezoso" con giros legales (palabra reducida; longitud medida con
-   `scripts/mezcla-bloqueos.mjs`).
-3. `resolverBloqueos(A, S)` ejecuta las dos estrategias dentro del límite de tiempo y se queda con la
-   más corta (si no hay ninguna, sigue con más tiempo hasta `msDuro`):
-   - **A, búsqueda directa**: BFS (óptima) o, si el espacio es grande, la `busquedaRapida` del puzzle
-     (3x3: Kociemba con cada giro filtrado por la legalidad del estado de su profundidad, con las
-     tablas del 3x3 normal, que siguen siendo cotas inferiores) e IDA* con las tablas de proyecciones.
-   - **B, geometría y luego permutación**: varias soluciones de la fase 1 sobre la tabla exacta de
-     geometrías (las más cortas y hasta 2 más largas, en forma canónica) y, para cada una, la fase 2
-     desde la geometría resuelta (BFS, búsqueda rápida, tablas de Minkwitz en el 4x4/5x5 o IDA* con poda
-     max(geometría, proyecciones)).
-   - El envoltorio comprueba **toda** solución giro a giro sobre el estado del usuario antes de devolverla
-     (`solucionComprobada`); si no pasa, devuelve un error.
-4. En el 3x3 la solución se traduce al marco del usuario (si el cubo está girado por M/E/S o x/y/z).
-
-### Configuraciones que no caben en el BFS de geometrías (sesión «validador con muchas geometrías»)
-Con más de `LIMITES.geometrias` (400.000) geometrías la tabla es solo una bola alrededor de la resuelta
-(`geo.completo` = false; el BFS para al llegar al límite). Entonces `crearAnalisisBloqueos` añade:
-- `crearBuscadorGeometria(mod, geo)` → `A.buscador`: `caminoABola(G)` (best-first con f = g + 2·h, h = suma
-  por bloque de la distancia de su colocación a una casa de su clase) y `caminoAResuelta(S)`.
-- Grupo de la fase 2: pocos lazos de la bola + `lazosAlAzar` (paseo + vuelta) hasta `cotaGrupoFase2`
-  (|R| · |H0|: ver DECISIONES.md); `info.grupoFase2Exacto` si llega. Cadenas con `completarAleatorio({ todos })`.
-- Tablas de Minkwitz con esos lazos (`tablasFase2(…, extra)`), y scrambles `tipoScramble: 'fase2'`
-  (`scrambleFase2`: estado uniforme de la fase 2 + paseo de `PASOS_GEOMETRIA_GRANDE` pasos, escrito como la
-  inversa de una solución comprobada). Si no: paseo perezoso de `PASOS_PASEO_GRANDE` pasos.
-- `resolverBloqueos`: si la geometría no está en la tabla, la fase 1 empieza con `caminoABola`.
-
-### Geometrías difíciles y topes (sesión «análisis que no acaba»)
-- Las geometrías son filas de bytes (la colocación de cada bloque); `geo.buscar`, `geo.fila(i)`, `geo.camino(i)`.
-- `info.geometriaDificil` (sonda con semilla propia): `buscador.usarPatrones`, lazos cortos, `refinarCota`
-  (`info.cotaRefinada`) y `practicoDirigido`. Los lazos al azar tienen topes (`PRESUPUESTO_LAZOS`); si se agotan,
-  `info.lazosAgotados` y, si el grupo no llega a la cota, `grupoFase2Exacto: false`: resultado parcial, y la interfaz lo dice.
-- `info.sinMezclado`: no se puede escribir un estado mezclado; la interfaz no lo ofrece.
-- `opciones.alProgreso(fase, fracción)`: fases `geometrias`, `grupo`, `tablas`, `permutaciones` y `mezcla`.
-- `datosDeAnalisis(A)` / `analisisDesdeDatos(...)`: el análisis como datos puros y al revés. Se guarda también cuántos
-  números se habían pedido al generador con semilla, para que las soluciones sigan siendo las mismas.
-
-### Validación: tres resultados
-`validar(estado, { secuencia })` → `{ valido, errores, resultado: 'valido' | 'imposible' | 'sin-comprobar', avisos }`.
-'valido' e 'imposible' están demostrados; 'sin-comprobar' (no se encontró a tiempo un camino de geometría, o el
-grupo encontrado no se sabe si es el entero) nunca se muestra como imposible: es un aviso y `resolver` lo
-intenta igual. `secuencia` (el scramble de la app cargado sin tocar, que `main.js` guarda en `st.secuenciaEditor`):
-si aplicarla al resuelto con giros legales da exactamente el estado, es válido por construcción. `servicio.js`
-pasa las opciones y el resultado; `Validacion` y `OpcionesValidar` en `tipos.d.ts`.
-
-### Interfaz y Worker
-- `servicio.js`: las peticiones pueden llevar `bloqueos`; el Worker crea (y guarda, las 3 últimas) la
-  versión vendada de ese puzzle, con sus tablas. Los puzzles se buscan con `buscarPuzzle` (los del registro
-  y las bases del modo vendado, `BANDAGED` en `src/puzzles/index.js`).
-- Bandaged Cubes (noche 13): selector 3x3 / 4x4 / 5x5 (`BANDAGED`), `#/bandaged?puzzle=4x4&bloqueos=…`
-  (sin `puzzle`, el 3x3), bloques aplicados y guardados por puzzle, firmas solo en el 3x3. `inicializar` devuelve además el análisis. Los
-  scrambles de un puzzle vendado van a su Worker (el que tiene las tablas).
-- Worker «vendado» (`motor.js`): se crea la primera vez que hace falta. Durante el análisis manda `{ id, progreso }`;
-  `motor.cancelar(filtro)` mata el Worker con la tarea en marcha y rechaza sus promesas con `cancelado: true`. Cambiar
-  de configuración cancela el análisis de la anterior.
-- `analisis-guardado.js` (IndexedDB, desde el Worker): `servicio.js` lo lee antes de analizar y lo escribe después de
-  responder. La versión la pone `construir.mjs` (huella del bundle); sin build no se guarda nada.
-- `main.js`: con bloques aplicados, `st.p` es el puzzle envuelto y las cachés (scrambles precargados,
-  tablas) usan `id#bloques` como clave. `bloqueos-ui.js` lleva la sección "Bloqueos" y, mientras se
-  editan, el editor (2D o 3D) enseña el cubo resuelto con cada bloque de un color.
-- Vista 3D: una pegatina con `expandir: [bool por lado]` llega hasta el borde por esos lados (sin el
-  hueco negro); en 2D, `svgDePegatinas(..., { expandir })` hace lo mismo con la red.
-
-### Algoritmos para un 3x3 bandaged (sesión «conmutadores y conjugados para tu 3x3 bandaged»)
-- `src/core/bloqueos-algoritmos.js`: `buscarAlgoritmos(p)` sobre un `PuzzleVendado` del 3x3 (usa `modeloBloqueos` y el
-  análisis interno: grupo de la fase 2 y, si lo hay, el BFS completo con `caminoOptimo` / `distanciaOptima` de
-  bloqueos.js). Devuelve `{ giros, tipos, grupo, trabajo }`: giros del resuelto (libre, qué bloques lo impiden, qué
-  bloques se lleva), por tipo el estado (`encontrados`, `imposible`, `sin-cortos`, `sin-comprobar`, `sin-piezas`), el
-  motivo, el mínimo exacto si hay BFS y los algoritmos `{ alg, largo, forma, clase, efecto, descripcion }`.
-  `conjugadoParaPieza(p, { tipo, pieza, algoritmos })`, `comprobarAlgoritmo(p, alg, efecto)`. Decisiones y demostración
-  del filtro en DECISIONES.md.
-- Servicio: ops `algoritmos` y `conjugado` (con bloqueos; el progreso usa la fase `algoritmos` de `FaseAnalisis`).
-- Interfaz: `src/tutoriales/con-tu-cubo.js` (sección «Con tu cubo» de los consejos, `Tutorial.conTuCubo`), con la API
-  `bandaged` que le da `main.js` (`algoritmos`, `conjugado`, `cancelar`, `bloquesDelCubo`, `ejemplos`) y la consulta de la
-  ruta (`leerRuta` ya la devuelve también en `#/tutoriales/...`). Sus «Ver en el puzzle» usan el reproductor de `ui.js`
-  (se registran en el mismo mapa de algoritmos).
+Modelo genérico de bloqueos, validación, geometrías, solver, análisis y su interfaz: [docs/arquitectura/bloqueos.md](docs/arquitectura/bloqueos.md).
 
 ## Colocar piezas (noche 14)
 

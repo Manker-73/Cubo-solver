@@ -119,14 +119,14 @@ En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima d
 - **Son de un solo color**: las piezas se distinguen por su forma, así que no se pinta (tocar el puzzle lo explica). Para introducir el estado de tu puzzle, **«Colocar piezas»**: la bandeja enseña la forma de cada pieza; puedes sujetarlo de cualquier forma (los centros dicen cómo).
 - **Mirror Blocks**: notación del 3x3 sujetándolo con la capa más fina arriba (U), la más gruesa abajo (D), la segunda más fina a la izquierda (L), la tercera delante (F), la cuarta detrás (B) y la quinta a la derecha (R). Sus centros se ven igual girados, así que su orientación no cuenta: resuelto = forma de cubo con todas las piezas en su sitio. Solución de Kociemba (~20 giros).
 - **Ghost Cube**: resuelto es un 3x3 «a mitad de giro»: las capas de arriba y abajo de un eje (U y D en la notación) están giradas un ángulo cualquiera. Con la forma de cubo solo giran U y D; **`A`** alinea esas dos capas (entonces se puede girar cualquier cara, y deja de ser un cubo) y **`A'`** las devuelve a la forma de cubo. Las soluciones empiezan con `A` y acaban con `A'`. Los seis centros se ven girados (es como un supercubo): la solución los deja bien (~35 giros de media; la última parte son algoritmos que solo giran centros). «Colocar piezas» en el Ghost: con las capas alineadas.
-- Medidas y lo que se ha supuesto: DECISIONES.md («Noche 16»).
+- Medidas y lo que se ha supuesto: [docs/decisiones/shapemods.md](docs/decisiones/shapemods.md) («Noche 16»).
 
 ### Shape Mods con colores: Fisher, Windmill y Axis
 - Un 3x3 por dentro y un cubo por fuera **girado**: **Fisher**, 45° alrededor de U; **Windmill**, ~26,6° alrededor de U (el molinillo de arriba y abajo); **Axis**, 60° alrededor de una diagonal del cubo. Cada cara, con su color del 3x3 (blanco arriba, verde delante, rojo a la derecha). Cambian de forma al girarlos.
 - **Notación** = la del mecanismo (la del 3x3): en el Fisher, con el verde delante, R gira la arista vertical delantera derecha, F la delantera izquierda, L y B las de detrás; en el Windmill, cada letra gira la capa que más se parece a esa cara; en el Axis, la del 3x3 antes de girar el cuerpo (las dos esquinas blanco-verde-rojo y amarillo-azul-naranja están en el eje del giro).
 - **Pintar**: se pinta sobre la forma que ves (cada pieza se reconoce por su forma y sus colores; si unos colores no son de ninguna pieza con esa forma, la app lo dice). Para cambiar la forma, gira o usa **«Colocar piezas»** (la bandeja enseña cada pieza con su forma y sus colores). Los colores personalizados funcionan igual que en los demás puzzles.
 - **Qué orientaciones cuentan** (deducido de la forma y los colores de cada pieza): en el Fisher no se ven las de los centros blanco y amarillo ni las de las cuatro piezas de un color del medio; en el Windmill, las de los centros blanco y amarillo; en el Axis se ven todas. Resuelto = se ve como el cubo resuelto.
-- Solución: Kociemba + una fase de centros (~29 giros de media en el Fisher, ~28 en el Windmill y ~34 en el Axis). Fuentes y supuestos: DECISIONES.md («Sesión: Shape Mods con colores»).
+- Solución: Kociemba + una fase de centros (~29 giros de media en el Fisher, ~28 en el Windmill y ~34 en el Axis). Fuentes y supuestos: [docs/decisiones/shapemods.md](docs/decisiones/shapemods.md) («Sesión: Shape Mods con colores»).
 
 ### Vista 3D
 - La vista previa del scramble y la reproducción de la solución se ven en **3D**, con los giros animados: arrastra con el ratón o el dedo para girar el puzzle (*Vista inicial* lo devuelve a su sitio). Los botones **2D / 3D** cambian entre el modelo 3D y la red plana.
@@ -189,9 +189,11 @@ node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x
 
 ## Documentación
 
-- `ARQUITECTURA.md`: interfaz común de los puzzles y cómo añadir uno nuevo.
-- `DECISIONES.md`: decisiones tomadas durante el desarrollo.
-- `ESTADO.md`: qué funciona, resultados de los tests y siguientes pasos.
+- [`ARQUITECTURA.md`](ARQUITECTURA.md): interfaz común de los puzzles, con un índice; el detalle (mapa de ficheros, cómo añadir un puzzle, bloqueos) en [`docs/arquitectura/`](docs/arquitectura/).
+- [`DECISIONES.md`](DECISIONES.md): índice de las decisiones tomadas durante el desarrollo, que están por áreas en [`docs/decisiones/`](docs/decisiones/).
+- [`ESTADO.md`](ESTADO.md): situación actual por áreas, limitaciones y pendientes; el historial de cada noche y sesión, en [`docs/historial/estado-sesiones.md`](docs/historial/estado-sesiones.md).
+- `.claude/skills/`: procedimientos para las sesiones con Claude Code (puzzle nuevo, cierre de sesión, comprobación visual).
+- `python scripts/comprobar-docs.py`: comprueba los enlaces relativos de los .md.
 
 ## Comprobaciones en Chromium (opcionales)
 
