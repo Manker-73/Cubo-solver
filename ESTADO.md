@@ -14,6 +14,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «Siamese Cubes» (20/12/2026): sección `#/siameses` (turquesa, 9,16:1) con Siamese 3 y Siamese 6 ✔ · giros legales desde la geometría = los esperados (S3: A L M F S, B R M B S; S6: A L M D, B R M U) ✔ · grupo de cada mitad 14.302.911.135.744.000 (= Jaap) y 5.417.769.369.600 (= motor de bloqueos) ✔ · solver propio en dos fases por mitad, ~39–40 giros, en el Worker con progreso y «Cancelar» ✔ · scramble de estado aleatorio, 3D, pintar, «Colocar piezas» por cubo, notación «b» ✔ · huellas y sabotaje ✔ · `test:humo` ✔ · Chromium 360/768/1280 claro y oscuro ✔ · HTML 804,7 → 831,5 KB · Action «Tests (rápido)» ✔ (b66bc1d: la de 1097aa8 falló por un recuento fijo de botones de la portada, arreglado) · Pages ✔ · artifact actualizado.
 
 ## Comprobación pendiente al empezar la próxima sesión
+- Action «Tests (rápido)» de la sesión corta «anclas y diagramas del Square-1» (commits e757222 y 2b704fd; Pages de
+  e757222 ✔). Artifact ya actualizado.
 - (Hecho el 20/12/2026: la suite completa de la sesión «Siamese Cubes», run 50646161508, pasó.)
 
 ## Situación por áreas
