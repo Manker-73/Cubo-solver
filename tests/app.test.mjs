@@ -2011,7 +2011,7 @@ test('app: las rutas antiguas redirigen a las nuevas (sin y con parámetros) y l
   try {
     // botones de la portada: todos con las mismas clases que el de WCA Puzzles
     const botones = [...doc.querySelectorAll('#portada a.tarjeta-seccion')];
-    assert.equal(botones.length, 6);
+    assert.equal(botones.length, 7); // (+ Siamese Cubes)
     assert.ok(botones.every((a) => a.className === botones[0].className), botones.map((a) => a.className).join(' | '));
     assert.doesNotMatch(botones[0].className, /underline/);
     assert.doesNotMatch(doc.getElementById('portada').textContent, PROHIBIDO);
