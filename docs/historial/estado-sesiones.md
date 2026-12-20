@@ -2,6 +2,32 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión corta «anclas y diagramas del Square-1» (20/12/2026)
+
+Objetivo: (1) que las anclas de la portada no queden tapadas por la cabecera fija en ningún ancho; (2) diagramas 2D de
+los 7 algoritmos del Square-1 de Tutoriales. Decisiones: [app-y-ui.md](../decisiones/app-y-ui.md) (anclas) y
+[aprender-y-tutoriales.md](../decisiones/aprender-y-tutoriales.md) (diagramas).
+
+### Hecho
+- Anclas: `main.js` mide la cabecera en `--alto-cabecera` (al arrancar, con `ResizeObserver` y antes de cada salto)
+  y `#puzzles`, `#funciones` y `#como-funciona` usan `scroll-mt-(--alto-cabecera)` (antes `scroll-mt-28` /
+  `md:scroll-mt-20`: a 360 px la cabecera mide 154 px). Entrando con la URL ya con el ancla, se vuelve a colocar al
+  cargar las fuentes (a 768 px el titular crecía 44 px después del salto).
+- `src/tutoriales/diagrama-square1.js`: capa de arriba vista desde arriba y la de abajo desde abajo, una junto a la
+  otra, piezas con su forma (60°/30°), corte rayado (`--color-diagrama-corte`), capa del medio; calculado con el
+  propio puzzle, colores del caso, solo lo que se mueve a color, flechas (dobles en los intercambios), descripción con
+  nombres (UFR ↔ DFR…). `ui.js` lo usa para el Square-1; `diagrama.js` exporta `flecha` y `marca`.
+
+### Verificación
+- `scripts/comprobar-anclas.py`: 66 casos sin fallos (360/768/1280, oscuro y claro, por URL y por cada enlace); con
+  `sabotaje` (sin margen) falla. `tests/diseno.test.mjs`: las partes usan la variable y `main.js` la mide.
+- `tests/diagramas.test.mjs`: los 7 del Square-1 contra el motor de ids (piezas a color, flechas, capa del medio, caso
+  que se resuelve, SVG) y su `efecto`; sabotajes (algoritmo cambiado, otro algoritmo, flechas al revés, pieza de menos,
+  gris a color, flecha de menos). Sin diagrama queda solo el Axis.
+- `test:humo` (87) ✔, `test:solo tutoriales app diseno` (111 + 4) ✔, `tipos` ✔, `comprobar-diagramas.py` 90 páginas
+  sin fallos (una primera pasada con los tests en paralelo dejó 32 diagramas de 2x2/bandaged sin dibujar a tiempo; sola,
+  0 fallos). HTML 845,4 → 850,5 KB.
+
 ## Sesión «diagramas de los algoritmos» en Tutoriales (20/12/2026)
 
 Objetivo: un dibujo 2D de lo que hace cada algoritmo de Tutoriales (como los diagramas de OLL/PLL), calculado.

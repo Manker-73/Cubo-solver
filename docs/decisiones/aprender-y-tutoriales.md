@@ -169,10 +169,26 @@
 - Perezosos: `IntersectionObserver` (200 px de margen) dibuja cada uno al verse; los de las tablas plegadas, al abrirlas;
   sin `IntersectionObserver` (jsdom), todos al momento. `crearDiagramas` se hace una vez por puzzle.
 
-## Sin diagrama (se quedan con el texto)
-- **Square-1** (7 algoritmos): su estado no es una lista de pegatinas (capas con piezas de 30° y 60° y forma variable) y
-  su dibujo 2D no numera pegatinas: haría falta un diagrama propio sobre `square1-motor.js` (ids de piezas por casilla).
-  Queda pendiente.
+## Diagramas del Square-1 (sesión «anclas y diagramas del Square-1», 20/12/2026)
+- Diagrama propio, `src/tutoriales/diagrama-square1.js` (su estado son capas de piezas de 30° y 60°, no una lista de
+  pegatinas): la capa de arriba vista desde arriba y la de abajo vista desde abajo, una junto a la otra, con la misma
+  geometría y el mismo espejo que la vista 2D de la herramienta (`renderizar` del Square-1), la línea del corte (/)
+  rayada en las dos (`--color-diagrama-corte` = cube-red, sobre el halo) y la capa del medio debajo (gris; a color y
+  con marca de volteo si el algoritmo la voltea, que ninguno de los 7 hace).
+- Se calcula con el propio puzzle (modelo de colores, `p.aplicarSecuencia`), no con `square1-motor.js`: el trozo de
+  los tutoriales no carga el motor (tablas, solver) y el test sí lo usa, como segundo camino independiente. Cada hueco
+  es la casilla donde empieza una pieza en el resuelto (8 por capa; las piezas se distinguen por sus colores, todas
+  distintas); un algoritmo que no acabe en forma de cubo no tendría diagrama (ninguno de los tutoriales).
+- Como los demás: colores del caso que resuelve el algoritmo (el algoritmo invertido aplicado al resuelto), solo a
+  color lo que se mueve, flechas del hueco de origen al de destino (dos puntas en los intercambios, de `diagrama.js`,
+  que ahora exporta `flecha` y `marca`), nombres UF, UFR… en la descripción (`aria-label` y `title`), mismo botón,
+  tamaño y ampliación. Sin «Girar la vista» (el Square-1 no tiene AUF de 90°).
+- Comprobación (`tests/diagramas.test.mjs`): contra el motor de ids, piezas a color = huecos que cambian, flechas =
+  dónde acaba cada pieza, capa del medio; el caso se resuelve con el algoritmo; SVG con los colores del caso, el gris del
+  tema, las flechas y el corte; y el `efecto` del tutorial (esquinas y aristas). Sabotajes: el algoritmo cambiado
+  (último giro), otro algoritmo, flechas al revés, pieza de menos, pieza gris a color, flecha de menos.
+
+## Sin diagrama (se queda con el texto)
 - **Axis** (1 algoritmo): estado por piezas (`cp/co/ep/eo/ct`) y lo único que hace es girar centros, que en su dibujo 2D
   no se distinguen por pegatinas numeradas.
 

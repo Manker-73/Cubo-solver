@@ -281,7 +281,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   Bandaged Cubes). Su «Abrir en la herramienta» es `#/bandaged?bloqueos=<claveBloqueos>&caso=<movimientos>`
   (`hashVendado` en `ui.js`); la ruta de Bandaged Cubes lee `?caso=` con `leerPendienteRuta` como las demás
   herramientas y `aplicarPendienteRuta` lo pone en el editor del puzzle con esos bloques.
-- Diagramas (sesión «diagramas de los algoritmos», 20/12/2026): `diagrama.js` — `crearDiagramas(p)` (una vez por
+- Diagramas (sesión «diagramas de los algoritmos», 20/12/2026; el Square-1, con el suyo propio en `diagrama-square1.js`, sesión «anclas y diagramas del Square-1»): `diagrama.js` — `crearDiagramas(p)` (una vez por
   puzzle; `null` si el estado no es una lista de pegatinas: Square-1, Axis), `calcular(alg, { base, inicio, forzarRed })`
   → `{ vista: 'cenital'|'red', colores, afectadas, ciclos, flechas, marcas, descripcion }` y `svgDiagrama(D, datos,
   { paleta, dibujo, giro })`. `ui.js` pone un botón `.diagrama` (`htmlDiagrama`, también en «Con tu cubo» por la API)

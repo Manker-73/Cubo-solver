@@ -364,3 +364,21 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   en cada tema, mide texto, chips y el botón en reposo / ratón / pulsado con su transparencia (≥ 4,5:1) y el foco
   (≥ 3:1); exige que la transparencia baje con el ratón y al pulsar. Sabotaje: morado a L = 70 % → falla (2,68:1);
   botón al 10 % → falla (4,43:1 sobre el morado).
+
+# Sesión «anclas y diagramas del Square-1» (20/12/2026): anclas de la portada
+
+- Problema: a 360 px la cabecera fija mide 154 px (el menú de debajo ocupa dos filas) y las partes de la portada tenían
+  `scroll-mt-28` (112 px): `#/puzzles`, `#/funciones` y `#/como-funciona` quedaban tapadas. Cualquier cifra fija se
+  desajusta si la cabecera cambia (menú en una o dos filas según el ancho, otra fuente, otro enlace).
+- Solución: `main.js` mide la cabecera (`medirCabecera`: alto real con su borde) en la variable `--alto-cabecera` de
+  `<html>` al arrancar, con un `ResizeObserver` y justo antes de cada salto; las tres partes usan
+  `scroll-mt-(--alto-cabecera)` (sin variantes por ancho). Sin JavaScript no hay anclas (el hash es la ruta), así que no
+  hace falta un valor por defecto. `scroll-padding-top` en `<html>` se descartó: también afectaría al scroll de las
+  herramientas y de Tutoriales, donde la cabecera no es fija.
+- Al entrar con la URL que ya trae el ancla, el salto se hace antes de que carguen las fuentes incrustadas; al cargar, el
+  titular crece (a 768 px, 44 px) y la parte quedaba más abajo (la corrección del navegador no lo arreglaba). Se vuelve a
+  colocar cuando `document.fonts.ready`, solo si la ruta es la misma y nadie ha movido la página entretanto.
+- Comprobación: `scripts/comprobar-anclas.py` (Chromium, 360/768/1280, oscuro y claro: entrando con la URL y con cada
+  enlace visible de la página a cada ancla, desde arriba y desde abajo; la cabecera sigue fija y `#/wca` no cambia);
+  `sabotaje` quita el margen y debe fallar. En Node, `tests/diseno.test.mjs` comprueba que las tres partes usan la
+  variable, sin márgenes fijos, y que `main.js` la mide.
