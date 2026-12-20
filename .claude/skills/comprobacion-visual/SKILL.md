@@ -17,7 +17,7 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 | Vista 3D / WebGL | `comprobar-3d.py` |
 | Bandaged Cubes | `comprobar-bloqueos.py`, `comprobar-analisis.py` (configuración difícil), `comprobar-con-tu-cubo.py` |
 | Modo aprender | `comprobar-aprender.py` |
-| Tutoriales | `comprobar-tutoriales.py` |
+| Tutoriales | `comprobar-tutoriales.py`; diagramas de los algoritmos: `comprobar-diagramas.py` (`tiempos`: solo las medidas) |
 | Colocar piezas | `comprobar-colocar.py` |
 | Colores personalizados | `comprobar-colores.py` |
 | Cambio de puzzle, scrambles precargados, primer «Resolver» | `comprobar-cambios.py`, `comprobar-primer-resolver.py` |

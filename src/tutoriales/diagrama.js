@@ -426,7 +426,8 @@ export function svgDiagrama(D, datos, opciones = {}) {
   }
   // grosor de las flechas: proporcional al tamaño de las pegatinas
   const lados = [...centros.values()].map((c) => c.lado).filter((x) => x > 0).sort((a, b) => a - b);
-  const t = (lados[Math.floor(lados.length / 2)] || 1) * 0.11;
+  // (en la red, las pegatinas salen más pequeñas en el mismo hueco: flechas algo más gruesas para que se lean)
+  const t = (lados[Math.floor(lados.length / 2)] || 1) * (datos.vista === 'red' ? 0.17 : 0.11);
   let extra = '';
   const rep = (/** @type {number} */ k) => {
     const pz = D.piezas[k];
