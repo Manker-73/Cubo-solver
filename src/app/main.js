@@ -1454,6 +1454,23 @@ const tema = crearTema({ boton: () => $('tema'), texto: () => $('tema-texto') })
 /** Vuelve arriba de la página (sin window.scrollTo, que jsdom no tiene). */
 function subirArriba() { const r = document.scrollingElement || document.documentElement; r.scrollTop = 0; }
 
+/**
+ * Anclas de la portada: --alto-cabecera es la altura real de la cabecera fija (en el móvil, con el menú de debajo, que
+ * puede ocupar una o dos filas), y las partes de la portada la usan de scroll-margin-top (scroll-mt-(--alto-cabecera)
+ * en plantilla.html). Se mide antes de cada salto y cada vez que la cabecera cambia de tamaño, sin cifras fijas.
+ */
+function medirCabecera() {
+  const cab = document.querySelector('header.cabecera');
+  if (!cab) return;
+  const alto = Math.ceil(cab.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--alto-cabecera', `${alto}px`);
+}
+function vigilarCabecera() {
+  medirCabecera();
+  const cab = document.querySelector('header.cabecera');
+  if (cab && typeof ResizeObserver === 'function') new ResizeObserver(medirCabecera).observe(cab);
+}
+
 /** Cambia la URL sin añadir una entrada al historial ni disparar hashchange. */
 // ---------- Tutorials (sesión «Tutorials») ----------
 // El contenido (src/tutoriales/) es otro script, que solo se descarga y se ejecuta al entrar en la sección: en un solo
@@ -1716,12 +1733,27 @@ function aplicarRuta({ navegacion = false } = {}) {
     if (tutoriales) { mostrarTutoriales(r.puzzle || null, navegacion, r.consulta || ''); return; }
     document.title = 'Cubo-solver · scrambles, validador y solucionador de puzzles';
     if (r.ancla) {
-      // #/puzzles, #/funciones, #/como-funciona: esa parte arriba (bajo la cabecera fija: scroll-margin) y el foco en
+      // #/puzzles, #/funciones, #/como-funciona: esa parte arriba (bajo la cabecera fija: scroll-margin = --alto-cabecera) y el foco en
       // ella; con desplazamiento suave salvo que el sistema pida reducir el movimiento
       const el = $(r.ancla);
+      medirCabecera();
       const suave = navegacion && typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
       el.focus({ preventScroll: true });
+      // Entrando con la URL ya con el ancla, las fuentes aún se están cargando: al llegar, los textos de arriba cambian
+      // de alto (a 768 px el titular crece 44 px) y la parte quedaba más abajo. Se vuelve a colocar si nadie ha movido
+      // la página entretanto.
+      const fuentes = document.fonts;
+      if (fuentes && fuentes.status !== 'loaded' && el.scrollIntoView) {
+        const raiz = document.scrollingElement || document.documentElement;
+        const y = raiz.scrollTop;
+        const ruta = location.hash;
+        fuentes.ready.then(() => {
+          if (location.hash !== ruta || Math.abs(raiz.scrollTop - y) > 1) return;
+          medirCabecera();
+          el.scrollIntoView({ block: 'start', behavior: 'auto' });
+        });
+      }
     } else if (navegacion) { subirArriba(); }
     return;
   }
@@ -1878,5 +1910,6 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
     if (a && a.getAttribute('href') === location.hash && !ev.defaultPrevented) { ev.preventDefault(); aplicarRuta({ navegacion: true }); }
   });
   vigilarResolverFijo();
+  vigilarCabecera();
   aplicarRuta();
 }

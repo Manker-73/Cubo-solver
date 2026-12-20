@@ -454,3 +454,19 @@ test('diseño: contraste del gris, las flechas y las marcas de los diagramas en 
   assert.equal(temas.refs.oscuro['diagrama-gris'], temas.refs.claro['diagrama-gris']);
   assert.deepEqual(fallos, [], 'contraste insuficiente');
 });
+
+test('diseño: las anclas de la portada dejan su parte bajo la cabecera con su altura real (sin cifras fijas)', async () => {
+  // Medido en Chromium a 360, 768 y 1280 px por scripts/comprobar-anclas.py (con sabotaje); aquí, lo que lo sostiene:
+  // cada parte de ANCLAS_PORTADA usa --alto-cabecera de scroll-margin-top y main.js la mide de la cabecera.
+  const { ANCLAS_PORTADA } = await import('../src/app/secciones.js');
+  const html = fs.readFileSync(path.join(raiz, 'src/app/plantilla.html'), 'utf8');
+  for (const id of ANCLAS_PORTADA) {
+    const etiqueta = html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>`));
+    assert.ok(etiqueta, `#${id} en la plantilla`);
+    assert.match(etiqueta[0], /\bscroll-mt-\(--alto-cabecera\)/, `#${id} con scroll-mt-(--alto-cabecera)`);
+    assert.doesNotMatch(etiqueta[0], /scroll-mt-\d|scroll-mt-\[/, `#${id} sin margen fijo`);
+  }
+  const main = fs.readFileSync(path.join(raiz, 'src/app/main.js'), 'utf8');
+  assert.match(main, /setProperty\('--alto-cabecera'/);
+  assert.match(main, /new ResizeObserver\(medirCabecera\)/);
+});
