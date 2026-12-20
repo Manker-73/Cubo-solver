@@ -7,7 +7,8 @@
 // - desplegada: la red del propio puzzle (`renderizar`, con los bloques de los bandaged unidos como en la herramienta).
 // Solo van a color las piezas que mueve o gira el algoritmo; el resto, en gris (--color-diagrama-gris). Flechas del
 // sitio de origen al de destino (las dobles, intercambios) y marcas de giro (horario / antihorario, visto desde fuera
-// de la pieza; volteo en las de dos pegatinas). Solo puzzles cuyo estado es una lista de pegatinas.
+// de la pieza; volteo en las de dos pegatinas). Solo puzzles cuyo estado es una lista de pegatinas (el Square-1, en
+// diagrama-square1.js).
 //
 // Los colores que se dibujan son los del caso que resuelve el algoritmo (o los del resuelto si `inicio` es
 // 'resuelto'), como el reproductor: la pieza que se ve en el origen de una flecha es la que el algoritmo lleva al destino.
@@ -33,6 +34,8 @@ export const COLORES_DIAGRAMA = {
   gris: 'var(--color-diagrama-gris)',
   flecha: 'var(--color-diagrama-flecha)',
   halo: 'var(--color-diagrama-halo)',
+  /** la línea del corte (/) del Square-1 (diagrama-square1.js) */
+  corte: 'var(--color-diagrama-corte)',
 };
 
 /** @typedef {[number, number, number]} V3 */
@@ -315,7 +318,7 @@ export function centrosDeSvg(svg) {
  * ida y vuelta no se tapan).
  * @param {{ x: number, y: number }} a @param {{ x: number, y: number }} b @param {boolean} doble @param {number} t grosor @param {string} datos
  */
-function flecha(a, b, doble, t, datos) {
+export function flecha(a, b, doble, t, datos) {
   const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
   const ux = dx / l, uy = dy / l;
   const recorte = Math.min(t * 2.2, l * 0.2);
@@ -350,7 +353,7 @@ function flecha(a, b, doble, t, datos) {
  * @param {{ x: number, y: number, lado: number }} c @param {'horario' | 'antihorario' | 'volteo'} giro @param {number} t
  * @param {{ x: number, y: number } | null} hacia @param {string} datos
  */
-function marca(c, giro, t, hacia, datos) {
+export function marca(c, giro, t, hacia, datos) {
   const rr = Math.max(c.lado * 0.28, t * 2.5);
   const trazo = (/** @type {string} */ d, /** @type {string} */ puntas) => `<g class="marca" ${datos}>`
     + `<path d="${d}" fill="none" style="stroke:${COLORES_DIAGRAMA.halo}" stroke-width="${r2(t * 2.6)}" stroke-linecap="round"/>`

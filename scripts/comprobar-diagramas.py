@@ -7,6 +7,7 @@
 #   - un diagrama ampliado al tocarlo (cabe en la tarjeta) y «Girar la vista» en uno cenital;
 #   - «Con tu cubo» (la barra UF.UFR): las tarjetas de los algoritmos encontrados con su diagrama;
 #   - capturas de un caso de PLL (T-perm), uno de OLL (OLL 21), un conmutador de bandaged y uno de «Con tu cubo»;
+#   - Square-1: sus 7 algoritmos con su diagrama propio (capas de arriba y de abajo), uno de cerca y ampliado;
 #   - tiempo de abrir el tutorial del 3x3 (el que más algoritmos tiene) hasta tener dibujados los diagramas visibles, y
 #     hasta tener los 98 con las tablas abiertas, en escritorio y en móvil con la CPU ×4 (solo esto:
 #     python scripts/comprobar-diagramas.py tiempos).
@@ -30,6 +31,7 @@ ESTADO = """() => {
     pintados: ds.filter((d) => d.querySelector('svg')).length,
     cenital: raiz.querySelectorAll('.diagrama svg[data-vista="cenital"]').length,
     red: raiz.querySelectorAll('.diagrama svg[data-vista="red"]').length,
+    square1: raiz.querySelectorAll('.diagrama svg[data-vista="square1"]').length,
     sinEtiqueta: ds.filter((d) => d.querySelector('svg') && !/Diagrama/.test(d.getAttribute('aria-label') || '')).length,
     scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     anchos: [...raiz.querySelectorAll('li.algoritmo')].filter((li) => li.scrollWidth > li.clientWidth + 1).map((li) => li.textContent.trim().slice(0, 30)),
@@ -74,7 +76,7 @@ async def main():
                     except Exception:
                         pass
                     r = await pag.evaluate(ESTADO)
-                    resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'diagramas', 'pintados', 'cenital', 'red')}})
+                    resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'diagramas', 'pintados', 'cenital', 'red', 'square1')}})
                     if r['pintados'] != r['diagramas']: resumen['fallos'].append(f'{clave} {i}: {r["diagramas"] - r["pintados"]} diagramas sin dibujar')
                     if r['sinEtiqueta']: resumen['fallos'].append(f'{clave} {i}: {r["sinEtiqueta"]} diagramas sin descripción')
                     if r['scroll']: resumen['fallos'].append(f'{clave} {i}: scroll horizontal')
@@ -99,6 +101,16 @@ async def main():
                             await li.screenshot(path=os.path.join(OUT, f'diagramas-pll-ampliado-girado-{clave}.png'))
                         sc = await pag.evaluate('() => document.documentElement.scrollWidth > document.documentElement.clientWidth')
                         if sc: resumen['fallos'].append(f'{clave} ampliado: scroll horizontal')
+                    if i == 'square1':
+                        # los 7, con su diagrama propio (capas de arriba y de abajo); uno de cerca y ampliado
+                        if r['square1'] != 7 or r['diagramas'] != 7: resumen['fallos'].append(f'{clave} square1: {r["square1"]} de {r["diagramas"]} diagramas propios')
+                        li = pag.locator('li.algoritmo', has_text='Esquinas entre capas').first
+                        await li.scroll_into_view_if_needed()
+                        await li.screenshot(path=os.path.join(OUT, f'diagramas-square1-{clave}.png'))
+                        await li.locator('.diagrama').click()
+                        amp = await li.evaluate("(li) => { const d = li.querySelector('.diagrama'); return { exp: d.getAttribute('aria-expanded'), w: d.getBoundingClientRect().width, li: li.clientWidth, et: d.getAttribute('aria-label') } }")
+                        if amp['exp'] != 'true' or amp['w'] > amp['li'] or 'Cambian de sitio' not in amp['et']: resumen['fallos'].append(f'{clave} square1 ampliar: {amp}')
+                        await li.screenshot(path=os.path.join(OUT, f'diagramas-square1-ampliado-{clave}.png'))
                     if i == 'bandaged':
                         li = pag.locator('li.algoritmo', has_text='Tres aristas (conmutador)').first
                         await li.scroll_into_view_if_needed()

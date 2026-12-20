@@ -110,6 +110,8 @@
   --color-diagrama-gris: var(--color-ink-500);
   --color-diagrama-flecha: var(--color-ink-950);
   --color-diagrama-halo: var(--color-cube-white);
+  /* la línea del corte (/) en los del Square-1: rayada, roja como en su vista 2D, sobre el mismo halo */
+  --color-diagrama-corte: var(--color-cube-red);
 
   /* Formas */
   --radius-pip: 2px;

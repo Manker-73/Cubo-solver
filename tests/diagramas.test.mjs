@@ -10,6 +10,9 @@ import { cargarPuzzle } from '../src/puzzles/index.js';
 import { crearDiagramas, svgDiagrama, centrosDeSvg } from '../src/tutoriales/diagrama.js';
 import { puzzleConBloqueos } from '../src/core/bloqueos.js';
 import { crearEfecto } from './tutoriales-efecto.mjs';
+import { crearDiagramasSquare1, svgDiagramaSquare1 } from '../src/tutoriales/diagrama-square1.js';
+import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
+import { SQUARE1 } from '../src/aprender/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
 function* algoritmosDe(t) {
@@ -145,6 +148,7 @@ test('diagramas: flechas, marcas y pegatinas a color de cada algoritmo de los tu
   for (const t of TUTORIALES) {
     for (const a of algoritmosDe(t)) {
       const id = a.puzzle || t.puzzle;
+      if (id === 'square1') continue; // diagrama propio: test de abajo
       const { D, E } = await preparar(id);
       if (!D) { sinDiagrama.add(id); continue; }
       const p = D.p;
@@ -174,9 +178,9 @@ test('diagramas: flechas, marcas y pegatinas a color de cada algoritmo de los tu
     }
   }
   assert.deepEqual(fallos, [], fallos.slice(0, 20).join('\n'));
-  // Square-1 y Axis: su estado no es una lista de pegatinas (docs/decisiones/aprender-y-tutoriales.md); se quedan con
-  // el texto
-  assert.deepEqual([...sinDiagrama].sort(), ['axis', 'square1']);
+  // Axis: su estado no es una lista de pegatinas ni tiene diagrama propio (docs/decisiones/aprender-y-tutoriales.md);
+  // se queda con el texto. (El Square-1 tiene el suyo: test de abajo.)
+  assert.deepEqual([...sinDiagrama].sort(), ['axis']);
   assert.ok(porVista.cenital > 50 && porVista.red > 20, JSON.stringify(porVista));
   console.log(`diagramas: ${n} (cenital ${porVista.cenital}, red ${porVista.red}); sin diagrama: ${[...sinDiagrama].join(', ')}`);
 });
@@ -231,4 +235,117 @@ test('diagramas: sabotaje (otro algoritmo, flecha al revés, giro cambiado, piez
   // una flecha de menos en el dibujo
   const sinFlecha = svgDiagrama(D, ua, {}).replace(/<g class="flecha"[^]*?<\/g>/, '');
   assert.ok(comprobarSvg(D, ua, sinFlecha, D.p.paleta).some((f) => f.startsWith('flechas')));
+});
+
+// ---------- Square-1 (diagrama propio: src/tutoriales/diagrama-square1.js) ----------
+// Se comprueba por otro camino: el motor de ids (square1-motor.js, el del solver), no el modelo de colores que usa el
+// diagrama. Cada hueco del diagrama es la casilla donde empieza una pieza en el resuelto.
+
+/**
+ * Fallos de los datos del diagrama frente al algoritmo aplicado con el motor de ids.
+ * @param {any} D @param {any} datos @param {string} alg
+ */
+function comprobarSquare1(D, datos, alg) {
+  const fallos = [];
+  const e0 = estadoResueltoIds();
+  const e = aplicarSecuenciaIds(e0, D.p.parsear(alg));
+  const id = (est, h) => est[D.huecos[h].capa][D.huecos[h].casilla];
+  const esperadas = D.huecos.map((_, h) => h).filter((h) => id(e, h) !== id(e0, h));
+  if (esperadas.join() !== datos.afectadas.slice().sort((a, b) => a - b).join()) fallos.push(`a color ${datos.afectadas}, cambian ${esperadas}`);
+  const destinos = [];
+  for (const f of datos.flechas) {
+    destinos.push(f.a);
+    if (id(e, f.a) !== id(e0, f.de)) fallos.push(`la pieza de ${D.huecos[f.de].nombre} no acaba en ${D.huecos[f.a].nombre}`);
+    if (f.doble) { destinos.push(f.de); if (id(e, f.de) !== id(e0, f.a)) fallos.push(`la pieza de ${D.huecos[f.a].nombre} no acaba en ${D.huecos[f.de].nombre}`); }
+  }
+  if (destinos.slice().sort((a, b) => a - b).join() !== esperadas.join()) fallos.push(`destinos de las flechas ${destinos} ≠ ${esperadas}`);
+  if (datos.medio !== (e.medio !== e0.medio)) fallos.push(`capa del medio: el diagrama dice ${datos.medio}`);
+  // el caso: con el algoritmo, el resuelto (modelo de colores)
+  const r = D.p.aplicarSecuencia(datos.caso, D.p.parsear(alg));
+  if (JSON.stringify(r) !== JSON.stringify(D.p.estadoResuelto())) fallos.push('el algoritmo no resuelve los colores del diagrama');
+  return fallos;
+}
+
+/** Fallos del SVG: piezas a color = las afectadas, con los colores del caso; flechas; corte; título. */
+function comprobarSvgSquare1(D, datos, svg, paleta) {
+  const fallos = [];
+  const afectadas = new Set(datos.afectadas);
+  const capas = { arriba: new Map(), abajo: new Map() };
+  for (const c of ['arriba', 'abajo']) { let k = datos.caso[c].ini; for (const pz of datos.caso[c].piezas) { capas[c].set(((k % 12) + 12) % 12, pz); k += pz.length - 1; } }
+  const vistas = new Map();
+  for (const m of svg.matchAll(/<polygon\b[^>]*data-hueco="(\d+)" data-pegatina="(\d)"[^>]*>/g)) {
+    const h = Number(m[1]), peg = Number(m[2]);
+    vistas.set(h, (vistas.get(h) || 0) + 1);
+    const gris = /data-gris="1"/.test(m[0]);
+    if (gris === afectadas.has(h)) fallos.push(`hueco ${D.huecos[h].nombre}: ${gris ? 'gris y lo mueve el algoritmo' : 'a color y no lo mueve'}`);
+    if (gris && !/style="fill:var\(--color-diagrama-gris\)"/.test(m[0])) fallos.push(`hueco ${h}: gris sin la variable del tema`);
+    if (!gris) {
+      const color = capas[D.huecos[h].capa].get(D.huecos[h].casilla)[peg];
+      if (/fill="([^"]+)"/.exec(m[0])[1] !== paleta[color].hex) fallos.push(`hueco ${D.huecos[h].nombre}, pegatina ${peg}: no es el color del caso`);
+    }
+  }
+  D.huecos.forEach((h, i) => { if (vistas.get(i) !== h.ancho + 1) fallos.push(`hueco ${h.nombre}: ${vistas.get(i) || 0} polígonos`); });
+  const flechas = [...svg.matchAll(/<g class="flecha" data-de="(\d+)" data-a="(\d+)"( data-doble="1")?/g)].map((m) => `${m[1]}>${m[2]}${m[3] ? '<' : ''}`).sort();
+  const esperadas = datos.flechas.map((f) => `${f.de}>${f.a}${f.doble ? '<' : ''}`).sort();
+  if (flechas.join() !== esperadas.join()) fallos.push(`flechas del SVG ${flechas} ≠ ${esperadas}`);
+  if ((svg.match(/<g class="corte">/g) || []).length !== 2) fallos.push('sin la línea del corte en las dos capas');
+  if (/data-medio="volteo"/.test(svg) !== datos.medio) fallos.push('marca de la capa del medio');
+  if (!/<title>[^<]+<\/title>/.test(svg)) fallos.push('sin <title>');
+  return fallos;
+}
+
+test('diagramas: Square-1, piezas a color y flechas de cada algoritmo contra el motor de ids, y lo que dice el tutorial', async () => {
+  const p = await cargarPuzzle('square1');
+  const D = crearDiagramasSquare1(p);
+  assert.equal(D.huecos.length, 16);
+  const fallos = [];
+  let n = 0;
+  for (const t of TUTORIALES) for (const a of algoritmosDe(t)) {
+    if ((a.puzzle || t.puzzle) !== 'square1') continue;
+    n++;
+    const nombre = `${t.id} · ${a.nombre}`;
+    const datos = D.calcular(a.alg);
+    if (!datos) { fallos.push(`${nombre}: sin diagrama`); continue; }
+    for (const f of comprobarSquare1(D, datos, a.alg)) fallos.push(`${nombre}: ${f}`);
+    for (const f of comprobarSvgSquare1(D, datos, svgDiagramaSquare1(D, datos), p.paleta)) fallos.push(`${nombre}: ${f}`);
+    // lo que dice el tutorial (su efecto, escrito aparte)
+    const ef = a.efecto.square1;
+    const esquinas = datos.afectadas.filter((h) => D.huecos[h].ancho === 2).length;
+    if (ef && (esquinas !== ef.esquinas || datos.afectadas.length - esquinas !== ef.aristas)) fallos.push(`${nombre}: dibuja ${esquinas} esquinas y ${datos.afectadas.length - esquinas} aristas, el tutorial dice ${ef.esquinas} y ${ef.aristas}`);
+  }
+  assert.deepEqual(fallos, [], fallos.join('\n'));
+  assert.equal(n, 7);
+  // casos conocidos: la paridad cambia UF y UB (dos puntas); el ciclo de tres aristas, tres flechas de una punta
+  assert.match(D.calcular(SQUARE1.paridad).descripcion, /Cambian de sitio: UF ↔ UB\./);
+  const ciclo = D.calcular(SQUARE1.cicloAristas);
+  assert.equal(ciclo.flechas.length, 3);
+  assert.ok(ciclo.flechas.every((f) => !f.doble));
+  // colores personalizados: los de la paleta que se pase
+  const paleta = p.paleta.map((c, k) => ({ ...c, hex: `#00000${k}` }));
+  const svg = svgDiagramaSquare1(D, ciclo, { paleta });
+  assert.deepEqual(comprobarSvgSquare1(D, ciclo, svg, paleta), []);
+  assert.ok(!p.paleta.some((c) => svg.includes(`fill="${c.hex}"`)), 'usa la paleta pasada');
+});
+
+test('diagramas: Square-1, sabotaje (algoritmo cambiado, otro algoritmo, flechas al revés, pieza gris a color)', async () => {
+  const p = await cargarPuzzle('square1');
+  const D = crearDiagramasSquare1(p);
+  const alg = SQUARE1.esquinasContiguas;
+  const datos = D.calcular(alg);
+  assert.deepEqual(comprobarSquare1(D, datos, alg), []);
+  // un algoritmo cambiado (la capa de abajo del último giro, de -2 a 1): el diagrama de antes ya no vale
+  const cambiado = alg.replace(/\(3,-2\)$/, '(3,1)');
+  assert.notEqual(cambiado, alg);
+  assert.ok(comprobarSquare1(D, datos, cambiado).length > 0, 'algoritmo cambiado');
+  // el de las esquinas contiguas no vale para las de la diagonal
+  assert.ok(comprobarSquare1(D, datos, SQUARE1.esquinasDiagonal).length > 0, 'otro algoritmo');
+  const ciclo = D.calcular(SQUARE1.cicloAristas);
+  const alReves = { ...ciclo, flechas: ciclo.flechas.map((f) => ({ ...f, de: f.a, a: f.de })) };
+  assert.ok(comprobarSquare1(D, alReves, SQUARE1.cicloAristas).length > 0, 'flechas al revés');
+  const menos = { ...ciclo, afectadas: ciclo.afectadas.slice(1) };
+  assert.ok(comprobarSquare1(D, menos, SQUARE1.cicloAristas).length > 0, 'pieza de menos');
+  const svg = svgDiagramaSquare1(D, datos).replace(/ fill="[^"]*" style="fill:var\(--color-diagrama-gris\)" data-gris="1"/, ` fill="${p.paleta[0].hex}"`);
+  assert.ok(comprobarSvgSquare1(D, datos, svg, p.paleta).some((f) => f.includes('a color y no lo mueve')), 'pieza gris a color');
+  const sinFlecha = svgDiagramaSquare1(D, datos).replace(/<g class="flecha"[^]*?<\/g>/, '');
+  assert.ok(comprobarSvgSquare1(D, datos, sinFlecha, p.paleta).some((f) => f.startsWith('flechas')), 'flecha de menos');
 });

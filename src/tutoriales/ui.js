@@ -9,6 +9,7 @@ import { TUTORIALES, tutorial } from './indice.js';
 import { hashDe } from '../app/secciones.js';
 import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
 import { crearDiagramas, svgDiagrama } from './diagrama.js';
+import { crearDiagramasSquare1, svgDiagramaSquare1 } from './diagrama-square1.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /** @import { ApiBandaged } from './con-tu-cubo.js' */
@@ -306,6 +307,8 @@ export function mostrarTutoriales(contenedor, id, api) {
   // plegadas, al abrirlas); sin IntersectionObserver, todos al momento.
   /** @type {Map<string, Promise<ReturnType<typeof crearDiagramas>>>} */
   const diagramasPuzzle = new Map();
+  /** @type {ReturnType<typeof crearDiagramasSquare1> | null} */
+  let diagramasSq1 = null;
   /** @type {Map<string, { giro: number, dibujar: (giro: number) => void }>} */
   const diagramas = new Map();
   /** @param {HTMLElement} el */
@@ -314,10 +317,24 @@ export function mostrarTutoriales(contenedor, id, api) {
     const d = algs.get(clave);
     if (!d || el.dataset.pintado) return;
     el.dataset.pintado = '1';
-    /** Sin diagrama (puzzle sin lista de pegatinas: Square-1, Axis): queda el texto. */
+    /** Sin diagrama (puzzle sin lista de pegatinas ni diagrama propio: Axis): queda el texto. */
     const quitar = () => { el.remove(); };
     try {
       const p = await puzzle(d.puzzle);
+      if (p.id === 'square1') {
+        // Square-1: diagrama propio (sus capas de piezas de 30° y 60°; diagrama-square1.js)
+        if (!diagramasSq1) diagramasSq1 = crearDiagramasSquare1(p);
+        const D1 = diagramasSq1;
+        const datos = D1.calcular(d.a.alg);
+        if (!datos || !datos.afectadas.length || !contenedor.isConnected) { quitar(); return; }
+        const paleta = api.paleta ? api.paleta(p) : p.paleta;
+        el.setAttribute('aria-label', `${datos.descripcion} Pulsa para ${el.getAttribute('aria-expanded') === 'true' ? 'reducirlo' : 'ampliarlo'}.`);
+        el.title = datos.descripcion;
+        el.innerHTML = svgDiagramaSquare1(D1, datos, { paleta });
+        const svg = el.querySelector('svg');
+        if (svg) svg.setAttribute('aria-hidden', 'true');
+        return;
+      }
       if (!diagramasPuzzle.has(d.puzzle)) diagramasPuzzle.set(d.puzzle, Promise.resolve().then(() => crearDiagramas(p)));
       const D = await diagramasPuzzle.get(d.puzzle);
       if (!D || !contenedor.isConnected) { quitar(); return; }
