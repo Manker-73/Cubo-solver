@@ -428,3 +428,29 @@ test('diseño: ningún texto visible con «vendado» ni con los nombres antiguos
   assert.equal(malos(cadenasJS("// un comentario vendado\nconst a = 'vendado'; const b = `En el ${n} vendado`; const c = \"Abrir Cuboids\"; /* Others */")), 2);
   assert.equal(malos(textosHTML('<!-- Tutorials --><p title="Cubos vendados">Tutorials</p><script>x("Others")</script>')), 2);
 });
+
+// Diagramas de los algoritmos (sesión «diagramas de los algoritmos»): las piezas que el algoritmo no toca, en un gris
+// que se distingue del lienzo del diagrama (≥ 3:1, elemento gráfico) en los dos temas; las flechas y marcas, casi
+// negras con halo blanco: sobre cualquier pegatina (las paletas de todos los puzzles), el gris o el lienzo, al menos uno
+// de los dos llega a 3:1.
+test('diseño: contraste del gris, las flechas y las marcas de los diagramas en los dos temas', async () => {
+  const temas = temasHerramientas();
+  const fallos = [];
+  const { cargarPuzzle } = await import('../src/puzzles/index.js');
+  const colores = new Set();
+  // las paletas de los puzzles de los tutoriales (las demás son las mismas)
+  for (const id of ['3x3', 'pyraminx', 'megaminx', 'clover', '3x3x2', 'skewb']) { const p = await cargarPuzzle(id); for (const c of p.paleta || []) colores.add(c.hex.toLowerCase()); }
+  for (const [nombre, v] of Object.entries({ oscuro: temas.oscuro, claro: temas.claro })) {
+    const { 'diagrama-gris': gris, 'diagrama-flecha': flecha, 'diagrama-halo': halo, lienzo } = v;
+    assert.ok(gris && flecha && halo && lienzo, `${nombre}: faltan los colores de los diagramas`);
+    if (contraste(gris, lienzo) < 3) fallos.push(`${nombre}: gris ${gris} sobre el lienzo ${lienzo} = ${contraste(gris, lienzo).toFixed(2)}:1`);
+    if (contraste(flecha, halo) < 3) fallos.push(`${nombre}: flecha sobre su halo = ${contraste(flecha, halo).toFixed(2)}:1`);
+    for (const fondo of [gris, lienzo, ...colores]) {
+      const mejor = Math.max(contraste(flecha, fondo), contraste(halo, fondo));
+      if (mejor < 3) fallos.push(`${nombre}: flecha y halo sobre ${fondo} = ${mejor.toFixed(2)}:1`);
+    }
+  }
+  // el mismo gris en los dos temas (y en todos los diagramas: una sola variable)
+  assert.equal(temas.refs.oscuro['diagrama-gris'], temas.refs.claro['diagrama-gris']);
+  assert.deepEqual(fallos, [], 'contraste insuficiente');
+});

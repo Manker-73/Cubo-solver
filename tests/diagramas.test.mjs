@@ -1,0 +1,234 @@
+// Diagramas 2D de los algoritmos de los tutoriales (sesión «diagramas de los algoritmos»): para cada algoritmo de los
+// tutoriales y de los consejos, las flechas, las marcas de giro y las pegatinas a color del diagrama coinciden con lo
+// que hace el algoritmo aplicado al puzzle, comprobado por otro camino (los colores tras aplicarlo, con
+// tests/tutoriales-efecto.mjs, no la permutación que usa el diagrama ni los textos). Y el sabotaje: el diagrama de un
+// algoritmo no pasa la comprobación de otro, ni con una flecha al revés, un giro cambiado o una pieza de menos.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { TUTORIALES } from '../src/tutoriales/indice.js';
+import { cargarPuzzle } from '../src/puzzles/index.js';
+import { crearDiagramas, svgDiagrama, centrosDeSvg } from '../src/tutoriales/diagrama.js';
+import { puzzleConBloqueos } from '../src/core/bloqueos.js';
+import { crearEfecto } from './tutoriales-efecto.mjs';
+
+/** @param {import('../src/core/tipos.js').Tutorial} t */
+function* algoritmosDe(t) {
+  for (const parte of t.partes) for (const et of parte.etapas) {
+    for (const a of et.algoritmos || []) yield a;
+    for (const a of (et.tabla && et.tabla.algoritmos) || []) yield a;
+  }
+}
+
+const cacheD = new Map(), cacheE = new Map();
+async function preparar(id) {
+  if (!cacheD.has(id)) {
+    const p = await cargarPuzzle(id);
+    cacheD.set(id, crearDiagramas(p));
+    if (cacheD.get(id)) cacheE.set(id, await crearEfecto(id));
+  }
+  return { D: cacheD.get(id), E: cacheE.get(id) };
+}
+
+const clave = (pegatinas) => pegatinas.slice().sort((a, b) => a - b).join(',');
+const multiconjunto = (l) => l.slice().sort((a, b) => a - b).join(',');
+
+/**
+ * Sentido del giro de una pieza que no se mueve, por los colores: la pegatina que ahora tiene el color c estaba en la
+ * posición de la pieza que tenía c en el resuelto; ángulo de una a otra alrededor del eje de la pieza (atan2 en una
+ * base del plano perpendicular), visto desde fuera.
+ */
+function sentidoPorColores(D, E, k, despues) {
+  const pz = D.piezas[k];
+  if (pz.pegatinas.length === 2) return 'volteo';
+  const c = (i) => D.geo[i].centro;
+  const eje = (() => { const s = pz.pegatinas.reduce((a, i) => a.map((x, j) => x + c(i)[j]), [0, 0, 0]); const l = Math.hypot(...s); return s.map((x) => x / l); })();
+  const q = pz.pegatinas.find((i) => despues[i] !== E.s0[i]);
+  const origen = pz.pegatinas.find((i) => E.s0[i] === despues[q]);
+  // base del plano perpendicular al eje
+  const proy = (v) => { const d = v[0] * eje[0] + v[1] * eje[1] + v[2] * eje[2]; return v.map((x, j) => x - d * eje[j]); };
+  const u = proy(c(origen)); const lu = Math.hypot(...u); const e1 = u.map((x) => x / lu);
+  const e2 = [eje[1] * e1[2] - eje[2] * e1[1], eje[2] * e1[0] - eje[0] * e1[2], eje[0] * e1[1] - eje[1] * e1[0]];
+  const w = proy(c(q));
+  const ang = Math.atan2(w[0] * e2[0] + w[1] * e2[1] + w[2] * e2[2], w[0] * e1[0] + w[1] * e1[1] + w[2] * e1[2]);
+  return ang > 0 ? 'antihorario' : 'horario';
+}
+
+/**
+ * Comprueba los datos del diagrama de un algoritmo con lo que hace `alg` según los colores. Devuelve los fallos.
+ * @param {any} D @param {any} E @param {any} datos @param {string} alg
+ */
+function comprobarDatos(D, E, datos, alg) {
+  const fallos = [];
+  const { cambios } = E.efecto(alg);
+  const despues = E.colores(alg);
+  const esperadas = new Set(cambios.map((x) => clave(x.pegatinas)));
+  const dibujadas = new Set(datos.afectadas.map((k) => clave(D.piezas[k].pegatinas)));
+  for (const x of esperadas) if (!dibujadas.has(x)) fallos.push(`falta la pieza ${x}`);
+  for (const x of dibujadas) if (!esperadas.has(x)) fallos.push(`sobra la pieza ${x}`);
+  // cada pieza que cambia: destino de una flecha o una marca, una sola vez
+  const destinos = [];
+  for (const f of datos.flechas) { destinos.push(f.a); if (f.doble) destinos.push(f.de); }
+  for (const m of datos.marcas) destinos.push(m.pieza);
+  const vistas = new Set();
+  for (const k of destinos) { if (vistas.has(k)) fallos.push(`pieza ${k} dos veces`); vistas.add(k); }
+  for (const k of datos.afectadas) if (!vistas.has(k)) fallos.push(`pieza ${k} sin flecha ni marca`);
+  // flechas: lo que había en el origen (resuelto) está en el destino tras el algoritmo
+  const llega = (de, a) => multiconjunto(D.piezas[de].pegatinas.map((i) => E.s0[i])) === multiconjunto(D.piezas[a].pegatinas.map((i) => despues[i]));
+  for (const f of datos.flechas) {
+    if (!llega(f.de, f.a)) fallos.push(`la pieza de ${f.de} no acaba en ${f.a}`);
+    if (f.doble && !llega(f.a, f.de)) fallos.push(`la pieza de ${f.a} no acaba en ${f.de}`);
+  }
+  // marcas: la pieza sigue en su sitio, girada, y en ese sentido
+  for (const m of datos.marcas) {
+    const pz = D.piezas[m.pieza];
+    if (!llega(m.pieza, m.pieza)) fallos.push(`la pieza ${m.pieza} marcada como giro se mueve`);
+    else if (pz.pegatinas.every((i) => despues[i] === E.s0[i])) fallos.push(`la pieza ${m.pieza} no gira`);
+    else if (sentidoPorColores(D, E, m.pieza, despues) !== m.giro) fallos.push(`la pieza ${m.pieza} gira al revés (${m.giro})`);
+  }
+  return fallos;
+}
+
+/**
+ * Lo que dibuja el diagrama frente a lo que el tutorial dice del algoritmo (su `efecto`, escrito aparte): si alguien
+ * cambia un algoritmo y ya no hace lo mismo, falla también aquí.
+ */
+function comprobarDeclarado(D, E, datos, ef) {
+  const fallos = [];
+  const tipo = new Map(E.piezas.map((x) => [clave(x.pegatinas), x.tipo]));
+  const caras = new Map(E.piezas.map((x) => [clave(x.pegatinas), x.caras]));
+  const porTipo = {};
+  for (const k of datos.afectadas) { const t = tipo.get(clave(D.piezas[k].pegatinas)); porTipo[t] = (porTipo[t] || 0) + 1; }
+  if (ef.cambia) for (const t of new Set([...Object.keys(ef.cambia), ...Object.keys(porTipo)])) if ((porTipo[t] || 0) !== (ef.cambia[t] || 0)) fallos.push(`dibuja ${porTipo[t] || 0} ${t}, el tutorial dice ${ef.cambia[t] || 0}`);
+  if (ef.piezas) {
+    const ord = (n) => [...n].sort().join('');
+    const dib = datos.afectadas.map((k) => ord(D.piezas[k].nombre || '?')).sort().join(' ');
+    if (dib !== ef.piezas.map(ord).sort().join(' ')) fallos.push(`dibuja ${dib}, el tutorial dice ${ef.piezas.join(' ')}`);
+  }
+  if (ef.soloGiran && datos.flechas.length) fallos.push('dibuja flechas y el tutorial dice que solo giran');
+  if (ef.capa && datos.afectadas.some((k) => !caras.get(clave(D.piezas[k].pegatinas)).includes(ef.capa))) fallos.push(`dibuja piezas fuera de la capa ${ef.capa}`);
+  if (ef.respeta) for (const c of ef.respeta) if (datos.afectadas.some((k) => caras.get(clave(D.piezas[k].pegatinas)).includes(c))) fallos.push(`dibuja piezas de la cara ${c}`);
+  return fallos;
+}
+
+/** Comprueba el SVG: pegatinas a color = las de las piezas afectadas (las dibujadas), flechas y marcas. */
+function comprobarSvg(D, datos, svg, paleta) {
+  const fallos = [];
+  const afectadas = new Set(datos.afectadas.flatMap((k) => D.piezas[k].pegatinas));
+  const dibujadas = new Set();
+  for (const m of svg.matchAll(/<(polygon|path)\b[^>]*data-i="(\d+)"[^>]*>/g)) {
+    const i = Number(m[2]);
+    dibujadas.add(i);
+    const gris = /data-gris="1"/.test(m[0]);
+    if (gris === afectadas.has(i)) fallos.push(`pegatina ${i}: ${gris ? 'gris y es de una pieza afectada' : 'a color y no es de una pieza afectada'}`);
+    if (gris && !/style="fill:var\(--color-diagrama-gris\)"/.test(m[0])) fallos.push(`pegatina ${i}: gris sin la variable del tema`);
+    if (!gris) {
+      const fill = /fill="([^"]+)"/.exec(m[0])[1];
+      if (fill !== paleta[datos.colores[i]].hex) fallos.push(`pegatina ${i}: color ${fill}, el caso tiene ${paleta[datos.colores[i]].hex}`);
+    }
+  }
+  for (const i of afectadas) if (!dibujadas.has(i) && datos.vista === 'red') fallos.push(`pegatina ${i} afectada y no dibujada`);
+  const flechas = [...svg.matchAll(/<g class="flecha" data-de="(\d+)" data-a="(\d+)"( data-doble="1")?/g)].map((m) => `${m[1]}>${m[2]}${m[3] ? '<' : ''}`).sort();
+  const esperadas = datos.flechas.map((f) => `${f.de}>${f.a}${f.doble ? '<' : ''}`).sort();
+  if (flechas.join() !== esperadas.join()) fallos.push(`flechas del SVG ${flechas} ≠ ${esperadas}`);
+  const marcas = [...svg.matchAll(/<g class="marca" data-pieza="(\d+)" data-giro="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`).sort();
+  const marcasEsp = datos.marcas.map((m) => `${m.pieza}:${m.giro}`).sort();
+  if (marcas.join() !== marcasEsp.join()) fallos.push(`marcas del SVG ${marcas} ≠ ${marcasEsp}`);
+  if (!/<title>[^<]+<\/title>/.test(svg)) fallos.push('sin <title>');
+  return fallos;
+}
+
+test('diagramas: flechas, marcas y pegatinas a color de cada algoritmo de los tutoriales, contra el algoritmo aplicado', async () => {
+  const fallos = [];
+  const porVista = { cenital: 0, red: 0 };
+  const sinDiagrama = new Set();
+  let n = 0;
+  for (const t of TUTORIALES) {
+    for (const a of algoritmosDe(t)) {
+      const id = a.puzzle || t.puzzle;
+      const { D, E } = await preparar(id);
+      if (!D) { sinDiagrama.add(id); continue; }
+      const p = D.p;
+      const vista = id === t.puzzle ? t.vista || '' : '';
+      const base = vista ? p.aplicarSecuencia(p.estadoResuelto(), p.parsear(vista)) : p.estadoResuelto();
+      const datos = D.calcular(a.alg, { base, inicio: a.inicio, forzarRed: !!a.efecto.bloques });
+      porVista[datos.vista]++;
+      n++;
+      const nombre = `${t.id} · ${a.nombre}`;
+      for (const f of comprobarDatos(D, E, datos, a.alg)) fallos.push(`${nombre}: ${f}`);
+      for (const f of comprobarDeclarado(D, E, datos, a.efecto)) fallos.push(`${nombre}: ${f}`);
+      // vista: cenital solo en cubos y Megaminx sin bloques, y solo si todo lo que cambia está arriba
+      const arriba = datos.afectadas.every((k) => D.piezas[k].pegatinas.some((i) => D.enArriba[i]));
+      const debe = /^(\d+x\d+|megaminx)$/.test(id) && !a.efecto.bloques && arriba;
+      if ((datos.vista === 'cenital') !== debe) fallos.push(`${nombre}: vista ${datos.vista}`);
+      // el caso: aplicando el algoritmo a sus colores sale la base (sin rotaciones del cubo entero: con ellas se vuelve
+      // a sujetar)
+      if (a.inicio !== 'resuelto' && !/(^|\s)[xyz]/.test(a.alg)) {
+        const r = p.aplicarSecuencia(datos.colores.slice(), p.parsear(a.alg));
+        if (r.some((c, i) => c !== base[i])) fallos.push(`${nombre}: el algoritmo no resuelve los colores del diagrama`);
+      }
+      const dibujo = a.efecto.bloques ? puzzleConBloqueos(p, a.efecto.bloques) : p;
+      const svg = svgDiagrama(D, datos, { dibujo });
+      for (const f of comprobarSvg(D, datos, svg, p.paleta)) fallos.push(`${nombre}: ${f}`);
+      // el que se gira (AUF) dibuja las mismas flechas y marcas
+      if (datos.vista === 'cenital') for (const f of comprobarSvg(D, datos, svgDiagrama(D, datos, { giro: 1 }), p.paleta)) fallos.push(`${nombre} (girado): ${f}`);
+    }
+  }
+  assert.deepEqual(fallos, [], fallos.slice(0, 20).join('\n'));
+  // Square-1 y Axis: su estado no es una lista de pegatinas (docs/decisiones/aprender-y-tutoriales.md); se quedan con
+  // el texto
+  assert.deepEqual([...sinDiagrama].sort(), ['axis', 'square1']);
+  assert.ok(porVista.cenital > 50 && porVista.red > 20, JSON.stringify(porVista));
+  console.log(`diagramas: ${n} (cenital ${porVista.cenital}, red ${porVista.red}); sin diagrama: ${[...sinDiagrama].join(', ')}`);
+});
+
+test('diagramas: casos conocidos (T-perm, Ua, giro de esquina, colores personalizados y gris)', async () => {
+  const { D } = await preparar('3x3');
+  const nombres = (datos) => datos.descripcion;
+  assert.match(nombres(D.calcular("R U R' U' R' F R2 U' R' U' R U R' F'")), /Cambian de sitio: UBR ↔ UFR; UL ↔ UR\./);
+  const ua = D.calcular("R U' R U R U R U' R' U' R2");
+  assert.equal(ua.vista, 'cenital');
+  assert.equal(ua.flechas.length, 3);
+  assert.ok(ua.flechas.every((f) => !f.doble));
+  // (R' D' R D) ×2 gira la esquina UFR: tras aplicarlo, la pegatina de U tiene el color de R (comprobado a mano con
+  // los colores): visto desde fuera de la esquina, la pegatina de U baja hacia F, en sentido antihorario
+  const giro = D.calcular("R' D' R D R' D' R D");
+  const ufr = D.piezas.findIndex((x) => x.nombre === 'UFR');
+  assert.deepEqual(giro.marcas.find((m) => m.pieza === ufr), { pieza: ufr, giro: 'antihorario' });
+  assert.equal(giro.vista, 'red');
+  // colores personalizados: los del caso, con la paleta que se pase
+  const paleta = D.p.paleta.map((c, k) => ({ ...c, hex: `#00000${k}` }));
+  const svg = svgDiagrama(D, ua, { paleta });
+  assert.ok(/fill="#00000\d"/.test(svg));
+  assert.ok(!D.p.paleta.some((c) => svg.includes(`fill="${c.hex}"`)), 'usa la paleta pasada');
+  // el gris: siempre la variable del tema; y ninguna pegatina de las que no cambian a color
+  const grises = (svg.match(/data-gris="1"/g) || []).length;
+  assert.equal(grises, [...D.cenital.keys()].length - ua.afectadas.flatMap((k) => D.piezas[k].pegatinas).length);
+  // centros de una red con caminos (Clover): uno por pegatina
+  const clover = await cargarPuzzle('clover');
+  assert.equal(centrosDeSvg(clover.renderizar(clover.estadoResuelto())).size, clover.estadoResuelto().length);
+});
+
+test('diagramas: sabotaje (otro algoritmo, flecha al revés, giro cambiado, pieza de menos, pegatina a color)', async () => {
+  const { D, E } = await preparar('3x3');
+  const T = "R U R' U' R' F R2 U' R' U' R U R' F'";
+  const datos = D.calcular(T);
+  assert.deepEqual(comprobarDatos(D, E, datos, T), []);
+  // el diagrama de la T-perm no vale para la Y-perm (si el diagrama no se calculara con el algoritmo, fallaría)
+  assert.ok(comprobarDatos(D, E, datos, "F R U' R' U' R U R' F' R U R' U' R' F R F'").length > 0);
+  const U = "R U' R U R U R U' R' U' R2";
+  const ua = D.calcular(U);
+  const alReves = { ...ua, flechas: ua.flechas.map((f) => ({ ...f, de: f.a, a: f.de })) };
+  assert.ok(comprobarDatos(D, E, alReves, U).length > 0, 'flechas al revés');
+  const G = "R' D' R D R' D' R D";
+  const g = D.calcular(G);
+  const cambiado = { ...g, marcas: g.marcas.map((m) => ({ ...m, giro: m.giro === 'horario' ? 'antihorario' : m.giro === 'antihorario' ? 'horario' : m.giro })) };
+  assert.ok(comprobarDatos(D, E, cambiado, G).length > 0, 'giro cambiado');
+  const menos = { ...ua, afectadas: ua.afectadas.slice(1) };
+  assert.ok(comprobarDatos(D, E, menos, U).length > 0, 'pieza de menos');
+  // una pegatina de las que no cambian, a color
+  const svg = svgDiagrama(D, ua, {}).replace(/ fill="#010203" style="fill:var\(--color-diagrama-gris\)" data-gris="1"/, ` fill="${D.p.paleta[0].hex}"`);
+  assert.ok(comprobarSvg(D, ua, svg, D.p.paleta).some((f) => f.includes('a color y no es de una pieza afectada')));
+  // una flecha de menos en el dibujo
+  const sinFlecha = svgDiagrama(D, ua, {}).replace(/<g class="flecha"[^]*?<\/g>/, '');
+  assert.ok(comprobarSvg(D, ua, sinFlecha, D.p.paleta).some((f) => f.startsWith('flechas')));
+});

@@ -8,6 +8,7 @@
 import { TUTORIALES, tutorial } from './indice.js';
 import { hashDe } from '../app/secciones.js';
 import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
+import { crearDiagramas, svgDiagrama } from './diagrama.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /** @import { ApiBandaged } from './con-tu-cubo.js' */
@@ -15,8 +16,9 @@ import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
  * Lo que la app da a los tutoriales: el registro perezoso y, para los consejos de los vendados, el puzzle con bloques
  * (puzzleConBloqueos, que ya está en el script de la app: el de los tutoriales no lo trae otra vez), el buscador de
  * algoritmos de «Con tu cubo» (en el Worker) y la consulta de la URL (?bloqueos=…).
+ * Los colores de cada puzzle (`paleta`, los personalizados si los hay) para los diagramas.
  * @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>>, conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any>,
- *   bandaged?: ApiBandaged, consulta?: string }} ApiTutoriales
+ *   bandaged?: ApiBandaged, consulta?: string, paleta?: (p: Puzzle<any>) => Array<{ hex: string }> }} ApiTutoriales
  */
 
 const BOTON = 'boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
@@ -42,6 +44,17 @@ export const hashVendado = (bloques, caso) => `#/bandaged?bloqueos=${encodeURICo
 
 /** Hash del modo aprender en la herramienta con un método y una etapa. @param {Tutorial} t @param {{ metodo: string, etapa: string }} pr */
 export const hashPracticar = (t, pr) => `${t.herramienta}?aprender=${encodeURIComponent(pr.metodo)}&etapa=${encodeURIComponent(pr.etapa)}`;
+
+/**
+ * Hueco del diagrama de un algoritmo (sesión «diagramas de los algoritmos»): se dibuja al verse (perezoso) y se amplía
+ * al tocarlo. Las dos clases, enteras (Tailwind): pequeño y ampliado.
+ */
+export const DIAGRAMA_PEQUENO = 'diagrama flex aspect-square w-24 shrink-0 cursor-zoom-in items-center justify-center rounded-xl border border-linea bg-lienzo p-1 sm:w-28 *:size-full';
+export const DIAGRAMA_GRANDE = 'diagrama flex aspect-square w-full max-w-80 shrink-0 cursor-zoom-out items-center justify-center rounded-xl border border-linea bg-lienzo p-2 *:size-full';
+/** @param {string} clave @param {string} nombre */
+export const htmlDiagrama = (clave, nombre) => `<button type="button" class="${DIAGRAMA_PEQUENO}" data-diagrama="${esc(clave)}" aria-expanded="false" aria-label="${esc(`Diagrama de ${nombre}`)}: ampliar"></button>`;
+/** Botón «Girar la vista» (solo en los diagramas vistos desde arriba: se enseña al dibujarlos). */
+export const htmlGirar = (/** @type {string} */ clave) => `<button type="button" class="girar-diagrama ${BOTON}" data-girar="${esc(clave)}" hidden>Girar la vista</button>`;
 
 // ---------- Índice ----------
 /** @param {Tutorial} t */
@@ -85,11 +98,15 @@ function htmlAlgoritmo(t, a, clave, et, compacto) {
   const practicar = !compacto && et && et.practicar
     ? `<a class="practicar ${ENLACE_BOTON}" href="${esc(hashPracticar(t, et.practicar))}">Practicar en el modo aprender</a>` : '';
   return `<li class="algoritmo flex min-w-0 flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4" data-alg="${esc(clave)}">
-  <h4 class="m-0 text-base font-semibold">${esc(a.nombre)}</h4>
-  <p class="alg-texto m-0 font-mono text-base leading-relaxed wrap-break-word">${htmlAlg(a.alg)}</p>
+  <div class="flex flex-wrap items-start gap-3">${htmlDiagrama(clave, a.nombre)}
+    <div class="flex min-w-0 flex-1 basis-40 flex-col gap-2">
+      <h4 class="m-0 text-base font-semibold">${esc(a.nombre)}</h4>
+      <p class="alg-texto m-0 font-mono text-base leading-relaxed wrap-break-word">${htmlAlg(a.alg)}</p>
+    </div>
+  </div>
   ${a.texto ? `<p class="m-0 text-sm text-tenue">${esc(a.texto)}</p>` : ''}
   <div class="flex flex-wrap gap-2">
-    <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>${practicar}
+    <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>${htmlGirar(clave)}${practicar}
   </div>
   <div class="reproductor-tutorial flex flex-col gap-2" id="rep-${esc(clave)}" hidden></div>
 </li>`;
@@ -246,17 +263,21 @@ export function mostrarTutoriales(contenedor, id, api) {
     contenedor.innerHTML = htmlIndice();
     return 'Tutoriales';
   }
-  const t = tutorial(id);
-  if (!t) return null;
+  const tt = tutorial(id);
+  if (!tt) return null;
+  const t = tt;
   const { html, algs } = htmlTutorial(t);
   contenedor.innerHTML = html;
   // «Con tu cubo» (consejos de los bandaged): los algoritmos de los bloques del usuario, con el mismo «Ver en el puzzle»
   const seccionCtc = /** @type {HTMLElement | null} */ (contenedor.querySelector('#con-tu-cubo'));
+  /** @type {((raiz: ParentNode) => void) | null} los diagramas de las tarjetas que «Con tu cubo» añade después */
+  let diagramasCtc = null;
   if (seccionCtc && api.bandaged) {
     let nc = 0;
     montarConTuCubo(seccionCtc, {
       bandaged: api.bandaged, consulta: api.consulta || '', cargarPuzzle: api.cargarPuzzle, conBloqueos: api.conBloqueos, hashVendado,
       registrar: (a) => { const k = `c${nc++}`; algs.set(k, { a, puzzle: '3x3' }); return k; },
+      diagramas: (raiz) => { if (diagramasCtc) diagramasCtc(raiz); }, htmlDiagrama,
     });
     if (/(^|&)bloqueos=/.test(api.consulta || '')) setTimeout(() => { if (seccionCtc.isConnected && seccionCtc.scrollIntoView) seccionCtc.scrollIntoView({ block: 'start' }); }, 0);
   } else if (seccionCtc) { seccionCtc.remove(); const l = contenedor.querySelector('.ir-con-tu-cubo'); if (l) l.remove(); }
@@ -281,6 +302,76 @@ export function mostrarTutoriales(contenedor, id, api) {
       });
     }).catch(() => {});
   }
+  // Diagramas (sesión «diagramas de los algoritmos»): cada uno se calcula y se dibuja cuando se ve (los de las tablas
+  // plegadas, al abrirlas); sin IntersectionObserver, todos al momento.
+  /** @type {Map<string, Promise<ReturnType<typeof crearDiagramas>>>} */
+  const diagramasPuzzle = new Map();
+  /** @type {Map<string, { giro: number, dibujar: (giro: number) => void }>} */
+  const diagramas = new Map();
+  /** @param {HTMLElement} el */
+  async function pintarDiagrama(el) {
+    const clave = el.dataset.diagrama || '';
+    const d = algs.get(clave);
+    if (!d || el.dataset.pintado) return;
+    el.dataset.pintado = '1';
+    /** Sin diagrama (puzzle sin lista de pegatinas: Square-1, Axis): queda el texto. */
+    const quitar = () => { el.remove(); };
+    try {
+      const p = await puzzle(d.puzzle);
+      if (!diagramasPuzzle.has(d.puzzle)) diagramasPuzzle.set(d.puzzle, Promise.resolve().then(() => crearDiagramas(p)));
+      const D = await diagramasPuzzle.get(d.puzzle);
+      if (!D || !contenedor.isConnected) { quitar(); return; }
+      const bloques = d.a.efecto.bloques;
+      const vista = d.puzzle === t.puzzle ? t.vista || '' : '';
+      const datos = D.calcular(d.a.alg, { base: base(p, vista), inicio: d.a.inicio, forzarRed: !!bloques });
+      if (!datos.afectadas.length) { quitar(); return; }
+      const dibujo = bloques && api.conBloqueos ? api.conBloqueos(p, bloques) : p;
+      const paleta = api.paleta ? api.paleta(p) : p.paleta;
+      const etiqueta = `${datos.descripcion} Pulsa para ${el.getAttribute('aria-expanded') === 'true' ? 'reducirlo' : 'ampliarlo'}.`;
+      const estado = {
+        giro: 0,
+        /** @param {number} giro */
+        dibujar(giro) { el.innerHTML = svgDiagrama(D, datos, { paleta, dibujo, giro }); const svg = el.querySelector('svg'); if (svg) svg.setAttribute('aria-hidden', 'true'); },
+      };
+      el.setAttribute('aria-label', etiqueta);
+      el.title = datos.descripcion;
+      estado.dibujar(0);
+      diagramas.set(clave, estado);
+      const li = el.closest('[data-alg]');
+      const girar = li && /** @type {HTMLElement | null} */ (li.querySelector('.girar-diagrama'));
+      if (girar && datos.vista === 'cenital') girar.hidden = false;
+    } catch {
+      quitar();
+    }
+  }
+  const observador = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) { observador?.unobserve(e.target); pintarDiagrama(/** @type {HTMLElement} */ (e.target)); }
+    }, { rootMargin: '200px 0px' })
+    : null;
+  /** @param {ParentNode} raiz */
+  const observarDiagramas = (raiz) => raiz.querySelectorAll('.diagrama:not([data-pintado])').forEach((el) => {
+    if (observador) observador.observe(el); else pintarDiagrama(/** @type {HTMLElement} */ (el));
+  });
+  observarDiagramas(contenedor);
+  diagramasCtc = observarDiagramas;
+  contenedor.addEventListener('click', (ev) => {
+    const objetivo = /** @type {HTMLElement} */ (ev.target);
+    const dg = /** @type {HTMLElement | null} */ (objetivo.closest('.diagrama'));
+    if (dg) {
+      const ampliar = dg.getAttribute('aria-expanded') !== 'true';
+      dg.setAttribute('aria-expanded', String(ampliar));
+      dg.className = ampliar ? DIAGRAMA_GRANDE : DIAGRAMA_PEQUENO;
+      const l = dg.getAttribute('aria-label') || '';
+      dg.setAttribute('aria-label', l.replace(/Pulsa para (ampliarlo|reducirlo)\.$/, `Pulsa para ${ampliar ? 'reducirlo' : 'ampliarlo'}.`));
+      return;
+    }
+    const gb = /** @type {HTMLElement | null} */ (objetivo.closest('.girar-diagrama'));
+    if (gb) {
+      const e = diagramas.get(gb.dataset.girar || '');
+      if (e) { e.giro = (e.giro + 1) % 60; e.dibujar(e.giro); }
+    }
+  });
   // «Ver en el puzzle»: el reproductor se monta la primera vez que se abre
   /** @type {Map<string, { parar: () => void }>} */
   const montados = new Map();

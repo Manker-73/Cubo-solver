@@ -1533,7 +1533,7 @@ async function mostrarTutoriales(id, navegacion, consulta = '') {
   }
   if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
   const dentro = document.createElement('div');
-  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques), bandaged: apiBandaged, consulta });
+  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques), bandaged: apiBandaged, consulta, paleta: (p) => paletaEfectiva(p.paleta, leerAjustes(p.id)) });
   if (titulo === null) { reemplazarURL('#/tutoriales'); mostrarTutoriales(null, navegacion); return; }
   caja.replaceChildren(dentro);
   document.title = `${titulo} · Cubo-solver`;

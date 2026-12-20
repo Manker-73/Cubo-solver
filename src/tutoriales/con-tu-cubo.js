@@ -79,6 +79,7 @@ export function htmlConTuCubo() {
  * @param {{ bandaged: ApiBandaged, consulta: string, cargarPuzzle: (id: string) => Promise<Puzzle<any>>,
  *   conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any>,
  *   registrar: (a: { nombre: string, alg: string, texto: string, efecto: { bloques: string[][] } }) => string,
+ *   diagramas?: (raiz: ParentNode) => void, htmlDiagrama?: (clave: string, nombre: string) => string,
  *   hashVendado: (bloques: string[][], caso: string) => string }} api
  */
 export function montarConTuCubo(caja, api) {
@@ -180,6 +181,7 @@ export function montarConTuCubo(caja, api) {
     const total = r.tipos.reduce((/** @type {number} */ s, /** @type {any} */ x) => s + x.algoritmos.length, 0);
     marcha({ texto: `${total} ${total === 1 ? 'algoritmo' : 'algoritmos'} (búsqueda de ${new Intl.NumberFormat('es').format(r.trabajo.pasos)} pasos${r.trabajo.agotado ? ', hasta agotar el presupuesto' : ', completa'}).` });
     $('.ctc-resultados').innerHTML = r.tipos.map((/** @type {any} */ x) => htmlTipo(b, x)).join('');
+    if (api.diagramas) api.diagramas($('.ctc-resultados'));
     // los selectores «Para una pieza»
     caja.querySelectorAll('.ctc-pieza').forEach((el) => {
       const div = /** @type {HTMLElement} */ (el);
@@ -195,8 +197,12 @@ export function montarConTuCubo(caja, api) {
     const enlace = api.hashVendado(b, invertirTexto(a.alg));
     const forma = a.clase === 'optimo' ? 'la secuencia más corta que lo hace (búsqueda completa)' : esc(a.forma);
     return `<li class="algoritmo ctc-algoritmo flex min-w-0 flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4" data-alg="${esc(clave)}" data-clase="${esc(a.clase)}">
-  <h4 class="m-0 text-base font-semibold">${esc(a.descripcion)}</h4>
-  <p class="alg-texto m-0 font-mono text-base leading-relaxed wrap-break-word">${htmlAlg(a.alg)}</p>
+  <div class="flex flex-wrap items-start gap-3">${api.htmlDiagrama ? api.htmlDiagrama(clave, a.descripcion) : ''}
+    <div class="flex min-w-0 flex-1 basis-40 flex-col gap-2">
+      <h4 class="m-0 text-base font-semibold">${esc(a.descripcion)}</h4>
+      <p class="alg-texto m-0 font-mono text-base leading-relaxed wrap-break-word">${htmlAlg(a.alg)}</p>
+    </div>
+  </div>
   <p class="ctc-forma m-0 text-sm text-tenue"><span class="font-medium text-tinta">${esc(FORMAS[/** @type {keyof typeof FORMAS} */ (a.clase)] || '')}</span>${a.clase === 'optimo' ? ': ' : ' '}<span class="${a.clase === 'optimo' ? '' : 'font-mono'} wrap-break-word">${forma}</span> · ${a.largo} giros</p>
   <div class="flex flex-wrap gap-2">
     <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>
@@ -251,6 +257,7 @@ export function montarConTuCubo(caja, api) {
       if (!r.ok) lista.innerHTML = `<li class="text-sm">${esc(r.errores.join(' '))}</li>`;
       else if (!r.algoritmo) lista.innerHTML = `<li class="text-sm">No hay ningún conjugado con una preparación de hasta ${r.maxS} giros que lleve la pieza ${esc(pieza)} a donde actúan estos algoritmos sin romper los bloques.</li>`;
       else lista.innerHTML = `<li class="text-sm text-tenue">${r.yaLaMueve ? `Uno de los de arriba ya mueve ${esc(pieza)}:` : `Con una preparación de ${r.algoritmo.forma.split(':')[0].slice(1).trim().split(/\s+/).length} giros, respetando los bloques:`}</li>${htmlTarjeta(b, r.algoritmo)}`;
+      if (api.diagramas) api.diagramas(lista);
     } catch (err) {
       const e = /** @type {Error & { cancelado?: boolean }} */ (err);
       lista.innerHTML = `<li class="text-sm">${e.cancelado ? 'Cancelado.' : `No se pudo buscar: ${esc(e.message)}`}</li>`;

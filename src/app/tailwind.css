@@ -104,6 +104,12 @@
   --color-lienzo: var(--color-ink-950);
   --color-raya-1: var(--color-ink-900);
   --color-raya-2: var(--color-ink-950);
+  /* Diagramas de los algoritmos (sesión «diagramas de los algoritmos»): las piezas que el algoritmo no toca, en gris
+     (el mismo en los dos temas y en todos los diagramas, ≥ 3:1 sobre el lienzo de los dos), y las flechas y marcas,
+     casi negras con un halo blanco (se ven sobre cualquier pegatina y fondo; contrastes en tests/diseno.test.mjs). */
+  --color-diagrama-gris: var(--color-ink-500);
+  --color-diagrama-flecha: var(--color-ink-950);
+  --color-diagrama-halo: var(--color-cube-white);
 
   /* Formas */
   --radius-pip: 2px;
