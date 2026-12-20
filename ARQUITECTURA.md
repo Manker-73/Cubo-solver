@@ -281,6 +281,13 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   Bandaged Cubes). Su «Abrir en la herramienta» es `#/bandaged?bloqueos=<claveBloqueos>&caso=<movimientos>`
   (`hashVendado` en `ui.js`); la ruta de Bandaged Cubes lee `?caso=` con `leerPendienteRuta` como las demás
   herramientas y `aplicarPendienteRuta` lo pone en el editor del puzzle con esos bloques.
+- Diagramas (sesión «diagramas de los algoritmos», 20/12/2026): `diagrama.js` — `crearDiagramas(p)` (una vez por
+  puzzle; `null` si el estado no es una lista de pegatinas: Square-1, Axis), `calcular(alg, { base, inicio, forzarRed })`
+  → `{ vista: 'cenital'|'red', colores, afectadas, ciclos, flechas, marcas, descripcion }` y `svgDiagrama(D, datos,
+  { paleta, dibujo, giro })`. `ui.js` pone un botón `.diagrama` (`htmlDiagrama`, también en «Con tu cubo» por la API)
+  junto a cada algoritmo, lo dibuja al verse (`IntersectionObserver`), lo amplía al tocarlo y gira los cenitales
+  («Girar la vista»). Colores: `--color-diagrama-gris/-flecha/-halo` del `@theme`; los del puzzle, `api.paleta(p)`.
+  Tests: `tests/diagramas.test.mjs` (área `tutoriales`); Chromium: `scripts/comprobar-diagramas.py`.
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
 - **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,

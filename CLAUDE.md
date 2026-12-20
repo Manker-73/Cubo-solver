@@ -12,7 +12,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 ## Invariantes del dominio (detalle en `docs/arquitectura/estructura-de-archivos.md`)
 * Registro **perezoso** (`src/puzzles/index.js`, `crear()` con `import()`, `cargarPuzzle(id)`): nada debe construir puzzles al cargar la página (`tests/registro.test.mjs`, `tests/app.test.mjs`).
 * Bandaged: todo análisis con topes de **trabajo real** (nodos, elementos), no solo de pasos, y diciendo si el resultado es parcial; todo algoritmo se comprueba con el puzzle antes de mostrarse.
-* Tutoriales: algoritmos de `src/aprender/algoritmos.js`, cada uno con su `efecto` comprobado (`tests/tutoriales.test.mjs`); ninguna secuencia escrita a mano sin comprobar.
+* Tutoriales: algoritmos de `src/aprender/algoritmos.js`, cada uno con su `efecto` comprobado (`tests/tutoriales.test.mjs`); ninguna secuencia escrita a mano sin comprobar; sus diagramas 2D, calculados aplicando el algoritmo (`src/tutoriales/diagrama.js`, `tests/diagramas.test.mjs`), nunca dibujados a mano.
 * Textos visibles: «bandaged», nunca «vendado»; rutas en español (`#/cuboides`, `#/otros`, `#/siameses`, `#/tutoriales`; las antiguas redirigen) con los ids internos de siempre (`tests/diseno.test.mjs`).
 * `docs/capturas/` no se sube a git; ninguna captura en el repositorio salvo una que la documentación necesite.
 

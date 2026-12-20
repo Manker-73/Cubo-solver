@@ -7,11 +7,11 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «diagramas de los algoritmos» (20/12/2026): diagrama 2D calculado junto a cada algoritmo de Tutoriales (`src/tutoriales/diagrama.js`) ✔ · cenital en cubos y Megaminx si solo cambia la capa U (116), red del puzzle en lo demás (53, bandaged con sus bloques) y en «Con tu cubo» ✔ · solo lo afectado a color, el resto en gris del tema; flechas y marcas de giro con halo (≥ 3:1) ✔ · perezosos, ampliables, «Girar la vista» ✔ · sin diagrama: Square-1 y Axis (estado no es de pegatinas) ✘ · test contra el algoritmo aplicado y su `efecto`, con sabotaje ✔ · `test:humo` ✔ · Chromium 360/768/1280 claro y oscuro, 0 fallos ✔ · abrir el 3x3: ~30 ms / ~250 ms (CPU ×4) · HTML 831,5 → 845,4 KB.
+
 > Sesión «Siamese Cubes» (20/12/2026): sección `#/siameses` (turquesa, 9,16:1) con Siamese 3 y Siamese 6 ✔ · giros legales desde la geometría = los esperados (S3: A L M F S, B R M B S; S6: A L M D, B R M U) ✔ · grupo de cada mitad 14.302.911.135.744.000 (= Jaap) y 5.417.769.369.600 (= motor de bloqueos) ✔ · solver propio en dos fases por mitad, ~39–40 giros, en el Worker con progreso y «Cancelar» ✔ · scramble de estado aleatorio, 3D, pintar, «Colocar piezas» por cubo, notación «b» ✔ · huellas y sabotaje ✔ · `test:humo` ✔ · Chromium 360/768/1280 claro y oscuro ✔ · HTML 804,7 → 831,5 KB · Action «Tests (rápido)» ✔ (b66bc1d: la de 1097aa8 falló por un recuento fijo de botones de la portada, arreglado) · Pages ✔ · artifact actualizado.
 
 > Sesión rápida «dieta de documentación» (20/12/2026): ESTADO.md corto + historial completo en `docs/historial/` ✔ · DECISIONES.md partido en 12 ficheros por áreas (`docs/decisiones/`) con índice ✔ · ARQUITECTURA.md con índice y tres secciones grandes en `docs/arquitectura/` ✔ · skills `puzzle-nuevo`, `cierre-de-sesion` y `comprobacion-visual` en `.claude/skills/` ✔ · CLAUDE.md ≤ 10 KB ✔ · comprobación de que no se pierde ninguna línea y de los enlaces relativos (`scripts/comprobar-docs.py`) ✔ · `test:humo` ✔ · `src/` sin cambios.
-
-> Sesión rápida «color de Tutoriales y botones con transparencia» (19/12/2026): Tutoriales morado (`oklch(55% 0.2 300)`, texto blanco 4,91:1) ✔ · botones de las tarjetas blancos al 70 % / 90 % con el ratón / opacos al pulsar, foco casi negro ✔ · test de contraste con las clases reales en los dos temas y sabotaje ✔ · `test:humo` 81/81, app 58 + 4 ✔ · Chromium 360/768/1280 claro y oscuro ✔ · HTML 804,7 KB (+0,1).
 
 ## Comprobación pendiente al empezar la próxima sesión
 - Suite completa (`npm test`, nivel `completo` en GitHub, run 50646161508): lanzada al cerrar la sesión «Siamese Cubes»
@@ -72,15 +72,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Modo aprender y Tutoriales
 - **Hay**: métodos en español para 2x2, 3x3 (Principiantes, CFOP), 4x4, 5x5, Pyraminx, Skewb y Square-1 con objetivos
   comprobados; Tutoriales (`#/tutoriales`) con 166+ algoritmos comprobados sobre el modelo, consejos de bandaged,
-  cuboides, shape mods y Clover, y «Con tu cubo».
-- **Pendiente**: modo aprender en Megaminx, 6x6/7x7, FTO, cuboides y shape mods; tutorial del FTO; consejos de bandaged
+  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital o red).
+- **Pendiente**: diagramas del Square-1 y del Axis; modo aprender en Megaminx, 6x6/7x7, FTO, cuboides y shape mods; tutorial del FTO; consejos de bandaged
   con un ejemplo de 4x4/5x5; comprobar con puzzles físicos que los textos se entienden.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~832 KB).
+  (~845 KB).
 - **Limitaciones**: primer pintado en frío de Pages +0,4–0,75 s; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

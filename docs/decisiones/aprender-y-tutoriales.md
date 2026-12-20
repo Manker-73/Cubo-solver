@@ -118,3 +118,72 @@
 
 ## Lo que no se hizo
 - FTO (se pidió dejarlo fuera). Consejos de los vendados con un ejemplo del 4x4/5x5 (solo el 3x3 con un 2x2x2).
+
+# Sesión «diagramas de los algoritmos» (20/12/2026)
+
+## Calculados, nunca dibujados a mano
+- `src/tutoriales/diagrama.js` (en el trozo de los tutoriales; sin dependencias): `crearDiagramas(p)` prepara una vez
+  por puzzle la geometría 3D (`vista3D`: centro, normal y vértices de cada pegatina), las piezas (agrupadas por `pieza`,
+  como `tests/tutoriales-efecto.mjs`) y sus nombres (UFR, UF…; en Megaminx `U·F·R`; sin nombre si se repiten, como en
+  los cubos grandes, o en el Clover). `calcular(alg)` aplica el algoritmo a la **identidad** (cada pegatina, su número):
+  sale la permutación de pegatinas y de ahí los ciclos de piezas y los giros en su sitio. Si gira el cubo entero
+  (x, y, z), se vuelve a sujetar como al principio (la rotación que deja menos pegatinas de otro color).
+- Qué pieza «cambia» se decide por los **colores** (lo que se ve, igual que `efecto`): dos centros iguales que se
+  cambian no cuentan. Si a una pieza que cambia le llega otra desde un sitio que no cambia (centros iguales), se empareja
+  por colores con la que se va; si le llega una igual (dos aristas iguales del 5x5), se marca como giro (se ve la arista
+  volteada), como dice el tutorial (`soloGiran`).
+- Sentido de los giros: visto desde fuera de la pieza, con el producto vectorial de los centros de la pegatina de
+  origen y la de destino sobre el eje de la pieza. Comprobado con los colores: tras `(R' D' R D)×2` la pegatina U de UFR
+  tiene el color de R → la de U baja hacia F → antihorario.
+- Los colores que se dibujan son los del **caso** (o los del resuelto si `inicio: 'resuelto'`), con la `vista` del
+  tutorial (z2: amarillo arriba): en el origen de cada flecha se ve la pieza que el algoritmo lleva al destino, como en
+  los diagramas de PLL y como empieza «Ver en el puzzle».
+
+## Vistas
+- **Cenital** (cubos 2x2–7x7 y Megaminx, sin bloques, si todas las piezas que cambian tienen pegatina en la cara U):
+  la cara U y las pegatinas laterales de las piezas de esa capa, desplegadas alrededor de la arista que comparten con la
+  cara U (giro de Rodrigues sobre la recta de corte de los dos planos) y estrechadas a la mitad, F abajo. Genérico: el
+  Megaminx sale con el mismo código (sus caras laterales a 63°).
+- **Red** en todo lo demás: la del propio puzzle (`renderizar`), con los colores del caso y un color provisional para
+  las grises que se cambia por la variable del tema; las flechas se colocan sobre los centros de las pegatinas leídos del
+  SVG (polígonos y caminos con `data-i`; los arcos del Clover, por sus extremos). En los bandaged, siempre la red y
+  dibujada por el puzzle con los bloques (`conBloqueos`), unidos como en la herramienta, aunque solo toquen la capa U.
+- Una flecha por pieza que cambia de sitio (de la pegatina representante del origen a la del destino: la de U en la
+  vista cenital; en la red, la más cercana a U y luego a F); los intercambios, una sola flecha con dos puntas; las demás,
+  algo curvas para que las de un ciclo no se tapen. Marcas: arco de 270° con punta (horario / antihorario en pantalla) y
+  doble flecha hacia la otra pegatina (volteo).
+- «Girar la vista» (solo cenitales): gira el dibujo 90° (72° en Megaminx) por vueltas, como hacer AUF para verlo desde
+  donde se aplica; las flechas se recalculan sobre los centros girados (las puntas no se deforman).
+
+## Colores
+- Solo van a color las piezas que mueve o gira el algoritmo; el resto, `--color-diagrama-gris` (ink-500, el mismo en
+  los dos temas y en todos los diagramas: 4,4:1 sobre el lienzo oscuro y 3,1:1 sobre el claro). Flechas y marcas
+  `--color-diagrama-flecha` (ink-950) con halo `--color-diagrama-halo` (blanco del cubo): sobre cualquier pegatina,
+  el gris o el lienzo, uno de los dos pasa de 3:1 (test en `tests/diseno.test.mjs` con las paletas de los puzzles de los
+  tutoriales). Los colores personalizados de cada puzzle llegan por `api.paleta` (main.js, `paletaEfectiva`).
+
+## Colocación y carga
+- Junto al nombre y la notación de cada algoritmo (también en las tablas y en «Con tu cubo»): botón de 96 px (112 en
+  `sm`) sobre `bg-lienzo`; al tocarlo, a todo el ancho de la tarjeta (máx. 320 px). La descripción calculada (ciclos con
+  nombres, giros y su sentido) va en `aria-label` del botón y `title`; el texto del tutorial se queda debajo, sin cambios.
+- Perezosos: `IntersectionObserver` (200 px de margen) dibuja cada uno al verse; los de las tablas plegadas, al abrirlas;
+  sin `IntersectionObserver` (jsdom), todos al momento. `crearDiagramas` se hace una vez por puzzle.
+
+## Sin diagrama (se quedan con el texto)
+- **Square-1** (7 algoritmos): su estado no es una lista de pegatinas (capas con piezas de 30° y 60° y forma variable) y
+  su dibujo 2D no numera pegatinas: haría falta un diagrama propio sobre `square1-motor.js` (ids de piezas por casilla).
+  Queda pendiente.
+- **Axis** (1 algoritmo): estado por piezas (`cp/co/ep/eo/ct`) y lo único que hace es girar centros, que en su dibujo 2D
+  no se distinguen por pegatinas numeradas.
+
+## Cómo se comprueba
+- `tests/diagramas.test.mjs`: para los 169 algoritmos con diagrama, (1) las piezas a color = las que cambian según los
+  colores tras aplicarlo (`tutoriales-efecto.mjs`, otro camino que la permutación); (2) cada una es destino de una flecha
+  o una marca, una sola vez; (3) lo que había en el origen de cada flecha está en su destino tras el algoritmo; (4) las
+  marcadas no se mueven, giran, y en ese sentido (ángulo con `atan2` en el plano de la pieza); (5) lo que dibuja coincide
+  con el `efecto` escrito en el tutorial (tipos, piezas por nombre, solo giros, capa, caras que respeta); (6) en el SVG,
+  las pegatinas a color son exactamente las de las piezas afectadas, con el color del caso, y el resto lleva la variable
+  del gris; las flechas y marcas del SVG son las calculadas (también girado); (7) el algoritmo aplicado a los colores
+  del diagrama da la base. Sabotajes: el diagrama de la T-perm con la Y-perm, flechas al revés, giro cambiado, pieza de
+  menos, una pegatina gris a color y una flecha borrada. Cambiar la T-perm de `algoritmos.js` por la Ua hace fallar el
+  test (comprobado).

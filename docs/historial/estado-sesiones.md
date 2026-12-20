@@ -2,6 +2,46 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «diagramas de los algoritmos» en Tutoriales (20/12/2026)
+
+Objetivo: un dibujo 2D de lo que hace cada algoritmo de Tutoriales (como los diagramas de OLL/PLL), calculado.
+Decisiones: [docs/decisiones/aprender-y-tutoriales.md](../decisiones/aprender-y-tutoriales.md).
+
+### Hecho
+- `src/tutoriales/diagrama.js` (sin dependencias): aplica el algoritmo a la identidad, saca ciclos de piezas y giros
+  en su sitio (sentido visto desde fuera) y los dibuja en SVG. Vista **cenital** (cara U y la fila de cada lado, como
+  OLL/PLL) en cubos y Megaminx si solo cambia la capa de arriba; **red** del propio puzzle en lo demás (bandaged con sus
+  bloques unidos). Solo las piezas afectadas a color (los del caso, con los colores personalizados); el resto en
+  `--color-diagrama-gris`. Flechas casi negras con halo blanco; intercambios con dos puntas; marcas de giro
+  horario/antihorario y de volteo.
+- En cada tarjeta (también tablas de OLL/PLL y «Con tu cubo»): botón de 96 px junto al nombre, perezoso
+  (IntersectionObserver), se amplía al tocarlo (hasta 320 px), «Girar la vista» en los cenitales (90°, 72° en Megaminx);
+  descripción calculada en `aria-label`/`title`. Los algoritmos y sus textos no cambian.
+- Diagramas: 169 en los tutoriales (116 cenitales, 53 desplegados) + los de «Con tu cubo» (36 con la barra UF.UFR,
+  desplegados). Por tutorial (cenital/red): 2x2 11/7, 3x3 95/3, 4x4 2/3, 5x5 1/3, 6x6 2/4, 7x7 2/4, Megaminx 3/3,
+  Pyraminx 0/3, Skewb 0/4, bandaged 0/13, cuboides 0/4, Clover 0/2. Sin diagrama: Square-1 (7) y Axis (1): su estado no
+  es una lista de pegatinas (explicado en las decisiones).
+
+### Medidas
+- Abrir el tutorial del 3x3 (98 algoritmos, el que más tiene) desde el índice: ~30 ms en escritorio y ~70–600 ms en
+  móvil con CPU ×4 (tres vueltas); primer diagrama al llegar a él 7–20 ms / 20–160 ms; los 98 con las tablas abiertas
+  y recorriendo la página ~0,25 s / ~2,2 s (`scripts/comprobar-diagramas.py tiempos`).
+- `dist/index.html` 831,5 → 845,4 KB (+13,9 KB, en el trozo de los tutoriales).
+
+### Verificación
+- `tests/diagramas.test.mjs` (área `tutoriales`): flechas, marcas y pegatinas a color de los 169 contra el algoritmo
+  aplicado (por colores, otro camino que la permutación) y contra su `efecto` declarado; sabotajes (otro algoritmo,
+  flecha al revés, giro cambiado, pieza de menos, pegatina gris a color, flecha borrada) y cambiar la T-perm de
+  `algoritmos.js` hace fallar el test. Contraste del gris y de flechas/halo en `tests/diseno.test.mjs`.
+- `npm run tipos` ✔ · `test:solo -- tutoriales` ✔ · `test:humo` (ver ESTADO) · Chromium
+  (`scripts/comprobar-diagramas.py`): 14 tutoriales + «Con tu cubo» a 360/768/1280, oscuro y claro, 0 fallos (todos
+  dibujados, sin scroll horizontal ni tarjetas desbordadas, ampliar y girar, sin errores de consola); capturas de PLL
+  (T-perm), OLL 21, conmutador bandaged y «Con tu cubo» en `docs/capturas/diagramas-*.png`.
+
+### Pendiente
+- Diagrama propio del Square-1 (sobre `square1-motor.js`) y del Axis.
+- En las redes de 4x4/5x5 con muchas piezas (emparejar aristas, centros) el diagrama pequeño es denso: se lee ampliado.
+
 ## Sesión «Siamese Cubes»: Siamese 3 y Siamese 6 (20/12/2026)
 
 Objetivo: una sección nueva con dos puzzles que son dos 3x3 con un bloque compartido que no se mueve nunca.
