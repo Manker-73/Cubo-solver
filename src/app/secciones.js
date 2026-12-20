@@ -22,6 +22,7 @@ export const SECCIONES = [
   { id: 'shapemods', nombre: 'Shape Mods', etiqueta: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
   { id: 'cuboids', nombre: 'Cuboides', etiqueta: 'Cuboides', ruta: 'cuboides', rutasAntiguas: ['cuboids'], descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · más pronto', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima.' },
   { id: 'others', nombre: 'Otros', etiqueta: 'Otros', ruta: 'otros', rutasAntiguas: ['others'], descripcion: 'Clover Cube · más pronto', descripcionCorta: 'Clover Cube · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles que no encajan en las otras secciones. El primero, el Clover Cube: gira por las aristas con cortes curvos (sin jumbling por ahora).' },
+  { id: 'siamese', nombre: 'Siamese Cubes', etiqueta: 'Siamese', ruta: 'siameses', descripcion: 'Siamese 3 · Siamese 6', descripcionCorta: 'Siamese 3 · Siamese 6', estado: 'disponible', estilo: 'suave', resumen: 'Dos 3x3 que comparten un bloque de piezas que no se mueve nunca: solo giran las capas que no lo tocan. Cada cubo se resuelve por separado.' },
   { id: 'tutorials', nombre: 'Tutoriales', etiqueta: 'Tutoriales', ruta: 'tutoriales', rutasAntiguas: ['tutorials'], descripcion: 'Cómo se resuelve cada puzzle · consejos para los demás', descripcionCorta: 'Básicos y consejos', estado: 'disponible', estilo: 'suave', resumen: 'Cómo se resuelve cada puzzle de la WCA, con su notación y los algoritmos de cada etapa (para verlos en el puzzle y practicarlos), y consejos para los bandaged, cuboides, shape mods y el Clover.' },
 ];
 
@@ -61,6 +62,7 @@ export const INTRO_SECCION = {
   cuboids: 'Cuboides: puzzles con forma de prisma cuyas caras no cuadradas solo giran media vuelta. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución óptima, en 2D y 3D.',
   shapemods: 'Shape mods: un 3x3 por dentro con otra forma por fuera. Los de un solo color (Mirror, Ghost) se distinguen por la forma de sus piezas; Fisher, Windmill y Axis tienen los seis colores. Scramble de estado aleatorio, validador (pintando o colocando piezas, con su forma) y solución, en 2D y 3D.',
   others: 'Puzzles que no encajan en las otras secciones. Clover Cube: gira por las aristas (media vuelta) con cortes curvos; sin jumbling por ahora. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución, en 2D y 3D.',
+  siamese: 'Siamese Cubes: dos 3x3 unidos por un bloque de piezas que comparten y que no se mueve nunca, así que solo giran las capas que no lo tocan y ninguna pieza pasa de un cubo al otro. Scramble de estado aleatorio de cada cubo, validador (pintando o colocando piezas) y solución de cada cubo por separado, en 2D y 3D.',
   bandaged: 'Un 3x3, 4x4 o 5x5 con piezas pegadas entre sí: crea tus bloques tocando el cubo, carga ejemplos (o firmas de la comunidad en el 3x3), y obtén scrambles y soluciones con giros legales.',
 };
 
@@ -72,7 +74,7 @@ export const INTRO_SECCION = {
 export const ANCLAS_PORTADA = ['puzzles', 'funciones', 'como-funciona'];
 
 /** Secciones de catálogo: un selector con los puzzles del registro de su `categoria` (#/<id>/<puzzle>). */
-export const CATALOGOS = ['wca', 'cuboids', 'shapemods', 'others'];
+export const CATALOGOS = ['wca', 'cuboids', 'shapemods', 'others', 'siamese'];
 
 /** @param {string} id @returns {Seccion | null} */
 export const seccion = (id) => SECCIONES.find((s) => s.id === id) || null;
@@ -100,6 +102,7 @@ export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (secci
  *   #/cuboides, #/cuboides/<id> -> { seccion: 'cuboids', puzzle: id | null } (noche 15)
  *   #/shapemods, #/shapemods/<id> -> { seccion: 'shapemods', puzzle: id | null } (noche 16)
  *   #/otros, #/otros/<id> -> { seccion: 'others', puzzle: id | null } (noche 19: Clover Cube)
+ *   #/siameses, #/siameses/<id> -> { seccion: 'siamese', puzzle: id | null } (sesión «Siamese Cubes»)
  *   #/<catálogo>/<id>?caso=…|?aprender=…&etapa=… -> { …, consulta } (sesión «Tutorials»: el caso de un
  *                         algoritmo en el editor, o el modo aprender con un método y una etapa)
  *   #/tutoriales, #/tutoriales/<id> -> { seccion: 'tutorials', puzzle: id | null } (sesión «Tutorials»)

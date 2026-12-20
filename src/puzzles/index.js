@@ -14,7 +14,7 @@
 // coincide con su puzzle construido (nombre, coste, capacidades).
 //
 // `categoria`: sección de la app en la que aparece cada puzzle (ver src/app/secciones.js): 'wca' = WCA
-// Puzzles, 'cuboids' = Cuboids (noche 15), 'shapemods' = Shape Mods (noche 16), 'others' = Others (noche 19). Es un dato del registro,
+// Puzzles, 'cuboids' = Cuboids (noche 15), 'shapemods' = Shape Mods (noche 16), 'others' = Others (noche 19), 'siamese' = Siamese Cubes. Es un dato del registro,
 // no de la interfaz común: los módulos de los puzzles no lo conocen. El 3x3 vendado (Bandaged Cubes) es el
 // 3x3 de esta lista envuelto por puzzleConBloqueos; el 4x4 y el 5x5 vendados (noche 13), los de esta lista
 // con el estado de identidades (nxn-identidad.js), en BANDAGED.
@@ -107,6 +107,11 @@ export const REGISTRO = conCategoria('wca', [
   shapeModGirado('fisher', 'Fisher Cube', [0, 1, 0], 45, 1 / 3, 1),
   shapeModGirado('windmill', 'Windmill Cube', [0, 1, 0], (Math.atan(1 / 2) * 180) / Math.PI, 1 / Math.sqrt(5), 1),
   shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
+])).concat(conCategoria('siamese', [
+  // Siamese Cubes (sesión «Siamese Cubes», 20/12/2026): dos 3x3 que comparten un bloque fijo (siames.js). El cubo B es
+  // el A desplazado en la rejilla (x de L a R, y de D a U, z de F a B).
+  { id: 'siamese3', nombre: 'Siamese 3', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese3', nombre: 'Siamese 3', desplazamiento: [2, 0, 2], costeScramble: 2500 }) },
+  { id: 'siamese6', nombre: 'Siamese 6', costeScramble: 700, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese6', nombre: 'Siamese 6', desplazamiento: [2, 1, 0], costeScramble: 700 }) },
 ])).concat(conCategoria('others', [
   // Others (noche 19): el Clover Cube sin jumbling (cortes esféricos; docs/investigacion-clover.md)
   { id: 'clover', nombre: 'Clover Cube', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./clover.js')).default },

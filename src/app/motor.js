@@ -107,7 +107,7 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
       perdidas.push(t.nombre);
       if (t.nombre !== 'vendado') { try { trabajadores.push(crearTrabajador(t.nombre, urlWorker)); } catch { /* sin él */ } }
     }
-    for (const x of fuera) { const e = new Error('Cancelado.'); e.cancelado = true; x.rechazar(e); }
+    for (const x of fuera) { const e = new Error('Cancelado.'); e.cancelado = true; e.op = x.msg && x.msg.op; x.rechazar(e); }
     if (perdidas.length && !trabajadores.some((x) => x.vivo)) { modo = 'local'; alCambiarModo(modo, 'no se pudo volver a crear el Worker'); }
     despachar();
     return { canceladas: fuera.length, perdidas };

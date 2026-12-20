@@ -112,7 +112,8 @@ export function centrosTrasGiro(geometria, partes, fraccion = 1) {
   const centros = geometria.pegatinas.map((p) => p.centro || centroide(p.puntos));
   for (const parte of partes) {
     const rot = rotacion(parte.eje, parte.angulo * fraccion);
-    for (const k of parte.pegatinas) centros[k] = rot(centros[k]);
+    const c = parte.centro; // (sesión «Siamese Cubes») punto del eje, si no es el origen
+    for (const k of parte.pegatinas) centros[k] = c ? sum(c, rot(res(centros[k], c))) : rot(centros[k]);
   }
   return centros;
 }

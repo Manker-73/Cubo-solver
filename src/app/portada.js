@@ -41,6 +41,12 @@ const DIBUJO_CLOVER = `<svg class="mt-6 w-24" viewBox="0 0 40 40" fill="currentC
 const DIBUJO_TUTORIALES = `<p class="mt-6 flex flex-wrap gap-1.5 font-mono text-sm" aria-hidden="true">
   <span class="rounded-md bg-ink-950/25 px-2 py-1">R</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U</span><span class="rounded-md bg-ink-950/25 px-2 py-1">R'</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U</span><span class="rounded-md bg-ink-950/25 px-2 py-1">R</span><span class="rounded-md bg-ink-950/25 px-2 py-1">U2</span><span class="rounded-md bg-cube-yellow px-2 py-1 text-ink-950">R'</span>
 </p>`;
+// Siamese Cubes (sesión «Siamese Cubes»): el Siamese 6 de frente, un escalón de 5 columnas; la columna compartida, más oscura.
+const DIBUJO_SIAMES = `<svg class="mt-6 w-40 text-ink-950" viewBox="0 0 82 66" fill="currentColor" aria-hidden="true">
+  <g fill-opacity=".3"><rect x="0" y="17" width="15" height="15" rx="3"/><rect x="17" y="17" width="15" height="15" rx="3"/><rect x="0" y="34" width="15" height="15" rx="3"/><rect x="17" y="34" width="15" height="15" rx="3"/><rect x="0" y="51" width="15" height="15" rx="3"/><rect x="17" y="51" width="15" height="15" rx="3"/><rect x="34" y="51" width="15" height="15" rx="3"/>
+  <rect x="34" y="0" width="15" height="15" rx="3"/><rect x="51" y="0" width="15" height="15" rx="3"/><rect x="67" y="0" width="15" height="15" rx="3"/><rect x="51" y="17" width="15" height="15" rx="3"/><rect x="67" y="17" width="15" height="15" rx="3"/><rect x="51" y="34" width="15" height="15" rx="3"/><rect x="67" y="34" width="15" height="15" rx="3"/></g>
+  <g fill-opacity=".8"><rect x="34" y="17" width="15" height="15" rx="3"/><rect x="34" y="34" width="15" height="15" rx="3"/></g>
+</svg>`;
 const DIBUJO_CUBOIDE = `<div class="mt-6 grid w-32 grid-cols-3 gap-1" aria-hidden="true">
   <span class="aspect-square rounded-sticker bg-ink-950/80"></span>
   <span class="aspect-square rounded-sticker bg-ink-950/30"></span>
@@ -96,8 +102,15 @@ export const ESTILO_TARJETA = {
     enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_CLOVER,
   },
+  siamese: {
+    tarjeta: 'bg-turquesa text-ink-950',
+    chip: 'bg-cube-white/40',
+    enlace: 'mt-auto pt-6',
+    dibujo: DIBUJO_SIAMES,
+  },
   tutorials: {
-    tarjeta: 'md:col-span-2 lg:col-span-3 bg-morado text-cube-white',
+    // (sesión «Siamese Cubes») dos columnas en escritorio, al lado de Siamese Cubes; una en tableta
+    tarjeta: 'lg:col-span-2 bg-morado text-cube-white',
     chip: 'bg-ink-950/25',
     enlace: 'mt-auto pt-6',
     dibujo: DIBUJO_TUTORIALES,

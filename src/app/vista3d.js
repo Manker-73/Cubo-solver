@@ -13,14 +13,15 @@ import { pegatinasDePiezas } from '../core/modelo3d.js';
 
 const VS = `
 attribute vec3 a_pos; attribute vec3 a_nor; attribute vec3 a_col; attribute float a_parte; attribute float a_res; attribute float a_bor;
-uniform mat4 u_proy; uniform mat3 u_vista; uniform mat3 u_rot1; uniform mat3 u_rot2;
+uniform mat4 u_proy; uniform mat3 u_vista; uniform mat3 u_rot1; uniform mat3 u_rot2; uniform vec3 u_c1; uniform vec3 u_c2;
 uniform float u_hayRes; uniform float u_modo; uniform float u_metal;
 varying vec3 v_col; varying float v_alfa; varying float v_bor;
 void main() {
   v_bor = a_bor;
   vec3 p = a_pos; vec3 n = a_nor;
-  if (a_parte > 0.5 && a_parte < 1.5) { p = u_rot1 * p; n = u_rot1 * n; }
-  else if (a_parte > 1.5) { p = u_rot2 * p; n = u_rot2 * n; }
+  // (sesión «Siamese Cubes») cada parte gira alrededor de un eje que pasa por u_c1 / u_c2 (el origen, salvo en los Siamese)
+  if (a_parte > 0.5 && a_parte < 1.5) { p = u_rot1 * (p - u_c1) + u_c1; n = u_rot1 * n; }
+  else if (a_parte > 1.5) { p = u_rot2 * (p - u_c2) + u_c2; n = u_rot2 * n; }
   vec3 pv = u_vista * p; vec3 nv = normalize(u_vista * n);
   gl_Position = u_proy * vec4(pv, 1.0);
   vec3 L = normalize(vec3(0.3, 0.75, 0.6));
@@ -110,7 +111,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
 
   const loc = {};
   for (const a of ['a_pos', 'a_nor', 'a_col', 'a_parte', 'a_res', 'a_bor']) loc[a] = gl.getAttribLocation(prog, a);
-  for (const u of ['u_proy', 'u_vista', 'u_rot1', 'u_rot2', 'u_hayRes', 'u_modo', 'u_pasada', 'u_metal']) loc[u] = gl.getUniformLocation(prog, u);
+  for (const u of ['u_proy', 'u_vista', 'u_rot1', 'u_rot2', 'u_c1', 'u_c2', 'u_hayRes', 'u_modo', 'u_pasada', 'u_metal']) loc[u] = gl.getUniformLocation(prog, u);
   const bufs = {};
   for (const k of ['pos', 'nor', 'col', 'parte', 'res', 'bor']) bufs[k] = gl.createBuffer();
   let nVert = 0, versionSubida = -1;
@@ -175,6 +176,8 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     gl.uniformMatrix3fv(loc.u_rot1, false, gl3(rots[0] ? rot3(rots[0].eje, rots[0].angulo) : I));
     gl.uniformMatrix3fv(loc.u_rot2, false, gl3(rots[1] ? rot3(rots[1].eje, rots[1].angulo) : I));
+    gl.uniform3fv(loc.u_c1, (rots[0] && rots[0].centro) || [0, 0, 0]);
+    gl.uniform3fv(loc.u_c2, (rots[1] && rots[1].centro) || [0, 0, 0]);
     const res = escena.resaltado;
     gl.uniform1f(loc.u_hayRes, res ? 1 : 0);
     gl.uniform1f(loc.u_metal, escena.geometria.material === 'metal' ? 1 : 0);

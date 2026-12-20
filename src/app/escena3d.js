@@ -1,7 +1,7 @@
 // Escena 3D sin WebGL: triángulos, colores, giro en curso, resaltado y selección
 // por rayo. La dibuja vista3d.js; los tests la usan directamente (sin navegador).
 
-import { rotacion } from '../core/geometria.js';
+import { rotacion, sum as sumar, res as restar } from '../core/geometria.js';
 import { centrosTrasGiro } from '../core/modelo3d.js';
 
 const ENCOGER = 0.9;      // tamaño de la pegatina respecto a su hueco (el resto se ve negro)
@@ -97,7 +97,7 @@ export function crearEscena3D(paleta) {
     },
     get resaltado() { return resaltadas ? { indices: [...resaltadas], modo: modoResalte } : null; },
     /** Ángulo actual de cada parte que gira (para las matrices del shader). */
-    rotacionesActuales() { return partes.map((p) => ({ eje: p.eje, angulo: p.angulo * fraccion })); },
+    rotacionesActuales() { return partes.map((p) => ({ eje: p.eje, angulo: p.angulo * fraccion, centro: p.centro || null })); },
     /** Arrays para WebGL. */
     buffers() {
       const tri = triangulosGeo || [];
@@ -136,7 +136,10 @@ export function crearEscena3D(paleta) {
       geometria.pegatinas.forEach((p, k) => {
         let o = origen, d = dir;
         const j = partes.findIndex((q) => q.pegatinas.includes(k));
-        if (j >= 0) { o = rots[j](origen); d = rots[j](dir); }
+        if (j >= 0) {
+          const c = partes[j].centro; // (Siamese) eje que no pasa por el origen
+          o = c ? sumar(c, rots[j](restar(origen, c))) : rots[j](origen); d = rots[j](dir);
+        }
         if (p.malla) {
           // (Clover) por los triángulos de la malla; el plástico de los cortes no se elige
           if (p.sinPegatina) return;

@@ -66,6 +66,7 @@ const TONO_FASE = /** @type {Record<string, 'tenue' | 'acento' | 'ok' | 'aviso' 
   paridad: 'error', centros: 'acento', aristas: 'ok', '3x3': 'tenue', base: 'tenue', anillo: 'acento', f2l: 'ok', ultima: 'error',
   prep: 'tenue', cara: 'tenue', cruz: 'acento', capa1: 'acento', capa2: 'ok', cruzam: 'aviso', caraam: 'aviso', oll: 'aviso',
   esqam: 'error', ariam: 'error', pll: 'error', pbl: 'error', geometria: 'aviso', permutacion: 'acento',
+  cuboa: 'acento', cubob: 'ok', // (Siamese Cubes) la solución de cada cubo
 });
 /** @param {string} clave @returns {'tenue' | 'acento' | 'ok' | 'aviso' | 'error' | ''} */
 export const tonoFase = (clave) => TONO_FASE[clave] || '';

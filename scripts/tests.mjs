@@ -32,6 +32,7 @@ const AREAS = {
   fto: { ficheros: ['fto'], patron: 'FTO' },
   cuboides: { ficheros: ['cuboides', 'super-floppy'], patron: 'Cuboids|cuboides|3x3x1|3x3x2|2x2x3|Super Floppy' },
   shapemods: { ficheros: ['shapemods', 'shapemods-colores'], patron: 'Shape Mods|shape mods|Mirror|Ghost|Fisher|Windmill|Axis' },
+  siamese: { ficheros: ['siameses'], patron: 'Siamese' },
   vendado: { ficheros: ['bloqueos', 'algoritmos-bandaged'], patron: 'vendado|bloqueos' },
   algoritmos: { ficheros: ['algoritmos-bandaged'], patron: 'algoritmos de|Con tu cubo' },
   colocar: { ficheros: ['colocar'], patron: 'colocar|Colocar' },
@@ -44,7 +45,7 @@ const AREAS = {
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   tutoriales: { ficheros: ['tutoriales'], patron: 'tutorial|Tutorials' },
 };
-const ALIAS = { tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
+const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
 const COMPARTIDOS = ['humo', 'aprender', 'vista3d', 'registro'];

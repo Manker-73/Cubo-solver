@@ -523,9 +523,21 @@ const cancelados = new Set(); // vendados cuyo análisis ha cancelado el usuario
 const progresos = new Map(); // clave del vendado -> { texto, fraccion }
 function alProgresoAnalisis(peticion, { fase, fraccion }) {
   if (peticion.op === 'algoritmos' && oyenteAlgoritmos) oyenteAlgoritmos(fase, fraccion);
+  if (fase === 'resolver' && oyenteResolver) { oyenteResolver(fraccion); return; }
   const f = FASES_ANALISIS[fase];
   if (!f || !peticion.bloqueos) return;
   progresos.set(`${peticion.puzzle}#${claveBloqueos(peticion.bloqueos)}`, { texto: `paso ${f.n} de 5, ${f.texto}`, fraccion: f.desde + (f.hasta - f.desde) * Math.max(0, Math.min(1, fraccion)) });
+}
+let oyenteResolver = null; // (sesión «Siamese Cubes») progreso de la búsqueda de la solución en marcha
+/**
+ * Para la búsqueda de la solución de p (mata el Worker que la hace; sus tablas se pierden y se vuelven a generar
+ * cuando hagan falta). La promesa de 'resolver' se rechaza con `cancelado` y `op` = 'resolver'.
+ */
+function cancelarResolver(p) {
+  let marcadas = 0;
+  const r = motor.cancelar((m) => m.op === 'resolver' && m.puzzle === p.id && !m.bloqueos && ++marcadas > 0);
+  if (r.perdidas.length) for (const l of [...st.listos]) if (l.includes('#') ? r.perdidas.includes('vendado') : r.perdidas.includes('principal')) st.listos.delete(l);
+  return r;
 }
 /** Para de verdad el análisis de p (mata su Worker) y deja la app lista para otra cosa. */
 function cancelarAnalisis(p, { avisar = true } = {}) {
@@ -1234,8 +1246,23 @@ async function resolver() {
     if (resultado === 'sin-comprobar') (v.avisos || []).forEach((e) => mensaje('aviso', e));
     const metodo = metodoActual(p);
     if (metodo) { await resolverAprendiendo(p, metodo, vigente); return; }
-    mensaje('info', 'Buscando solución…');
+    const mBusca = mensaje('info', 'Buscando solución…');
+    let cancelada = false; // «Cancelar» pulsado antes de que la petición llegue al Worker
+    // (sesión «Siamese Cubes») con progresoResolver: el avance de la búsqueda y «Cancelar» (para el Worker)
+    if (p.progresoResolver && motor.modo() === 'worker') {
+      const cancelar = document.createElement('button');
+      cancelar.type = 'button';
+      cancelar.className = `${C.BOTON_PEQUENO} cancelar-resolver ml-3`;
+      cancelar.textContent = 'Cancelar';
+      cancelar.addEventListener('click', () => { cancelada = true; cancelar.disabled = true; cancelarResolver(p); });
+      const texto = document.createElement('span');
+      texto.textContent = 'Buscando solución…';
+      mBusca.textContent = '';
+      mBusca.append(texto, cancelar);
+      oyenteResolver = (f) => { texto.textContent = `Buscando solución… ${Math.round(Math.max(0, Math.min(1, f)) * 100)} %`; };
+    }
     await esperarPintado();
+    if (cancelada) throw Object.assign(new Error('cancelado'), { cancelado: true, op: 'resolver' });
     const r = await motor.pedir('resolver', p.id, datosDe(p, p.bloqueos ? { estado: st.editor, opciones: { estrategia: panelBloqueos.estrategia(), ...(secuencia ? { secuencia } : {}) } } : { estado: st.editor }));
     if (!vigente()) return;
     limpiarMensajes();
@@ -1254,9 +1281,11 @@ async function resolver() {
   } catch (err) {
     if (!vigente()) return;
     limpiarMensajes();
+    if (err.cancelado && err.op === 'resolver') { mensaje('info', 'Búsqueda cancelada: no hay solución.'); return; }
     if (err.cancelado) { mensaje('info', 'Se canceló el análisis: no hay solución.'); return; }
     mensaje('error', `Error al resolver: ${err.message}`);
   } finally {
+    oyenteResolver = null;
     if (reloj) clearInterval(reloj);
     if (st.ocupado === claveP(p)) st.ocupado = false;
     if (vigente()) {

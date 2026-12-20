@@ -124,5 +124,17 @@
   "total": "c1f84322718c58f0",
   "giros": { "BL": "1151ed4da894b6fa", "BR": "162af68bd669ce1b", "DB": "b37fcd9032651517", "DF": "30880f6e04e579ed", "DL": "8480d8fcd9b0add2", "DR": "68411a72a98c9c74", "FL": "9b9559a0efdf147d", "FR": "2cc4ff675d37ee83", "UB": "5a858fd0b0f01b55", "UF": "a9363b116ea5ab1e", "UL": "bfeb7edf4744b9e5", "UR": "af6f897ffa8f59d9"
   }
+ },
+ "siamese3": {
+  "secuencia": [ "F2", "Lw'", "F2", "Lw'", "Fw2", "L", "F2", "Lw'", "S2", "Lw'", "Fw'", "Lw'", "Fw'", "Lw'", "S'", "M", "F'", "L", "Fw'", "L2", "bS2", "bR", "bBw2", "bM", "bB2", "bR2", "bBw", "bR'", "bS", "bB2", "bR", "bB", "bM", "bBw", "bM'", "bB2", "bR'", "bS'" ],
+  "total": "5f73a95724da7a46",
+  "giros": { "F": "0fe3d9e5ada6a5c7", "F'": "8e540bfec10e7c9b", "F2": "bc0c6f0591abb1e4", "Fw": "fea4c19b59748f54", "Fw'": "9b45de17899b7378", "Fw2": "3369e9483fccfad9", "L": "83c089e322e66302", "L'": "b15ac1d7ca666b4a", "L2": "2eb26df1307e1bad", "Lw": "2b71c70da99365f6", "Lw'": "65dc0e9b5affcfb1", "Lw2": "bb2d24c434c184a2", "M": "b34d2abef09a513f", "M'": "962e805df200c63d", "M2": "e293b178de616559", "S'": "2e0a532458e59e4d", "S2": "7c934fb752584a81", "bB": "2e32d4dd4a067b48", "bB'": "43d23440e2c2a945", "bB2": "aa725c183d62d852", "bBw": "7aec6226ab7518b7", "bBw'": "d2a9d9363a4210fd", "bBw2": "04d30c64076c6647", "bM": "323f34b6d78ddf06", "bM'": "9cbe7522a0df849a", "bM2": "15a0ad190b285c63", "bR": "784db82083503fd7", "bR'": "3aff8c794a827bdf", "bR2": "6eaa993f091c72b7", "bRw": "b82287543a2a1dae", "bRw'": "a9208c1e6392bb72", "bRw2": "8dd482823fd0f42d", "bS": "3653b5657a6a918a", "bS'": "dfd50cff1e0eb9b7", "bS2": "ca004546b042619c"
+  }
+ },
+ "siamese6": {
+  "secuencia": [ "Lw'", "D2", "M'", "L2", "D2", "L'", "D'", "Lw2", "D", "M", "D'", "M2", "D2", "Lw'", "D'", "M'", "L2", "D2", "L", "D", "M'", "bU2", "bR2", "bU2", "bRw'", "bU2", "bR'", "bU'", "bM'", "bU2", "bRw2", "bU", "bM'", "bR'", "bU'", "bR", "bU", "bM", "bU", "bRw'", "bU" ],
+  "total": "f8d9579d73cab14d",
+  "giros": { "D": "52e004fec4c21840", "D'": "1db6f28253d73b2b", "D2": "4f11d8fbe047267c", "L": "08aa5a7a29247742", "L'": "757ee7f62a680117", "L2": "9a40eb034317c192", "Lw": "507945e1a923d0f9", "Lw'": "ba7eefed2ff75d5f", "Lw2": "254e09a7e6e9bf05", "M": "efa5befadc045c17", "M'": "644085bc2a610bc4", "M2": "32d2e7395b3349c4", "bM": "92d98c4ca33970d4", "bM'": "3f04424ae27a2052", "bM2": "81de1edccd6a7cca", "bR": "7aabfbd596394d85", "bR'": "9c539bb94fa69aa7", "bR2": "9b80f5a863718ce0", "bRw": "1411924c1b001503", "bRw'": "8602b28a05da4b2f", "bRw2": "1183728e82050487", "bU": "491f0da397495472", "bU'": "6a438b17a52864f6", "bU2": "4103647f91281e79"
+  }
  }
 }

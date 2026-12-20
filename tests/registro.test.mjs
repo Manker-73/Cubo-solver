@@ -14,7 +14,7 @@ test('registro: importarlo no construye ningún puzzle (ni ejecuta sus módulos)
     console.log(JSON.stringify({ construidos: m.puzzlesConstruidos(), entradas: m.REGISTRO.length }));`;
   const r = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' }));
   assert.deepEqual(r.construidos, []);
-  assert.equal(r.entradas, 21); // (sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover)
+  assert.equal(r.entradas, 23); // (sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover; + Siamese 3 y 6)
 });
 
 // los demás tests de este fichero recorren todos los puzzles, construidos
@@ -97,6 +97,9 @@ const EXTRAS = {
   fisher: ['shapeMod'],
   windmill: ['shapeMod'],
   axis: ['shapeMod'],
+  // (sesión «Siamese Cubes») geometría de la unión, giros, mitades y solver, para los tests
+  siamese3: ['siames'],
+  siamese6: ['siames'],
   // (noche 19) Clover Cube: lo propio para los tests y las mediciones
   clover: ['clover'],
 };

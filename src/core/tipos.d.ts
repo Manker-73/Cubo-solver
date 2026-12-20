@@ -120,6 +120,8 @@ export interface OpcionesResolver {
   compararSinBloqueos?: boolean;
   /** Bloqueos: giros que llevan del resuelto al estado (scramble de la app sin tocar): alcanzable por construcción. */
   secuencia?: Movimiento[];
+  /** (sesión «Siamese Cubes») Avisos de progreso (fracción de 0 a 1), en los puzzles con `progresoResolver`. */
+  alProgreso?: (fraccion: number) => void;
   [opcion: string]: unknown;
 }
 
@@ -237,6 +239,8 @@ export interface Vista3D {
 export interface ParteGiro3D {
   eje: Vec3;
   angulo: number;
+  /** (sesión «Siamese Cubes») Un punto del eje, si no pasa por el origen. */
+  centro?: Vec3;
   /** Índices en `geometria.pegatinas` de `vista3D(estado)`. */
   pegatinas: number[];
 }
@@ -375,6 +379,8 @@ export interface DefinicionPuzzle<E> {
   tipoScramble?: string;
   descripcion?: string;
   avisoInicializacion?: string;
+  /** (sesión «Siamese Cubes») `resolver` avisa de su progreso (opciones.alProgreso) y la interfaz ofrece «Cancelar». */
+  progresoResolver?: boolean;
   /** ms aproximados del primer scramble: ordena las precargas. */
   costeScramble?: number;
   // vista 3D
@@ -549,7 +555,7 @@ export interface SesionColocar {
 // ---------------------------------------------------------------------------
 
 /** Sección de la app en la que aparece un puzzle del registro. */
-export type Categoria = 'wca' | 'cuboids' | 'shapemods' | 'others';
+export type Categoria = 'wca' | 'cuboids' | 'shapemods' | 'others' | 'siamese';
 
 export type PuzzleRegistrado = Puzzle<unknown> & { categoria: Categoria };
 
@@ -679,7 +685,7 @@ export interface OpcionesBusquedaRapida {
 
 /** Análisis de una configuración (`puzzleVendado.analisis()`). */
 /** Fases del análisis de un vendado, en orden (la interfaz les pone nombre). */
-export type FaseAnalisis = 'geometrias' | 'grupo' | 'tablas' | 'permutaciones' | 'mezcla' | 'algoritmos';
+export type FaseAnalisis = 'geometrias' | 'grupo' | 'tablas' | 'permutaciones' | 'mezcla' | 'algoritmos' | 'resolver';
 
 export type CalidadPractico = {
   mezcla: number; muestras: number; longitudMedia?: number;

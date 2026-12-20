@@ -63,6 +63,9 @@
   /* Color de la sección Tutoriales (sesión «color de Tutoriales»): no es de pegatina; la misma luminosidad que el azul
      de WCA (55 %) y la saturación de los demás (0,2). Lleva el texto blanco: 4,91:1 (tests/diseno.test.mjs). */
   --color-morado: oklch(55% 0.2 300);
+  /* Color de la sección Siamese Cubes (sesión «Siamese Cubes»): turquesa, el que faltaba entre los de las tarjetas;
+     claro, con el texto casi negro como las demás tarjetas claras (contraste en tests/diseno.test.mjs). */
+  --color-turquesa: oklch(74% 0.13 195);
   /* Acento del tema claro para TEXTO: el azul del cubo sobre paper-100 da 4,32:1 (no llega a 4,5); este, 5,37:1. */
   --color-acento-claro: oklch(50% 0.19 260);
   /* Tonos de estado de las herramientas (sesión «herramientas con el estilo nuevo»): fondos suaves y textos de error

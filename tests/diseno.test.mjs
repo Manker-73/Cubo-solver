@@ -34,6 +34,9 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.equal(hashDe({ seccion: 'cuboids', puzzle: '2x2x3' }), '#/cuboides/2x2x3');
   assert.equal(hashDe({ seccion: 'cuboids' }), '#/cuboides');
   assert.equal(hashDe({ seccion: 'others', puzzle: 'clover' }), '#/otros/clover');
+  // (sesión «Siamese Cubes») #/siameses con el id interno siamese
+  assert.deepEqual(leerRuta('#/siameses/siamese6', ''), { seccion: 'siamese', puzzle: 'siamese6' });
+  assert.equal(hashDe({ seccion: 'siamese', puzzle: 'siamese3' }), '#/siameses/siamese3');
   // Shape Mods (noche 16)
   assert.deepEqual(leerRuta('#/shapemods', ''), { seccion: 'shapemods', puzzle: null });
   assert.deepEqual(leerRuta('#/shapemods/ghost', ''), { seccion: 'shapemods', puzzle: 'ghost' });
@@ -73,7 +76,7 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.equal(tutorialDe('others', 'clover'), 'clover');
   // la lista de secciones: ids únicos y las disponibles (Cuboids desde la noche 15, Others desde la 19)
   assert.equal(new Set(SECCIONES.map((s) => s.id)).size, SECCIONES.length);
-  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids', 'others', 'tutorials']);
+  assert.deepEqual(SECCIONES.filter((s) => s.estado === 'disponible').map((s) => s.id), ['wca', 'bandaged', 'shapemods', 'cuboids', 'others', 'siamese', 'tutorials']);
   assert.ok(SECCIONES.every((s) => ['disponible', 'bloqueada'].includes(s.estado)));
 });
 
@@ -246,6 +249,8 @@ const PARES_TW = {
     ['ink-900', 'cube-white'],                      // «U» del desarrollo plano
     // (sesión «color de Tutoriales») tarjeta morada con el texto blanco, sus chips y la notación
     ['cube-white', 'morado'], ['cube-white', 'morado', ['ink-950', 0.25]], ['ink-950', 'cube-yellow'],
+    // (sesión «Siamese Cubes») tarjeta turquesa con el texto casi negro y sus chips
+    ['ink-950', 'turquesa'], ['ink-950', 'turquesa', ['cube-white', 0.4]],
   ],
 };
 
@@ -320,6 +325,8 @@ test('diseño: contraste de las tarjetas de la portada y de sus botones semitran
   assert.equal(tarjetas, 2 * Object.keys(ESTILO_TARJETA).length);
   // Tutoriales, morada (y no neutra)
   assert.match(ESTILO_TARJETA.tutorials.tarjeta, /\bbg-morado\b/);
+  // Siamese Cubes, turquesa
+  assert.match(ESTILO_TARJETA.siamese.tarjeta, /\bbg-turquesa\b/);
 });
 
 test('diseño: las clases de color que usan la portada, la cabecera y el pie tienen su par en el test de contraste', () => {
@@ -407,8 +414,8 @@ test('diseño: las rutas antiguas llevan a las nuevas (con subrutas y parámetro
   // las que no cambian, sin rutaAntigua
   for (const h of ['#/wca/3x3', '#/bandaged', '#/shapemods/axis']) assert.equal(leerRuta(h, '').rutaAntigua, undefined, h);
   // nombres en la URL y en la interfaz
-  assert.deepEqual(SECCIONES.map((s) => hashDe({ seccion: s.id })), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/tutoriales']);
-  assert.deepEqual(SECCIONES.map((s) => s.nombre), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Tutoriales']);
+  assert.deepEqual(SECCIONES.map((s) => hashDe({ seccion: s.id })), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/siameses', '#/tutoriales']);
+  assert.deepEqual(SECCIONES.map((s) => s.nombre), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Siamese Cubes', 'Tutoriales']);
 });
 
 // Ningún texto visible (cadenas de src/ con prosa, texto de plantilla.html, la cabecera que escribe el build) dice

@@ -108,7 +108,10 @@ export async function atender(msg, alProgreso) {
     case 'resolver': {
       if (!p.capacidades.resolver) throw new Error(`${p.nombre} no tiene solucionador`);
       // capacidades.resolver => resolver existe (como arriba)
-      const r = /** @type {Required<Puzzle<unknown>>['resolver']} */ (p.resolver)(msg.estado, msg.opciones || {});
+      // (sesión «Siamese Cubes») los puzzles con progresoResolver avisan de cómo va la búsqueda (fase 'resolver')
+      const op = msg.opciones || {};
+      const opciones = p.progresoResolver && alProgreso ? { ...op, alProgreso: (/** @type {number} */ f) => alProgreso('resolver', f) } : op;
+      const r = /** @type {Required<Puzzle<unknown>>['resolver']} */ (p.resolver)(msg.estado, opciones);
       return { ...r, ok: r.ok, movimientos: r.movimientos || [], errores: r.errores || [], ms: r.ms, fases: r.fases || null };
     }
     case 'aprender': {

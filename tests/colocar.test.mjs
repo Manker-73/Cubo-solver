@@ -187,6 +187,28 @@ test('colocar: ida y vuelta, Super Floppy (esquinas por sus 12 sitios)', { timeo
   assert.ok(r.toquesMedia > 0);
 });
 
+// Siamese Cubes: una sección de la bandeja por cubo y tipo (las piezas de un cubo no caben en los huecos del otro);
+// estados de 80 giros al azar (el scramble de estado aleatorio llama al solver: más lento)
+for (const id of ['siamese3', 'siamese6']) {
+  test(`colocar: ida y vuelta, Siamese ${id} (bandejas separadas por cubo)`, { timeout: 600000 }, () => {
+    const p = wca(id);
+    const { M } = preparar(p, p);
+    assert.deepEqual(M.tipos.map((t) => t.nombre).filter((n) => !n.startsWith('Piezas fijas')),
+      ['Esquinas del cubo A', 'Esquinas del cubo B', 'Aristas del cubo A', 'Aristas del cubo B', 'Centros del cubo A', 'Centros del cubo B']);
+    // ninguna pieza de un cubo cabe en un hueco del otro
+    let probadas = 0;
+    for (const pz of M.piezas) for (let h = 0; h < M.piezas.length; h++) if (M.opciones(pz.id, h).length) {
+      probadas++;
+      assert.equal(p.siames.peg[M.pegatinasHueco(h)[0]].h, p.siames.peg[pz.pegatinas[0]].h, `${id}: ${pz.nombre} cabe en un hueco del otro cubo`);
+    }
+    assert.ok(probadas > M.piezas.length);
+    const giros = p.siames.giros;
+    const estados = (rng) => p.aplicarSecuencia(p.estadoResuelto(), Array.from({ length: 80 }, () => giros[Math.floor(rng() * giros.length)]));
+    const r = idaYVuelta(`Siamese ${id}`, p, p, estados, casosPor(40, 5, 'CASOS_COLOCAR'));
+    assert.ok(r.toquesMedia > 0);
+  });
+}
+
 const VENDADOS = [
   { nombre: 'vendado 3x3 pareja', crear: () => [puzzleConBloqueos(cubo3, EJEMPLOS_BLOQUEOS.find((x) => x.id === 'pareja').bloques), cubo3], n: N_CASOS },
   { nombre: 'vendado 3x3 varios', crear: () => [puzzleConBloqueos(cubo3, EJEMPLOS_BLOQUEOS.find((x) => x.id === 'varios').bloques), cubo3], n: N_CASOS },
@@ -220,6 +242,9 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     superfloppy: { piezas: 9, solas: 1 },
     // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija
     clover: { piezas: 36, solas: 0 },
+    // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se
+    // ven del bloque (Siamese 3: las 2 puntas de la barra; Siamese 6: 4) y, en el Siamese 6, los centros L de A y R de B
+    siamese3: { piezas: 48, solas: 2 }, siamese6: { piezas: 44, solas: 6 },
   };
   for (let p of PUZZLES) {
     if (!esperado[p.id]) { assert.equal(p.colocarPiezas, undefined, `${p.id} no debería ofrecer colocar piezas`); continue; }

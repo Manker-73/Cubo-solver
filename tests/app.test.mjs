@@ -1273,9 +1273,9 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // el enlace de cada tarjeta (a.tarjeta-seccion) está dentro de su tarjeta (article[data-seccion]), con el nombre
   const tarjetas = [...doc.querySelectorAll('#secciones-disponibles a.tarjeta-seccion')];
   const tarjeta = (a) => a.closest('article[data-seccion]');
-  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/tutoriales']);
-  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Tutoriales']);
-  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboides', 'Abrir Otros', 'Abrir Tutoriales']);
+  assert.deepEqual(tarjetas.map((a) => a.getAttribute('href')), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/siameses', '#/tutoriales']);
+  assert.deepEqual(tarjetas.map((a) => tarjeta(a).querySelector('.nombre').textContent), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Siamese Cubes', 'Tutoriales']);
+  assert.deepEqual(tarjetas.map((a) => a.textContent.trim()), ['Abrir WCA Puzzles', 'Abrir Bandaged Cubes', 'Abrir Shape Mods', 'Abrir Cuboides', 'Abrir Otros', 'Abrir Siamese Cubes', 'Abrir Tutoriales']);
   // los puzzles de cada tarjeta salen del registro (WCA: los 11, con el FTO) y de BANDAGED
   const chips = (a) => [...tarjeta(a).querySelectorAll('ul li')].map((li) => li.textContent);
   assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
@@ -1287,8 +1287,10 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*más pronto/);
+  // Siamese Cubes (sesión «Siamese Cubes»): los dos
+  assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
-  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboides · Otros · Tutoriales');
+  assert.equal(doc.getElementById('portada-etiqueta').textContent, 'WCA Puzzles · Bandaged Cubes · Shape Mods · Cuboides · Otros · Siamese Cubes · Tutoriales');
   const movsHeroe = doc.getElementById('portada-scramble').textContent.split(' ');
   assert.equal(movsHeroe.length, 20);
   assert.ok(movsHeroe.every((m) => /^[RLUDFB]['2]?$/.test(m)), movsHeroe.join(' '));
