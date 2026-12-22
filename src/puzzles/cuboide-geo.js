@@ -129,14 +129,15 @@ export function crearGeoCuboide(a, b, c) {
   const esRotacion = (m) => movimientos[m] && movimientos[m].j === null;
 
   // Giros de búsqueda (los que usan el solver y el scramble): en cada eje, todas las capas menos
-  // la del medio (n impar: los centros quedan fijos) o menos la del lado negativo (n par: con
-  // n = 2 girar L equivale a girar R y el puzzle entero). Ver DECISIONES.md.
+  // la del medio (n impar: los centros quedan fijos) o, con n = 2, menos la del lado negativo (girar L
+  // equivale a girar R y el puzzle entero). Con 4 o más capas pares, todas: quitar una obligaría a
+  // escribir su giro con otros tres. Ver DECISIONES.md.
   const busqueda = [];
   for (const e of ejes) {
     if (e.n < 2) continue;
     for (let j = 0; j < e.n; j++) {
       if (e.n % 2 === 1 && j === (e.n - 1) / 2) continue;
-      if (e.n % 2 === 0 && j === e.n - 1) continue;
+      if (e.n === 2 && j === 1) continue;
       const { nombre } = nombreCapa(e, j);
       for (const [m, d] of Object.entries(movimientos)) if (d.j === j && d.eje === e.id && d.base === nombre) busqueda.push(m);
     }
@@ -179,8 +180,17 @@ export function crearGeoCuboide(a, b, c) {
     const caras = pegs.map((i) => CARAS[geo.pegatinas[i].cara]);
     const orden = ['U', 'D', 'F', 'B', 'R', 'L'];
     const sinPlanas = caras.filter((f) => !((f === 'U' || f === 'D') && c === 1) && !((f === 'R' || f === 'L') && a === 1) && !((f === 'F' || f === 'B') && b === 1));
-    const nombre = sinPlanas.sort((u, v) => orden.indexOf(u) - orden.indexOf(v)).join('') || 'centro';
-    return { clave, ijk, pegatinas: pegs, tipo, nombre };
+    const corto = sinPlanas.sort((u, v) => orden.indexOf(u) - orden.indexOf(v)).join('') || 'centro';
+    // con 4 o más capas de alto hay varias piezas con las mismas caras: el nombre dice la capa (desde U)
+    // y la clase (con su plural) las separa: tapas (capas U y D), medio (la capa central) y laterales
+    const enTapa = ijk[1] === 0 || ijk[1] === c - 1;
+    const alto = c >= 4;
+    const nombre = alto && !enTapa ? `${corto} (capa ${c - ijk[1]})` : corto;
+    const enMedio = 2 * ijk[1] === c - 1;
+    const sufijo = !alto || tipo === 'esquina' ? ['', ''] : enTapa ? [' de las tapas', ' de las tapas'] : enMedio ? [' del medio', ' del medio'] : [' lateral', ' laterales'];
+    const clase = tipo + sufijo[0];
+    const plural = (tipo === 'centro' ? 'centros' : tipo + 's') + sufijo[1];
+    return { clave, ijk, pegatinas: pegs, tipo, nombre, clase, plural };
   });
   // orden estable: esquinas, aristas, centros; dentro, por posición
   const ordenTipo = { esquina: 0, arista: 1, centro: 2 };

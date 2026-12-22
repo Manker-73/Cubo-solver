@@ -13,6 +13,11 @@
 //   están «volteadas»). Las combinaciones que ningún giro cambia son las restricciones (núcleo por
 //   eliminación de Gauss). El orden del grupo calculado con Schreier–Sims coincide con el producto
 //   de las disposiciones libres dividido entre 2^(restricciones): así se demuestra que no hay más.
+// - Piezas iguales (a partir de 4 capas): dos piezas con los mismos colores pueden distinguirse por cómo
+//   quedan los colores en cada hueco (las aristas laterales: como las «wings» del 4x4) o no distinguirse
+//   nunca (los centros laterales: `iguales`). Al identificar, las elige la app: un emparejamiento de huecos y
+//   piezas y, si hace falta, el intercambio de dos iguales que cumple las restricciones. Las restricciones en
+//   las que interviene la paridad de unas piezas iguales no se ven (`restriccionesVisibles` = las demás).
 
 import { crearCadena } from '../core/schreier.js';
 
@@ -156,22 +161,69 @@ export function crearGrupoCuboide(G) {
   }
   previsto /= 2n ** BigInt(restricciones.length);
 
-  /** Restricciones que no cumple un estado (imagen). */
-  const incumplidas = (img) => {
-    const v = rasgos(img);
-    return restricciones.filter((r) => r.mascara.reduce((acc, b, k) => acc ^ (b & v[k]), 0) === 1);
-  };
+  const incumple = (v) => (r) => r.mascara.reduce((acc, b, k) => acc ^ (b & v[k]), 0) === 1;
 
   // ---------- Identificación de un estado de colores ----------
   const resuelto = G.resuelto;
   const coloresPieza = piezas.map((p) => p.pegatinas.map((i) => resuelto[i]));
   const claveColores = (cs) => cs.slice().sort((x, y) => x - y).join(',');
-  const piezaPorColores = new Map();
+  /** piezas con los mismos colores (casi siempre una) */
+  const piezasPorColores = new Map();
   coloresPieza.forEach((cs, j) => {
     const k = claveColores(cs);
-    if (piezaPorColores.has(k)) throw new Error('Cuboide: dos piezas con los mismos colores (no soportado todavía)');
-    piezaPorColores.set(k, j);
+    if (!piezasPorColores.has(k)) piezasPorColores.set(k, []);
+    piezasPorColores.get(k).push(j);
   });
+  // piezas que no se distinguen nunca: mismos colores y exactamente las mismas colocaciones
+  const claveColocaciones = (j) => coloresPieza[j].join(',') + '|' + [...tuplaDeRef[j].values()].map((t) => t.join(',')).sort().join(';');
+  const porColocaciones = new Map();
+  piezas.forEach((_, j) => {
+    const k = claveColocaciones(j);
+    if (!porColocaciones.has(k)) porColocaciones.set(k, []);
+    porColocaciones.get(k).push(j);
+  });
+  const iguales = [...porColocaciones.values()].filter((l) => l.length > 1);
+  /** Imagen con las piezas j y k (iguales) intercambiadas. */
+  const intercambiadas = (img, j, k) => {
+    const r = img.slice();
+    piezas[j].pegatinas.forEach((p, i) => { const q = piezas[k].pegatinas[i]; r[p] = img[q]; r[q] = img[p]; });
+    return r;
+  };
+  const identidad = Int16Array.from({ length: n }, (_, i) => i);
+  /** Permutaciones de las piezas iguales entre sí (como imágenes; solo la identidad si no hay). */
+  const permsIguales = iguales.reduce((lista, l) => {
+    // todas las permutaciones de l: productos de intercambios (Fisher–Yates exhaustivo)
+    let r = lista;
+    for (let i = l.length - 1; i > 0; i--) r = r.flatMap((g) => l.slice(0, i + 1).map((_, q) => (q === i ? g : intercambiadas(g, l[i], l[q]))));
+    return r;
+  }, [identidad]);
+  // un intercambio por cada órbita con piezas iguales: cambia solo la paridad de esa órbita
+  const orbitaDe = (j) => orbitas.findIndex((o) => o.piezas.includes(j));
+  const cambios = [...new Map(iguales.map((l) => [orbitaDe(l[0]), l.slice(0, 2)])).entries()].map(([orbita, par]) => ({ orbita, par }));
+  const ocultas = new Set(cambios.map((x) => x.orbita));
+  const visibles = rasgosDef.map((r, k) => (r.tipo === 'paridad' && ocultas.has(r.orbita) ? -1 : k)).filter((k) => k >= 0);
+  // restricciones que se ven: el núcleo sin las paridades de las piezas iguales. (Una combinación c de los rasgos
+  // visibles es una restricción si y solo si ampliada con ceros lo es: el mismo núcleo con esas columnas fuera.)
+  const restriccionesVisibles = !cambios.length ? restricciones : nucleoZ2(filas.map((f) => visibles.map((k) => f[k])), visibles.length).map((c) => {
+    const mascara = new Array(R).fill(0);
+    c.forEach((b, i) => { mascara[visibles[i]] = b; });
+    return { mascara, rasgos: mascara.map((b, k) => (b ? rasgosDef[k] : null)).filter(Boolean) };
+  });
+  /** Restricciones (que se ven) que no cumple un estado (imagen). */
+  const incumplidas = (img) => restriccionesVisibles.filter(incumple(rasgos(img)));
+  /** La misma disposición de colores con las piezas iguales elegidas para cumplir las restricciones (si se puede). */
+  function elegirIguales(img) {
+    for (let m = 0; m < 1 << cambios.length; m++) {
+      let r = img;
+      cambios.forEach(({ par }, k) => { if ((m >> k) & 1) r = intercambiadas(r, par[0], par[1]); });
+      if (!restricciones.some(incumple(rasgos(r)))) return r;
+    }
+    return img;
+  }
+  /** Rotaciones del puzzle entero que dejan el puzzle resuelto a la vista con giros (con la elección de iguales que hace falta). */
+  const rotVisibles = !iguales.length ? rotEnG : rotImgs.map((r) => permsIguales.map((q) => producto(q, r)).find((g) => cadena.contiene(g))).filter(Boolean);
+  /** Posiciones que se distinguen a la vista, sin contar las rotaciones del puzzle entero. */
+  const posiciones = () => orden / BigInt(permsIguales.filter((q) => cadena.contiene(q)).length) / BigInt(rotVisibles.length);
 
   /** ¿Se puede poner la pieza j en el hueco h con estos colores mediante un giro rígido (propia) o solo con un espejo? */
   function rigido(j, h, colores) {
@@ -195,27 +247,50 @@ export function crearGrupoCuboide(G) {
   /**
    * Identifica las piezas de un estado de colores (ya reetiquetado). Devuelve
    * { errores: [{ tipo, hueco, pieza, ... }], img (imagen de pegatinas si no hay errores) }.
-   * Tipos de error: 'inexistente', 'repetida', 'falta', 'especular', 'orbita', 'orientacion'.
+   * Tipos de error: 'inexistente', 'repetida', 'falta', 'especular', 'orbita', 'orientacion' y 'gemela' (dos
+   * piezas de los mismos colores puestas como si fueran la misma). En 'repetida', `debe` = cuántas hay en el puzzle.
    */
   function identificar(colores) {
     const errores = [];
     const asignada = new Int16Array(piezas.length).fill(-1); // hueco -> pieza
-    const usos = new Int16Array(piezas.length);
+    /** huecos que ocupa cada juego de colores (en el orden de su primera pieza) */
+    const usos = new Map([...piezasPorColores.values()].map((l) => [l, []]));
     piezas.forEach((ph, h) => {
       const cs = ph.pegatinas.map((i) => colores[i]);
-      const j = piezaPorColores.get(claveColores(cs));
-      if (j === undefined) { errores.push({ tipo: 'inexistente', hueco: h, colores: cs }); return; }
-      asignada[h] = j;
-      usos[j]++;
+      const l = piezasPorColores.get(claveColores(cs));
+      if (l === undefined) { errores.push({ tipo: 'inexistente', hueco: h, colores: cs }); return; }
+      usos.get(l).push(h);
     });
-    usos.forEach((u, j) => {
-      if (u > 1) errores.push({ tipo: 'repetida', pieza: j, veces: u });
-      else if (u === 0 && !errores.some((e) => e.tipo === 'inexistente')) errores.push({ tipo: 'falta', pieza: j });
-    });
+    for (const [l, hs] of usos) {
+      if (hs.length > l.length) errores.push({ tipo: 'repetida', pieza: l[0], veces: hs.length, debe: l.length });
+      else if (hs.length < l.length && !errores.some((e) => e.tipo === 'inexistente')) errores.push({ tipo: 'falta', pieza: l[0] });
+    }
     if (errores.length) return { errores, img: null };
+    const cabe = (j, h) => (colocaciones[j].get(h) || []).some((u) => u.every((pos, r) => colores[pos] === coloresPieza[j][r]));
+    for (const [l, hs] of usos) {
+      if (l.length === 1) { asignada[hs[0]] = l[0]; continue; }
+      // varias piezas con los mismos colores: emparejamiento de huecos y piezas (caminos de aumento)
+      const huecoDeP = new Map(); // pieza -> hueco
+      const aumentar = (h, vistas) => {
+        for (const j of l) {
+          if (vistas.has(j) || !cabe(j, h)) continue;
+          vistas.add(j);
+          if (!huecoDeP.has(j) || aumentar(huecoDeP.get(j), vistas)) { huecoDeP.set(j, h); return true; }
+        }
+        return false;
+      };
+      const sueltos = hs.filter((h) => !aumentar(h, new Set()));
+      for (const [j, h] of huecoDeP) asignada[h] = j;
+      for (const h of sueltos) {
+        if (l.some((j) => cabe(j, h))) errores.push({ tipo: 'gemela', hueco: h, pieza: l[0], veces: l.length });
+        // no cabe ninguna: una cualquiera de las que quedan (mejor una que pueda estar ahí) y su error, abajo
+        else { const libres = l.filter((j) => !huecoDeP.has(j)); const j = libres.find((x) => colocaciones[x].has(h)) ?? libres[0]; huecoDeP.set(j, h); asignada[h] = j; }
+      }
+    }
     const img = new Int16Array(n);
     piezas.forEach((ph, h) => {
       const j = asignada[h];
+      if (j < 0) return; // (gemela: ya tiene su error)
       const lista = colocaciones[j].get(h);
       if (!lista) {
         const r = rigido(j, h, colores);
@@ -231,7 +306,7 @@ export function crearGrupoCuboide(G) {
       }
       piezas[j].pegatinas.forEach((home, r) => { img[home] = t[r]; });
     });
-    return { errores, img: errores.length ? null : img };
+    return { errores, img: errores.length ? null : elegirIguales(img) };
   }
 
   /** Colores de un estado del grupo (imagen de pegatinas). */
@@ -243,7 +318,7 @@ export function crearGrupoCuboide(G) {
 
   return {
     imgs, gens, cadena, orden, rotImgs, rotEnG, colocaciones, tuplaDeRef, movil, orbitas, rasgosDef, rasgos,
-    restricciones, previsto, incumplidas, identificar, coloresDe, coloresPieza, huecosYVolteos, producto,
+    restricciones, restriccionesVisibles, previsto, incumplidas, iguales, permsIguales, rotVisibles, posiciones, identificar, coloresDe, coloresPieza, huecosYVolteos, producto,
   };
 }
 

@@ -25,7 +25,13 @@ import { crearSolverCuboide } from './cuboide-solver.js';
  * @import { EstadoPegatinas, ResultadoResolver, Rng, Movimiento, ResultadoAprender } from '../core/tipos.js'
  */
 
-const PLURAL = /** @type {Record<string, string>} */ ({ esquina: 'esquinas', arista: 'aristas', centro: 'centros' });
+/**
+ * Solver de un cuboide (el óptimo de cuboide-solver.js o uno propio, `opciones.crearSolver`). Trabaja con la imagen
+ * de las pegatinas (cuboide-grupo.js). `resolverImg` devuelve null si no encuentra solución dentro de su presupuesto.
+ * @typedef {{ inicializar: () => unknown, estaInicializado: () => boolean, imgAleatoria: (rng: Rng) => Int16Array,
+ *   resolverImg: (img: Int16Array, opciones?: any) => { movimientos: string[], nodos: number } | null }} SolverCuboide
+ */
+
 /** color como adjetivo de «pegatina» @param {string} c */
 const femenino = (c) => c.replace(/o$/, 'a');
 const FEMENINO = /** @type {Record<string, boolean>} */ ({ esquina: true, arista: true, centro: false });
@@ -34,7 +40,9 @@ const FEMENINO = /** @type {Record<string, boolean>} */ ({ esquina: true, arista
  * @param {number} a ancho (x: R/L)
  * @param {number} b fondo (z: F/B)
  * @param {number} c alto (y: U/D)
- * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, metodosAprender?: Array<{ id: string, nombre: string, descripcion: string }>, aprender?: (estado: EstadoPegatinas, metodo?: string) => ResultadoAprender }} [opciones]
+ * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, metodosAprender?: Array<{ id: string, nombre: string, descripcion: string }>, aprender?: (estado: EstadoPegatinas, metodo?: string) => ResultadoAprender, crearSolver?: (G: any, Gr: any) => SolverCuboide, progresoResolver?: boolean }} [opciones]
+ *   crearSolver: solver propio (los cuboides grandes, por fases) en lugar del óptimo; progresoResolver: su
+ *   `resolverImg` avisa del avance (`alProgreso`) y la interfaz ofrece «Cancelar».
  */
 export function crearCuboide(a, b, c, opciones = {}) {
   // (cuboide-geo.js no está tipado: sus tablas se usan como objetos de datos)
@@ -53,7 +61,7 @@ export function crearCuboide(a, b, c, opciones = {}) {
   /** @type {any} */
   let solver = null;
   const obtenerGrupo = () => (grupo ||= crearGrupoCuboide(G));
-  const obtenerSolver = () => (solver ||= crearSolverCuboide(G, obtenerGrupo()));
+  const obtenerSolver = () => (solver ||= opciones.crearSolver ? opciones.crearSolver(G, obtenerGrupo()) : crearSolverCuboide(G, obtenerGrupo()));
 
   /** @param {number} col */
   const nombreColor = (col) => (PALETA_CUBO[col] ? PALETA_CUBO[col].nombre : 'sin color');
@@ -81,7 +89,8 @@ export function crearCuboide(a, b, c, opciones = {}) {
         const repe = new Set(cs).size < cs.length;
         const opuestos = cs.some((/** @type {number} */ x) => cs.some((/** @type {number} */ y) => (x + 3) % 6 === y));
         r.push(`La pieza en ${pos(e.hueco)} (${lista(cs)}) no existe en un ${nombre}${repe ? ' (tiene un color repetido)' : opuestos ? ' (tiene dos colores de caras opuestas)' : ''}.`);
-      } else if (e.tipo === 'repetida') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} aparece ${e.veces} veces.`);
+      } else if (e.tipo === 'repetida') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} aparece ${e.veces} veces${e.debe > 1 ? ` y tiene que haber ${e.debe}` : ''}.`);
+      else if (e.tipo === 'gemela') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} en ${pos(e.hueco)} tiene los colores al revés: de las ${e.veces} iguales, dos están puestas como si fueran la misma.`);
       else if (e.tipo === 'falta') r.push(`Falta ${FEMENINO[tipo] ? 'la' : 'el'} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))}.`);
       else if (e.tipo === 'especular') {
         const cs = G.piezas[e.hueco].pegatinas.map((/** @type {number} */ i) => colores[i]);
@@ -111,7 +120,7 @@ export function crearCuboide(a, b, c, opciones = {}) {
     const porTipo = new Map();
     restr.rasgos.forEach((/** @type {any} */ x) => {
       const o = Gr.orbitas[x.orbita];
-      const k = PLURAL[o.tipo];
+      const k = G.piezas[o.piezas[0]].plural;
       if (!porTipo.has(k)) porTipo.set(k, { paridad: null, volteadas: 0, hayVolteo: false });
       const t = /** @type {{ paridad: number | null, volteadas: number, hayVolteo: boolean }} */ (porTipo.get(k));
       if (x.tipo === 'paridad') t.paridad = v[Gr.rasgosDef.indexOf(x)];
@@ -122,6 +131,8 @@ export function crearCuboide(a, b, c, opciones = {}) {
       if (t.paridad !== null) partes.push({ texto: `la permutación de las ${k} es ${t.paridad ? 'impar' : 'par'}`, regla: `la paridad de la permutación de las ${k}` });
       if (t.hayVolteo) partes.push({ texto: `hay ${t.volteadas} ${k.replace(/s$/, '')}${t.volteadas === 1 ? '' : 's'} volteada${t.volteadas === 1 ? '' : 's'}`, regla: `la del número de ${k} volteadas` });
     }
+    // (3x3x5) tres o más paridades ligadas: no «coinciden», las impares van de dos en dos
+    if (partes.length > 2) return `Paridad imposible (como dos piezas intercambiadas): ${partes.map((p) => p.texto).join(', ')}. En el ${nombre}, de esas ${partes.length} cuentas, siempre son impares un número par.`;
     if (partes.length === 1) {
       const p = partes[0];
       if (p.regla.startsWith('la paridad')) return `Hay dos piezas intercambiadas: ${p.texto}, y en el ${nombre} siempre es par.`;
@@ -170,12 +181,12 @@ export function crearCuboide(a, b, c, opciones = {}) {
   /** @param {number[]} x @param {number[]} y */
   const menor = (x, y) => x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]);
 
-  /** @param {EstadoPegatinas} estado @returns {ResultadoResolver} */
-  function resolver(estado) {
+  /** @param {EstadoPegatinas} estado @param {import('../core/tipos.js').OpcionesResolver} [op] @returns {ResultadoResolver} */
+  function resolver(estado, op) {
     const t0 = performance.now();
     const an = analizar(estado);
     if (!an.valido) return { ok: false, errores: an.errores };
-    const r = obtenerSolver().resolverImg(an.img);
+    const r = opciones.crearSolver ? obtenerSolver().resolverImg(an.img, op) : obtenerSolver().resolverImg(an.img);
     if (!r) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
     return { ok: true, movimientos: r.movimientos, ms: performance.now() - t0 };
   }
@@ -207,8 +218,8 @@ export function crearCuboide(a, b, c, opciones = {}) {
   }
 
   const caraDe = G.caraDe;
-  /** generadores de «Colocar piezas»: un giro de cada capa exterior y las rotaciones (orientación libre) */
-  const generadoresColocar = [...new Set([...G.exteriores, ...G.rotaciones].map((m) => {
+  /** generadores de «Colocar piezas»: un giro de cada capa exterior (y de las de búsqueda: capas interiores) y las rotaciones (orientación libre) */
+  const generadoresColocar = [...new Set([...G.exteriores, ...G.busqueda, ...G.rotaciones].map((m) => {
     const d = G.movimientos[m];
     return d.vueltas === 2 ? m : d.base;
   }))];
@@ -253,12 +264,13 @@ export function crearCuboide(a, b, c, opciones = {}) {
     estaInicializado: () => !!solver && solver.estaInicializado(),
     validar: (e) => { const r = analizar(e); return { valido: r.valido, errores: r.errores }; },
     resolver,
+    ...(opciones.progresoResolver ? { progresoResolver: true } : {}),
     generarScramble: (rng = rngSeguro()) => scrambleDetallado(rng).movimientos,
     colocarPiezas: {
       generadores: generadoresColocar,
       nombreTipo: (pegs) => {
-        const t = G.piezas[G.piezaDePegatina[pegs[0]]].tipo;
-        return [PLURAL[t][0].toUpperCase() + PLURAL[t].slice(1), t];
+        const { clase, plural } = G.piezas[G.piezaDePegatina[pegs[0]]];
+        return [plural[0].toUpperCase() + plural.slice(1), clase];
       },
     },
     ...(opciones.metodosAprender ? { metodosAprender: opciones.metodosAprender, aprender: opciones.aprender } : {}),
