@@ -1,6 +1,9 @@
-# Ejecuta npm run test:rapido en cada push a main y en cada pull request.
-# A mano (Actions → "Tests (rápido)" → Run workflow) se puede elegir el nivel: rapido, humo o
-# completo (npm test, la suite completa: más de una hora).
+# Ejecuta la suite rápida (npm run test:rapido) en cada push a main y en cada pull request, repartida entre varias
+# máquinas a la vez: scripts/tests.mjs calcula qué ficheros (o trozos de fichero) tocan a cada parte con los tiempos
+# de tests/tiempos.json, y el trabajo «Resultado» da el único ✔/✘ que cuenta: falla si alguna parte falla, se cancela,
+# no se ejecuta o si entre todas no han ejecutado cada fichero exactamente una vez.
+# A mano (Actions → "Tests (rápido)" → Run workflow) se puede elegir el nivel: rapido, humo o completo (los casos de npm test).
+# Un push que solo cambia documentación (*.md, docs/) no la lanza: ningún test la lee (lo comprueba tests/reparto.test.mjs).
 # Es independiente de pages.yml: la publicación en GitHub Pages no espera a los tests.
 # Resultado: pestaña "Actions" del repositorio → "Tests (rápido)", o el icono ✔/✘ junto a cada commit.
 name: Tests (rápido)
@@ -8,7 +11,9 @@ name: Tests (rápido)
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
     inputs:
       nivel:
@@ -26,9 +31,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
+  partes:
+    name: Parte ${{ matrix.parte }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.nivel == 'completo' && 300 || 40 }}
+    timeout-minutes: ${{ inputs.nivel == 'completo' && 60 || 25 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Para cambiar el número de máquinas (como mucho 10) basta con esta lista.
+        parte: ${{ fromJSON(inputs.nivel == 'humo' && '["1/1"]' || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}
+    env:
+      NIVEL_SUITE: ${{ inputs.nivel || 'rapido' }}
+      PARTE: ${{ matrix.parte }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,13 +54,59 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Núcleos disponibles
-        run: nproc
-
-      # Tipos (tsc --noEmit, < 1 s): los ficheros con // @ts-check contra src/core/tipos.d.ts.
-      # En todos los niveles (en humo, scripts/tests.mjs lo vuelve a ejecutar: es casi gratis).
+      # Tipos (tsc --noEmit, < 1 s): los ficheros con // @ts-check contra src/core/tipos.d.ts. Con una parte basta.
       - name: Tipos
+        if: strategy.job-index == 0
         run: npm run tipos
 
-      - name: Tests (nivel ${{ inputs.nivel || 'rapido' }})
-        run: node scripts/tests.mjs ${{ inputs.nivel || 'rapido' }}
+      - name: Tests (humo)
+        if: inputs.nivel == 'humo'
+        run: node scripts/tests.mjs humo
+
+      - name: Tests
+        if: inputs.nivel != 'humo'
+        env:
+          INFORME: informe.json
+        run: node scripts/tests.mjs "$NIVEL_SUITE" --parte "$PARTE"
+
+      - name: Guardar el informe
+        if: always() && inputs.nivel != 'humo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-${{ strategy.job-index }}
+          path: informe.json
+          retention-days: 30
+          overwrite: true
+
+  resultado:
+    name: Resultado
+    needs: partes
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Informes de las partes
+        if: inputs.nivel != 'humo'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: informe-*
+          path: informes
+
+      - name: Cada fichero, ejecutado una vez y sin fallos
+        if: inputs.nivel != 'humo'
+        run: node scripts/tests.mjs resumen informes
+
+      - name: Todas las partes han terminado bien
+        if: always()
+        env:
+          RESULTADO: ${{ needs.partes.result }}
+        run: |
+          echo "partes: $RESULTADO"
+          [ "$RESULTADO" = success ]

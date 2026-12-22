@@ -3,7 +3,7 @@
 //  2. Editor del Square-1: mover piezas hasta una forma muy restringida, girar, resolver y reproducir.
 //  3. Con un Worker de verdad: el código empaquetado del Worker se ejecuta en worker_threads.
 //  4. Worker que falla al arrancar o durante el uso: la app pasa al hilo principal.
-import { test } from 'node:test';
+import { test } from './trozos.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

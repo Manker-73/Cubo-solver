@@ -1,5 +1,5 @@
 // Cubos vendados (bloqueos definidos por el usuario): src/core/bloqueos.js y el 3x3.
-import test from 'node:test';
+import test from './trozos.mjs';
 import assert from 'node:assert/strict';
 import { CASOS, COMPLETO, casosPor, guardarResultado } from './util.mjs';
 import { resolverEnParalelo } from './paralelo.mjs';
