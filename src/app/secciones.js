@@ -59,7 +59,7 @@ export function etiquetaHerramienta(id, puzzle) {
 /** Textos de cabecera de cada sección con herramienta (en español). @type {Record<string, string>} */
 export const INTRO_SECCION = {
   wca: 'Scrambles oficiales, validador de estados y solucionador de los puzzles de la WCA, con la solución animada en 3D y el modo aprender.',
-  cuboids: 'Cuboides: puzzles con forma de prisma cuyas caras no cuadradas solo giran media vuelta. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución óptima, en 2D y 3D.',
+  cuboids: 'Cuboides: puzzles con forma de prisma cuyas caras no cuadradas solo giran media vuelta. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución (óptima en los pequeños, corta en el 3x3x4 y el 3x3x5), en 2D y 3D.',
   shapemods: 'Shape mods: un 3x3 por dentro con otra forma por fuera. Los de un solo color (Mirror, Ghost) se distinguen por la forma de sus piezas; Fisher, Windmill y Axis tienen los seis colores. Scramble de estado aleatorio, validador (pintando o colocando piezas, con su forma) y solución, en 2D y 3D.',
   others: 'Puzzles que no encajan en las otras secciones. Clover Cube: gira por las aristas (media vuelta) con cortes curvos; sin jumbling por ahora. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución, en 2D y 3D.',
   siamese: 'Siamese Cubes: dos 3x3 unidos por un bloque de piezas que comparten y que no se mueve nunca, así que solo giran las capas que no lo tocan y ninguna pieza pasa de un cubo al otro. Scramble de estado aleatorio de cada cubo, validador (pintando o colocando piezas) y solución de cada cubo por separado, en 2D y 3D.',

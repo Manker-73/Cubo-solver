@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearCuboide } from '../src/puzzles/cuboide.js';
 import { orbitasFases, crearCoordenada, disposicionDe } from '../src/puzzles/cuboide-fases.js';
+import { cargarPuzzle } from '../src/puzzles/index.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
 import { debeRechazar } from './util.mjs';
 
@@ -93,8 +94,44 @@ test('cuboides grandes: rechazos con piezas de los mismos colores (gemela, repet
     const esq = G.piezas[pieza(p, 'UFR')].pegatinas;
     const g = e.slice(); esq.forEach((x, k) => { g[esq[(k + 1) % 3]] = e[x]; });
     debeRechazar(p, g, 'girada');
-    // una arista lateral en el sitio de una esquina no existe
-    assert.equal(p.validar(e.slice(1)).valido, false);
+    // la pegatina de arriba de una esquina cambiada por una verde de una arista: esa esquina (dos verdes) no existe
+    const m = e.slice(); [m[esq[0]], m[ar[0]]] = [e[ar[0]], e[esq[0]]];
+    debeRechazar(p, m, 'no existe');
+    assert.equal(p.validar(e.slice(1)).valido, false); // (faltan pegatinas)
+  }
+});
+
+test('cuboide 3x3x5: con tres piezas de los mismos colores (dos laterales y la del medio), el rechazo dice la verdad', () => {
+  const p = P['3x3x5'], G = p.cuboide.G, e = p.estadoResuelto();
+  const peg = (n) => G.piezas[pieza(p, n)].pegatinas[0];
+  for (const [a, b, texto] of [
+    ['F (capa 3)', 'R (capa 2)', 'Hay 3 centros laterales verde y solo puede haber 2'],
+    ['F (capa 2)', 'R (capa 3)', 'Hay 3 centros laterales rojo y solo puede haber 2'],
+    ['FR (capa 2)', 'BR (capa 3)', 'Hay 2 aristas del medio verde-rojo y solo puede haber 1'],
+  ]) {
+    const r = e.slice(); [r[peg(a)], r[peg(b)]] = [e[peg(b)], e[peg(a)]];
+    debeRechazar(p, r, texto);
+    assert.doesNotMatch(p.validar(r).errores.join(' '), /al revés/, a + ' ' + b);
+  }
+});
+
+test('cuboides grandes: el estado de los scrambles es uniforme (hueco de una pieza de cada órbita y paridades)', async () => {
+  for (const id of ['2x2x4', '3x3x4', '3x3x5']) {
+    const p = await cargarPuzzle(id), G = p.cuboide.G, Gr = p.cuboide.grupo(), S = p.cuboide.solver();
+    const rng = rngConSemilla(47), N = 4000;
+    const orbitas = Gr.orbitas.filter((o) => o.movil);
+    const huecos = orbitas.map((o) => new Map(o.huecos.map((h) => [h, 0])));
+    const impares = new Array(Gr.rasgosDef.length).fill(0);
+    for (let i = 0; i < N; i++) {
+      const img = S.imgAleatoria(rng);
+      orbitas.forEach((o, k) => { const h = G.piezaDePegatina[img[G.piezas[o.piezas[0]].pegatinas[0]]]; huecos[k].set(h, huecos[k].get(h) + 1); });
+      Gr.rasgos(img).forEach((x, k) => { impares[k] += x; });
+    }
+    huecos.forEach((m, k) => {
+      const esp = N / m.size, chi = [...m.values()].reduce((s, x) => s + (x - esp) ** 2 / esp, 0);
+      assert.ok(chi < 30, `${id}: ${G.piezas[orbitas[k].piezas[0]].clase}: χ² = ${chi.toFixed(1)}`); // (7 grados de libertad: p < 0,0001)
+    });
+    impares.forEach((x, k) => assert.ok(Math.abs(x / N - 0.5) < 0.04, `${id}: paridad ${k}: ${x / N}`)); // (5 desviaciones)
   }
 });
 

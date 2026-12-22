@@ -2,6 +2,35 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026)
+
+Objetivo: los tres cuboides anunciados, con agentes (investigación, uno por puzzle, revisor). Decisiones, cifras y fuentes:
+[cuboides.md](../decisiones/cuboides.md).
+
+### Hecho
+- Base: piezas con los mismos colores en `identificar` y la validación (las elige la app), restricciones que se ven,
+  `posiciones()`, nombres y clases con la capa, solver enchufable en `crearCuboide`, coordenadas de fases (`cuboide-fases.js`).
+- `cuboide-2x2x4.js` (óptimo), `cuboide-3x3x4.js` y `cuboide-3x3x5.js` (dos fases, progreso y «Cancelar»); registro, textos,
+  `PUZZLES_PRONTO` sin cuboides. Los cuboides de antes, iguales (~4.300 comparaciones de cada uno con la versión anterior).
+
+### Medidas
+
+| | Solución (media, máx.) | Scramble | Tablas | Tablas PC / CPU ×4 | Resolver PC / CPU ×4 |
+|---|---|---|---|---|---|
+| 2x2x4 | 14,0 (19 en 20.000; número de Dios 20) | 13,9 | 12,9 MB | 1,1 / 6,3 s | 1 / 2 ms |
+| 3x3x4 | 20,3 (24, en 200) | 20,5 | 18,0 MB | 1,1 / 7,8 s | 0,16 / 1,3 s |
+| 3x3x5 | 22,5 (26, en 1.200) | 22,6 | 5,2 MB | 0,8 / 6,5 s | 0,12 / 1,1 s |
+
+Tiempos en Chrome sin Worker (así el freno de la CPU les afecta), 6 casos de cada uno. HTML 850,5 → 875,2 KB.
+
+### Verificación
+- `test:humo` (los mismos tests, repartidos en procesos) ✔, cuboides, colocar, 3D y tutoriales ✔, `tipos` ✔. Huellas: solo
+  las tres nuevas (todos los giros). Sabotajes detectados: 2D invertido (huellas) y scramble no uniforme (χ²).
+- Chromium: `comprobar-cuboides.py` 360/768/1280, oscuro y claro, 2D y 3D; `comprobar-colocar.py` de los tres ✔.
+- Con varios tests de `app` arrancando a la vez, uno falló al construir `dist` (todos lo construyen): escalonados, ✔.
+- Revisor independiente: 6 hallazgos (el principal, mensajes de rechazo falsos en el 3x3x5), todos arreglados.
+- La suite completa y la Action no se esperaron (petición de Óscar): ver «Comprobación pendiente» en `ESTADO.md`.
+
 ## Sesión corta «anclas y diagramas del Square-1» (20/12/2026)
 
 Objetivo: (1) que las anclas de la portada no queden tapadas por la cabecera fija en ningún ancho; (2) diagramas 2D de

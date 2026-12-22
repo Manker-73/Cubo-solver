@@ -193,3 +193,52 @@ bloqueada menos).
 - **Pintar**: las pegatinas editables son las de los sitios ocupados del estado que se edita; el validador de siempre
   rechaza un color mal puesto con un mensaje por restricción. Descartado pintar sobre los 17 sitios: una esquina «pintada»
   en un sitio vacío no se puede comprobar de una forma clara para el usuario; eso lo hace «Colocar piezas».
+
+# Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026)
+
+**Versión modelada**: la que no cambia de forma (capas horizontales 90°/180°, laterales solo 180°). El 2x2x4 y el 3x3x5
+físicos «fully functional» sí pueden girar los lados 90° (mrob.com, ruwix): eso no está, ni el scramble «335» de csTimer.
+
+**Cifras** (Schreier–Sims; `previsto` = `orden`, así que no hay más restricciones que las encontradas):
+
+| | Grupo | Posiciones a la vista | Publicada |
+|---|---|---|---|
+| 2x2x4 | 8!² = 1.625.702.400 | /8 rotaciones = 203.212.800 | no (Jaap no tiene página) |
+| 3x3x4 | 8!⁴/2 | 8!⁴/(4·2⁴) = 41.295.442.083.840.000 | Jaap (cube334.htm), igual |
+| 3x3x5 | 8!⁴·4!/4 | 8!⁴·4!/32 = 1.982.181.220.024.320.000 | no |
+
+mrob.com da para el 3x3x4 una cifra 8 veces menor: supone un vínculo de paridad que no existe. Restricciones: 2x2x4,
+ninguna; 3x3x4, una que no se ve (la compensan dos centros iguales); 3x3x5, una que se ve (esquinas + aristas de las tapas +
+aristas del medio = par) y otra que no.
+
+**Piezas iguales**: las aristas laterales con los mismos colores sí se distinguen (por cómo quedan los colores en cada
+hueco, como las wings del 4x4); los dos centros de cada lado, no. Las elige la app dentro de `identificar`, sin opción
+`elegirIguales`: el estado son colores, así que no hay identidades que respetar.
+
+**Giros de búsqueda**: con 4 capas, las cuatro. Quitar D obligaría a escribirla con tres giros. **Notación**: `2U`, `2D` = solo
+esa capa (SiGN); Jaap las llama u y d.
+
+**2x2x4, óptimo** (el prompt preveía que no se podría: con 203 M de posiciones sí). BFS completo fuera de línea, repetido con
+otra implementación: **número de Dios 20, media 13,987** (cada giro de una capa cuenta 1). Distribución de 0 a 20: 1, 14,
+95, 571, 3900, 20553, 93134, 358850, 1109246, 2974164, 6778592, 12807920, 21350864, 30680256, 38587408, 39413408, 29902776,
+14745928, 4000992, 376448, 7680. En la app, tabla de distancias hasta 13 (12,9 MB) y búsqueda desde más lejos.
+Descartado: bases de patrones (esquinas + 3 o 4 aristas), con segundos o minutos en las posiciones a 18 o más.
+
+**3x3x4 y 3x3x5, dos fases** (1: llegar al subgrupo de las medias vueltas; 2: resolver con ellas). El prototipo genérico
+(tablas de 4,8 s, 21–23 giros) se quitó al tener cada uno su versión mejor; `cuboide-fases.js` guarda solo las coordenadas.
+- 3x3x4: fase 2 entera tabulada (12.939.264 casillas por simetría), 4 M de nodos, 18 MB, ~20,3 giros.
+- 3x3x5: tabla de fase 1 de 1,9 MB usada dos veces (girar U/D hace con las tapas lo que 2U/2D con las capas 2 y 4), 5,2 MB,
+  2 M de nodos, ~22,5 giros.
+- Descartado: buscar también desde la posición inversa (los centros iguales quedan en el lado malo; no medido). En el
+  3x3x5, usar 3U, M2 y S2 como giros del solver: 21,55 frente a 22,28 giros, pero parte del ahorro es contar M2 como
+  uno, y los scrambles tendrían giros centrales, a diferencia de los otros cuboides.
+
+**Revisión independiente** (modelo propio de cubitos con matrices): sin giros ilegales, estados mal juzgados ni soluciones
+fallidas; el BFS del 2x2x4 repite la distribución. Arreglado: en el 3x3x5 hay tres piezas con los mismos colores (dos
+laterales y la del medio) y el rechazo decía «al revés» de piezas intactas (error nuevo `reparto`: «hay N … y solo puede
+haber M»); cabecera y consejo que prometían «solución óptima» o «muy pocos estados» para todos; faltaba un test de
+uniformidad de los scrambles; un test de pieza inexistente que solo miraba la longitud; mensaje con presupuesto agotado.
+Descartado: nada de lo que señaló.
+
+**Por comprobar con los puzzles físicos**: colores (esquema del cubo, blanco arriba y verde delante), sentido de `2U` y `2D`
+(2D, horario visto desde abajo) y que los laterales de esa marca solo giren 180° o el usuario no los gire 90°.

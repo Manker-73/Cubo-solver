@@ -59,6 +59,10 @@ src/
     cuboide.js      CUBOIDES (noche 15): crearCuboide(a, b, c) = puzzle completo (validador con orientación libre, scramble, solver, colocar)
     cuboide-geo.js  cuboides: caja troceada por los planos entre capas, giros de capa (90° solo en sección cuadrada), rotaciones, piezas, 3D
     cuboide-grupo.js  cuboides: grupo de los giros de búsqueda (Schreier–Sims), colocaciones, órbitas, restricciones ℤ₂, identificación
+    cuboide-fases.js  cuboides grandes: coordenadas para solvers de dos fases (clases módulo el subgrupo de medias vueltas)
+    cuboide-2x2x4.js  2x2x4: solver óptimo (marco fijo, simetrías, distancia exacta hasta 13 giros)
+    cuboide-3x3x4.js  3x3x4: solver de dos fases con la fase 2 entera tabulada (12,9 M casillas)
+    cuboide-3x3x5.js  3x3x5: solver de dos fases con una tabla de fase 1 compartida por simetría entre capas
     cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
     super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
     clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
@@ -101,6 +105,8 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
+  cuboides-base.test.mjs    cuboides grandes: piezas iguales, restricciones que se ven, rechazos, coordenadas de las fases
+  cuboide-2x2x4.test.mjs, cuboide-3x3x4.test.mjs, cuboide-3x3x5.test.mjs  grupo, solver, scramble y validador de cada uno
   cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
   siameses.test.mjs Siamese Cubes: giros legales contra lo esperado, ningún giro mueve el bloque ni mezcla cubos, grupos (Jaap y motor de bloqueos), scrambles, solver giro a giro, rechazos
   clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
@@ -124,7 +130,7 @@ scripts/
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)
   comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)
   comprobar-colocar.py   «Colocar piezas» en Chromium real (WCA y Bandaged 3x3/4x4; PUZZLES=cuboids; escritorio/móvil, oscuro/claro, 2D/3D)
-  comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (8 combinaciones)
+  comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (360/768/1280, 12 combinaciones, 4 a la vez; CUBOIDES=…)
   comprobar-shapemods.py Shape Mods en Chromium real: Mirror y Ghost: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
   bfs-cuboide.mjs        BFS completo del 3x3x2 (406.425.600 posiciones, un byte cada una): número de Dios y distribución
   comprobar-analisis.py  análisis del 5x5 difícil en Chromium real: fase, progreso, cancelar, resolver, reabrir el enlace

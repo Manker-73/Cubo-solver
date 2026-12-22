@@ -90,7 +90,8 @@ export function crearCuboide(a, b, c, opciones = {}) {
         const opuestos = cs.some((/** @type {number} */ x) => cs.some((/** @type {number} */ y) => (x + 3) % 6 === y));
         r.push(`La pieza en ${pos(e.hueco)} (${lista(cs)}) no existe en un ${nombre}${repe ? ' (tiene un color repetido)' : opuestos ? ' (tiene dos colores de caras opuestas)' : ''}.`);
       } else if (e.tipo === 'repetida') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} aparece ${e.veces} veces${e.debe > 1 ? ` y tiene que haber ${e.debe}` : ''}.`);
-      else if (e.tipo === 'gemela') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} en ${pos(e.hueco)} tiene los colores al revés: de las ${e.veces} iguales, dos están puestas como si fueran la misma.`);
+      else if (e.tipo === 'gemela') r.push(`${la} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))} en ${pos(e.hueco)} tiene los colores al revés: de las ${e.veces} con esos colores, dos están puestas como si fueran la misma.`);
+      else if (e.tipo === 'reparto') r.push(`Hay ${e.veces} ${G.piezas[e.hueco].plural} ${lista(coloresUsuario(e.pieza, sigmaInv))} y solo puede haber ${e.debe} (las demás de esos colores van en otras capas).`);
       else if (e.tipo === 'falta') r.push(`Falta ${FEMENINO[tipo] ? 'la' : 'el'} ${tipo} ${lista(coloresUsuario(e.pieza, sigmaInv))}.`);
       else if (e.tipo === 'especular') {
         const cs = G.piezas[e.hueco].pegatinas.map((/** @type {number} */ i) => colores[i]);
@@ -187,7 +188,7 @@ export function crearCuboide(a, b, c, opciones = {}) {
     const an = analizar(estado);
     if (!an.valido) return { ok: false, errores: an.errores };
     const r = opciones.crearSolver ? obtenerSolver().resolverImg(an.img, op) : obtenerSolver().resolverImg(an.img);
-    if (!r) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
+    if (!r) return { ok: false, errores: [op && op.nodosMax !== undefined ? 'No se encontró solución dentro del presupuesto de búsqueda.' : 'No se encontró solución (esto no debería pasar).'] };
     return { ok: true, movimientos: r.movimientos, ms: performance.now() - t0 };
   }
 

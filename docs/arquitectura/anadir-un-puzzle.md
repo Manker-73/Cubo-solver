@@ -53,8 +53,16 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
 - `cuboide.js`: validador con los 8 reetiquetados de colores (orientación libre, como el Skewb) y mensajes; `resolver`;
   scramble = elemento uniforme → solución óptima → inversa (`cuboide.scrambleDetallado` da además el estado elegido);
   `colocarPiezas` con las rotaciones entre los generadores; campo propio `cuboide` (geometría, grupo, solver, analizar…).
-- Límite conocido: con piezas que se ven iguales (centros de los lados del 3x3x4…) `identificar` lanza un error, y con n ≥ 4
-  par quitar una capa cambia la métrica: son lo que falta para el 2x2x4 / 3x3x4 / 3x3x5 (anunciados en `PUZZLES_PRONTO`).
+- **Piezas con los mismos colores** (a partir de 4 capas): `identificar` empareja huecos y piezas; las que no se distinguen nunca
+  (`iguales`: los dos centros de cada lado) las elige la app, con el intercambio que cumple las restricciones, y las
+  restricciones que dependen de ellas no se ven (`restriccionesVisibles`). `posiciones()` = las que se distinguen a la vista.
+- **Cuboides grandes** (`cuboide-2x2x4.js`, `cuboide-3x3x4.js`, `cuboide-3x3x5.js`): `crearCuboide` con `crearSolver: (G, Gr) =>
+  SolverCuboide` propio y, si tarda, `progresoResolver` (progreso y «Cancelar»). 2x2x4: óptimo, marco fijo con la esquina
+  DLB (girar D = girar en bloque las otras tres capas) y tabla de distancias por simetría hasta 13 giros. 3x3x4 y 3x3x5:
+  dos fases por el subgrupo de las medias vueltas con las coordenadas de `cuboide-fases.js`; 3x3x4 con la fase 2 entera
+  tabulada; 3x3x5 con una tabla de fase 1 que sirve para las tapas y para las capas 2 y 4. Presupuesto en nodos.
+- Con 4 capas pares se buscan las cuatro (no se quita la del lado negativo). Nombres: `2U`/`2D` = solo esa capa; piezas de las
+  capas interiores, con la capa en el nombre (`FR (capa 2)`) y su `clase` (de las tapas, laterales, del medio).
 
 ### Super Floppy (cómo está hecho, sesión «carga con caché + Super Floppy», 15/12/2026)
 - Modelo propio en `super-floppy.js` (no `crearCuboide`: la forma cambia con los giros, como en el Square-1). Estado =

@@ -247,8 +247,9 @@ export function crearGrupoCuboide(G) {
   /**
    * Identifica las piezas de un estado de colores (ya reetiquetado). Devuelve
    * { errores: [{ tipo, hueco, pieza, ... }], img (imagen de pegatinas si no hay errores) }.
-   * Tipos de error: 'inexistente', 'repetida', 'falta', 'especular', 'orbita', 'orientacion' y 'gemela' (dos
-   * piezas de los mismos colores puestas como si fueran la misma). En 'repetida', `debe` = cuántas hay en el puzzle.
+   * Tipos de error: 'inexistente', 'repetida', 'falta', 'especular', 'orbita', 'orientacion', 'gemela' (dos
+   * piezas de los mismos colores puestas como si fueran la misma) y 'reparto' (demasiadas piezas de los mismos colores
+   * en los huecos de una órbita). En 'repetida' y 'reparto', `debe` = cuántas puede haber.
    */
   function identificar(colores) {
     const errores = [];
@@ -281,16 +282,29 @@ export function crearGrupoCuboide(G) {
       };
       const sueltos = hs.filter((h) => !aumentar(h, new Set()));
       for (const [j, h] of huecoDeP) asignada[h] = j;
+      const repartos = new Set(); // órbitas con piezas de más ya avisadas
       for (const h of sueltos) {
-        if (l.some((j) => cabe(j, h))) errores.push({ tipo: 'gemela', hueco: h, pieza: l[0], veces: l.length });
-        // no cabe ninguna: una cualquiera de las que quedan (mejor una que pueda estar ahí) y su error, abajo
-        else { const libres = l.filter((j) => !huecoDeP.has(j)); const j = libres.find((x) => colocaciones[x].has(h)) ?? libres[0]; huecoDeP.set(j, h); asignada[h] = j; }
+        const libres = l.filter((j) => !huecoDeP.has(j));
+        const j = libres.find((x) => colocaciones[x].has(h));
+        if (j !== undefined) {
+          huecoDeP.set(j, h);
+          // la que falta puede estar ahí, pero con los colores al revés; si no cabe ninguna así, su error, abajo
+          if (l.some((x) => cabe(x, h))) errores.push({ tipo: 'gemela', hueco: h, pieza: j, veces: l.length });
+          else asignada[h] = j;
+          continue;
+        }
+        // las que faltan no van en esa capa (3x3x5: dos laterales y una del medio con los mismos colores)
+        const o = orbitas.find((x) => x.huecos.includes(h));
+        const debe = l.filter((x) => o.piezas.includes(x)).length;
+        if (!debe) { huecoDeP.set(libres[0], h); asignada[h] = libres[0]; continue; } // (error de órbita, abajo)
+        if (!repartos.has(o)) errores.push({ tipo: 'reparto', hueco: h, pieza: l[0], veces: hs.filter((x) => o.huecos.includes(x)).length, debe });
+        repartos.add(o);
       }
     }
     const img = new Int16Array(n);
     piezas.forEach((ph, h) => {
       const j = asignada[h];
-      if (j < 0) return; // (gemela: ya tiene su error)
+      if (j < 0) return; // (gemela o reparto: ya tiene su error)
       const lista = colocaciones[j].get(h);
       if (!lista) {
         const r = rigido(j, h, colores);
