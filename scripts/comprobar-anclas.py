@@ -10,6 +10,7 @@
 # Capturas en docs/capturas/anclas-*.png (no se suben) y resumen en docs/capturas/anclas.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -27,7 +28,6 @@ POSICION = """(id) => {
            y: s.getBoundingClientRect().top, titulo: t ? t.getBoundingClientRect().top : null, scroll: scrollY,
            foco: document.activeElement && document.activeElement.id, margen: getComputedStyle(s).scrollMarginTop };
 }"""
-QUIETO = """async () => { let y = -1; while (y !== scrollY) { y = scrollY; await new Promise((r) => setTimeout(r, 150)); } }"""
 
 
 def mal(p):
@@ -63,9 +63,9 @@ async def main():
                 clave = f'{ancho}-{tema}'
                 # 1) entrando con la URL que ya trae el ancla
                 for ancla in ANCLAS:
-                    await pag.goto(f'{BASE}#/{ancla}')
+                    await ir(pag, f'{BASE}#/{ancla}')
                     await pag.wait_for_function(f"() => document.activeElement && document.activeElement.id === '{ancla}'")
-                    await pag.evaluate(QUIETO)
+                    await asentar(pag)
                     p = await pag.evaluate(POSICION, ancla)
                     resumen['casos'].append({'caso': f'{clave} URL #/{ancla}', **p})
                     m = mal(p)
@@ -73,7 +73,7 @@ async def main():
                     if ancla == 'funciones' and tema == 'oscuro':
                         await pag.screenshot(path=f'{OUT}/anclas-{ancho}-url-funciones.png')
                 # 2) cada enlace visible de la página a cada ancla, desde arriba y desde otra ancla
-                await pag.goto(f'{BASE}#/')
+                await ir(pag, f'{BASE}#/')
                 await pag.wait_for_selector('#secciones-disponibles a')
                 for ancla in ANCLAS:
                     enlaces = pag.locator(f'a[href="#/{ancla}"]:visible')
@@ -84,7 +84,7 @@ async def main():
                         await enlaces.nth(i).scroll_into_view_if_needed()
                         await enlaces.nth(i).click()
                         await pag.wait_for_function(f"() => document.activeElement && document.activeElement.id === '{ancla}'")
-                        await pag.evaluate(QUIETO)
+                        await asentar(pag)
                         p = await pag.evaluate(POSICION, ancla)
                         resumen['casos'].append({'caso': f'{clave} enlace {i} #/{ancla}', **p})
                         m = mal(p)
@@ -92,7 +92,7 @@ async def main():
                     if ancla == 'como-funciona' and tema == 'claro':
                         await pag.screenshot(path=f'{OUT}/anclas-{ancho}-enlace-como.png')
                 # 3) la herramienta sigue igual: cabecera no fija y la página arriba
-                await pag.goto(f'{BASE}#/wca')
+                await ir(pag, f'{BASE}#/wca')
                 await pag.wait_for_selector('#herramienta:not([hidden])')
                 h = await pag.evaluate("() => ({ pos: getComputedStyle(document.querySelector('header.cabecera')).position, scroll: scrollY, ancho: document.documentElement.scrollWidth })")
                 if h['pos'] == 'sticky' or h['scroll'] != 0: fallos.append(f'{clave} #/wca: cabecera o scroll cambiados ({h})')

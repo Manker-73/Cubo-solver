@@ -15,6 +15,7 @@
 # Capturas en docs/capturas/diseno-*.jpg y resumen en docs/capturas/diseno.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, cumple, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html')
@@ -82,7 +83,7 @@ async def comprobar_portada(b, fallos, resumen):
                 pg = await ctx.new_page()
                 pg.on('pageerror', lambda e, i=info: i['errores'].append(str(e)))
                 pg.on('console', lambda m, i=info: i['errores'].append(m.text) if m.type == 'error' else None)
-                await pg.goto(BASE)
+                await ir(pg, BASE)
                 await pg.wait_for_selector('#secciones-disponibles a')
                 d = info['portada'] = await pg.evaluate(PORTADA)
                 if 'Space Grotesk' not in d['titulo'] or 'Space Grotesk' not in d['h2']:
@@ -95,7 +96,7 @@ async def comprobar_portada(b, fallos, resumen):
                     fallos.append(f'{clave}: falta la animación de entrada ({d["pegatinas"]}, {d["entrada"]})')
                 if len(d['scramble'].split()) != 20:
                     fallos.append(f'{clave}: scramble del titular raro: {d["scramble"]}')
-                await pg.wait_for_timeout(1200 if mov != 'reduce' else 100)  # fin de las animaciones de entrada
+                await asentar(pg)  # fin de las animaciones de entrada
                 await pg.screenshot(path=f'{OUT}/portada-{ancho}-{tema}-{"sin-mov" if mov == "reduce" else "mov"}.jpg', quality=70, type='jpeg', full_page=True)
                 info['scroll'] = await pg.evaluate('document.documentElement.scrollWidth')
                 if info['scroll'] > ancho:
@@ -112,7 +113,7 @@ async def comprobar_portada(b, fallos, resumen):
                 for ancla in ('funciones', 'como-funciona', 'puzzles'):
                     await pg.locator(f'header.cabecera a[href="#/{ancla}"]:visible').first.click()
                     await pg.wait_for_function(f"() => document.activeElement && document.activeElement.id === '{ancla}'")
-                    await pg.wait_for_timeout(900 if mov != 'reduce' else 100)
+                    await asentar(pg)
                     pos = await pg.evaluate(f"() => ({{ y: document.getElementById('{ancla}').getBoundingClientRect().top, cab: document.querySelector('header.cabecera').getBoundingClientRect().bottom }})")
                     if not (pos['cab'] - 2 <= pos['y'] <= pos['cab'] + 40):
                         fallos.append(f'{clave}: #/{ancla} no queda bajo la cabecera ({pos})')
@@ -124,13 +125,13 @@ async def comprobar_portada(b, fallos, resumen):
 
 
 async def esperar_scramble(pg):
-    await pg.wait_for_function("() => { const s = document.getElementById('scramble'); return s.textContent.length > 0 && !s.classList.contains('generando') && !document.getElementById('nuevo').disabled; }", timeout=90000)
+    await pg.wait_for_function("() => { const s = document.getElementById('scramble'); return s.textContent.length > 0 && !s.classList.contains('generando') && !document.getElementById('nuevo').disabled; }")
 
 
 async def resolver_y_reproducir(pg, nombre, fallos):
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("() => !document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=90000)
+    await pg.wait_for_function("() => !document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && e.textContent; }")
     if err:
         fallos.append(f'{nombre}: {err}')
@@ -140,7 +141,7 @@ async def resolver_y_reproducir(pg, nombre, fallos):
             break
         await pg.click('#r-velocidad')
     await pg.click('#r-play')
-    await pg.wait_for_function("() => /Resuelto/.test(document.getElementById('paso').textContent)", timeout=120000)
+    await pg.wait_for_function("() => /Resuelto/.test(document.getElementById('paso').textContent)")
     if not await pg.evaluate('window.cuboSolver.resuelto()'):
         fallos.append(f'{nombre}: la reproducción no deja el puzzle resuelto')
 
@@ -178,7 +179,7 @@ async def main():
                 pg.on('console', lambda m, i=info: i['errores'].append(m.text) if m.type == 'error' else None)
 
                 # ---------- Portada ----------
-                await pg.goto(BASE)
+                await ir(pg, BASE)
                 await pg.wait_for_selector('#secciones-disponibles a')
                 t0 = await pg.evaluate("document.documentElement.dataset.theme")
                 if t0 != 'dark':
@@ -199,11 +200,11 @@ async def main():
                 # (noche 19: Others ya está disponible; no queda ninguna bloqueada)
                 if await pg.locator('.tarjeta-bloqueada').count():
                     await pg.locator('.tarjeta-bloqueada').first.click()
-                    await pg.wait_for_timeout(200)
+                    await asentar(pg)
                     if await pg.evaluate("window.cuboSolver.estado().seccion") != 'portada':
                         fallos.append(f'{clave}: un clic en una sección bloqueada navega')
-                await pg.goto(BASE + '#/no-existe')
-                await pg.wait_for_timeout(300)
+                await ir(pg, BASE + '#/no-existe')
+                await cumple(pg, "location.hash === '#/'")
                 if await pg.evaluate("location.hash") != '#/':
                     fallos.append(f'{clave}: #/no-existe (desconocida) no redirige a la portada')
                 # foco visible con el teclado
@@ -244,7 +245,7 @@ async def main():
                     # (el desplegable se llena un poco después del scramble: sin esperarlo, el ejemplo no se elegía)
                     await pg.wait_for_selector('#bloq-config option[value="ej:1x2x2"]', state='attached')
                     await pg.select_option('#bloq-config', 'ej:1x2x2')
-                    await pg.wait_for_function("() => /geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=90000)
+                    await pg.wait_for_function("() => /geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                     await esperar_scramble(pg)
                     await resolver_y_reproducir(pg, f'{clave} Bandaged', fallos)
                     info['bandaged'] = await pg.evaluate("() => ({ hash: location.hash, bloqueos: window.cuboSolver.estado().bloqueos })")

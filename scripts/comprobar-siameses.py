@@ -13,6 +13,7 @@
 # Capturas y resumen en docs/capturas/siameses-* (no se suben).
 import asyncio, json, os, re, sys, time, traceback
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -24,7 +25,7 @@ DISPOSITIVOS = [
     ('768', dict(viewport={'width': 768, 'height': 1024}), 1),
     ('1280', dict(viewport={'width': 1280, 'height': 860}), 1),
 ]
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 TARJETA = 'a.tarjeta-seccion[href="#/siameses"]'
 
 
@@ -37,15 +38,16 @@ async def pulsar(pg, sel, tactil):
 
 async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos):
     # (el modo 3D/2D se lee al cargar: se guarda y se recarga la página ya en el puzzle)
-    await pg.evaluate(f"localStorage.setItem('cubo-solver:modo3d', JSON.stringify({{ previa: '{modo}', edicion: '{modo}', solucion: '{modo}' }})); location.hash = '#/siameses/{id_}'")
+    await pg.evaluate(f"localStorage.setItem('cubo-solver:modo3d', JSON.stringify({{ previa: '{modo}', edicion: '{modo}', solucion: '{modo}' }}))")
+    await ir_hash(pg, f'#/siameses/{id_}')
     await pg.reload()
-    await pg.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === '{id_}'", timeout=60000)
+    await pg.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === '{id_}'")
     t0 = time.time()
-    await pg.wait_for_function(LISTO, timeout=240000)
+    await pg.wait_for_function(LISTO)
     d = {'primerScramble_s': round(time.time() - t0, 1)}
     t0 = time.time()
     await pulsar(pg, '#nuevo', tactil)
-    await pg.wait_for_function(LISTO, timeout=240000)
+    await pg.wait_for_function(LISTO)
     d['scramble_s'] = round(time.time() - t0, 2)
     d['scramble'] = len((await pg.text_content('#scramble')).split())
     texto = await pg.evaluate("document.body.innerText")
@@ -56,7 +58,7 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
     await pulsar(pg, '#cargar', tactil)
     t0 = time.time()
     await pulsar(pg, '#resolver', tactil)
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=240000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     d['resolver_s'] = round(time.time() - t0, 2)
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
     if err:
@@ -67,18 +69,18 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
         await pg.evaluate("cuboSolver.vista3D('editor').reiniciarEstadisticas()")
     await pg.locator('#panel-resolver').scroll_into_view_if_needed()
     await pulsar(pg, '#r-play', tactil)
-    await pg.wait_for_timeout(1500)
+    await fotogramas(pg, 90)
     if modo == '3d':
         await pg.locator('#vista3d-editor').screenshot(path=f'{OUT}/siameses-giro-{id_}-{dispositivo}-{tema}.png')
         d['fps'] = await pg.evaluate("(() => { const s = cuboSolver.vista3D('editor').estadisticas(); return s && { fps: Math.round(s.fps), fpsP5: Math.round(s.fpsP5) }; })()")
     else:
         await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/siameses-2d-{id_}-{dispositivo}-{tema}.jpg', quality=80, type='jpeg')
     await pulsar(pg, '#r-fin', tactil)
-    await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+    await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
     if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave} {id_}: la solución no deja el puzzle resuelto')
     # pintar una pegatina con otro color: cambia el estado y el validador lo rechaza
     await pulsar(pg, '#resetear', tactil)
-    await pg.wait_for_timeout(200)
+    await asentar(pg)
     antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     await pulsar(pg, '#paleta button.color >> nth=3', tactil)
     if modo == '3d':
@@ -91,13 +93,13 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
         await el.scroll_into_view_if_needed()
         if tactil: await el.tap()
         else: await el.click()
-    await pg.wait_for_timeout(400)
+    await cumple(pg, "(a) => JSON.stringify(cuboSolver.editor()) !== a", antes)
     despues = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     d['pintar'] = antes != despues
     if antes == despues: fallos.append(f'{clave} {id_}: pintar no cambió el estado')
     else:
         await pulsar(pg, '#resolver', tactil)
-        await pg.wait_for_timeout(800)
+        await esperar(pg, "document.querySelector('#mensajes .mensaje.error')")
         msg = await pg.evaluate("document.getElementById('mensajes').textContent")
         d['mensajePintar'] = msg[:140]
         if 'pegatinas de color' not in msg: fallos.append(f'{clave} {id_}: tras pintar mal no sale el rechazo ({msg[:120]})')
@@ -108,17 +110,17 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
 
 async def cancelar(pg, clave, fallos, datos):
     # un estado al azar del Siamese 3 (su búsqueda dura lo bastante) y «Cancelar» al empezar
-    await pg.evaluate("location.hash = '#/siameses/siamese3'")
-    await pg.wait_for_function(LISTO, timeout=240000)
+    await ir_hash(pg, '#/siameses/siamese3')
+    await pg.wait_for_function(LISTO)
     await pg.click('#cargar')
     await pg.click('#resolver')
     # (se pulsa en cuanto aparece, desde la página: en escritorio la búsqueda dura ~1 s y Playwright, que espera a que
     # el botón esté «estable», llegaba a veces tarde)
-    await pg.wait_for_function("() => { const b = document.querySelector('#mensajes button.cancelar-resolver'); if (b) b.click(); return !!b; }", polling=10, timeout=60000)
-    await pg.wait_for_function("/cancelada/.test(document.getElementById('mensajes').textContent)", timeout=30000)
+    await pg.wait_for_function("() => { const b = document.querySelector('#mensajes button.cancelar-resolver'); if (b) b.click(); return !!b; }", polling=10)
+    await pg.wait_for_function("/cancelada/.test(document.getElementById('mensajes').textContent)")
     # la app sigue: vuelve a resolver
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=240000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     ok = await pg.evaluate("!document.getElementById('solucion').hidden")
     datos['cancelar'] = ok
     if not ok: fallos.append(f'{clave}: tras cancelar no se pudo resolver')
@@ -137,7 +139,7 @@ async def comprobar(b, dispositivo, opts, cpu, tema, errores, fallos, resumen):
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': cpu})
     tactil = bool(opts.get('has_touch'))
     datos = {}
-    await pg.goto(BASE + '#/')
+    await ir(pg, BASE + '#/')
     await pg.wait_for_selector(TARJETA)
     t = await pg.evaluate(f"""() => {{ const a = document.querySelector('{TARJETA}'); const art = a.closest('article');
       return {{ texto: art.textContent, fondo: getComputedStyle(art).backgroundColor, tema: document.documentElement.dataset.theme,
@@ -149,7 +151,7 @@ async def comprobar(b, dispositivo, opts, cpu, tema, errores, fallos, resumen):
     await pg.locator(TARJETA).scroll_into_view_if_needed()
     await pg.screenshot(path=f'{OUT}/siameses-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg')
     await pulsar(pg, TARJETA, tactil)
-    await pg.wait_for_function("() => window.cuboSolver && location.hash.startsWith('#/siameses')", timeout=60000)
+    await pg.wait_for_function("() => window.cuboSolver && location.hash.startsWith('#/siameses')")
     await puzzle(pg, clave, dispositivo, tema, 'siamese3', '3d', tactil, fallos, datos)
     if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal (Siamese 3)')
     await puzzle(pg, clave, dispositivo, tema, 'siamese6', '2d', tactil, fallos, datos)

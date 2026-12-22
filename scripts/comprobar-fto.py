@@ -8,6 +8,7 @@
 #    Capturas en docs/capturas/fto-*.jpg y resultados en docs/capturas/fto-resultados.json.
 import asyncio, functools, http.server, json, os, threading, time
 from playwright.async_api import async_playwright
+from esperas import cumple, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html') + '#/'
@@ -54,7 +55,7 @@ async def recorrido(b, disp, tema, opts, errores):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: errores.append(f"{fila['config']}: {e}"))
     pg.on('console', lambda m: errores.append(f"{fila['config']}: {m.text}") if m.type == 'error' else None)
-    await pg.goto(URL)
+    await ir(pg, URL)
     fila['tema'] = await pg.evaluate('document.documentElement.dataset.theme')
     assert fila['tema'] == ('light' if tema == 'claro' else 'dark'), fila['tema']
     # portada: la tarjeta de WCA Puzzles ya no anuncia «FTO pronto»
@@ -70,19 +71,19 @@ async def recorrido(b, disp, tema, opts, errores):
     await chip.click()
     await pg.wait_for_function("location.hash === '#/wca/fto'")
     t0 = time.time()
-    await pg.wait_for_function("!document.getElementById('cargar').disabled", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('cargar').disabled")
     fila['primer_scramble_s'] = round(time.time() - t0, 1)
     fila['scramble'] = (await pg.locator('#scramble').text_content()).strip()
     assert await pg.locator('#vista3d-scramble canvas').is_visible(), 'la vista previa no está en 3D'
     await pg.click('#s-inicio')
     await pg.click('#s-play')
-    await pg.wait_for_timeout(600)
+    await fotogramas(pg, 36)
     await pg.locator('#panel-scramble').screenshot(path=f'{OUT}/fto-{disp}-{tema}-scramble.jpg', quality=82)
     # cargar y resolver
     await pg.click('#cargar')
     t0 = time.time()
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')")
     fila['resolver_s'] = round(time.time() - t0, 1)
     assert not await pg.locator('.mensaje.error').count(), await pg.locator('#mensajes').text_content()
     fila['movs'] = await pg.locator('#movs li').count()
@@ -92,9 +93,9 @@ async def recorrido(b, disp, tema, opts, errores):
         if (await pg.locator('#r-velocidad').text_content()).strip() == '×8': break
         await pg.click('#r-velocidad')
     await pg.click('#r-play')
-    await pg.wait_for_timeout(500)
+    await fotogramas(pg, 30)
     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/fto-{disp}-{tema}-solucion.jpg', quality=82)
-    await pg.wait_for_function("(document.getElementById('paso').textContent || '').includes('Resuelto')", timeout=300000)
+    await pg.wait_for_function("(document.getElementById('paso').textContent || '').includes('Resuelto')")
     fila['resuelto'] = await pg.evaluate('cuboSolver.resuelto()')
     assert fila['resuelto']
     # pintar tocando el modelo 3D
@@ -107,7 +108,7 @@ async def recorrido(b, disp, tema, opts, errores):
     pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
     if disp == 'movil': await pg.locator('#vista3d-editor canvas').tap(position=pos)
     else: await pg.locator('#vista3d-editor canvas').click(position=pos)
-    await pg.wait_for_timeout(150)
+    await cumple(pg, "(a) => JSON.stringify(cuboSolver.editor()) !== a", antes)
     fila['pintar3D'] = antes != await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     assert fila['pintar3D'], 'pintar tocando el modelo 3D no cambió el estado'
     await pg.locator('#vista3d-editor').screenshot(path=f'{OUT}/fto-{disp}-{tema}-pintar.jpg', quality=82)

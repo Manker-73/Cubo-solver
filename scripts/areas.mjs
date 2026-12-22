@@ -25,6 +25,7 @@ export const AREAS = {
   humo: { ficheros: ['humo'], patron: null },
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
+  comprobaciones: { ficheros: ['comprobaciones'], patron: null },
   tutoriales: { ficheros: ['tutoriales', 'diagramas'], patron: 'tutorial|Tutorials|diagrama' },
 };
 export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
@@ -44,6 +45,7 @@ const REGLAS = [
   [/^tests\/textos-visibles/, ['diseno']],
   [/^tests\/kociemba-referencia/, ['shapemods']],
   [/^scripts\/(build|construir)\.mjs$/, ['app']],
+  [/^scripts\/(comprobar|comparar)-.*\.py$|^scripts\/esperas\.py$/, ['comprobaciones']],
   [/^(scripts|\.github|\.claude)\//, []],
   [/^src\/core\/(bloqueos|calidad-practico|tabla-estados|minkwitz)/, ['vendado']],
   [/^src\/core\/colocar\.js$/, ['colocar']],

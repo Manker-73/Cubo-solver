@@ -13,6 +13,7 @@
 # Capturas en docs/capturas/cuboids-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -25,9 +26,9 @@ DISPOSITIVOS = [
     ('movil', dict(viewport={'width': 360, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
 # (sesión «carga con caché + Super Floppy»: + el Super Floppy, con la forma que cambia y lados bloqueados)
-CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('2x2x4', '2x2x4'), ('3x3x4', '3x3x4'), ('3x3x5', '3x3x5'), ('superfloppy', 'Super Floppy')]
+CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('2x2x4', '2x2x4'), ('3x3x4', '3x3x4'), ('3x3x5', '3x3x5'), ('superfloppy', 'Super Floppy'), ('superfloppy-imitacion', 'Super Floppy (imitación)')]
 if os.environ.get('CUBOIDES'): CUBOIDES = [c for c in CUBOIDES if c[0] in os.environ['CUBOIDES'].split(',')]
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 
 
 async def pulsar(pg, sel, tactil):
@@ -47,7 +48,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
     tactil = bool(opts.get('has_touch'))
-    await pg.goto(BASE + '#/')
+    await ir(pg, BASE + '#/')
     await pg.wait_for_selector('a.tarjeta-seccion[href="#/cuboides"]')
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboides"]'); const r = a.getBoundingClientRect(); const art = a.closest('article') || a;
       return { texto: art.textContent, alto: r.height, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
@@ -57,22 +58,22 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     if (dispositivo, modo) == ('escritorio', '3d') or (dispositivo, modo) == ('movil', '2d'):
         await pg.screenshot(path=f'{OUT}/cuboids-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
     await pulsar(pg, 'a.tarjeta-seccion[href="#/cuboides"]', tactil)
-    await pg.wait_for_function(LISTO, timeout=120000)
+    await pg.wait_for_function(LISTO)
     datos = {}
     for pid, nombre in CUBOIDES:
         t0 = time.time()
         chip = pg.locator('#selector .chip', has_text=nombre).first
         if tactil: await chip.tap()
         else: await chip.click()
-        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/cuboides/{pid}'", timeout=60000)
-        await pg.wait_for_function(LISTO, timeout=120000)
+        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/cuboides/{pid}'")
+        await pg.wait_for_function(LISTO)
         await pulsar(pg, '#nuevo', tactil)
-        await pg.wait_for_function(LISTO, timeout=120000)
+        await pg.wait_for_function(LISTO)
         scr = (await pg.text_content('#scramble')).split()
         await pulsar(pg, '#cargar', tactil)
         t1 = time.time()
         await pulsar(pg, '#resolver', tactil)
-        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=120000)
+        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
         msSol = round((time.time() - t1) * 1000)
         err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err:
@@ -80,20 +81,20 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         n = await pg.evaluate("document.querySelectorAll('#movs li').length")
         # unos pasos animados (3D: el giro se anima) y luego hasta el final
         await pulsar(pg, '#r-play', tactil)
-        await pg.wait_for_timeout(900)
+        await fotogramas(pg, 54)
         if (dispositivo, tema, modo) in (('escritorio', 'dark', '3d'), ('movil', 'light', '3d'), ('escritorio', 'light', '2d'), ('movil', 'dark', '2d')):
             await pg.locator('#panel-resolver').scroll_into_view_if_needed()
             await pg.screenshot(path=f'{OUT}/cuboids-{pid}-{dispositivo}-{tema}-{modo}-reproduciendo.jpg', quality=70, type='jpeg')
         await pulsar(pg, '#r-fin', tactil)
-        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
         if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}/{pid}: la solución no deja el puzzle resuelto')
         scroll = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
         if scroll: fallos.append(f'{clave}/{pid}: scroll horizontal')
         aviso = await pg.evaluate("() => (document.getElementById('aviso-tablas') || {}).textContent || ''")
         # (noche 19) Super Floppy: pintar una pegatina con otro color cambia el estado y el validador lo rechaza
-        if pid == 'superfloppy':
+        if pid.startswith('superfloppy'):
             await pulsar(pg, '#resetear', tactil)
-            await pg.wait_for_timeout(200)
+            await asentar(pg)
             antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
             await pulsar(pg, '#paleta button.color >> nth=2', tactil)
             if modo == '3d':
@@ -107,21 +108,21 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
                 await el.scroll_into_view_if_needed()
                 if tactil: await el.tap(position={'x': 4, 'y': 4})
                 else: await el.click(position={'x': 4, 'y': 4})
-            await pg.wait_for_timeout(300)
+            await cumple(pg, "(a) => JSON.stringify(cuboSolver.editor()) !== a", antes)
             if antes == await pg.evaluate('JSON.stringify(cuboSolver.editor())'): fallos.append(f'{clave}/{pid}: pintar no cambió el estado')
             else:
                 await pulsar(pg, '#resolver', tactil)
-                await pg.wait_for_timeout(500)
+                await esperar(pg, "document.querySelector('#mensajes .mensaje.error')")
                 msg = await pg.evaluate("document.getElementById('mensajes').textContent")
                 if 'no es posible' not in msg and 'no es válido' not in msg: fallos.append(f'{clave}/{pid}: tras pintar mal no sale el rechazo ({msg[:100]})')
                 datos['pintarSuperFloppy'] = msg[:90]
             if (dispositivo, tema) in (('escritorio', 'light'), ('movil', 'dark')):
-                await pg.locator('#panel-editor, #editor').first.screenshot(path=f'{OUT}/cuboids-superfloppy-pintar-{dispositivo}-{tema}-{modo}.jpg', quality=75, type='jpeg')
+                await pg.locator('#panel-editor, #editor').first.screenshot(path=f'{OUT}/cuboids-{pid}-pintar-{dispositivo}-{tema}-{modo}.jpg', quality=75, type='jpeg')
         datos[pid] = {'scramble': len(scr), 'solucion': n, 'msResolver': msSol, 's': round(time.time() - t0, 1)}
     # rutas de siempre
     for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/bandaged', 'bandaged', '3x3'), ('#/cuboides/2x2x3', 'cuboids', '2x2x3')):
-        await pg.evaluate(f"location.hash = '{h}'")
-        await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'", timeout=60000)
+        await ir_hash(pg, h)
+        await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'")
     resumen[clave] = datos
     print(clave, json.dumps(datos), flush=True)
     await ctx.close()

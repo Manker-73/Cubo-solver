@@ -14,6 +14,7 @@
 # Capturas en docs/capturas/diagramas-*.png (no se suben) y resumen en docs/capturas/diagramas.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, cumple, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -38,16 +39,21 @@ ESTADO = """() => {
   };
 }"""
 
+# Baja por la página abriendo las tablas; en cada pantalla espera a que los diagramas que se ven hayan empezado a dibujarse
+# (los marca el observador de la app), no un tiempo fijo.
 RECORRER = """async () => {
+  const vuelta = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  const faltan = () => [...document.querySelectorAll('#tutoriales .diagrama:not([data-pintado])')].some((d) => { const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
   document.querySelectorAll('#tutoriales details').forEach((d) => { d.open = true; });
   const alto = () => document.documentElement.scrollHeight;
-  for (let y = 0; y < alto(); y += Math.max(200, innerHeight * 0.8)) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+  for (let y = 0; y < alto(); y += Math.max(200, innerHeight * 0.8)) { scrollTo(0, y); await vuelta(); for (let k = 0; k < 200 && faltan(); k++) await vuelta(); }
   scrollTo(0, 0);
 }"""
 
 
-async def esperar_pintados(pag, timeout=30000):
-    await pag.wait_for_function("() => [...document.querySelectorAll('#tutoriales .diagrama')].every((d) => d.querySelector('svg'))", timeout=timeout)
+async def esperar_pintados(pag):
+    """True si todos están dibujados; False si la página ya no hace nada y queda alguno sin dibujar."""
+    return await cumple(pag, "() => [...document.querySelectorAll('#tutoriales .diagrama')].every((d) => d.querySelector('svg'))")
 
 
 async def main():
@@ -68,16 +74,14 @@ async def main():
                 pag.on('pageerror', lambda e: errores.append(str(e)))
                 clave = f'{ancho}-{tema}'
                 for i in IDS:
-                    await pag.goto(BASE + '#/tutoriales/' + i)
+                    await ir(pag, BASE + '#/tutoriales/' + i)
                     await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                     await pag.evaluate(RECORRER)
-                    try:
-                        await esperar_pintados(pag)
-                    except Exception:
-                        pass
+                    await esperar_pintados(pag)
                     r = await pag.evaluate(ESTADO)
                     resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'diagramas', 'pintados', 'cenital', 'red', 'square1')}})
                     if r['pintados'] != r['diagramas']: resumen['fallos'].append(f'{clave} {i}: {r["diagramas"] - r["pintados"]} diagramas sin dibujar')
+                    if r['diagramas'] != r['algoritmos']: resumen['fallos'].append(f'{clave} {i}: {r["algoritmos"]} algoritmos y {r["diagramas"]} diagramas')
                     if r['sinEtiqueta']: resumen['fallos'].append(f'{clave} {i}: {r["sinEtiqueta"]} diagramas sin descripción')
                     if r['scroll']: resumen['fallos'].append(f'{clave} {i}: scroll horizontal')
                     if r['anchos']: resumen['fallos'].append(f'{clave} {i}: tarjetas más anchas que su sitio {r["anchos"][:3]}')
@@ -111,16 +115,24 @@ async def main():
                         amp = await li.evaluate("(li) => { const d = li.querySelector('.diagrama'); return { exp: d.getAttribute('aria-expanded'), w: d.getBoundingClientRect().width, li: li.clientWidth, et: d.getAttribute('aria-label') } }")
                         if amp['exp'] != 'true' or amp['w'] > amp['li'] or 'Cambian de sitio' not in amp['et']: resumen['fallos'].append(f'{clave} square1 ampliar: {amp}')
                         await li.screenshot(path=os.path.join(OUT, f'diagramas-square1-ampliado-{clave}.png'))
+                    if i == 'shapemods':
+                        # el del Axis (centros que giran sobre sí mismos), de cerca y ampliado
+                        li = pag.locator('li.algoritmo', has_text='Girar el centro de arriba').first
+                        await li.scroll_into_view_if_needed()
+                        await li.locator('.diagrama').click()
+                        amp = await li.evaluate("(li) => { const d = li.querySelector('.diagrama'); return { exp: d.getAttribute('aria-expanded'), w: d.getBoundingClientRect().width, li: li.clientWidth, marcas: d.querySelectorAll('svg[data-vista=\"shapemod\"] .marca').length } }")
+                        if amp['exp'] != 'true' or amp['w'] > amp['li'] or amp['marcas'] != 1: resumen['fallos'].append(f'{clave} axis ampliar: {amp}')
+                        await li.screenshot(path=os.path.join(OUT, f'diagramas-axis-{clave}.png'))
                     if i == 'bandaged':
                         li = pag.locator('li.algoritmo', has_text='Tres aristas (conmutador)').first
                         await li.scroll_into_view_if_needed()
                         await li.screenshot(path=os.path.join(OUT, f'diagramas-bandaged-{clave}.png'))
                 # «Con tu cubo»: los algoritmos de la barra UF.UFR
-                await pag.goto(BASE + '#/tutoriales/bandaged?bloqueos=UF.UFR')
-                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo li.algoritmo', timeout=180000)
-                await pag.wait_for_timeout(200)
+                await ir(pag, BASE + '#/tutoriales/bandaged?bloqueos=UF.UFR')
+                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo li.algoritmo')
+                await asentar(pag)
                 await pag.evaluate(RECORRER)
-                await esperar_pintados(pag, 60000)
+                await esperar_pintados(pag)
                 r = await pag.evaluate("() => { const ds = [...document.querySelectorAll('#con-tu-cubo li.algoritmo .diagrama')]; return { n: document.querySelectorAll('#con-tu-cubo li.algoritmo').length, d: ds.length, p: ds.filter((d) => d.querySelector('svg[data-vista=\"red\"]')).length, scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth } }")
                 resumen['paginas'].append({'pagina': 'con-tu-cubo', 'ancho': ancho, 'tema': tema, 'algoritmos': r['n'], 'diagramas': r['d'], 'pintados': r['p']})
                 if r['n'] == 0 or r['d'] != r['n'] or r['p'] != r['n']: resumen['fallos'].append(f'{clave} con tu cubo: {r}')
@@ -143,7 +155,7 @@ async def main():
                 await cdp.send('Emulation.setCPUThrottlingRate', {'rate': cpu})
             medidas = []
             for vuelta in range(3):
-                await pag.goto(BASE + '#/tutoriales')
+                await ir(pag, BASE + '#/tutoriales')
                 await pag.wait_for_selector('.tarjeta-tutorial')
                 t = await pag.evaluate("""async () => {
                   const espera = async (cond) => { while (!cond()) await new Promise((r) => setTimeout(r, 5)); };

@@ -12,6 +12,7 @@
 # Resumen en docs/capturas/secciones-es.json.
 import asyncio, json, os, re, sys
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/')
@@ -59,9 +60,9 @@ async def main():
                 pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
                 pag.on('pageerror', lambda e: errores.append(str(e)))
                 clave = f'{ancho}-{tema}'
-                await pag.goto(BASE + '#/puzzles')
+                await ir(pag, BASE + '#/puzzles')
                 await pag.wait_for_selector('#portada a.tarjeta-seccion')
-                await pag.wait_for_timeout(400)
+                await asentar(pag)
                 await pag.locator('#puzzles').screenshot(path=os.path.join(OUT, f'botones-{FASE}-{ancho}-{tema}.jpg'), quality=75)
                 b = await pag.evaluate(BOTONES)
                 resumen['botones'].append({'clave': clave, 'botones': b})
@@ -80,8 +81,8 @@ async def main():
                     if not foco: resumen['fallos'].append(f'{clave}: el foco del botón no se ve')
                     paginas = ['#/'] + SECCIONES
                     for h in paginas:
-                        await pag.goto(BASE + h)
-                        await pag.wait_for_timeout(900 if h != '#/' else 300)
+                        await ir(pag, BASE + h)
+                        await esperar(pag, "() => document.getElementById('herramienta').hidden || (%s)()" % HERRAMIENTA_LISTA); await asentar(pag)
                         r = await pag.evaluate("() => ({ scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth, texto: document.body.innerText, titulo: document.title })")
                         if r['scroll']: resumen['fallos'].append(f'{clave} {h}: scroll horizontal')
                         m = PROHIBIDO.findall(r['texto'] + ' ' + r['titulo'])
@@ -89,18 +90,16 @@ async def main():
                         if ancho == 1280 and h != '#/':
                             await pag.screenshot(path=os.path.join(OUT, f'secciones-es-{h.strip("#/").replace("/", "-")}-{tema}.jpg'), quality=70)
                     for vieja, nueva in ANTIGUAS:
-                        await pag.goto(BASE + '#/')
-                        await pag.goto(BASE + vieja)
-                        await pag.wait_for_timeout(600)
+                        await ir(pag, BASE + '#/')
+                        await ir(pag, BASE + vieja)
+                        await cumple(pag, "(n) => location.hash.startsWith(n)", nueva.rstrip('/'))
                         h = await pag.evaluate('() => location.hash')
                         if not h.startswith(nueva.rstrip('/')) or re.search(r'#/(cuboids|others|tutorials)\b', h):
                             resumen['fallos'].append(f'{clave} {vieja}: acaba en {h}, no en {nueva}')
                     for vieja, nueva in APRENDER:
-                        await pag.goto(BASE + '#/')
-                        await pag.goto(BASE + vieja)
-                        try:
-                            await pag.wait_for_function('(n) => location.hash === n && !document.getElementById("tutoriales").hidden && document.querySelector("#t-tutoriales")', arg=nueva, timeout=10000)
-                        except Exception:
+                        await ir(pag, BASE + '#/')
+                        await ir(pag, BASE + vieja)
+                        if not await cumple(pag, '(n) => location.hash === n && !document.getElementById("tutoriales").hidden && document.querySelector("#t-tutoriales")', nueva):
                             resumen['fallos'].append(f'{clave} {vieja}: acaba en {await pag.evaluate("() => location.hash")}, no en {nueva}')
                 if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
                 await ctx.close()

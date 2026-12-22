@@ -10,6 +10,7 @@
 # Los tiempos se imprimen, no se exigen. Capturas en docs/capturas/analisis/ (no se suben a git).
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import asentar, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -27,19 +28,29 @@ CONFIGS = [
 MARCHA = "(() => { const c = document.getElementById('analisis-marcha'); return { visible: !c.hidden, texto: document.getElementById('analisis-fase').textContent, valor: document.getElementById('analisis-progreso').value, boton: document.getElementById('analisis-boton').dataset.accion || '' }; })()"
 SCRAMBLE_LISTO = "(() => { const e = document.getElementById('scramble'); return e.textContent.length > 20 && !e.classList.contains('generando') && !/Sin scramble/.test(e.textContent); })()"
 
+# el análisis ya está guardado en el navegador (IndexedDB; ver src/app/analisis-guardado.js)
+ANALISIS_EN_DISCO = """() => new Promise((si) => {
+  const r = indexedDB.open('cubo-solver-analisis', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('analisis'); };
+  r.onerror = () => si(false);
+  r.onsuccess = () => { const db = r.result, n = db.transaction('analisis').objectStore('analisis').count();
+    n.onsuccess = () => { db.close(); si(n.result > 0); }; n.onerror = () => { db.close(); si(false); }; };
+})"""
+
 async def analizar(pg, t0):
     """Sigue el progreso hasta que acaba: [segundos, texto, %] de cada fase nueva."""
     pasos, ultimo, anterior = [], '', -1
-    while time.time() - t0 < 180:
+    while True:
         m = await pg.evaluate(MARCHA)
         if not m['visible']:
-            if pasos: break
+            # (acabado; o tan deprisa que no se ha visto ninguna fase)
+            if pasos or await pg.evaluate(SCRAMBLE_LISTO): break
         else:
             fase = m['texto'].split(': ', 1)[-1]
             if fase != ultimo: pasos.append([round(time.time() - t0, 1), fase, m['valor']]); ultimo = fase
             assert m['valor'] >= anterior, f'el progreso retrocede: {anterior} -> {m}'
             anterior = m['valor']
-        await pg.wait_for_timeout(100)
+        await fotogramas(pg, 6)
     return pasos, round(time.time() - t0, 1)
 
 async def probar(b, cfg, opts, tema, cpu, errores, res):
@@ -52,9 +63,9 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     if cpu > 1:
         cdp = await ctx.new_cdp_session(pg)
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': cpu})
-    await pg.goto(URL + ENLACE)
+    await ir(pg, URL + ENLACE)
     t0 = time.time()
-    await pg.wait_for_function(f'({MARCHA}).visible && ({MARCHA}).valor > 0', timeout=60000)
+    await pg.wait_for_function(f'({MARCHA}).visible && ({MARCHA}).valor > 0')
     if (tema == 'claro') != (await pg.evaluate('cuboSolver.estado().tema') == 'claro'): await pg.click('#tema')
     m = await pg.evaluate(MARCHA)
     assert 'paso' in m['texto'] and m['boton'] == 'cancelar', m
@@ -64,20 +75,20 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-analizando.png'))
     # cancelar, y la app queda usable
     await pg.click('#analisis-boton')
-    await pg.wait_for_function("document.getElementById('analisis-boton').dataset.accion === 'analizar'", timeout=5000)
-    await pg.wait_for_timeout(300)
+    await pg.wait_for_function("document.getElementById('analisis-boton').dataset.accion === 'analizar'")
+    await asentar(pg)
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-cancelado.png'))
     t = time.time()
-    await pg.evaluate("location.hash = '#/wca/3x3'")
-    await pg.wait_for_function(f"cuboSolver.estado().puzzle === '3x3' && {SCRAMBLE_LISTO}", timeout=60000)
+    await ir_hash(pg, '#/wca/3x3')
+    await pg.wait_for_function(f"cuboSolver.estado().puzzle === '3x3' && {SCRAMBLE_LISTO}")
     fila['tras cancelar: scramble 3x3 (s)'] = round(time.time() - t, 1)
     # volver al enlace: se analiza de nuevo y acaba
-    await pg.evaluate(f"location.hash = '{ENLACE}'")
+    await ir_hash(pg, ENLACE)
     t0 = time.time()
-    await pg.wait_for_function(f'({MARCHA}).visible && ({MARCHA}).boton === "cancelar"', timeout=60000)
+    await pg.wait_for_function(f'({MARCHA}).visible && ({MARCHA}).boton === "cancelar"')
     await pg.click('#bloq-nuevo')  # editar mientras analiza
     fila['fases'], fila['análisis (s)'] = await analizar(pg, t0)
-    await pg.wait_for_function(SCRAMBLE_LISTO, timeout=120000)
+    await pg.wait_for_function(SCRAMBLE_LISTO)
     fila['scramble a la vista (s)'] = round(time.time() - t0, 1)
     fila['longitud'] = await pg.text_content('#longitud')
     fila['aviso'] = await pg.text_content('#aviso-scramble-texto')
@@ -89,7 +100,7 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     await pg.click('#cargar')
     t = time.time()
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')", timeout=180000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')")
     assert not await pg.query_selector('#mensajes .error'), await pg.text_content('#mensajes')
     fila['resolver (s)'] = round(time.time() - t, 1)
     fila['solución'] = await pg.evaluate("document.querySelectorAll('#solucion .movs li').length")
@@ -98,16 +109,20 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     await pg.locator('#aviso-scramble').scroll_into_view_if_needed()
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-resuelto.png'))
     # recargar: el análisis sale guardado del navegador, sin repetirlo (y sirve para otro scramble y resolver)
-    await pg.wait_for_timeout(1500)
-    await pg.reload()
-    t = time.time()
-    await pg.wait_for_function("/Análisis guardado/.test(document.getElementById('bloq-analisis').textContent)", timeout=60000)
-    await pg.wait_for_function(SCRAMBLE_LISTO, timeout=60000)
+    await esperar(pg, ANALISIS_EN_DISCO)
+    # (la app deja de esperar al disco a los 1,5 s y entonces analiza de nuevo: con la máquina cargada se vuelve a abrir)
+    for _ in range(5):
+        await pg.reload()
+        t = time.time()
+        await pg.wait_for_function("/Análisis guardado|Tablas generadas/.test(document.getElementById('bloq-analisis').textContent)")
+        if 'Análisis guardado' in await pg.text_content('#bloq-analisis'): break
+    else: raise AssertionError(f'{cfg}: al volver a abrir el enlace no sale el análisis guardado')
+    await pg.wait_for_function(SCRAMBLE_LISTO)
     fila['reabrir el enlace: análisis y scramble (s)'] = round(time.time() - t, 1)
     fila['guardado'] = await pg.inner_text('#bloq-analisis .tenue')
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')", timeout=180000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')")
     assert not await pg.query_selector('#mensajes .error'), await pg.text_content('#mensajes')
     res.append(fila)
     print(json.dumps(fila, ensure_ascii=False, indent=1), flush=True)
@@ -120,8 +135,8 @@ async def medir(b, cpu):
     await pg.add_init_script('delete window.Worker')
     cdp = await ctx.new_cdp_session(pg)
     await cdp.send('Emulation.setCPUThrottlingRate', {'rate': cpu})
-    await pg.goto(URL + ENLACE)
-    await pg.wait_for_function("/Tablas generadas/.test(document.getElementById('bloq-analisis').textContent)", timeout=300000)
+    await ir(pg, URL + ENLACE)
+    await pg.wait_for_function("/Tablas generadas/.test(document.getElementById('bloq-analisis').textContent)")
     t = await pg.inner_text('#bloq-analisis .tenue')
     print(f'sin Worker, CPU ×{cpu}: {t}', flush=True)
     await ctx.close()

@@ -7,6 +7,7 @@
 # en docs/capturas/cambios-*.jpg.
 import asyncio, json, os, time
 from playwright.async_api import async_playwright
+from esperas import asentar, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -44,8 +45,8 @@ async def main():
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e, c=cfg: errores.append(f'{c}: {e}'))
             pg.on('console', lambda m, c=cfg: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-            await pg.goto(URL)
-            await pg.wait_for_timeout(300)
+            await ir(pg, URL)
+            await esperar(pg, "() => window.cuboSolver && !!cuboSolver.estado().puzzle")
             fallos, capturas, esperas = [], [], []
             for vuelta in range(3):
                 for k, nombre in enumerate(SECUENCIA):
@@ -59,16 +60,16 @@ async def main():
                         capturas.append((f, nombre, d['generando']))
                     # unas cuantas comprobaciones más mientras llegan respuestas
                     for _ in range(3):
-                        await pg.wait_for_timeout(35)
+                        await fotogramas(pg, 2)
                         revisar(await pg.evaluate(COMPROBAR), fallos, f'vuelta {vuelta + 1}, {nombre} (+ms)')
                     if vuelta == 2:
                         # última vuelta: ¿estaba el scramble al momento (precargado)? y cuánto tardó si no
                         if d['generando']:
-                            await pg.wait_for_function("!document.getElementById('scramble').classList.contains('generando')", timeout=60000)
+                            await pg.wait_for_function("!document.getElementById('scramble').classList.contains('generando')")
                             esperas.append((nombre, 'generando', round((time.time() - t0) * 1000)))
                         else:
                             esperas.append((nombre, 'al momento'))
-            await pg.wait_for_timeout(500)
+            await asentar(pg)
             await pg.screenshot(path=f'/tmp/cambio-{cfg}-final.png')
             capturas.append((f'/tmp/cambio-{cfg}-final.png', 'final', False))
             resumen[cfg] = {'fallos': fallos[:10], 'n_fallos': len(fallos), 'vuelta3_scramble_al_pulsar': esperas}

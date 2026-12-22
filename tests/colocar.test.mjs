@@ -240,7 +240,7 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     // (sesión «shape mods con colores») con colores
     fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
     // (noche 19) Super Floppy: sobre su adaptador (17 sitios para 9 piezas); solo el centro se pone solo
-    superfloppy: { piezas: 9, solas: 1 },
+    superfloppy: { piezas: 9, solas: 1 }, 'superfloppy-imitacion': { piezas: 9, solas: 1 },
     // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija
     clover: { piezas: 36, solas: 0 },
     // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se

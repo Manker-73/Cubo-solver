@@ -8,11 +8,12 @@
 # pantalla: sin Worker y con el azar de la página fijado (mismos scrambles), y se tapan los textos con tiempos.
 import asyncio, json, os, subprocess, sys
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = os.environ.get('CHROME') or next((c for c in [
     r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'] if os.path.exists(c)), None)
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 WCA = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto']
 RUTAS = (['#/'] + [f'#/wca/{p}' for p in WCA] + ['#/cuboides/3x3x1', '#/cuboides/3x3x2', '#/cuboides/2x2x3', '#/shapemods/mirror', '#/shapemods/ghost']
          + ['#/bandaged', '#/bandaged?puzzle=4x4', '#/bandaged?puzzle=5x5'])
@@ -48,17 +49,17 @@ async def pantallas(pg, accion):
     await pg.wait_for_selector('a.tarjeta-seccion')
     await accion('portada')
     for r in RUTAS[1:]:
-        await pg.evaluate(f"location.hash = {json.dumps(r)}")
-        await pg.wait_for_function(LISTO, timeout=180000)
-        await pg.wait_for_timeout(200)
+        await ir_hash(pg, r)
+        await pg.wait_for_function(LISTO)
+        await asentar(pg)
         await accion(r)
     # una solución con el reproductor, y «Colocar piezas»
-    await pg.evaluate("location.hash = '#/wca/3x3'"); await pg.wait_for_function(LISTO, timeout=180000)
+    await ir_hash(pg, '#/wca/3x3'); await pg.wait_for_function(LISTO)
     await pg.click('#cargar'); await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden", timeout=180000)
-    await pg.click('#r-adelante'); await pg.wait_for_timeout(300)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden")
+    await pg.click('#r-adelante'); await asentar(pg)
     await accion('solucion-3x3')
-    await pg.click('#colocar-piezas'); await pg.wait_for_selector('#colocar'); await pg.wait_for_timeout(300)
+    await pg.click('#colocar-piezas'); await pg.wait_for_selector('#colocar'); await asentar(pg)
     await accion('colocar-3x3')
     await pg.click('#colocar-cancelar'); await pg.wait_for_function("!document.getElementById('colocar')")
 
@@ -85,7 +86,7 @@ async def inventario(d):
             for dispositivo in ('escritorio', 'movil'):
                 ctx = await contexto(b, dispositivo, 'dark')
                 pg = await ctx.new_page()
-                await pg.goto('http://127.0.0.1:8801/#/')
+                await ir(pg, 'http://127.0.0.1:8801/#/')
                 async def acc(nombre):
                     for k, v in (await pg.evaluate(INVENTARIO)).items(): total[k] = ''.join(sorted(set(total.get(k, '') + v)))
                 await pantallas(pg, acc)
@@ -112,7 +113,7 @@ async def comparar(antes, despues):
                     for k, puerto in (('antes', 8801), ('despues', 8802)):
                         ctx = await contexto(b, dispositivo, tema)
                         pg = await ctx.new_page()
-                        await pg.goto(f'http://127.0.0.1:{puerto}/#/')
+                        await ir(pg, f'http://127.0.0.1:{puerto}/#/')
                         await pg.evaluate('document.fonts.ready')
                         async def acc(nombre, k=k, pg=pg):
                             nom = f'{dispositivo}-{tema}-{nombre}'.replace('#/', '').replace('/', '_').replace('?', '_').replace('=', '-')

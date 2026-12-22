@@ -6,6 +6,7 @@
 # las tablas no están) y que la respuesta llega sin otro clic. Escritorio y móvil (CPU ×4).
 import asyncio, json, os, time
 from playwright.async_api import async_playwright
+import esperas  # noqa: F401 (esperas sin plazo de reloj)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -31,14 +32,14 @@ async def caso(b, cfg, opts, cpu, puzzle, cargar):
         await pg.wait_for_selector('#selector .chip')
         await pg.locator('#selector .chip', has_text=puzzle).first.click()
     if cargar:
-        await pg.wait_for_function("(document.getElementById('cargar') || { disabled: true }).disabled === false", timeout=60000)
+        await pg.wait_for_function("(document.getElementById('cargar') || { disabled: true }).disabled === false")
         await pg.click('#cargar')
-    await pg.wait_for_function("(document.getElementById('resolver') || { disabled: true }).disabled === false", timeout=60000)
+    await pg.wait_for_function("(document.getElementById('resolver') || { disabled: true }).disabled === false")
     t_clic = time.time() - t0
     await pg.click('#resolver')  # un solo clic
     vistos = []
     generando = False
-    for _ in range(1200):
+    while True:
         m = await pg.evaluate(MSG)
         if m and (not vistos or vistos[-1] != m): vistos.append(m)
         if 'Generando tablas' in m: generando = True

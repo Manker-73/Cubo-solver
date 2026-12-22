@@ -12,6 +12,7 @@
 # docs/capturas/tutoriales.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/')
@@ -57,7 +58,7 @@ async def main():
                 errores = []
                 pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
                 pag.on('pageerror', lambda e: errores.append(str(e)))
-                await pag.goto(BASE + '#/tutoriales')
+                await ir(pag, BASE + '#/tutoriales')
                 await pag.wait_for_selector('.tarjeta-tutorial')
                 r = await pag.evaluate(PAGINA)
                 construidos = await pag.evaluate('() => [...window.cuboSolver.construidos()]')
@@ -68,10 +69,10 @@ async def main():
                 if r['pequenos']: resumen['fallos'].append(f'{clave} índice: pequeños {r["pequenos"]}')
                 if ancho == 1280: await pag.screenshot(path=os.path.join(OUT, f'tutoriales-indice-{tema}.jpg'), quality=70, full_page=True)
                 for i in IDS:
-                    await pag.goto(BASE + '#/tutoriales/' + i)
+                    await ir(pag, BASE + '#/tutoriales/' + i)
                     await pag.wait_for_selector('#t-tutoriales')
                     await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
-                    await pag.wait_for_timeout(150)
+                    await asentar(pag)
                     r = await pag.evaluate(PAGINA)
                     resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'dibujos', 'scroll')}})
                     if r['scroll']: resumen['fallos'].append(f'{clave} {i}: scroll horizontal')
@@ -85,7 +86,7 @@ async def main():
                 # consejos de vendados (sesión «conmutadores de vendados»): todos los «Ver» abiertos, sin scroll ni
                 # reproductores más anchos que su tarjeta; capturas de la barra a mitad de «Girar dos esquinas» (de pie
                 # tras L', unida) y de un ejemplo abierto en Bandaged Cubes
-                await pag.goto(BASE + '#/tutoriales/bandaged')
+                await ir(pag, BASE + '#/tutoriales/bandaged')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 n = await pag.locator('li.algoritmo').count()
                 for k in range(n):
@@ -106,8 +107,8 @@ async def main():
                     await li.locator('.reproductor-tutorial').scroll_into_view_if_needed()
                     await pag.screenshot(path=os.path.join(OUT, f'tutoriales-bandaged-{nombre.split()[-1].lower()}-{ancho}-{tema}.jpg'), quality=75)
                 await pag.locator('li.algoritmo', has_text='Conjugado: dos esquinas vecinas').first.locator('.abrir-caso').click()
-                await pag.wait_for_function("() => !document.getElementById('herramienta').hidden && /tutorial/i.test(document.getElementById('mensajes').textContent)", timeout=60000)
-                await pag.wait_for_timeout(300)
+                await pag.wait_for_function("() => !document.getElementById('herramienta').hidden && /tutorial/i.test(document.getElementById('mensajes').textContent)")
+                await asentar(pag)
                 est = await pag.evaluate('() => ({ ...window.cuboSolver.estado(), resuelto: window.cuboSolver.resuelto(), error: !!document.querySelector(".mensaje.error") })')
                 if est['seccion'] != 'bandaged' or est['bloqueos'] != 1 or est['resuelto'] or est['error']: resumen['fallos'].append(f'{clave} vendados: el caso no se abre bien en la herramienta {est}')
                 await pag.locator('#editor').scroll_into_view_if_needed()
@@ -115,7 +116,7 @@ async def main():
                 await pag.go_back()
                 await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 # 3x3: ver, foco, abrir caso, enlace antiguo del modo Aprender
-                await pag.goto(BASE + '#/tutoriales/3x3')
+                await ir(pag, BASE + '#/tutoriales/3x3')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 sune = pag.locator('li.algoritmo', has_text='Sune').first
                 await sune.locator('button.ver').click()
@@ -133,8 +134,8 @@ async def main():
                 if await pag.evaluate('() => window.cuboSolver.resuelto()'): resumen['fallos'].append(f'{clave} 3x3: el caso no se carga')
                 await pag.go_back()
                 await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
-                await pag.goto(BASE + '#/')
-                await pag.goto(BASE + '#/wca/3x3?aprender=principiantes&etapa=Segunda%20capa')
+                await ir(pag, BASE + '#/')
+                await ir(pag, BASE + '#/wca/3x3?aprender=principiantes&etapa=Segunda%20capa')
                 await pag.wait_for_function("() => location.hash === '#/tutoriales/3x3' && !document.getElementById('tutoriales').hidden && document.querySelectorAll('#tutoriales li.algoritmo').length > 0")
                 if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
                 await ctx.close()

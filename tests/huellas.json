@@ -89,6 +89,12 @@
   "giros": { "B": "700911ba4219861c", "B'": "71613b047d5f5222", "B2": "57134c1906d5cdc9", "F": "b0864fa86de86011", "F'": "df8bef6f77833314", "F2": "28f94bea096f348a", "L'": "8052aaa25453155f", "L2": "b89caeafbbef5a1e", "R": "64291c3e98c826ed", "R'": "acc1a65b55443f23", "R2": "dc844b372728a8fb"
   }
  },
+ "superfloppy-imitacion": {
+  "secuencia": [ "L'", "R", "B", "L'", "B2", "R'", "B'", "F", "R'" ],
+  "total": "c02bb117d0b15b77",
+  "giros": { "B": "700911ba4219861c", "B'": "71613b047d5f5222", "B2": "57134c1906d5cdc9", "F": "b0864fa86de86011", "F'": "df8bef6f77833314", "F2": "28f94bea096f348a", "L": "05b96a81584854b9", "L'": "8052aaa25453155f", "L2": "b89caeafbbef5a1e", "R": "64291c3e98c826ed", "R'": "acc1a65b55443f23", "R2": "dc844b372728a8fb"
+  }
+ },
  "mirror": {
   "secuencia": [ "L2", "F2", "D", "F2", "L2", "D", "L2", "B2", "D", "L2", "D", "R'", "D'", "B", "L2", "U", "L", "R'", "D2", "B", "F'" ],
   "total": "638d8444ecb4ed38",

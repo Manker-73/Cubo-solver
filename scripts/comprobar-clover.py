@@ -13,6 +13,7 @@
 # «Colocar piezas»: scripts/comprobar-colocar.py (PUZZLES=noche19). Capturas en docs/capturas/clover-*.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -23,7 +24,7 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860}), 1),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True), 4),
 ]
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 
 
 async def pulsar(pg, sel, tactil):
@@ -47,7 +48,7 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': cpu})
     tactil = bool(opts.get('has_touch'))
     datos = {}
-    await pg.goto(BASE + '#/')
+    await ir(pg, BASE + '#/')
     await pg.wait_for_selector('a.tarjeta-seccion[href="#/otros"]')
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/otros"]'); const art = a.closest('article') || a;
       return { texto: art.textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
@@ -59,18 +60,18 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
         await pg.screenshot(path=f'{OUT}/clover-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg')
     t0 = time.time()
     await pulsar(pg, 'a.tarjeta-seccion[href="#/otros"]', tactil)
-    await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'clover' && location.hash.startsWith('#/otros')", timeout=60000)
-    await pg.wait_for_function(LISTO, timeout=180000)
+    await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'clover' && location.hash.startsWith('#/otros')")
+    await pg.wait_for_function(LISTO)
     datos['primerScramble_s'] = round(time.time() - t0, 1)
     t0 = time.time()
     await pulsar(pg, '#nuevo', tactil)
-    await pg.wait_for_function(LISTO, timeout=180000)
+    await pg.wait_for_function(LISTO)
     datos['scramble_s'] = round(time.time() - t0, 2)
     datos['scramble'] = len((await pg.text_content('#scramble')).split())
     await pulsar(pg, '#cargar', tactil)
     t0 = time.time()
     await pulsar(pg, '#resolver', tactil)
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=180000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     datos['resolver_s'] = round(time.time() - t0, 2)
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
     if err:
@@ -83,20 +84,20 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
     await pulsar(pg, '#r-play', tactil)
     if modo == '3d':
         for k in range(4):
-            await pg.wait_for_timeout(70)
+            await fotogramas(pg, 4)
             if (dispositivo, tema) in (('escritorio', 'dark'), ('movil', 'light')) or k == 1:
                 await pg.locator('#vista3d-editor').screenshot(path=f'{OUT}/clover-giro-{dispositivo}-{tema}-{k}.png')
-        await pg.wait_for_timeout(2500)
+        await fotogramas(pg, 150)
         datos['fps'] = await pg.evaluate("(() => { const s = cuboSolver.vista3D('editor').estadisticas(); return s && { fps: Math.round(s.fps), fpsP5: Math.round(s.fpsP5), msMax: Math.round(s.msMax), fotogramas: s.fotogramas }; })()")
     else:
-        await pg.wait_for_timeout(800)
+        await fotogramas(pg, 48)
         await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/clover-2d-{dispositivo}-{tema}.jpg', quality=80, type='jpeg')
     await pulsar(pg, '#r-fin', tactil)
-    await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+    await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
     if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}: la solución no deja el puzzle resuelto')
     # pintar una pegatina con otro color: cambia el estado y el validador lo rechaza
     await pulsar(pg, '#resetear', tactil)
-    await pg.wait_for_timeout(200)
+    await asentar(pg)
     antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     await pulsar(pg, '#paleta button.color >> nth=3', tactil)
     if modo == '3d':
@@ -109,13 +110,13 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
         await el.scroll_into_view_if_needed()
         if tactil: await el.tap()
         else: await el.click()
-    await pg.wait_for_timeout(400)
+    await cumple(pg, "(a) => JSON.stringify(cuboSolver.editor()) !== a", antes)
     despues = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     datos['pintar'] = antes != despues
     if antes == despues: fallos.append(f'{clave}: pintar no cambió el estado')
     else:
         await pulsar(pg, '#resolver', tactil)
-        await pg.wait_for_timeout(600)
+        await esperar(pg, "document.querySelector('#mensajes .mensaje.error')")
         msg = await pg.evaluate("document.getElementById('mensajes').textContent")
         datos['mensajePintar'] = msg[:140]
         if 'pegatinas de color' not in msg and 'paridad' not in msg and 'un pétalo de cada color' not in msg and 'hoja' not in msg:

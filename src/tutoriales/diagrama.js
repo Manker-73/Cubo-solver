@@ -349,8 +349,8 @@ export function flecha(a, b, doble, t, datos) {
 
 /**
  * Marca de giro sobre una pegatina: arco con punta (horario / antihorario en pantalla) o doble flecha (volteo, hacia la
- * otra pegatina de la pieza).
- * @param {{ x: number, y: number, lado: number }} c @param {'horario' | 'antihorario' | 'volteo'} giro @param {number} t
+ * otra pegatina de la pieza). Media vuelta (centros: da igual el sentido): dos arcos que se persiguen.
+ * @param {{ x: number, y: number, lado: number }} c @param {'horario' | 'antihorario' | 'volteo' | 'media'} giro @param {number} t
  * @param {{ x: number, y: number } | null} hacia @param {string} datos
  */
 export function marca(c, giro, t, hacia, datos) {
@@ -369,6 +369,14 @@ export function marca(c, giro, t, hacia, datos) {
     if (hacia) { const l = Math.hypot(hacia.x - c.x, hacia.y - c.y) || 1; wx = (hacia.x - c.x) / l; wy = (hacia.y - c.y) / l; }
     const a = [c.x - wx * rr, c.y - wy * rr], b = [c.x + wx * rr, c.y + wy * rr];
     return trazo(`M${r2(a[0] + wx * cab * 0.6)},${r2(a[1] + wy * cab * 0.6)} L${r2(b[0] - wx * cab * 0.6)},${r2(b[1] - wy * cab * 0.6)}`, `${punta(b[0], b[1], wx, wy)} ${punta(a[0], a[1], -wx, -wy)}`);
+  }
+  if (giro === 'media') {
+    const arcos = [0, Math.PI].map((a) => {
+      const a0 = a - Math.PI * 0.38, a1 = a + Math.PI * 0.38;
+      const p = [a0, a1].map((x) => [c.x + rr * Math.cos(x), c.y + rr * Math.sin(x)]);
+      return { d: `M${r2(p[0][0])},${r2(p[0][1])} A${r2(rr)},${r2(rr)} 0 0 1 ${r2(p[1][0])},${r2(p[1][1])}`, punta: punta(p[1][0], p[1][1], -Math.sin(a1), Math.cos(a1)) };
+    });
+    return trazo(arcos.map((x) => x.d).join(' '), arcos.map((x) => x.punta).join(' '));
   }
   // arco de 270°: en pantalla (y hacia abajo), horario = ángulo creciente
   const s = giro === 'horario' ? 1 : -1;

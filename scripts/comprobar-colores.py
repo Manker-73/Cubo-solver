@@ -9,6 +9,7 @@
 # Capturas en docs/capturas/colores/ (no se suben a git).
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/')
@@ -27,8 +28,8 @@ NEGRO = '#1c1c1e'
 DORADO = '#d4af37'
 
 async def listo(pg):
-    await pg.wait_for_function("!document.getElementById('nuevo').disabled", timeout=90000)
-    await pg.wait_for_timeout(300)
+    await pg.wait_for_function("!document.getElementById('nuevo').disabled")
+    await asentar(pg)
 
 async def poner_tema(pg, tema):
     actual = await pg.evaluate('cuboSolver.estado().tema')
@@ -54,7 +55,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     fila = {'config': cfg}
 
     # ---- Square-1: negro en lugar de blanco ----
-    await pg.goto(URL + '#/wca/square1')
+    await ir(pg, URL + '#/wca/square1')
     await listo(pg)
     await poner_tema(pg, tema)
     scramble = await pg.text_content('#scramble')
@@ -90,7 +91,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     fila['sq1_tras_recargar'] = pal[0]['hex'] == NEGRO and pal[0]['nombre'] == 'negro'
 
     # ---- 3x3: nombres en los mensajes y aviso de colores iguales ----
-    await pg.goto(URL + '#/wca/3x3')
+    await ir(pg, URL + '#/wca/3x3')
     await listo(pg)
     await pg.click('#colores')
     await pg.click('#hoja-colores li[data-i="0"] .color-muestra')
@@ -111,7 +112,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     await pg.locator('#paleta .color').nth(1).click()
     await pg.click('#vista-editor [data-i="0"]')
     await pg.click('#resolver')
-    await pg.wait_for_selector('#mensajes .mensaje.error', timeout=60000)
+    await pg.wait_for_selector('#mensajes .mensaje.error')
     txt = await pg.text_content('#mensajes') or ''
     fila['mensajes_negro'] = ('negr' in txt) and ('blanc' not in txt.lower())
     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-3x3-mensajes.png')
@@ -124,7 +125,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     fila['restablecido'] = pal[0]['hex'] == '#f4f4f4' and pal[0]['nombre'] == 'blanco'
 
     # ---- Mirror Blocks: color del material ----
-    await pg.goto(URL + '#/shapemods/mirror')
+    await ir(pg, URL + '#/shapemods/mirror')
     await listo(pg)
     await pg.click('#colores')
     await pg.click('#hoja-colores li[data-i="0"] .color-muestra')
@@ -138,14 +139,14 @@ async def probar(b, cfg, opts, tema, errores, res):
     await sin_scroll(pg, cfg)
 
     # ---- Fisher Cube (sesión «shape mods con colores», shape mod con colores): negro en lugar de blanco, en 2D, 3D y «Colocar piezas» ----
-    await pg.goto(URL + '#/shapemods/fisher')
+    await ir(pg, URL + '#/shapemods/fisher')
     await listo(pg)
     svg_antes = await pg.inner_html('#vista-editor')
     await pg.click('#colocar-piezas')
     await pg.wait_for_selector('#colocar')
     mini_antes = await pg.inner_html('#colocar-bandeja')
     await pg.click('#colocar-cancelar')
-    await pg.wait_for_function("!document.getElementById('colocar')", timeout=10000)
+    await pg.wait_for_function("!document.getElementById('colocar')")
     await pg.click('#colores')
     await pg.click('#hoja-colores li[data-i="0"] .color-muestra')
     await pg.click(f'#hoja-colores li[data-i="0"] .color-sugerido[data-hex="{NEGRO}"]')
@@ -160,7 +161,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     fila['fisher_bandeja_cambia'] = mini != mini_antes and '<polygon' in mini
     await pg.screenshot(path=f'{OUT}/{cfg}-fisher-colocar-negro.png', full_page=False)
     await pg.click('#colocar-cancelar')
-    await pg.wait_for_function("!document.getElementById('colocar')", timeout=10000)
+    await pg.wait_for_function("!document.getElementById('colocar')")
     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-fisher-negro.png')
     await pg.screenshot(path=f'{OUT}/{cfg}-mirror-dorado.png', full_page=False)
     await pg.locator('#panel-scramble').screenshot(path=f'{OUT}/{cfg}-mirror-3d.png')

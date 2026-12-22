@@ -42,11 +42,12 @@ const cuboGrande = (n) => ({
  * Cuboids (noche 15): a = ancho (R/L), b = fondo (F/B), c = alto (U/D); las caras cuadradas arriba y abajo.
  * Un cuboide pequeño más es una línea aquí: crearCuboide deduce todo de las medidas (los grandes, con su solver, abajo).
  * @param {number} a @param {number} b @param {number} c @param {string} nombre @param {number} costeScramble
+ * @param {number} [distanciaMinima] giros, como poco, de un scramble (su distancia al resuelto)
  * @returns {Omit<EntradaRegistro, 'categoria'>}
  */
-const cuboide = (a, b, c, nombre, costeScramble) => {
+const cuboide = (a, b, c, nombre, costeScramble, distanciaMinima = 1) => {
   const id = `${a}x${b}x${c}`;
-  return { id, nombre, costeScramble, capacidades: TODAS, crear: async () => (await import('./cuboide.js')).crearCuboide(a, b, c, { id, nombre, costeScramble }) };
+  return { id, nombre, costeScramble, capacidades: TODAS, crear: async () => (await import('./cuboide.js')).crearCuboide(a, b, c, { id, nombre, costeScramble, distanciaMinima }) };
 };
 
 /** @type {EntradaRegistro[]} */
@@ -63,7 +64,7 @@ export const REGISTRO = conCategoria('wca', [
   { id: 'megaminx', nombre: 'Megaminx', costeScramble: 0, capacidades: TODAS, crear: async () => (await import('./megaminx.js')).default },
   { id: 'fto', nombre: 'FTO', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./fto.js')).default },
 ]).concat(conCategoria('cuboids', [
-  cuboide(3, 3, 1, '3x3x1 Floppy', 5),
+  cuboide(3, 3, 1, '3x3x1 Floppy', 5, 3), // (scrambles de 3 giros o más: ver docs/decisiones/cuboides.md)
   cuboide(3, 3, 2, '3x3x2 Domino', 1200),
   cuboide(2, 2, 3, '2x2x3 Tower', 120),
   // (sesión «cuboides 2x2x4, 3x3x4 y 3x3x5») crearCuboide con un solver propio cada uno
@@ -73,6 +74,8 @@ export const REGISTRO = conCategoria('wca', [
   // Super Floppy (sesión «carga con caché + Super Floppy»): 3x3x1 con giros de 90° que lo deforman; modelo propio
   // (la forma cambia, como en el Square-1), no crearCuboide. Fuente: Jaap's Puzzle Page (floppy2.htm).
   { id: 'superfloppy', nombre: 'Super Floppy', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).default },
+  // La imitación (sesión «mantenimiento: pendientes pequeños»): sin el bloqueo de los lados sin esquinas (Jaap, misma página)
+  { id: 'superfloppy-imitacion', nombre: 'Super Floppy (imitación)', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).crearSuperFloppy({ id: 'superfloppy-imitacion', nombre: 'Super Floppy (imitación)', bloqueo: false }) },
 ])).concat(conCategoria('shapemods', [
   // Shape Mods (noche 16): un 3x3 por dentro (planos de corte a ±corte en los tres ejes del mecanismo) con
   // otro cuerpo por fuera. Otro shape mod = otra definición de cortes. Fuentes y supuestos: DECISIONES.md.

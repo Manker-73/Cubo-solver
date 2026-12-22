@@ -34,6 +34,7 @@
 #   - sin errores en consola ni scroll horizontal. Capturas en docs/capturas/bandaged-orden-*.jpg.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, cumple, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: el cubo vendado es su propia sección, Bandaged Cubes (#/bandaged), sin selector de puzzle.
@@ -58,23 +59,27 @@ INFO = """() => {
   };
 }"""
 
+# al tocar el cubo, el bloque en edición tiene ya una pieza (o dos)
+BLOQUE_TOCADO = "() => { const e = document.querySelector('#bloq-grupos li .piezas'); return !!e && !/vacío/.test(e.textContent); }"
+BLOQUE_DE_DOS = "() => { const e = document.querySelector('#bloq-grupos li .piezas'); return !!e && e.textContent.includes('+'); }"
+
 async def esperar_scramble(pg):
-    await pg.wait_for_function("!document.getElementById('scramble').classList.contains('generando') && document.getElementById('scramble').textContent.length > 0", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('scramble').classList.contains('generando') && document.getElementById('scramble').textContent.length > 0")
 
 async def resolver_y_reproducir(pg, modo3d, fallos, clave):
     await pg.click('#cargar')
     await pg.evaluate(f"() => {{ const b = document.querySelector('#modo-editor button[data-modo=\"{'3d' if modo3d else '2d'}\"]'); if (b) b.click(); }}")
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
     if err: fallos.append(f'{clave}: {err}'); return None
     await pg.click('#r-inicio')
     while (await pg.inner_text('#r-velocidad')) != '×8':
         await pg.click('#r-velocidad')
     await pg.click('#r-play')
-    await pg.wait_for_timeout(500)
+    await fotogramas(pg, 30)
     d = await pg.evaluate(INFO)
-    await pg.wait_for_function("document.getElementById('paso').textContent.includes('Resuelto')", timeout=120000)
+    await pg.wait_for_function("document.getElementById('paso').textContent.includes('Resuelto')")
     ok = await pg.evaluate("window.cuboSolver.resuelto()")
     if not ok: fallos.append(f'{clave}: no queda resuelto')
     return d
@@ -94,16 +99,16 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                     pg = await ctx.new_page()
                     pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
                     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-                    await pg.goto(URL)
+                    await ir(pg, URL)
                     await esperar_scramble(pg)
                     await pg.click(f'#selector .chip[data-vendado="{nombre}"]')
-                    await pg.wait_for_function(f"window.cuboSolver.estado().puzzle === 'vendado-{nombre}' && location.hash.includes('puzzle={nombre}')", timeout=60000)
+                    await pg.wait_for_function(f"window.cuboSolver.estado().puzzle === 'vendado-{nombre}' && location.hash.includes('puzzle={nombre}')")
                     await esperar_scramble(pg)
                     await pg.evaluate(f"() => {{ for (const id of ['modo-previa', 'modo-editor']) {{ const b = document.querySelector('#' + id + ' button[data-modo=\"{modo}\"]'); if (b) b.click(); }} }}")
                     # pintar: desactivado, con aviso
                     if not modo3d:
                         await pg.locator('#vista-editor [data-i="0"]').click()
-                        await pg.wait_for_function("/no se puede pintar/.test(document.getElementById('mensajes').textContent)", timeout=10000)
+                        await pg.wait_for_function("/no se puede pintar/.test(document.getElementById('mensajes').textContent)")
                     # crear un bloque tocando piezas
                     await pg.click('#bloq-nuevo')
                     if modo3d:
@@ -112,7 +117,7 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                         pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
                         if opts.get('has_touch'): await lienzo.tap(position=pos)
                         else: await lienzo.click(position=pos)
-                        await pg.wait_for_timeout(200)
+                        await cumple(pg, BLOQUE_TOCADO)
                         n = await pg.evaluate("document.querySelectorAll('#bloq-grupos li').length && document.querySelector('#bloq-grupos li .piezas').textContent")
                         if not n or 'vacío' in n: fallos.append(f'{clave}: el toque en 3D no añade ninguna pieza ({n})')
                         await pg.evaluate("() => document.querySelector('#modo-editor button[data-modo=\"2d\"]').click()")
@@ -126,7 +131,7 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                     if esperado not in txt: fallos.append(f'{clave}: el bloque no tiene {esperado} ({txt})')
                     await pg.locator('#panel-bloqueos').screenshot(path=f'{OUT}/bloqueos-nxn-{nombre}-{cfg}-{tema}-{modo}-editar.jpg', quality=70, type='jpeg')
                     await pg.click('#bloq-aplicar')
-                    await pg.wait_for_function("/estados distinguibles/.test(document.getElementById('bloq-analisis').textContent)", timeout=180000)
+                    await pg.wait_for_function("/estados distinguibles/.test(document.getElementById('bloq-analisis').textContent)")
                     if modo3d:
                         await pg.evaluate("() => { for (const id of ['modo-previa', 'modo-editor']) { const b = document.querySelector('#' + id + ' button[data-modo=\"3d\"]'); if (b) b.click(); } }")
                     await esperar_scramble(pg)
@@ -134,12 +139,12 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                     resumen[clave + '/pareja'] = d and {k: d[k] for k in ('resumen', 'unidas')}
                     if modo3d and d and not d['unidas']: fallos.append(f'{clave}: en 3D no hay pegatinas unidas')
                     await pg.click('#r-inicio')
-                    await pg.wait_for_timeout(400)
+                    await asentar(pg)
                     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/bloqueos-nxn-{nombre}-{cfg}-{tema}-{modo}-solucion.jpg', quality=70, type='jpeg')
                     # un ejemplo (la barra; en el 5x5 en 2D, los centros opuestos por el núcleo)
                     ejemplo = 'opuestos' if (N == 5 and not modo3d) else 'barra'
                     await pg.select_option('#bloq-config', f'ej:{ejemplo}')
-                    await pg.wait_for_function("/estados distinguibles/.test(document.getElementById('bloq-analisis').textContent) && document.getElementById('bloq-resumen').textContent === '1 bloque'", timeout=180000)
+                    await pg.wait_for_function("/estados distinguibles/.test(document.getElementById('bloq-analisis').textContent) && document.getElementById('bloq-resumen').textContent === '1 bloque'")
                     await esperar_scramble(pg)
                     d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/' + ejemplo)
                     resumen[clave + '/' + ejemplo] = d and {k: d[k] for k in ('resumen', 'unidas')}
@@ -190,12 +195,12 @@ async def comprobar_orden(b, errores, fallos, resumen):
                     pg = await ctx.new_page()
                     pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
                     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-                    await pg.goto(URL + ('' if N == 3 else f'?puzzle={nombre}'))
+                    await ir(pg, URL + ('' if N == 3 else f'?puzzle={nombre}'))
                     await esperar_scramble(pg)
-                    await pg.wait_for_function(f"window.cuboSolver.estado().puzzle === '{'3x3' if N == 3 else 'vendado-' + nombre}'", timeout=60000)
+                    await pg.wait_for_function(f"window.cuboSolver.estado().puzzle === '{'3x3' if N == 3 else 'vendado-' + nombre}'")
                     await pg.evaluate(f"() => {{ for (const id of ['modo-previa', 'modo-editor']) {{ const b = document.querySelector('#' + id + ' button[data-modo=\"{modo}\"]'); if (b) b.click(); }} }}")
                     await pg.evaluate('window.scrollTo(0, 0)')
-                    await pg.wait_for_timeout(300)
+                    await asentar(pg)
                     g = await pg.evaluate(GEOM)
                     r = {CORTO[k]: v for k, v in g['r'].items()}
                     dom = [CORTO[i] for i in g['dom']]
@@ -246,7 +251,7 @@ async def comprobar_orden(b, errores, fallos, resumen):
                         n2 = N * N
                         for i in (n2 - 1, n2 - 2):
                             await pg.locator(f'#vista-editor [data-i="{i}"]').click()
-                    await pg.wait_for_timeout(250)
+                    await cumple(pg, BLOQUE_TOCADO if modo3d else BLOQUE_DE_DOS)
                     txt = await pg.evaluate("document.querySelector('#bloq-grupos li .piezas') ? document.querySelector('#bloq-grupos li .piezas').textContent : ''")
                     info['bloque'] = txt
                     if not txt or 'vacío' in txt: fallos.append(f'{clave}: tocar el cubo no añade piezas ({txt!r})')
@@ -257,41 +262,41 @@ async def comprobar_orden(b, errores, fallos, resumen):
                         await pg.click('#bloq-quitar')
                     else:
                         await pg.click('#bloq-aplicar')
-                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=180000)
+                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                     # «Tus bloques» más alto que el cubo: un ejemplo con varios bloques y «Guardar…» abierto
                     if N == 3 and modo3d:
                         await pg.select_option('#bloq-config', 'ej:varios')
-                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                         await pg.click('#bloq-nuevo')  # en edición: lista de bloques con botones
                         await pg.evaluate("() => { document.querySelector('.bloq-mas').open = true; window.scrollTo(0, 0); }")
-                        await pg.wait_for_timeout(300)
+                        await asentar(pg)
                         g = await pg.evaluate(GEOM)
                         bl, rs, sc = (g['r'][k] for k in ('panel-bloqueos', 'panel-resolver', 'panel-scramble'))
                         info['alto_bloques_resolver'] = (bl['h'], rs['h'])
                         if escritorio and bl['h'] > rs['h'] + 100:
                             fondo = bl['y'] + bl['h'] - 900 + 20
                             await pg.evaluate(f'window.scrollTo(0, {fondo})')
-                            await pg.wait_for_timeout(300)
+                            await asentar(pg)
                             v = await pg.evaluate(f"() => {{ const b = document.querySelector('{vista}').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), innerHeight]; }}")
                             info['cubo_al_bajar'] = v
                             if not (v[0] >= 0 and v[1] <= v[2]): fallos.append(f'{clave}: al bajar por «Tus bloques» el cubo no se ve ({v})')
                             await pg.screenshot(path=f'{OUT}/bandaged-orden-{etiqueta}-{cfg}-{tema}-fijo.jpg', quality=70, type='jpeg')
                             await pg.evaluate(f"window.scrollTo(0, {sc['y'] - 300})")
-                            await pg.wait_for_timeout(300)
+                            await asentar(pg)
                             tapa = await pg.evaluate("() => { const a = document.getElementById('panel-resolver').getBoundingClientRect(), s = document.getElementById('panel-scramble').getBoundingClientRect(); return a.bottom > s.top + 1; }")
                             if tapa: fallos.append(f'{clave}: el panel Resolver tapa el Scramble')
                         await pg.click('#bloq-aplicar')
-                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                         await esperar_scramble(pg)
                         await pg.evaluate('window.scrollTo(0, 0)')
-                        await pg.wait_for_timeout(500)
+                        await asentar(pg)
                         await pg.screenshot(path=f'{OUT}/bandaged-orden-{etiqueta}-{cfg}-{tema}.jpg', quality=60, type='jpeg', full_page=True)
                     g = await pg.evaluate(GEOM)
                     if g['scroll'] or g['ancho'] > opts['viewport']['width'] + 1: fallos.append(f"{clave}: scroll horizontal (ancho {g['ancho']})")
                     # WCA Puzzles: como antes (Scramble → Resolver; en escritorio, lado a lado)
                     if N == 3 and modo3d:
                         await pg.select_option('#bloq-config', 'vacia')
-                        await pg.goto(URL.replace('#/bandaged', '#/wca/3x3'))
+                        await ir(pg, URL.replace('#/bandaged', '#/wca/3x3'))
                         await esperar_scramble(pg)
                         await pg.evaluate('window.scrollTo(0, 0)')
                         g = await pg.evaluate(GEOM)
@@ -322,11 +327,11 @@ async def comprobar_geometrias(b, errores, fallos, resumen):
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
         pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-        await pg.goto(URL + '?puzzle=5x5&bloqueos=' + BARRAS_5X5)
-        await pg.wait_for_function("window.cuboSolver && window.cuboSolver.estado().puzzle === 'vendado-5x5' && window.cuboSolver.estado().bloqueos === 16", timeout=60000)
+        await ir(pg, URL + '?puzzle=5x5&bloqueos=' + BARRAS_5X5)
+        await pg.wait_for_function("window.cuboSolver && window.cuboSolver.estado().puzzle === 'vendado-5x5' && window.cuboSolver.estado().bloqueos === 16")
         import time
         t0 = time.time()
-        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=600000)
+        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
         ms_analisis = round((time.time() - t0) * 1000)
         await esperar_scramble(pg)
         analisis = await pg.inner_text('#bloq-analisis')
@@ -337,7 +342,7 @@ async def comprobar_geometrias(b, errores, fallos, resumen):
                 await pg.evaluate('(m) => window.cuboSolver.mostrarScramble(m)', SCRAMBLE_FALLO)
             else:
                 await pg.click('#nuevo')
-                await pg.wait_for_timeout(200)
+                await fotogramas(pg, 2)
                 await esperar_scramble(pg)
             longitud = await pg.inner_text('#longitud')
             t1 = time.time()
@@ -370,8 +375,8 @@ async def comprobar_practico(b, errores, fallos, resumen):
             cdp = await ctx.new_cdp_session(pg)
             await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         t0 = time.time()
-        await pg.goto(URL + '?puzzle=5x5&bloqueos=' + BARRAS_5X5)
-        await pg.wait_for_function("!document.getElementById('aviso-scramble').hidden && document.querySelector('#longitud-practico [aria-checked=\"true\"]')", timeout=900000)
+        await ir(pg, URL + '?puzzle=5x5&bloqueos=' + BARRAS_5X5)
+        await pg.wait_for_function("!document.getElementById('aviso-scramble').hidden && document.querySelector('#longitud-practico [aria-checked=\"true\"]')")
         ms_analisis = round((time.time() - t0) * 1000)
         aviso = await pg.inner_text('#aviso-scramble-texto')
         if 'Configuración muy restringida: scramble práctico de giros al azar, no de estado aleatorio' not in aviso: fallos.append(f'{clave}: aviso {aviso!r}')
@@ -382,7 +387,7 @@ async def comprobar_practico(b, errores, fallos, resumen):
             if marcada != valor:
                 antes = await pg.inner_text('#scramble')
                 await pg.click(f'#longitud-practico [data-valor="{valor}"]')
-                await pg.wait_for_function("(a) => { const s = document.getElementById('scramble'); return !s.classList.contains('generando') && s.textContent !== a; }", arg=antes, timeout=600000)
+                await pg.wait_for_function("(a) => { const s = document.getElementById('scramble'); return !s.classList.contains('generando') && s.textContent !== a; }", arg=antes)
             longitud = await pg.inner_text('#longitud')
             calidad = await pg.inner_text('#calidad-practico')
             url = await pg.evaluate('location.hash')
@@ -394,15 +399,15 @@ async def comprobar_practico(b, errores, fallos, resumen):
             # cargar, resolver, un paso y al final
             await pg.click('#cargar')
             await pg.click('#resolver')
-            await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=600000)
+            await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
             err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
             if err: fallos.append(f'{clave}/{valor}: {err}')
             sol = await pg.inner_text('#sol-resumen')
             await pg.click('#r-adelante')
-            await pg.wait_for_timeout(1500)
+            await esperar(pg, "/^Paso 1\\/|Resuelto/.test(document.getElementById('paso').textContent)")
             await pg.click('#r-fin')
             try:
-                await pg.wait_for_function("document.getElementById('paso').textContent.includes('Resuelto')", timeout=60000)
+                await pg.wait_for_function("document.getElementById('paso').textContent.includes('Resuelto')")
             except Exception:
                 fallos.append(f"{clave}/{valor}: paso = {await pg.inner_text('#paso')!r}")
             if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}/{valor}: no queda resuelto')
@@ -435,7 +440,7 @@ async def main():
                 pg = await ctx.new_page()
                 pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
                 pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-                await pg.goto(URL)
+                await ir(pg, URL)
                 await esperar_scramble(pg)
                 # (en Bandaged Cubes el 3x3 ya está elegido; desde la noche 13 hay un selector 3x3/4x4/5x5)
                 assert await pg.evaluate("document.querySelector('#selector .chip[data-vendado=\"3x3\"]').getAttribute('aria-pressed') === 'true'"), 'el 3x3 elegido en el selector de Bandaged Cubes'
@@ -450,7 +455,7 @@ async def main():
                     pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
                     if opts.get('has_touch'): await lienzo.tap(position=pos)
                     else: await lienzo.click(position=pos)
-                    await pg.wait_for_timeout(200)
+                    await cumple(pg, BLOQUE_TOCADO)
                     n = await pg.evaluate("document.querySelectorAll('#bloq-grupos li').length && document.querySelector('#bloq-grupos li .piezas').textContent")
                     if not n or 'vacío' in n: fallos.append(f'{clave}: el toque en 3D no añade ninguna pieza ({n})')
                     # el resto en 2D (más preciso)
@@ -463,7 +468,7 @@ async def main():
                 if 'UFR + UF' not in txt: fallos.append(f'{clave}: el bloque no tiene UFR + UF ({txt})')
                 await pg.locator('#panel-bloqueos').screenshot(path=f'{OUT}/bloqueos-{cfg}-{modo}-editar.jpg', quality=70, type='jpeg')
                 await pg.click('#bloq-aplicar')
-                await pg.wait_for_function("/24 geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                await pg.wait_for_function("/24 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 if modo3d:
                     await pg.evaluate("() => { for (const id of ['modo-previa', 'modo-editor']) { const b = document.querySelector('#' + id + ' button[data-modo=\"3d\"]'); if (b) b.click(); } }")
                 await esperar_scramble(pg)
@@ -471,35 +476,35 @@ async def main():
                 resumen[clave + '/pareja'] = d and {k: d[k] for k in ('resumen', 'fases', 'unidas')}
                 # 2) varios bloques con la estrategia B forzada: la barra de fases y el paso dicen la fase
                 await pg.select_option('#bloq-config', 'ej:varios')
-                await pg.wait_for_function("/1\\.440 geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                await pg.wait_for_function("/1\\.440 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 await pg.select_option('#bloq-estrategia', 'B')
                 await esperar_scramble(pg)
                 await pg.click('#cargar')
                 await pg.click('#resolver')
-                await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=120000)
+                await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
                 fb = await pg.evaluate("() => ({ fases: [...document.querySelectorAll('#fases .fase')].map((b) => b.dataset.fase), resumen: document.getElementById('sol-resumen').textContent })")
                 if 'estrategia B' not in fb['resumen'] or 'Permutación' not in fb['fases']: fallos.append(f'{clave}: B forzada sin fases ({fb})')
                 await pg.click('#r-adelante')
                 await pg.wait_for_function("document.getElementById('paso').textContent.startsWith('Paso 1/')")
                 paso1 = await pg.inner_text('#paso')
                 if 'Geometría' in fb['fases'] and 'Geometría' not in paso1: fallos.append(f'{clave}: el paso 1 no dice la fase ({paso1})')
-                await pg.wait_for_timeout(500)
+                await asentar(pg)
                 await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/bloqueos-{cfg}-{modo}-fases.jpg', quality=70, type='jpeg')
                 resumen[clave + '/varios-B'] = fb
                 await pg.select_option('#bloq-estrategia', '')
                 # 3) ejemplo 1x2x2 (las pegatinas del bloque, unidas en 3D)
                 await pg.select_option('#bloq-config', 'ej:1x2x2')
-                await pg.wait_for_function("/4 geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                await pg.wait_for_function("/4 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 await esperar_scramble(pg)
                 d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/1x2x2')
                 resumen[clave + '/1x2x2'] = d and {k: d[k] for k in ('resumen', 'fases', 'unidas')}
                 if modo3d and d and not d['unidas']: fallos.append(f'{clave}: en 3D no hay pegatinas unidas')
                 await pg.click('#r-inicio')
-                await pg.wait_for_timeout(400)
+                await asentar(pg)
                 await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/bloqueos-{cfg}-{modo}-1x2x2.jpg', quality=70, type='jpeg')
                 # 3) CAB (espacio pequeño: óptima por BFS) y una firma importada (Bicube)
                 await pg.select_option('#bloq-config', 'ej:cab')
-                await pg.wait_for_function("/15\\.704 geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                await pg.wait_for_function("/15\\.704 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 await esperar_scramble(pg)
                 d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/cab')
                 resumen[clave + '/cab'] = d and {k: d[k] for k in ('resumen', 'fases', 'unidas')}
@@ -510,7 +515,7 @@ async def main():
                 await pg.wait_for_function("/hexadecimal/.test(document.getElementById('mensajes').textContent)")
                 await pg.fill('#bloq-firma', 'E0400B43FC5A1')
                 await pg.click('#bloq-importar')
-                await pg.wait_for_function("/121 geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=120000)
+                await pg.wait_for_function("/121 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 await esperar_scramble(pg)
                 d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/bicube')
                 resumen[clave + '/bicube'] = d and {k: d[k] for k in ('resumen', 'fases', 'unidas')}

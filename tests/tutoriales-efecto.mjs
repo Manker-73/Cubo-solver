@@ -30,6 +30,7 @@ const TIPO_PUZZLE = {
   pyraminx: { 2: 'aristas', 3: 'puntas y centros' },
   '3x3x1': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
   superfloppy: { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
+  'superfloppy-imitacion': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
   clover: { 1: 'pétalos', 2: 'hojas' },
 };
 

@@ -7,6 +7,7 @@
 # docs/capturas/ y falla si hay errores en la consola.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import asentar, cumple, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -29,14 +30,14 @@ async def velocidad(pg, boton, objetivo):
             return
         await pg.click(boton)
 
-async def esperar_texto(pg, sel, patron, ms):
-    await pg.wait_for_function(f"(document.querySelector({json.dumps(sel)}).textContent || '').includes({json.dumps(patron)})", timeout=ms)
+async def esperar_texto(pg, sel, patron):
+    await pg.wait_for_function(f"(document.querySelector({json.dumps(sel)}).textContent || '').includes({json.dumps(patron)})")
 
 async def probar(pg, cfg, nombre, capturas, res):
     fila = {'config': cfg, 'puzzle': nombre}
     await pg.locator('#selector .chip', has_text=nombre).first.click()
-    await pg.wait_for_function("!document.getElementById('nuevo').disabled", timeout=60000)
-    await pg.wait_for_timeout(300)
+    await pg.wait_for_function("!document.getElementById('nuevo').disabled")
+    await asentar(pg)
     assert await pg.locator('#vista3d-scramble canvas').is_visible(), 'la vista previa no está en 3D'
     # scramble animado en la vista previa
     await velocidad(pg, '#s-velocidad', 8)
@@ -44,16 +45,16 @@ async def probar(pg, cfg, nombre, capturas, res):
     await pg.evaluate("cuboSolver.vista3D('previa').reiniciarEstadisticas()")
     t0 = time.time()
     await pg.click('#s-play')
-    await pg.wait_for_timeout(250)
+    await fotogramas(pg, 15)
     if capturas:
         await pg.locator('#vista3d-scramble').screenshot(path=f'{OUT}/{cfg}-{nombre}-scramble.png')
-    await esperar_texto(pg, '#paso-scramble', 'Scramble aplicado', 120000)
+    await esperar_texto(pg, '#paso-scramble', 'Scramble aplicado')
     fila['scramble_s'] = round(time.time() - t0, 1)
     fila['fps_scramble'] = await pg.evaluate("cuboSolver.vista3D('previa').estadisticas()")
     # cargar, resolver y reproducir en 3D
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')")
     assert not await pg.locator('.mensaje.error').count(), await texto(pg, '#mensajes')
     assert await pg.locator('#vista3d-editor canvas').is_visible(), 'la solución no se reproduce en 3D'
     n = await pg.locator('#movs li').count()
@@ -62,24 +63,24 @@ async def probar(pg, cfg, nombre, capturas, res):
     await pg.evaluate("cuboSolver.vista3D('editor').reiniciarEstadisticas()")
     t0 = time.time()
     await pg.click('#r-play')
-    await pg.wait_for_timeout(400)
+    await fotogramas(pg, 24)
     if capturas:
         await pg.locator('#vista3d-editor').screenshot(path=f'{OUT}/{cfg}-{nombre}-solucion.png')
-    await esperar_texto(pg, '#paso', 'Resuelto', 300000)
+    await esperar_texto(pg, '#paso', 'Resuelto')
     fila['solucion_s'] = round(time.time() - t0, 1)
     fila['fps_solucion'] = await pg.evaluate("cuboSolver.vista3D('editor').estadisticas()")
     # el modelo dice resuelto
     # paso atrás animado
     await velocidad(pg, '#r-velocidad', 1)
     await pg.click('#r-atras')
-    await esperar_texto(pg, '#paso', f'Paso {n - 1}/{n}', 5000)
+    await esperar_texto(pg, '#paso', f'Paso {n - 1}/{n}')
     await pg.click('#r-adelante')
-    await esperar_texto(pg, '#paso', 'Resuelto', 5000)
+    await esperar_texto(pg, '#paso', 'Resuelto')
     # resaltar una pieza (la que está en el centro de la vista) con transparencia
     await pg.evaluate("""() => { const v = cuboSolver.vista3D('editor'); const r = v.canvas.getBoundingClientRect();
         const k = v.pegatinaEn(r.left + r.width / 2, r.top + r.height / 2);
         const g = v.escena.geometria; v.resaltarPiezas(k >= 0 ? [g.pegatinas[k].pieza] : [], 'transparencia'); }""")
-    await pg.wait_for_timeout(150)
+    await fotogramas(pg, 6)
     if capturas:
         await pg.locator('#vista3d-editor').screenshot(path=f'{OUT}/{cfg}-{nombre}-resaltado.png')
     await pg.evaluate("cuboSolver.vista3D('editor').resaltar(null)")
@@ -95,7 +96,7 @@ async def probar(pg, cfg, nombre, capturas, res):
         await pg.locator('#vista3d-editor canvas').tap(position=pos)
     else:
         await pg.locator('#vista3d-editor canvas').click(position=pos)
-    await pg.wait_for_timeout(100)
+    await cumple(pg, "(a) => JSON.stringify(cuboSolver.editor()) !== a", antes)
     despues = await pg.evaluate("JSON.stringify(cuboSolver.editor())")
     fila['pintar3D'] = antes != despues
     await pg.click('#modo-editor button[data-modo="2d"]')
@@ -117,8 +118,8 @@ async def main():
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e, c=cfg: errores.append(f'{c}: {e}'))
             pg.on('console', lambda m, c=cfg: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
-            await pg.goto(URL)
-            await pg.wait_for_timeout(1500)
+            await ir(pg, URL)
+            await esperar(pg, "() => window.cuboSolver && !!cuboSolver.estado().puzzle")
             assert await pg.evaluate('cuboSolver.estado().webgl'), 'sin WebGL'
             for nombre in puzzles:
                 await probar(pg, cfg, nombre, True, res)

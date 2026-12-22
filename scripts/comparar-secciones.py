@@ -9,6 +9,7 @@
 # comparar: compara las capturas de la herramienta píxel a píxel (mismo tamaño y mismos píxeles) y dice cuáles cambian.
 import asyncio, os, sys
 from playwright.async_api import async_playwright
+from esperas import asentar, ir
 
 SECCIONES = [('wca', '#/wca/3x3'), ('bandaged', '#/bandaged'), ('cuboids', '#/cuboides/3x3x2'), ('shapemods', '#/shapemods/mirror')]
 ANCHOS = [360, 768, 1280]
@@ -40,10 +41,10 @@ async def capturar(dir_html, salida):
                     pg = await ctx.new_page()
                     errores = []
                     pg.on('pageerror', lambda e: errores.append(str(e)))
-                    await pg.goto(url + hash_)
-                    await pg.wait_for_function("() => { const s = document.getElementById('scramble'); return s && s.textContent.length > 0 && !s.classList.contains('generando') && !document.getElementById('nuevo').disabled && document.querySelector('#vista-editor svg'); }", timeout=120000)
+                    await ir(pg, url + hash_)
+                    await pg.wait_for_function("() => { const s = document.getElementById('scramble'); return s && s.textContent.length > 0 && !s.classList.contains('generando') && !document.getElementById('nuevo').disabled && document.querySelector('#vista-editor svg'); }")
                     await pg.evaluate('document.fonts.ready')
-                    await pg.wait_for_timeout(300)
+                    await asentar(pg)
                     # tiempos medidos («Tablas de 3x3 generadas en 972 ms»): cambian en cada carga; se ocultan sin
                     # cambiar la maquetación
                     await pg.evaluate("() => { for (const e of document.querySelectorAll('#aviso-tablas')) e.style.visibility = 'hidden'; }")

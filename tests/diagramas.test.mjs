@@ -12,6 +12,7 @@ import { puzzleConBloqueos } from '../src/core/bloqueos.js';
 import { crearEfecto } from './tutoriales-efecto.mjs';
 import { crearDiagramasSquare1, svgDiagramaSquare1 } from '../src/tutoriales/diagrama-square1.js';
 import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
+import { calcularShapeMod, svgShapeMod, CENTROS } from '../src/tutoriales/diagrama-shapemod.js';
 import { SQUARE1 } from '../src/tutoriales/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
@@ -178,8 +179,7 @@ test('diagramas: flechas, marcas y pegatinas a color de cada algoritmo de los tu
     }
   }
   assert.deepEqual(fallos, [], fallos.slice(0, 20).join('\n'));
-  // Axis: su estado no es una lista de pegatinas ni tiene diagrama propio (docs/decisiones/aprender-y-tutoriales.md);
-  // se queda con el texto. (El Square-1 tiene el suyo: test de abajo.)
+  // Axis: su estado no es una lista de pegatinas; tiene diagrama propio, como el Square-1 (tests de abajo)
   assert.deepEqual([...sinDiagrama].sort(), ['axis']);
   assert.ok(porVista.cenital > 50 && porVista.red > 20, JSON.stringify(porVista));
   console.log(`diagramas: ${n} (cenital ${porVista.cenital}, red ${porVista.red}); sin diagrama: ${[...sinDiagrama].join(', ')}`);
@@ -348,4 +348,106 @@ test('diagramas: Square-1, sabotaje (algoritmo cambiado, otro algoritmo, flechas
   assert.ok(comprobarSvgSquare1(D, datos, svg, p.paleta).some((f) => f.includes('a color y no lo mueve')), 'pieza gris a color');
   const sinFlecha = svgDiagramaSquare1(D, datos).replace(/<g class="flecha"[^]*?<\/g>/, '');
   assert.ok(comprobarSvgSquare1(D, datos, sinFlecha, p.paleta).some((f) => f.startsWith('flechas')), 'flecha de menos');
+});
+
+// ---------- Shape mods con colores (Axis; diagrama propio: src/tutoriales/diagrama-shapemod.js) ----------
+// Se comprueba por otro camino: la geometría 3D del puzzle (dónde acaba cada cara de cada centro, y el ángulo entre antes
+// y después medido alrededor de su eje), no los contadores de giro del estado que usa el diagrama.
+
+/** Giro de cada centro por la geometría, y las piezas que no son centros y cambian. @param {any} p @param {string} alg */
+function girosPorGeometria(p, alg) {
+  const caras = (e) => { const g = p.vista3D(e).geometria.pegatinas; return new Map(g.filter((q) => q.indice != null).map((q) => [q.indice, q])); };
+  const antes = caras(p.estadoResuelto()), despues = caras(p.aplicarSecuencia(p.estadoResuelto(), p.parsear(alg)));
+  const giros = {}, otras = new Set();
+  for (const [i, a] of antes) {
+    const d = despues.get(i);
+    if (Math.hypot(...a.centro.map((x, k) => x - d.centro[k])) < 1e-6 && a.pieza === d.pieza) continue;
+    const c = CENTROS[Number(a.pieza) - 20];
+    if (!c || a.pieza !== d.pieza) { otras.add(a.pieza); continue; }
+    // ángulo de a.centro a d.centro alrededor del eje (visto desde fuera, positivo = antihorario)
+    const n = c.dir, proy = (v) => { const h = v.reduce((s, x, k) => s + x * n[k], 0); return v.map((x, k) => x - h * n[k]); };
+    const u = proy(a.centro), w = proy(d.centro);
+    const cr = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const g = Math.round((Math.atan2(cr.reduce((s, x, k) => s + x * n[k], 0), u.reduce((s, x, k) => s + x * w[k], 0)) * 180) / Math.PI);
+    const giro = Math.abs(g) === 180 ? 'media' : g === 90 ? 'antihorario' : g === -90 ? 'horario' : `${g}°`;
+    if (giros[c.cara] && giros[c.cara] !== giro) giros[c.cara] = 'incoherente'; else giros[c.cara] = giro;
+  }
+  return { giros, otras };
+}
+
+/** Fallos del diagrama (datos y SVG) de un algoritmo de centros. */
+function comprobarShapeMod(p, datos, svg, alg, paleta = p.paleta) {
+  const fallos = [];
+  const { giros, otras } = girosPorGeometria(p, alg);
+  if (otras.size) fallos.push(`cambian piezas que no son centros: ${[...otras]}`);
+  const texto = (l) => l.map(([c, g]) => `${c}:${g}`).sort().join();
+  const esperado = texto(Object.entries(giros));
+  if (texto(datos.centros.map((c) => [c.cara, c.giro])) !== esperado) fallos.push(`datos ${texto(datos.centros.map((c) => [c.cara, c.giro]))} ≠ ${esperado}`);
+  const marcas = [...svg.matchAll(/<g class="marca" data-centro="(\w)" data-giro="(\w+)"/g)].map((m) => [m[1], m[2]]);
+  if (texto(marcas) !== esperado) fallos.push(`marcas ${texto(marcas)} ≠ ${esperado}`);
+  // a color, solo esos centros (con los colores de la paleta que se pase); lo demás, en el gris del tema
+  const aColor = new Set();
+  for (const m of svg.matchAll(/<polygon\b[^>]*>/g)) {
+    const c = /data-centro="(\w)"/.exec(m[0]), fill = (/ fill="([^"]+)"/.exec(m[0]) || [])[1];
+    if (c) { aColor.add(c[1]); if (!paleta.some((x) => x.hex === fill)) fallos.push(`centro ${c[1]}: color ${fill}`); }
+    else if (/data-gris="1"/.test(m[0]) ? !/style="fill:var\(--color-diagrama-gris\)"/.test(m[0]) : fill !== '#1b1c20') fallos.push(`cara ni gris ni plástico: ${m[0].slice(-120)}`);
+  }
+  if ([...aColor].sort().join() !== Object.keys(giros).sort().join()) fallos.push(`a color ${[...aColor]}, giran ${Object.keys(giros)}`);
+  if (!/<title>[^<]+<\/title>/.test(svg)) fallos.push('sin <title>');
+  return fallos;
+}
+
+/** El arco de una marca gira en pantalla en el sentido que dice (barrido del arco SVG: 1 = horario). */
+const barridos = (svg) => [...svg.matchAll(/data-giro="(\w+)"><path d="M[^A]*A[\d.]+,[\d.]+ 0 \d (\d)/g)].map((m) => [m[1], m[2]]);
+
+test('diagramas: Axis, los centros que giran (marca y sentido) contra la geometría del puzzle', async () => {
+  const p = await cargarPuzzle('axis');
+  let n = 0;
+  for (const t of TUTORIALES) for (const a of algoritmosDe(t)) {
+    if ((a.puzzle || t.puzzle) !== 'axis') continue;
+    n++;
+    const datos = calcularShapeMod(p, a.alg, { inicio: a.inicio });
+    assert.ok(datos, `${a.nombre}: sin diagrama`);
+    assert.deepEqual(comprobarShapeMod(p, datos, svgShapeMod(p, datos), a.alg), [], a.nombre);
+  }
+  assert.equal(n, 1);
+  // el del tutorial: solo el centro de arriba, media vuelta
+  const U2 = "U R L U2 R' L' U R L U2 R' L'";
+  assert.deepEqual(calcularShapeMod(p, U2).centros, [{ cara: 'U', giro: 'media' }]);
+  // cuartos de vuelta con sentido, en los dos lados del puzzle: conmutadores de centros en varias direcciones
+  const M = "R L' F2 B2 R L' "; // deja las piezas en su sitio al rodearlo con el giro de la cara opuesta
+  const cuartos = [`${M}U ${M}D'`, `${M}U' ${M}D`];
+  const vistos = new Set();
+  for (const alg of cuartos) {
+    const datos = calcularShapeMod(p, alg);
+    assert.ok(datos, `${alg}: mueve algo más que centros`);
+    const svg = svgShapeMod(p, datos);
+    assert.deepEqual(comprobarShapeMod(p, datos, svg, alg), [], alg);
+    assert.equal(barridos(svg).length, datos.centros.length);
+    for (const [giro, barrido] of barridos(svg)) assert.equal(barrido, giro === 'antihorario' ? '0' : '1', `${alg}: ${giro}`);
+    for (const c of datos.centros) vistos.add(c.giro);
+    // el caso: con el algoritmo, el resuelto
+    assert.ok(p.estaResuelto(p.aplicarSecuencia(datos.caso, p.parsear(alg))));
+  }
+  assert.ok(vistos.has('horario') && vistos.has('antihorario'), [...vistos].join());
+  // colores personalizados
+  const paleta = p.paleta.map((c, k) => ({ ...c, hex: `#00000${k}` }));
+  const datos = calcularShapeMod(p, U2);
+  assert.deepEqual(comprobarShapeMod(p, datos, svgShapeMod(p, datos, { paleta }), U2, paleta), []);
+});
+
+test('diagramas: Axis, sabotaje (otro algoritmo, sentido cambiado, centro de menos, marca o color de menos)', async () => {
+  const p = await cargarPuzzle('axis');
+  const M = "R L' F2 B2 R L' ", alg = `${M}U ${M}D'`, contrario = `${M}U' ${M}D`;
+  const datos = calcularShapeMod(p, alg), svg = svgShapeMod(p, datos);
+  assert.deepEqual(comprobarShapeMod(p, datos, svg, alg), []);
+  assert.ok(comprobarShapeMod(p, datos, svg, contrario).length > 0, 'el diagrama de otro algoritmo');
+  const alReves = { ...datos, centros: datos.centros.map((c) => ({ ...c, giro: c.giro === 'horario' ? 'antihorario' : 'horario' })) };
+  assert.ok(comprobarShapeMod(p, alReves, svgShapeMod(p, alReves), alg).length > 0, 'sentido cambiado');
+  const menos = { ...datos, centros: datos.centros.slice(1) };
+  assert.ok(comprobarShapeMod(p, menos, svgShapeMod(p, menos), alg).length > 0, 'centro de menos');
+  assert.ok(comprobarShapeMod(p, datos, svg.replace(/<g class="marca"[^]*?<\/g>/, ''), alg).length > 0, 'marca de menos');
+  // un algoritmo que mueve piezas no tiene diagrama de centros, ni el que no hace nada
+  assert.equal(calcularShapeMod(p, 'U'), null);
+  assert.equal(calcularShapeMod(p, "U U'"), null);
 });

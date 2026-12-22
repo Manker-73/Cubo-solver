@@ -14,6 +14,7 @@
 # Capturas en docs/capturas/shapemods-*.jpg: resuelto, mezclado, a mitad de un giro y colocar piezas.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, asentar, cumple, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -26,7 +27,7 @@ DISPOSITIVOS = [
 ]
 PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube')]
 CON_COLORES = {'fisher', 'windmill', 'axis'}  # (sesión «shape mods con colores») se pintan
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 
 
 async def pulsar(pg, sel, tactil):
@@ -52,7 +53,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     pg.on('pageerror', lambda e, c=clave: errores.append(f'{c}: {e}'))
     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
     tactil = bool(opts.get('has_touch'))
-    await pg.goto(BASE + '#/')
+    await ir(pg, BASE + '#/')
     await pg.wait_for_selector('a.tarjeta-seccion[href="#/shapemods"]')
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/shapemods"]');
       return { texto: (a.closest('article') || a).textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
@@ -62,23 +63,23 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     if modo == '3d':
         await pg.screenshot(path=f'{OUT}/shapemods-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
     await pulsar(pg, 'a.tarjeta-seccion[href="#/shapemods"]', tactil)
-    await pg.wait_for_function(LISTO, timeout=120000)
+    await pg.wait_for_function(LISTO)
     datos = {}
     for pid, nombre in PUZZLES:
         t0 = time.time()
         chip = pg.locator('#selector .chip', has_text=nombre).first
         if tactil: await chip.tap()
         else: await chip.click()
-        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/shapemods/{pid}'", timeout=60000)
-        await pg.wait_for_function(LISTO, timeout=120000)
+        await pg.wait_for_function(f"() => window.cuboSolver.estado().puzzle === '{pid}' && location.hash === '#/shapemods/{pid}'")
+        await pg.wait_for_function(LISTO)
         await pulsar(pg, '#resetear', tactil)
-        await pg.wait_for_timeout(300)
+        await asentar(pg)
         await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-resuelto')
         await pulsar(pg, '#nuevo', tactil)
-        await pg.wait_for_function(LISTO, timeout=120000)
+        await pg.wait_for_function(LISTO)
         scr = (await pg.text_content('#scramble')).split()
         await pulsar(pg, '#cargar', tactil)
-        await pg.wait_for_timeout(300)
+        await asentar(pg)
         await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-mezclado')
         # (sesión «shape mods con colores») con colores: pintar una cara con otro color, Resolver lo rechaza, Deshacer
         if pid in CON_COLORES:
@@ -101,7 +102,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
                     pos = {'x': caja['width'] * fx, 'y': caja['height'] * fy}
                     if tactil: await lienzo.tap(position=pos)
                     else: await lienzo.click(position=pos)
-                await pg.wait_for_timeout(200)
+                await cumple(pg, "() => !!window.cuboSolver.editor().pintura", vueltas=30)
                 if await pg.evaluate('!!window.cuboSolver.editor().pintura'):
                     pintado = True
                     break
@@ -109,11 +110,11 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
             else:
                 await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-pintado')
                 await pulsar(pg, '#resolver', tactil)
-                await pg.wait_for_function("document.querySelector('#mensajes .mensaje.error')", timeout=60000)
+                await pg.wait_for_function("document.querySelector('#mensajes .mensaje.error')")
                 msg = await pg.text_content('#mensajes')
                 if 'ninguna pieza' not in msg and 'dos veces' not in msg: fallos.append(f'{clave}/{pid}: mensaje al pintar mal: {msg}')
                 await pulsar(pg, '#deshacer', tactil)
-                await pg.wait_for_timeout(200)
+                await cumple(pg, "() => !window.cuboSolver.editor().pintura")
                 if await pg.evaluate('!!window.cuboSolver.editor().pintura'): fallos.append(f'{clave}/{pid}: Deshacer no quita la pintura')
         # tocar el puzzle: no se pinta y se dice por qué
         elif modo == '2d':
@@ -122,10 +123,10 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
             await loc.scroll_into_view_if_needed()
             if tactil: await loc.tap()
             else: await loc.click()
-            await pg.wait_for_function("/un solo color/.test(document.getElementById('mensajes').textContent)", timeout=5000)
+            await pg.wait_for_function("/un solo color/.test(document.getElementById('mensajes').textContent)")
         t1 = time.time()
         await pulsar(pg, '#resolver', tactil)
-        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=120000)
+        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
         msSol = round((time.time() - t1) * 1000)
         err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err:
@@ -133,13 +134,13 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         n = await pg.evaluate("document.querySelectorAll('#movs li').length")
         # a mitad de un giro (3D: la animación de un paso dura ~400 ms)
         await pulsar(pg, '#r-adelante', tactil)
-        await pg.wait_for_timeout(170)
+        await fotogramas(pg, 10)
         await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-girando')
-        await pg.wait_for_timeout(600)
+        await fotogramas(pg, 36)
         await pulsar(pg, '#r-fin', tactil)
-        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
         if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}/{pid}: la solución no deja el puzzle resuelto')
-        await pg.wait_for_timeout(500)
+        await asentar(pg)
         await captura(pg, f'shapemods-{pid}-{dispositivo}-{tema}-{modo}-final')
         # colocar piezas: se abre con la forma de cada pieza en la bandeja
         await pulsar(pg, '#colocar-piezas', tactil)
@@ -150,16 +151,16 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
             # las miniaturas, con los colores de cada pieza (más de 3 colores distintos en la bandeja)
             nfill = await pg.evaluate(r"new Set([...document.querySelectorAll('#colocar-bandeja .muestra-pieza.forma svg polygon')].map((x) => x.getAttribute('fill'))).size")
             if nfill < 12: fallos.append(f'{clave}/{pid}: la bandeja no enseña colores ({nfill} tonos)')
-        await pg.wait_for_timeout(400)
+        await asentar(pg)
         await pg.screenshot(path=f'{OUT}/shapemods-{pid}-{dispositivo}-{tema}-{modo}-colocar.jpg', quality=70, type='jpeg')
         await pulsar(pg, '#colocar-cancelar', tactil)
-        await pg.wait_for_function("!document.getElementById('colocar')", timeout=10000)
+        await pg.wait_for_function("!document.getElementById('colocar')")
         scroll = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
         if scroll: fallos.append(f'{clave}/{pid}: scroll horizontal')
         datos[pid] = {'scramble': len(scr), 'solucion': n, 'msResolver': msSol, 'formasBandeja': formas, 's': round(time.time() - t0, 1)}
     for h, sec, pz in (('#/wca/3x3', 'wca', '3x3'), ('#/cuboides/2x2x3', 'cuboids', '2x2x3'), ('#/shapemods/mirror', 'shapemods', 'mirror')):
-        await pg.evaluate(f"location.hash = '{h}'")
-        await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'", timeout=60000)
+        await ir_hash(pg, h)
+        await pg.wait_for_function(f"() => window.cuboSolver.estado().seccion === '{sec}' && window.cuboSolver.estado().puzzle === '{pz}'")
     resumen[clave] = datos
     print(clave, json.dumps(datos), flush=True)
     await ctx.close()

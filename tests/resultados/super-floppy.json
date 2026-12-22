@@ -4,17 +4,34 @@
     "longitudMedia": 9.82,
     "longitudMin": 3,
     "longitudMax": 14,
-    "msPorScramble": 0.17
+    "msPorScramble": 0.03
   },
   "casos": 1000,
-  "fecha": "2026-12-15T10:25:47.672Z",
+  "fecha": "2026-12-22T21:35:36.224Z",
   "solver": {
     "resueltos": "1000/1000 (100.0%)",
     "longitudMediaSolucion": 9.73,
     "longitudMaxSolucion": 14,
-    "msMedioSolucion": 0.05,
-    "msMaxSolucion": 8.4,
+    "msMedioSolucion": 0.01,
+    "msMaxSolucion": 0.2,
     "msInicializacion": 0,
     "longitudMediaOptima": 9.81
+  },
+  "imitacion": {
+    "scrambles": {
+      "scrambles": 1000,
+      "longitudMedia": 9.02,
+      "longitudMin": 3,
+      "longitudMax": 12,
+      "msPorScramble": 0.04
+    },
+    "solver": {
+      "resueltos": "1000/1000 (100.0%)",
+      "longitudMediaSolucion": 8.88,
+      "longitudMaxSolucion": 11,
+      "msMedioSolucion": 0.01,
+      "msMaxSolucion": 0.2,
+      "msInicializacion": 0
+    }
   }
 }

@@ -17,6 +17,7 @@
 # Capturas en docs/capturas/editor-piezas-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from esperas import asentar, cumple, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -57,6 +58,7 @@ PUZZLES = {
     'axis': ('#/shapemods/axis', 'Axis Cube'),
     # (noche 19) PUZZLES=noche19: Super Floppy (esquinas por sus 12 sitios; los demás, vacíos) y Clover Cube
     'superfloppy': ('#/cuboides/superfloppy', 'Super Floppy'),
+    'superfloppy-imitacion': ('#/cuboides/superfloppy-imitacion', 'Super Floppy (imitación)'),
     'clover': ('#/otros/clover', 'Clover Cube'),
 }
 NOCHE19 = ['superfloppy', 'clover']
@@ -99,7 +101,7 @@ async def colocar(pg, objetivo, modo, tactil, fallos, clave, capturar):
         if modo == '2d':
             # (shape mods: el dibujo 2D tiene varias caras por hueco, unas detrás de otras: se toca una que se vea
             # de cualquier pegatina de ese hueco; si no se ve ninguna, el evento va al polígono)
-            await pg.wait_for_timeout(150)  # (la vista se repinta al acabar la validación: el punto, después)
+            await asentar(pg, 3)  # (la vista se repinta al acabar la validación: el punto, después)
             r = await pg.evaluate('''(i) => { const M = window.cuboSolver.colocar().modelo; const h = M.huecoDePegatina[i];
               const els = M.pegatinasHueco(h).flatMap((j) => [...document.querySelectorAll(`#colocar-2d [data-i="${j}"]`)]);
               for (const el of els) { const r = el.getBoundingClientRect();
@@ -172,16 +174,16 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
     pg.on('console', lambda m, c=clave: errores.append(f'{c}: {m.text}') if m.type == 'error' else None)
     tactil = bool(opts.get('has_touch'))
     t0 = time.time()
-    await pg.goto(BASE + url)
-    await pg.wait_for_function("window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled", timeout=300000)
+    await ir(pg, BASE + url)
+    await pg.wait_for_function("window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled")
     if puzzle.startswith('band'):
-        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=300000)
+        await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
     await pulsar(pg, '#cargar', tactil)
     objetivo = await pg.evaluate('window.cuboSolver.estadoColocar()')
     await pulsar(pg, '#resetear', tactil)
     await pulsar(pg, '#colocar-piezas', tactil)
     await pg.wait_for_selector('#colocar')
-    await pg.wait_for_timeout(300)
+    await asentar(pg)
     info = await pg.evaluate("""() => { const r = document.getElementById('colocar').getBoundingClientRect();
       return { fs: document.fullscreenElement && document.fullscreenElement.id, ancho: r.width, alto: r.height, vw: window.innerWidth, vh: window.innerHeight,
         scroll: document.documentElement.scrollWidth > window.innerWidth + 1, tema: document.documentElement.dataset.theme,
@@ -208,7 +210,7 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
         pos = {'x': caja['width'] * 0.47, 'y': caja['height'] * 0.38}
         if tactil: await lienzo.tap(position=pos)
         else: await lienzo.click(position=pos)
-        await pg.wait_for_timeout(250)
+        await cumple(pg, "() => { const s = window.cuboSolver.colocar().seleccion(); return s && s.tipo === 'hueco'; }")
         sel = await pg.evaluate("() => window.cuboSolver.colocar().seleccion()")
         if not sel or sel.get('tipo') != 'hueco': fallos.append(f'{clave}: el toque en el 3D no elige un hueco ({sel})')
         # dejarlo como estaba: si se colocó una pieza, Quitar; si solo se eligió el hueco, otro toque lo deselecciona
@@ -217,7 +219,7 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
             await pulsar(pg, '#colocar-deshacer', tactil)
         if tactil: await lienzo.tap(position=pos)
         else: await lienzo.click(position=pos)
-        await pg.wait_for_timeout(250)
+        await cumple(pg, "() => !window.cuboSolver.colocar().seleccion()")
         tras = await pg.evaluate("() => window.cuboSolver.colocar().seleccion()")
         if tras: fallos.append(f'{clave}: otro toque en el mismo hueco no lo deselecciona (antes {sel}, después {tras}, deshecho {colocada})')
     async def capturar(fase):
@@ -225,23 +227,23 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
             await pg.screenshot(path=f'{OUT}/editor-piezas-{puzzle}-{dispositivo}-{tema}-{modo}-{fase}.jpg', quality=70, type='jpeg')
     await capturar('vacio')
     toques = await colocar(pg, objetivo, modo, tactil, fallos, clave, capturar)
-    await pg.wait_for_function("document.getElementById('colocar-mensaje').dataset.resultado", timeout=300000)
+    await pg.wait_for_function("document.getElementById('colocar-mensaje').dataset.resultado")
     res = await pg.evaluate("() => ({ r: document.getElementById('colocar-mensaje').dataset.resultado, t: document.getElementById('colocar-mensaje').textContent, aplicar: !document.getElementById('colocar-aplicar').disabled, scroll: document.documentElement.scrollWidth > window.innerWidth + 1 })")
     await capturar('completo')
     if res['r'] != 'valido' or not res['aplicar']: fallos.append(f'{clave}: al terminar {res}')
     if res['scroll']: fallos.append(f'{clave}: scroll horizontal al terminar')
     await pulsar(pg, '#colocar-aplicar', tactil)
-    await pg.wait_for_timeout(300)
+    await cumple(pg, "() => !document.getElementById('colocar') && !document.fullscreenElement")
     fuera = await pg.evaluate("() => ({ abierto: !!document.getElementById('colocar'), fs: !!document.fullscreenElement, msg: document.getElementById('mensajes').textContent })")
     if fuera['abierto'] or fuera['fs']: fallos.append(f'{clave}: no sale de la pantalla completa ({fuera})')
     # Resolver y reproducir hasta el final
     await pulsar(pg, '#resolver', tactil)
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=300000)
+    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
     if err: fallos.append(f'{clave}: al resolver: {err}')
     else:
         await pulsar(pg, '#r-fin', tactil)
-        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
         if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}: la solución no deja el puzzle resuelto')
         if capturas_todas:
             await pg.screenshot(path=f'{OUT}/editor-piezas-{puzzle}-{dispositivo}-{tema}-{modo}-resuelto.jpg', quality=70, type='jpeg')

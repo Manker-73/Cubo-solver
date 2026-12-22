@@ -16,6 +16,7 @@ import asyncio, json, os, subprocess, sys, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import threading
 from playwright.async_api import async_playwright
+from esperas import HERRAMIENTA_LISTA, fotogramas, ir as navegar, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(RAIZ, 'dist')
@@ -26,7 +27,7 @@ DISPOSITIVOS = [
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
 RECORRIDO = [('#/wca/3x3', '3x3'), ('#/bandaged', '3x3'), ('#/cuboides/2x2x3', '2x2x3'), ('#/shapemods/mirror', 'mirror')]
-LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
+LISTO = HERRAMIENTA_LISTA
 P_PAGES, P_ANFITRION, P_ARTIFACT = 8781, 8782, 8783
 
 
@@ -60,17 +61,16 @@ def servir_artifact():
 async def objetivo(pg, entorno):
     """La página o el iframe del artifact (donde está la app)."""
     if entorno != 'artifact': return pg
-    for _ in range(200):
+    while True:
         f = next((f for f in pg.frames if str(P_ARTIFACT) in f.url), None)
         if f: return f
         await asyncio.sleep(0.05)
-    raise RuntimeError('no aparece el iframe del artifact')
 
 
 async def ir(app, pg, entorno, base, hash_):
-    if entorno == 'artifact': await app.evaluate(f"location.hash = {json.dumps(hash_)}")
-    elif hash_ == '#/': await pg.goto(base + '#/')
-    else: await app.evaluate(f"location.hash = {json.dumps(hash_)}")
+    if entorno == 'artifact': await ir_hash(app, hash_)
+    elif hash_ == '#/': await navegar(pg, base + '#/')
+    else: await ir_hash(app, hash_)
 
 
 async def pulsar(app, sel, tactil):
@@ -96,27 +96,27 @@ async def comprobar(b, entorno, dispositivo, opts, tema, fallos, resumen):
             'file': 'file:///' + os.path.join(DIST, 'index.html').replace('\\', '/').lstrip('/'),
             'artifact': f'http://127.0.0.1:{P_ANFITRION}/'}[entorno]
     t0 = time.time()
-    await pg.goto(base + ('#/' if entorno != 'artifact' else ''))
+    await navegar(pg, base + ('#/' if entorno != 'artifact' else ''))
     app = await objetivo(pg, entorno)
-    await app.wait_for_selector('a.tarjeta-seccion', timeout=60000)
+    await app.wait_for_selector('a.tarjeta-seccion')
     info = await app.evaluate("() => ({ tema: document.documentElement.dataset.theme, modo: (document.getElementById('modo-calculo') || {}).textContent || '' })")
     datos = {'portada_s': round(time.time() - t0, 2)}
     if info['tema'] != tema: fallos.append(f'{clave}: tema {info["tema"]}')
     for hash_, pid in RECORRIDO:
         await ir(app, pg, entorno, base, hash_)
-        await app.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === {json.dumps(pid)}", timeout=120000)
-        await app.wait_for_function(LISTO, timeout=180000)
+        await app.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === {json.dumps(pid)}")
+        await app.wait_for_function(LISTO)
         await pulsar(app, '#nuevo', tactil)
-        await app.wait_for_function(LISTO, timeout=180000)
+        await app.wait_for_function(LISTO)
         await pulsar(app, '#cargar', tactil)
         await pulsar(app, '#resolver', tactil)
-        await app.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=180000)
+        await app.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
         err = await app.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err: fallos.append(f'{clave} {hash_}: {err}'); continue
         await pulsar(app, '#r-adelante', tactil)
-        await app.wait_for_timeout(450)
+        await fotogramas(app, 27)
         await pulsar(app, '#r-fin', tactil)
-        await app.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)", timeout=60000)
+        await app.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
         if not await app.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave} {hash_}: no queda resuelto')
         datos[hash_] = await app.evaluate("document.querySelectorAll('#movs li').length")
     modo = await app.evaluate("() => (document.getElementById('modo-calculo') || {}).textContent || ''")

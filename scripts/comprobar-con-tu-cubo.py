@@ -13,6 +13,7 @@
 # Capturas en docs/capturas/con-tu-cubo-*.jpg y resumen en docs/capturas/con-tu-cubo.json (no se suben).
 import asyncio, json, os, time
 from playwright.async_api import async_playwright
+from esperas import asentar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -58,13 +59,13 @@ async def main():
                 pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
                 pag.on('pageerror', lambda e: errores.append(str(e)))
                 # 1. Bandaged Cubes con la barra (enlace) -> «Con tu cubo»
-                await pag.goto(BASE + '#/bandaged?bloqueos=' + BARRA)
-                await pag.wait_for_selector('#enlace-algoritmos:not([hidden])', timeout=60000)
+                await ir(pag, BASE + '#/bandaged?bloqueos=' + BARRA)
+                await pag.wait_for_selector('#enlace-algoritmos:not([hidden])')
                 href = await pag.get_attribute('#enlace-algoritmos', 'href')
                 if 'bloqueos=' not in href: fallos.append(f'{clave}: enlace sin bloques ({href})')
                 await pag.click('#enlace-algoritmos')
                 t0 = time.time()
-                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo', timeout=120000)
+                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo')
                 resumen['tiempos'].setdefault('barra', []).append(round(time.time() - t0, 2))
                 r = await pag.evaluate(MEDIR)
                 tipos = {t[0]: t for t in r['tipos']}
@@ -81,7 +82,7 @@ async def main():
                 # 2. «Ver en el puzzle» del primer algoritmo: reproductor con bloques y pasos
                 primero = pag.locator('.ctc-tipo[data-tipo="aristas3"] li.algoritmo').first
                 await primero.locator('button.ver').click()
-                await primero.locator('.vista-reproductor svg').wait_for(timeout=30000)
+                await primero.locator('.vista-reproductor svg').wait_for()
                 n = int(await primero.evaluate("li => li.querySelectorAll('.movs [data-i]').length"))
                 for _ in range(n): await primero.locator('[data-acc="adelante"]').click()
                 paso = await primero.locator('.paso').text_content()
@@ -91,42 +92,42 @@ async def main():
                 pieza = pag.locator('.ctc-tipo[data-tipo="aristas3"] .ctc-pieza')
                 await pieza.locator('select').select_option('UF')
                 await pieza.locator('button').click()
-                await pieza.locator('.ctc-conjugado li.algoritmo').wait_for(timeout=60000)
+                await pieza.locator('.ctc-conjugado li.algoritmo').wait_for()
                 txt = await pieza.locator('.ctc-conjugado li.algoritmo h4').text_content()
                 if 'UF' not in txt: fallos.append(f'{clave}: el conjugado no mueve UF ({txt})')
                 # 4. «Probar en la herramienta»: Bandaged Cubes con la barra y el caso en el editor
                 probar = await primero.locator('a.probar').get_attribute('href')
                 await primero.locator('a.probar').click()
-                await pag.wait_for_function("() => location.hash.startsWith('#/bandaged') && document.getElementById('bloq-resumen').textContent.includes('1 bloque')", timeout=60000)
-                await pag.wait_for_timeout(300)
+                await pag.wait_for_function("() => location.hash.startsWith('#/bandaged') && document.getElementById('bloq-resumen').textContent.includes('1 bloque')")
+                await asentar(pag)
                 if 'caso=' not in probar: fallos.append(f'{clave}: «Probar» sin caso ({probar})')
                 # 5. Cancelar a media búsqueda (otra configuración: la pareja) y volver a buscar
-                await pag.goto(BASE + '#/tutoriales/bandaged?bloqueos=UF.UFR')
-                await pag.wait_for_selector('#con-tu-cubo .ctc-cancelar:not([hidden])', timeout=60000)
+                await ir(pag, BASE + '#/tutoriales/bandaged?bloqueos=UF.UFR')
+                await pag.wait_for_selector('#con-tu-cubo .ctc-cancelar:not([hidden])')
                 await pag.click('#con-tu-cubo .ctc-cancelar')
                 texto = await pag.locator('#con-tu-cubo .ctc-texto').text_content()
                 if 'cancelada' not in texto: fallos.append(f'{clave}: cancelar dice «{texto}»')
                 await pag.click('#con-tu-cubo .ctc-buscar')
                 t0 = time.time()
-                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo', timeout=120000)
+                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo')
                 resumen['tiempos'].setdefault('pareja', []).append(round(time.time() - t0, 2))
                 r = await pag.evaluate(MEDIR)
                 if not any(t[0] == 'esquinas3' and t[2] > 0 for t in r['tipos']): fallos.append(f'{clave}: pareja sin 3-ciclos de esquinas tras cancelar')
                 # 6. por firma (Meffert): Bandaged Cubes -> enlace -> «Con tu cubo»
-                await pag.goto(BASE + '#/bandaged?firma=1680008C2FB461')
-                await pag.wait_for_selector('#enlace-algoritmos:not([hidden])', timeout=60000)
+                await ir(pag, BASE + '#/bandaged?firma=1680008C2FB461')
+                await pag.wait_for_selector('#enlace-algoritmos:not([hidden])')
                 await pag.click('#enlace-algoritmos')
                 t0 = time.time()
-                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo', timeout=120000)
+                await pag.wait_for_selector('#con-tu-cubo .ctc-tipo')
                 resumen['tiempos'].setdefault('meffert', []).append(round(time.time() - t0, 2))
                 r = await pag.evaluate(MEDIR)
                 if len(r['tipos']) != 6: fallos.append(f'{clave}: Meffert {len(r["tipos"])} tipos')
                 if r['giros'] != 'U+ R- F+ D- L- B-': fallos.append(f'{clave}: Meffert giros {r["giros"]}')
                 # 7. el 5x5 de TheMaoiSha desde los ejemplos
-                await pag.goto(BASE + '#/bandaged?puzzle=5x5')
-                await pag.wait_for_selector('#bloq-config option[value="ej:maoisha"]', state='attached', timeout=60000)
+                await ir(pag, BASE + '#/bandaged?puzzle=5x5')
+                await pag.wait_for_selector('#bloq-config option[value="ej:maoisha"]', state='attached')
                 await pag.select_option('#bloq-config', 'ej:maoisha')
-                await pag.wait_for_function("() => document.getElementById('bloq-resumen').textContent === '14 bloques'", timeout=60000)
+                await pag.wait_for_function("() => document.getElementById('bloq-resumen').textContent === '14 bloques'")
                 await pag.wait_for_selector('#bloq-credito:not([hidden])')
                 cred = await pag.locator('#bloq-credito').text_content()
                 enlace = await pag.get_attribute('#bloq-credito a', 'href')

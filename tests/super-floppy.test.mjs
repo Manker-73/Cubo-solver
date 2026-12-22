@@ -56,6 +56,62 @@ test('Super Floppy: BFS completo = la tabla publicada (3.041.280 posiciones, nú
   assert.equal(+media.toFixed(4), 9.8558);
 });
 
+// ---------- La imitación (sesión «mantenimiento: pendientes pequeños»): sin el bloqueo ----------
+const im = await cargarPuzzle('superfloppy-imitacion');
+// Jaap, misma página: la imitación en giros de cara (máximo 13, media 9,0040; las mismas 3.041.280 posiciones)
+const JAAP_IMITACION = [1, 12, 90, 584, 3301, 15536, 64935, 226464, 602629, 1027956, 861916, 230224, 7600, 32];
+
+test('Super Floppy (imitación): todos los lados giran; el oficial sigue bloqueando los suyos', () => {
+  const e = im.aplicarSecuencia(im.estadoResuelto(), ['R', "L'"]); // F y B, sin esquinas
+  for (const m of SF.movimientos) assert.ok(im.sePuedeGirar(e, m), m);
+  assert.equal(p.sePuedeGirar(e, 'F'), false);
+  assert.throws(() => p.aplicarMovimiento(e, 'F'), /bloquea/);
+  assert.throws(() => im.aplicarMovimiento(e, 'U'), /no válido/);
+  // Jaap: con R L, la arista de delante queda suelta: se gira sola y R' L' devuelve los lados
+  const sola = im.aplicarSecuencia(im.estadoResuelto(), ['R', 'L', 'F2', "R'", "L'"]);
+  const r = im.estadoResuelto();
+  const cambian = new Set(sola.flatMap((c, i) => (c !== r[i] ? [Math.floor(i / 6)] : [])));
+  assert.deepEqual([...cambian], [2], 'solo cambia la arista F (casilla 2)');
+  assert.equal(im.giro3D(e, 'F')[0].pegatinas.length, 6, 'el giro 3D mueve solo la arista');
+  // los giros que el oficial permite dejan lo mismo en los dos
+  for (const m of ['R', "L'", 'L2']) assert.deepEqual(im.aplicarMovimiento(e, m), p.aplicarMovimiento(e, m), m);
+});
+
+test('Super Floppy (imitación): BFS completo = la tabla publicada (número de Dios 13); la del oficial no cambia', () => {
+  im.inicializar();
+  p.inicializar();
+  const d = im.superFloppy.distribucion();
+  assert.deepEqual(d, JAAP_IMITACION);
+  assert.equal(d.reduce((s, x) => s + x, 0), im.superFloppy.total);
+  assert.equal((d.reduce((s, x, i) => s + x * i, 0) / im.superFloppy.total).toFixed(4), '9.0040');
+  assert.deepEqual(SF.distribucion(), JAAP);
+});
+
+test('Super Floppy (imitación): scrambles exactos, solver óptimo giro a giro y rechazos', () => {
+  const r = probarScrambles(im, 1, CASOS);
+  const s = probarSolver(im, { semilla: 2 });
+  const rng = rngConSemilla(4);
+  let sueltos = 0;
+  for (let i = 0; i < CASOS; i++) {
+    const x = im.superFloppy.scrambleDetallado(rng);
+    assert.deepEqual(im.aplicarSecuencia(im.estadoResuelto(), x.movimientos), x.estado);
+    const sol = im.resolver(x.estado);
+    assert.ok(sol.ok);
+    assert.equal(sol.movimientos.length, im.superFloppy.dist()[x.indice], `caso ${i}: no es óptima`);
+    let e = x.estado;
+    for (const m of sol.movimientos) { if (!p.sePuedeGirar(e, m)) sueltos++; e = im.aplicarMovimiento(e, m); }
+    assert.ok(im.estaResuelto(e), `caso ${i}`);
+    // nunca más larga que la del oficial, que tiene menos giros
+    assert.ok(sol.movimientos.length <= SF.dist()[x.indice]);
+  }
+  assert.ok(sueltos > 0, 'alguna solución gira un lado que en el oficial estaría bloqueado');
+  const e = im.estadoResuelto();
+  const i = e.findIndex((c, k) => k >= 5 * 6 && c >= 0);
+  e[i] = (e[i] + 1) % 6;
+  debeRechazar(im, e, 'no es ninguna esquina');
+  guardarResultado('super-floppy', { imitacion: { scrambles: r, solver: s } });
+});
+
 test('Super Floppy: scrambles de estado aleatorio (exactos y uniformes)', () => {
   const r = probarScrambles(p, 1, CASOS);
   // exacto: el scramble lleva al estado elegido, y su longitud es la distancia

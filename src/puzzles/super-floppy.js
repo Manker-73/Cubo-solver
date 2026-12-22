@@ -7,10 +7,11 @@
 //    esquinas que van por 12 sitios: los 4 del plano y, por cada arista, uno encima y otro debajo (al girar un
 //    lado 90°, sus esquinas pasan a estar encima y debajo de su arista: el puzzle se deforma).
 //  - Giros: R, L, F y B (90°, 180° y −90°; cada uno cuenta 1, como en la tabla de Jaap). En la versión oficial
-//    (la de Okamoto, la que se modela) un lado sin ninguna esquina —solo su arista— está bloqueado por el
-//    mecanismo y no gira. La imitación no lo tiene (Jaap); aquí no se modela.
+//    (la de Okamoto, `superfloppy`) un lado sin ninguna esquina —solo su arista— está bloqueado por el
+//    mecanismo y no gira. La imitación no lo tiene (Jaap): es otro puzzle del registro, con el mismo modelo y sin
+//    el bloqueo (crearSuperFloppy({ bloqueo: false }); sesión «mantenimiento: pendientes pequeños»).
 //  - Espacio: 12·11·10·9 · 4⁴ = 3.041.280 posiciones (Jaap; el BFS completo de inicializar() lo comprueba) y
-//    número de Dios 15 (giros de cara; Jaap).
+//    número de Dios 15 (giros de cara; Jaap); en la imitación, las mismas posiciones y 13.
 //
 // Estado: colores por «cara de casilla»: 17 casillas (centro, 4 aristas, 12 sitios de esquina) × 6 caras
 // (U R F D L B, índices de CARAS), −1 donde no hay pegatina (cara de plástico o sitio vacío). Así cada giro es
@@ -94,14 +95,13 @@ for (let p = 0; p <= 8; p++) {
 }
 /** @param {EstadoPegatinas} e @param {number} p */
 const ocupada = (e, p) => { for (let d = 0; d < 6; d++) if (e[p * 6 + d] >= 0) return true; return false; };
-/** El lado se puede girar: tiene alguna esquina (versión oficial). @param {EstadoPegatinas} e @param {number} lado */
-const sePuedeGirarLado = (e, lado) => { for (let p = ESQ0; p < POS.length; p++) if (enCapa(lado, p) && ocupada(e, p)) return true; return false; };
+/** El lado tiene alguna esquina (en la versión oficial, si no, está bloqueado). @param {EstadoPegatinas} e @param {number} lado */
+const tieneEsquina = (e, lado) => { for (let p = ESQ0; p < POS.length; p++) if (enCapa(lado, p) && ocupada(e, p)) return true; return false; };
 
-/** @param {EstadoPegatinas} e @param {string} m */
-function aplicar(e, m) {
+/** El giro, sin mirar si el mecanismo lo bloquea. @param {EstadoPegatinas} e @param {string} m */
+function girar(e, m) {
   const d = MOVS.get(m);
   if (!d) throw new Error(`Movimiento no válido: "${m}"`);
-  if (!sePuedeGirarLado(e, d.lado)) throw new Error(`"${m}" no se puede hacer: el lado ${LADOS[d.lado].letra} no tiene ninguna esquina y el mecanismo lo bloquea`);
   const r = /** @type {EstadoPegatinas} */ (new Array(N));
   for (let i = 0; i < N; i++) r[d.destino[i]] = e[i];
   return r;
@@ -124,8 +124,8 @@ const coloresEsquina = ESQUINAS.map((casa) => {
     const x = /** @type {EstadoPegatinas} */ (pendientes.pop());
     for (const m of MOVIMIENTOS) {
       const d = /** @type {{ lado: number }} */ (MOVS.get(m));
-      if (!sePuedeGirarLado(x, d.lado)) continue;
-      const y = aplicar(x, m);
+      if (!tieneEsquina(x, d.lado)) continue; // (no la mueve)
+      const y = girar(x, m);
       let s = ESQ0; while (!ocupada(y, s)) s++;
       const cols = y.slice(s * 6, s * 6 + 6);
       const t = tabla[s - ESQ0];
@@ -166,21 +166,6 @@ const capa = LADOS.map((_, lado) => { let b = 0; for (let s = 0; s < 12; s++) if
 /** @param {number[]} sitios @param {number[]} ori */
 const indiceCompacto = (sitios, ori) => (((sitios[0] * 12 + sitios[1]) * 12 + sitios[2]) * 12 + sitios[3]) * 256 + ori[0] + 4 * ori[1] + 16 * ori[2] + 64 * ori[3];
 
-/** Vecino del índice x con el giro m (o −1 si está bloqueado). */
-function vecino(/** @type {number} */ x, /** @type {number} */ m) {
-  let eo = x & 255, c = x >>> 8;
-  const s3 = c % 12; c = (c - s3) / 12;
-  const s2 = c % 12; c = (c - s2) / 12;
-  const s1 = c % 12; const s0 = (c - s1) / 12;
-  const lado = ladoDe[m];
-  const mask = capa[lado];
-  if (!((mask >> s0) & 1 || (mask >> s1) & 1 || (mask >> s2) & 1 || (mask >> s3) & 1)) return -1;
-  const t = sitioTras[m];
-  const sh = 2 * lado;
-  eo = (eo & ~(3 << sh)) | ((((eo >> sh) & 3) + cuartosDe[m]) & 3) << sh;
-  return (((t[s0] * 12 + t[s1]) * 12 + t[s2]) * 12 + t[s3]) * 256 + eo;
-}
-
 /** @param {EstadoPegatinas} e @returns {{ indice: number } | { errores: string[] }} */
 function compactar(e) {
   /** @type {string[]} */
@@ -220,63 +205,7 @@ function expandir(x) {
   return e;
 }
 
-// ---------- BFS completo y solver óptimo ----------
-/** @type {Uint8Array | null} */
-let dist = null;
-/** @type {number[] | null} */
-let distribucion = null;
 const IDX_RESUELTO = indiceCompacto([0, 1, 2, 3], [0, 0, 0, 0]);
-
-/** Distancia (giros de cara) de todas las posiciones al resuelto. */
-function inicializar() {
-  const t0 = performance.now();
-  if (dist) return { ms: 0 };
-  const d = new Uint8Array(TAM).fill(255);
-  const cola = new Int32Array(TOTAL);
-  let ini = 0, fin = 0;
-  d[IDX_RESUELTO] = 0; cola[fin++] = IDX_RESUELTO;
-  /** @type {number[]} */
-  const cuenta = [1];
-  // (lo mismo que vecino(), con cada estado descifrado una vez y no doce)
-  while (ini < fin) {
-    const x = cola[ini++], dx = d[x] + 1;
-    const eo = x & 255;
-    let c = x >>> 8;
-    const s3 = c % 12; c = (c - s3) / 12;
-    const s2 = c % 12; c = (c - s2) / 12;
-    const s1 = c % 12; const s0 = (c - s1) / 12;
-    const ocupados = (1 << s0) | (1 << s1) | (1 << s2) | (1 << s3);
-    for (let m = 0; m < 12; m++) {
-      const lado = ladoDe[m];
-      if (!(capa[lado] & ocupados)) { m += 2; continue; } // lado bloqueado: sus tres giros
-      const t = sitioTras[m], sh = 2 * lado;
-      const y = (((t[s0] * 12 + t[s1]) * 12 + t[s2]) * 12 + t[s3]) * 256 + ((eo & ~(3 << sh)) | ((((eo >> sh) & 3) + cuartosDe[m]) & 3) << sh);
-      if (d[y] !== 255) continue;
-      d[y] = dx; cola[fin++] = y;
-      cuenta[dx] = (cuenta[dx] || 0) + 1;
-    }
-  }
-  dist = d; distribucion = cuenta;
-  return { ms: performance.now() - t0 };
-}
-
-/** Solución óptima desde el índice x: en cada paso, un giro que baja la distancia. @param {number} x */
-function resolverIndice(x) {
-  inicializar();
-  const d = /** @type {Uint8Array} */ (dist);
-  if (d[x] === 255) return null;
-  /** @type {string[]} */
-  const movs = [];
-  while (d[x] > 0) {
-    let sig = -1;
-    for (let m = 0; m < 12 && sig < 0; m++) {
-      const y = vecino(x, m);
-      if (y >= 0 && d[y] === d[x] - 1) { sig = y; movs.push(MOVIMIENTOS[m]); }
-    }
-    x = sig;
-  }
-  return movs;
-}
 
 /** @param {Movimiento} m */
 function invertirMovimiento(m) {
@@ -291,16 +220,6 @@ function indiceAleatorio(rng) {
   const sitios = [0, 1, 2, 3].map(() => libres.splice(Math.floor(rng() * libres.length), 1)[0]);
   const ori = [0, 1, 2, 3].map(() => Math.floor(rng() * 4));
   return indiceCompacto(sitios, ori);
-}
-
-/** @param {Rng} rng */
-function scrambleDetallado(rng) {
-  for (;;) {
-    const x = indiceAleatorio(rng);
-    if (x === IDX_RESUELTO) continue;
-    const sol = /** @type {string[]} */ (resolverIndice(x));
-    return { movimientos: sol.slice().reverse().map(invertirMovimiento), estado: expandir(x), indice: x };
-  }
 }
 
 // ---------- Vistas ----------
@@ -359,18 +278,6 @@ function vista3DDe(e, todos = false) {
 }
 const vista3D = (/** @type {EstadoPegatinas} */ e) => vista3DDe(e);
 
-/** @param {EstadoPegatinas} e @param {Movimiento} m */
-function giro3D(e, m) {
-  const d = MOVS.get(m);
-  if (!d) throw new Error(`Movimiento no válido: "${m}"`);
-  if (!sePuedeGirarLado(e, d.lado)) throw new Error(`"${m}" no se puede hacer: el lado no tiene esquinas`);
-  const { geometria } = vista3D(e);
-  /** @type {number[]} */
-  const pegatinas = [];
-  geometria.pegatinas.forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (enCapa(d.lado, p.casilla)) pegatinas.push(k); });
-  return [{ eje: NORMALES[LADOS[d.lado].cara], angulo: -d.k * Math.PI / 2, pegatinas }];
-}
-
 /**
  * Vista 2D (noche 19): las tres capas vistas desde arriba (lo que está encima de las aristas, el plano y lo que
  * está debajo). Cada casilla: el cuadro es su cara de arriba, el cuadrito de dentro la de abajo y las tiras las de
@@ -427,61 +334,173 @@ function validar(estado) {
 const GENERADORES = LADOS.map((L) => L.letra);
 /** @param {number[]} t @returns {[string, string]} */
 const nombreTipo = (t) => (t.length === 2 ? ['Centro', 'centro'] : t.length === 3 ? ['Aristas (giran en su sitio)', 'arista'] : ['Esquinas', 'esquina']);
-const ADAPTADOR = definirPuzzle({
-  id: 'superfloppy',
-  nombre: 'Super Floppy',
-  capacidades: { scramble: false, validar: true, resolver: false, editar: true },
-  paleta: PALETA_CUBO,
-  estadoResuelto: () => /** @type {EstadoPegatinas} */ (RESUELTO.slice()),
-  aplicarMovimiento: aplicar,
-  estaResuelto: (e) => clave(e) === clave(RESUELTO),
-  invertirMovimiento,
-  infoMovimiento: (m) => ({ eje: m[0], clave: m[0] }),
-  generarScramble: () => [],
-  renderizar: renderizarColocar,
-  vista3D: (e) => vista3DDe(e, true),
-  validar,
-  colocarPiezas: { generadores: GENERADORES, sitios: SITIOS, nombreTipo },
-});
+/**
+ * El Super Floppy oficial (con el bloqueo de los lados sin esquinas) o la imitación (sin él): las mismas piezas, posiciones
+ * y pegatinas; solo cambia qué giros se pueden hacer en cada forma y, con eso, las distancias.
+ * @param {{ id: string, nombre: string, bloqueo: boolean }} opciones
+ */
+export function crearSuperFloppy({ id, nombre, bloqueo }) {
+  const sePuedeGirarLado = (/** @type {EstadoPegatinas} */ e, /** @type {number} */ lado) => !bloqueo || tieneEsquina(e, lado);
 
-export default definirPuzzle({
-  id: 'superfloppy',
-  nombre: 'Super Floppy',
-  capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  descripcion: 'Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. Un lado sin ninguna esquina no gira (versión oficial). Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1).',
-  tipoScramble: 'estado aleatorio',
-  costeScramble: 400,
-  avisoInicializacion: 'Calculando las 3.041.280 posiciones del Super Floppy…',
-  paleta: PALETA_CUBO,
-  estadoResuelto: () => /** @type {EstadoPegatinas} */ (RESUELTO.slice()),
-  aplicarMovimiento: aplicar,
-  estaResuelto: (e) => clave(e) === clave(RESUELTO),
-  invertirMovimiento,
-  infoMovimiento(m) {
+  /** @param {EstadoPegatinas} e @param {string} m */
+  function aplicar(e, m) {
+    const d = MOVS.get(m);
+    if (d && !sePuedeGirarLado(e, d.lado)) throw new Error(`"${m}" no se puede hacer: el lado ${LADOS[d.lado].letra} no tiene ninguna esquina y el mecanismo lo bloquea`);
+    return girar(e, m);
+  }
+
+  /** Vecino del índice x con el giro m (o −1 si está bloqueado). */
+  function vecino(/** @type {number} */ x, /** @type {number} */ m) {
+    let eo = x & 255, c = x >>> 8;
+    const s3 = c % 12; c = (c - s3) / 12;
+    const s2 = c % 12; c = (c - s2) / 12;
+    const s1 = c % 12; const s0 = (c - s1) / 12;
+    const lado = ladoDe[m];
+    const mask = capa[lado];
+    if (bloqueo && !((mask >> s0) & 1 || (mask >> s1) & 1 || (mask >> s2) & 1 || (mask >> s3) & 1)) return -1;
+    const t = sitioTras[m];
+    const sh = 2 * lado;
+    eo = (eo & ~(3 << sh)) | ((((eo >> sh) & 3) + cuartosDe[m]) & 3) << sh;
+    return (((t[s0] * 12 + t[s1]) * 12 + t[s2]) * 12 + t[s3]) * 256 + eo;
+  }
+
+  // ---------- BFS completo y solver óptimo ----------
+  /** @type {Uint8Array | null} */
+  let dist = null;
+  /** @type {number[] | null} */
+  let distribucion = null;
+
+  /** Distancia (giros de cara) de todas las posiciones al resuelto. */
+  function inicializar() {
+    const t0 = performance.now();
+    if (dist) return { ms: 0 };
+    const d = new Uint8Array(TAM).fill(255);
+    const cola = new Int32Array(TOTAL);
+    let ini = 0, fin = 0;
+    d[IDX_RESUELTO] = 0; cola[fin++] = IDX_RESUELTO;
+    /** @type {number[]} */
+    const cuenta = [1];
+    // (lo mismo que vecino(), con cada estado descifrado una vez y no doce)
+    while (ini < fin) {
+      const x = cola[ini++], dx = d[x] + 1;
+      const eo = x & 255;
+      let c = x >>> 8;
+      const s3 = c % 12; c = (c - s3) / 12;
+      const s2 = c % 12; c = (c - s2) / 12;
+      const s1 = c % 12; const s0 = (c - s1) / 12;
+      const ocupados = (1 << s0) | (1 << s1) | (1 << s2) | (1 << s3);
+      for (let m = 0; m < 12; m++) {
+        const lado = ladoDe[m];
+        if (bloqueo && !(capa[lado] & ocupados)) { m += 2; continue; } // lado bloqueado: sus tres giros
+        const t = sitioTras[m], sh = 2 * lado;
+        const y = (((t[s0] * 12 + t[s1]) * 12 + t[s2]) * 12 + t[s3]) * 256 + ((eo & ~(3 << sh)) | ((((eo >> sh) & 3) + cuartosDe[m]) & 3) << sh);
+        if (d[y] !== 255) continue;
+        d[y] = dx; cola[fin++] = y;
+        cuenta[dx] = (cuenta[dx] || 0) + 1;
+      }
+    }
+    dist = d; distribucion = cuenta;
+    return { ms: performance.now() - t0 };
+  }
+
+  /** Solución óptima desde el índice x: en cada paso, un giro que baja la distancia. @param {number} x */
+  function resolverIndice(x) {
+    inicializar();
+    const d = /** @type {Uint8Array} */ (dist);
+    if (d[x] === 255) return null;
+    /** @type {string[]} */
+    const movs = [];
+    while (d[x] > 0) {
+      let sig = -1;
+      for (let m = 0; m < 12 && sig < 0; m++) {
+        const y = vecino(x, m);
+        if (y >= 0 && d[y] === d[x] - 1) { sig = y; movs.push(MOVIMIENTOS[m]); }
+      }
+      x = sig;
+    }
+    return movs;
+  }
+
+  /** @param {Rng} rng */
+  function scrambleDetallado(rng) {
+    for (;;) {
+      const x = indiceAleatorio(rng);
+      if (x === IDX_RESUELTO) continue;
+      const sol = /** @type {string[]} */ (resolverIndice(x));
+      return { movimientos: sol.slice().reverse().map(invertirMovimiento), estado: expandir(x), indice: x };
+    }
+  }
+
+  /** @param {EstadoPegatinas} e @param {Movimiento} m */
+  function giro3D(e, m) {
     const d = MOVS.get(m);
     if (!d) throw new Error(`Movimiento no válido: "${m}"`);
-    return { eje: LADOS[d.lado].letra, clave: LADOS[d.lado].letra };
-  },
-  renderizar,
-  vista3D,
-  giro3D,
-  // Pintar (noche 19): las pegatinas que se ven; la forma (dónde hay esquinas) no cambia al pintar: para
-  // cambiarla, «Colocar piezas» (las esquinas por sus 12 sitios).
-  pegatinasEditables: (e = RESUELTO) => e.flatMap((c, i) => (c >= 0 ? [i] : [])),
-  colocarPiezas: { generadores: GENERADORES, adaptador: ADAPTADOR, desdeColocar: (/** @type {EstadoPegatinas} */ e) => e },
-  inicializar,
-  estaInicializado: () => !!dist,
-  validar,
-  resolver(estado) {
-    const t0 = performance.now();
-    const r = compactar(estado);
-    if ('errores' in r) return { ok: false, errores: r.errores };
-    const movs = resolverIndice(r.indice);
-    if (!movs) return { ok: false, errores: ['Este estado no se puede alcanzar con giros del Super Floppy.'] };
-    return { ok: true, movimientos: movs, ms: performance.now() - t0 };
-  },
-  generarScramble: (rng = rngSeguro()) => scrambleDetallado(rng).movimientos,
-  sePuedeGirar: (/** @type {EstadoPegatinas} */ e, /** @type {Movimiento} */ m) => { const d = MOVS.get(m); return !!d && sePuedeGirarLado(e, d.lado); },
-  // propio: para los tests
-  superFloppy: { compactar, expandir, resolverIndice, scrambleDetallado, distribucion: () => distribucion, total: TOTAL, movimientos: MOVIMIENTOS, dist: () => dist },
-});
+    if (!sePuedeGirarLado(e, d.lado)) throw new Error(`"${m}" no se puede hacer: el lado no tiene esquinas`);
+    const { geometria } = vista3D(e);
+    /** @type {number[]} */
+    const pegatinas = [];
+    geometria.pegatinas.forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (enCapa(d.lado, p.casilla)) pegatinas.push(k); });
+    return [{ eje: NORMALES[LADOS[d.lado].cara], angulo: -d.k * Math.PI / 2, pegatinas }];
+  }
+
+  const ADAPTADOR = definirPuzzle({
+    id,
+    nombre,
+    capacidades: { scramble: false, validar: true, resolver: false, editar: true },
+    paleta: PALETA_CUBO,
+    estadoResuelto: () => /** @type {EstadoPegatinas} */ (RESUELTO.slice()),
+    aplicarMovimiento: aplicar,
+    estaResuelto: (e) => clave(e) === clave(RESUELTO),
+    invertirMovimiento,
+    infoMovimiento: (m) => ({ eje: m[0], clave: m[0] }),
+    generarScramble: () => [],
+    renderizar: renderizarColocar,
+    vista3D: (e) => vista3DDe(e, true),
+    validar,
+    colocarPiezas: { generadores: GENERADORES, sitios: SITIOS, nombreTipo },
+  });
+
+  return definirPuzzle({
+    id,
+    nombre,
+    capacidades: { scramble: true, validar: true, resolver: true, editar: true },
+    descripcion: `Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. ${bloqueo ? 'Un lado sin ninguna esquina no gira (versión oficial).' : 'Todos los lados giran siempre, también los que solo tienen su arista (imitación, sin el bloqueo de la versión oficial).'} Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1).`,
+    tipoScramble: 'estado aleatorio',
+    costeScramble: 400,
+    avisoInicializacion: 'Calculando las 3.041.280 posiciones del Super Floppy…',
+    paleta: PALETA_CUBO,
+    estadoResuelto: () => /** @type {EstadoPegatinas} */ (RESUELTO.slice()),
+    aplicarMovimiento: aplicar,
+    estaResuelto: (e) => clave(e) === clave(RESUELTO),
+    invertirMovimiento,
+    infoMovimiento(m) {
+      const d = MOVS.get(m);
+      if (!d) throw new Error(`Movimiento no válido: "${m}"`);
+      return { eje: LADOS[d.lado].letra, clave: LADOS[d.lado].letra };
+    },
+    renderizar,
+    vista3D,
+    giro3D,
+    // Pintar (noche 19): las pegatinas que se ven; la forma (dónde hay esquinas) no cambia al pintar: para
+    // cambiarla, «Colocar piezas» (las esquinas por sus 12 sitios).
+    pegatinasEditables: (e = RESUELTO) => e.flatMap((c, i) => (c >= 0 ? [i] : [])),
+    colocarPiezas: { generadores: GENERADORES, adaptador: ADAPTADOR, desdeColocar: (/** @type {EstadoPegatinas} */ e) => e },
+    inicializar,
+    estaInicializado: () => !!dist,
+    validar,
+    resolver(estado) {
+      const t0 = performance.now();
+      const r = compactar(estado);
+      if ('errores' in r) return { ok: false, errores: r.errores };
+      const movs = resolverIndice(r.indice);
+      if (!movs) return { ok: false, errores: ['Este estado no se puede alcanzar con giros del Super Floppy.'] };
+      return { ok: true, movimientos: movs, ms: performance.now() - t0 };
+    },
+    generarScramble: (rng = rngSeguro()) => scrambleDetallado(rng).movimientos,
+    sePuedeGirar: (/** @type {EstadoPegatinas} */ e, /** @type {Movimiento} */ m) => { const d = MOVS.get(m); return !!d && sePuedeGirarLado(e, d.lado); },
+    // propio: para los tests
+    superFloppy: { compactar, expandir, resolverIndice, scrambleDetallado, distribucion: () => distribucion, total: TOTAL, movimientos: MOVIMIENTOS, dist: () => dist },
+  });
+}
+
+export default crearSuperFloppy({ id: 'superfloppy', nombre: 'Super Floppy', bloqueo: true });

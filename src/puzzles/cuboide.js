@@ -40,7 +40,9 @@ const FEMENINO = /** @type {Record<string, boolean>} */ ({ esquina: true, arista
  * @param {number} a ancho (x: R/L)
  * @param {number} b fondo (z: F/B)
  * @param {number} c alto (y: U/D)
- * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, crearSolver?: (G: any, Gr: any) => SolverCuboide, progresoResolver?: boolean }} [opciones]
+ * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, distanciaMinima?: number, crearSolver?: (G: any, Gr: any) => SolverCuboide, progresoResolver?: boolean }} [opciones]
+ *   distanciaMinima: giros, como poco, de un scramble (con el solver óptimo, su distancia al resuelto; 1: todo menos el
+ *   resuelto). Los estados más cercanos se descartan y se saca otro: los demás siguen siendo equiprobables.
  *   crearSolver: solver propio (los cuboides grandes, por fases) en lugar del óptimo; progresoResolver: su
  *   `resolverImg` avisa del avance (`alProgreso`) y la interfaz ofrece «Cancelar».
  */
@@ -49,6 +51,7 @@ export function crearCuboide(a, b, c, opciones = {}) {
   const G = /** @type {any} */ (crearGeoCuboide(a, b, c));
   const id = opciones.id || `${a}x${b}x${c}`;
   const nombre = opciones.nombre || id;
+  const distanciaMinima = Math.max(1, opciones.distanciaMinima ?? 1);
   const RESUELTO = /** @type {EstadoPegatinas} */ (G.resuelto.slice());
   const n = G.n;
   const porCara = CARAS.map((_, f) => G.caraDe.filter((/** @type {number} */ x) => x === f).length);
@@ -213,7 +216,8 @@ export function crearCuboide(a, b, c, opciones = {}) {
     for (;;) {
       const img = S.imgAleatoria(rng);
       const r = S.resolverImg(img);
-      if (!r || r.movimientos.length === 0) continue; // el resuelto (o una rotación suya) no es un scramble
+      // el resuelto (o una rotación suya) no es un scramble; ni, con distanciaMinima, un estado demasiado cercano
+      if (!r || r.movimientos.length < distanciaMinima) continue;
       return { movimientos: r.movimientos.slice().reverse().map(invertirMovimiento), estado: Gr.coloresDe(img), img };
     }
   }

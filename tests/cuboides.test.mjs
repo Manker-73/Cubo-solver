@@ -31,7 +31,7 @@ const JAAP = {
 
 test('cuboides: registro (categoría cuboids, ids y anunciados)', () => {
   for (const p of TODOS) assert.equal(p.categoria, 'cuboids', p.id);
-  assert.deepEqual(PUZZLES.filter((p) => p.categoria === 'cuboids').map((p) => p.id), ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy']); // (+ Super Floppy, su propio modelo)
+  assert.deepEqual(PUZZLES.filter((p) => p.categoria === 'cuboids').map((p) => p.id), ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion']); // (+ Super Floppy, su propio modelo)
   assert.equal(PUZZLES_PRONTO.filter((p) => p.categoria === 'cuboids').length, 0);
 });
 
@@ -141,6 +141,33 @@ const rotarAzar = (p) => (e, _i, rng) => {
   return aplicarPerm(e, R[entero(rng, R.length)]);
 };
 
+// Distancia mínima de un scramble (sesión «mantenimiento: pendientes pequeños»): 3 en el 3x3x1; en los demás, 1 (todo
+// menos el resuelto). El reparto esperado de los scrambles es el publicado sin las distancias menores.
+const MINIMA = { '3x3x1': 3 };
+const repartoScrambles = (id) => {
+  const d = JAAP[id].dist.map((x, k) => (k < (MINIMA[id] ?? 1) ? 0 : x));
+  const total = d.reduce((a, x) => a + x, 0);
+  return d.map((x) => x / total);
+};
+
+test('cuboides 3x3x1: ningún scramble de menos de 3 giros, y los demás estados, equiprobables', () => {
+  // 20.000 semillas: antes salían ~2 % de 1 giro y ~5 % de 2
+  const N = 20000;
+  /** @type {Map<string, number>} */
+  const veces = new Map();
+  for (let semilla = 1; semilla <= N; semilla++) {
+    const { movimientos, estado } = floppy.cuboide.scrambleDetallado(rngConSemilla(semilla));
+    assert.ok(movimientos.length >= 3, `semilla ${semilla}: ${movimientos.join(' ')}`);
+    veces.set(estado.join(), (veces.get(estado.join()) || 0) + 1);
+  }
+  // salen todos los de distancia ≥ 3 (192 − 1 − 4 − 10 = 177) y ninguno más de la cuenta: χ² con 176 grados de libertad
+  const n = JAAP['3x3x1'].dist.slice(3).reduce((a, x) => a + x, 0);
+  assert.equal(n, 177);
+  assert.equal(veces.size, n);
+  const chi2 = [...veces.values()].reduce((a, x) => a + (x - N / n) ** 2 / (N / n), 0);
+  assert.ok(chi2 < 176 + 5 * Math.sqrt(2 * 176), `χ² = ${chi2}`);
+});
+
 for (const p of TODOS) {
   test(`cuboides ${p.id}: scrambles de estado aleatorio válidos y sin redundancias`, { timeout: 1200000 }, () => {
     const r = probarScrambles(p, 151);
@@ -175,7 +202,8 @@ for (const p of TODOS) {
     guardarResultado(`cuboide-${p.id}`, r);
     // la longitud media se parece a la del reparto exacto de todas las posiciones (≈ estado uniforme)
     const media = suma / N;
-    assert.ok(Math.abs(media - JAAP[p.id].media) < (N >= 1000 ? 0.15 : 0.5), `${p.id}: media ${media} frente a ${JAAP[p.id].media}`);
+    const esperada = MINIMA[p.id] ? repartoScrambles(p.id).reduce((a, x, k) => a + x * k, 0) : JAAP[p.id].media;
+    assert.ok(Math.abs(media - esperada) < (N >= 1000 ? 0.15 : 0.5), `${p.id}: media ${media} frente a ${esperada}`);
   });
 
   test(`cuboides ${p.id}: scramble exacto (el estado elegido) y uniforme`, { timeout: 1200000 }, () => {
@@ -190,10 +218,10 @@ for (const p of TODOS) {
       assert.ok(p.cuboide.sigmas.some((sg) => reetiquetar(e, sg).every((x, k) => x === estado[k])), `${p.id}: caso ${i}: no deja el estado elegido`);
       cuenta[movimientos.length]++;
     }
-    // uniforme: la distancia de los scrambles sigue la distribución exacta (sin el resuelto)
-    const total = JAAP[p.id].dist.reduce((a, x) => a + x, 0) - 1;
+    // uniforme: la distancia de los scrambles sigue la distribución exacta (sin los estados más cercanos que la mínima)
+    const reparto = repartoScrambles(p.id);
     let tv = 0;
-    cuenta.forEach((x, k) => { tv += Math.abs(x / N - (k === 0 ? 0 : JAAP[p.id].dist[k] / total)); });
+    cuenta.forEach((x, k) => { tv += Math.abs(x / N - reparto[k]); });
     tv /= 2;
     guardarResultado(`cuboide-${p.id}`, { scrambleExacto: `${N}/${N}`, distanciaTV: +tv.toFixed(4) });
     assert.ok(tv < (N >= 1000 ? 0.07 : 0.12), `${p.id}: distancia de variación total ${tv}`);
