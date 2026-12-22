@@ -92,7 +92,8 @@ En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima d
 ### Super Floppy (sesión «carga con caché + Super Floppy»)
 - Un Floppy cuyos lados giran 90°: las esquinas pasan encima y debajo de las aristas y el puzzle cambia de forma. Notación de Jaap's Puzzle Page: `R`, `L`, `F`, `B` (90° horario mirando ese lado), `'` y `2`. En el Super Floppy oficial un lado que solo tiene su arista (ninguna esquina) no gira: la app nunca lo propone.
 - 3.041.280 posiciones; solución óptima de como mucho 15 giros (9,9 de media), cada giro cuenta 1. La primera vez calcula todas las posiciones (unos segundos, en segundo plano).
-- Pintar el estado o colocar las piezas: aún no. Mezcla tu Super Floppy con el scramble de la app y pulsa «Cargar scramble actual».
+- **Super Floppy (imitación)**: el mismo puzzle sin ese bloqueo (todos los lados giran siempre). Como mucho 13 giros (9,0 de media). Si no sabes cuál tienes: haz `R L'` y prueba a girar `F`; en el oficial no se puede.
+- El estado se puede pintar o introducir con «Colocar piezas».
 
 ### Shape Mods: Mirror Blocks y Ghost Cube (noche 16)
 - **Son de un solo color**: las piezas se distinguen por su forma, así que no se pinta (tocar el puzzle lo explica). Para introducir el estado de tu puzzle, **«Colocar piezas»**: la bandeja enseña la forma de cada pieza; puedes sujetarlo de cualquier forma (los centros dicen cómo).
@@ -132,7 +133,7 @@ npm run build
 
 ## Publicación
 
-`.github/workflows/pages.yml` construye en cada push a `main` y publica en GitHub Pages `dist/pages/`: la misma app en varios ficheros con hash en el nombre (JavaScript, CSS y fuentes aparte, para que el navegador los guarde ya compilados; la portada con caché carga en ~1 s en lugar de ~2,7 s con Fast 3G y CPU ×4) (requiere *Settings → Pages → Source: GitHub Actions*).
+`.github/workflows/pages.yml` construye en cada push a `main` y publica en GitHub Pages `dist/pages/`: la misma app en varios ficheros con hash en el nombre (JavaScript y fuentes aparte y el CSS dentro del HTML, para que el navegador los guarde ya compilados; la portada con caché carga en ~1 s en lugar de ~2,7 s con Fast 3G y CPU ×4) (requiere *Settings → Pages → Source: GitHub Actions*).
 
 ## Tests
 

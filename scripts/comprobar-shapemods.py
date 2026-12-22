@@ -14,7 +14,7 @@
 # Capturas en docs/capturas/shapemods-*.jpg: resuelto, mezclado, a mitad de un giro y colocar piezas.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, asentar, cumple, fotogramas, ir, ir_hash
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -97,7 +97,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
                     # (varios puntos: uno puede caer en el plástico de un corte, que no se pinta)
                     lienzo = pg.locator('#vista3d-editor canvas').first
                     await lienzo.scroll_into_view_if_needed()
-                    caja = await lienzo.bounding_box()
+                    caja = await caja_de(pg, lienzo)
                     fx, fy = [(0.5, 0.42), (0.4, 0.5), (0.6, 0.55), (0.5, 0.3), (0.45, 0.62), (0.55, 0.45)][k]
                     pos = {'x': caja['width'] * fx, 'y': caja['height'] * fy}
                     if tactil: await lienzo.tap(position=pos)

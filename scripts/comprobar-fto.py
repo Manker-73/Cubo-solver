@@ -8,7 +8,7 @@
 #    Capturas en docs/capturas/fto-*.jpg y resultados en docs/capturas/fto-resultados.json.
 import asyncio, functools, http.server, json, os, threading, time
 from playwright.async_api import async_playwright
-from esperas import cumple, fotogramas, ir
+from esperas import caja_de, cumple, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html') + '#/'
@@ -104,7 +104,7 @@ async def recorrido(b, disp, tema, opts, errores):
         await pg.click('#modo-editor button[data-modo="3d"]')
     await pg.locator('#paleta .color').nth(4).click()
     antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
-    caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+    caja = await caja_de(pg, pg.locator('#vista3d-editor canvas'))
     pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
     if disp == 'movil': await pg.locator('#vista3d-editor canvas').tap(position=pos)
     else: await pg.locator('#vista3d-editor canvas').click(position=pos)

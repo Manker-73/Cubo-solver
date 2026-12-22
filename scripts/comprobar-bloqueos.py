@@ -34,7 +34,7 @@
 #   - sin errores en consola ni scroll horizontal. Capturas en docs/capturas/bandaged-orden-*.jpg.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, esperar, fotogramas, ir
+from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: el cubo vendado es su propia sección, Bandaged Cubes (#/bandaged), sin selector de puzzle.
@@ -113,7 +113,7 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                     await pg.click('#bloq-nuevo')
                     if modo3d:
                         lienzo = pg.locator('#vista3d-editor canvas')
-                        caja = await lienzo.bounding_box()
+                        caja = await caja_de(pg, lienzo)
                         pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
                         if opts.get('has_touch'): await lienzo.tap(position=pos)
                         else: await lienzo.click(position=pos)
@@ -243,7 +243,7 @@ async def comprobar_orden(b, errores, fallos, resumen):
                         if not a_la_vista: fallos.append(f'{clave}: al crear un bloque, el cubo y la lista no se ven a la vez')
                     if modo3d:
                         lienzo = pg.locator('#vista3d-editor canvas')
-                        caja = await lienzo.bounding_box()
+                        caja = await caja_de(pg, lienzo)
                         pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
                         if opts.get('has_touch'): await lienzo.tap(position=pos)
                         else: await lienzo.click(position=pos)
@@ -451,7 +451,7 @@ async def main():
                 if modo3d:
                     # toque en el centro del lienzo 3D (la pieza que se ve delante) y en la del 2D para la segunda
                     lienzo = pg.locator('#vista3d-editor canvas')
-                    caja = await lienzo.bounding_box()
+                    caja = await caja_de(pg, lienzo)
                     pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
                     if opts.get('has_touch'): await lienzo.tap(position=pos)
                     else: await lienzo.click(position=pos)

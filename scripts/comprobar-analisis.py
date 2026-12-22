@@ -10,7 +10,7 @@
 # Los tiempos se imprimen, no se exigen. Capturas en docs/capturas/analisis/ (no se suben a git).
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import asentar, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, asentar, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -69,7 +69,7 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     if (tema == 'claro') != (await pg.evaluate('cuboSolver.estado().tema') == 'claro'): await pg.click('#tema')
     m = await pg.evaluate(MARCHA)
     assert 'paso' in m['texto'] and m['boton'] == 'cancelar', m
-    caja = await pg.locator('#analisis-boton').bounding_box()
+    caja = await caja_de(pg, pg.locator('#analisis-boton'))
     assert caja['height'] >= 44 and caja['width'] >= 44, caja
     await pg.locator('#analisis-marcha').scroll_into_view_if_needed()
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-analizando.png'))

@@ -25,6 +25,9 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 | Cabecera, pie o portada que no deben tocar las herramientas | `comparar-secciones.py` (antes/después píxel a píxel) |
 | Tiempos de carga | `medir-carga.py`, `medir-primer-uso.py` (red y CPU simuladas) |
 
+Esperas: siempre a condiciones, con `scripts/esperas.py` (`esperar`, `cumple`, `asentar`, `fotogramas`, `ir`); nunca
+`wait_for_timeout` ni `timeout=…` (lo comprueba `tests/comprobaciones.test.mjs`).
+
 Si ningún script cubre el cambio, amplía el más cercano en vez de escribir uno de usar y tirar.
 
 ## Tamaños y temas

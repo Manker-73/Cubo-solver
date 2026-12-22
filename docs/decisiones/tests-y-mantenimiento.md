@@ -109,3 +109,19 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **Fichero de tests nuevo**: ponlo en un área de `scripts/areas.mjs` (si no, falla `reparto.test.mjs`).
 - **Suelo actual de la completa**: un solo test, el solver del FTO (1000 casos, ~12 min en un hilo). Para bajar más, pasarlo a
   `resolverEnParalelo`; en la rápida, partir en dos los tests más largos de `app`.
+
+# Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas
+
+- **Problema**: `comprobar-diagramas.py` dio 32 diagramas «sin dibujar a tiempo» con la máquina cargada. Bajaba por la página a
+  60 ms por pantalla y daba 30 s de plazo. Los demás scripts tenían ~70 esperas de 35–2500 ms y plazos de 5–180 s.
+- **`scripts/esperas.py`**, para todos: `esperar` (una condición, dure lo que dure), `cumple` (sí o no, con el plazo en
+  vueltas ociosas de la página, no en segundos), `asentar` (página quieta: fuentes, animaciones, DOM y desplazamiento) y
+  `fotogramas` (capturas a mitad de una animación). El tope de 10 min solo corta un cuelgue de verdad.
+- **`ir`**: con `goto()` a otro hash del mismo documento, el contenido de la página anterior sigue ahí un momento y la condición
+  se cumplía con él. Ahora se espera a que la app atienda el cambio de ruta.
+- **`cumple` no sirve para lo que responde el Worker** (la página está ociosa mientras calcula): ahí, `esperar`.
+- **`caja_de`** en vez de `bounding_box()`, que da None si el elemento aún no se ve: con la máquina cargada, `comprobar-siameses.py`
+  fallaba al tocar el lienzo 3D.
+- **`comprobar-diagramas.py` exige además un diagrama por algoritmo**: si uno fallaba al dibujarse, la app quita su hueco y antes no se veía.
+- **`tests/comprobaciones.test.mjs`** falla si un script vuelve a tener una espera o un plazo de reloj.
+- Se quedan los tiempos que solo se miden (`time.time()`): ninguno decide si la comprobación pasa.

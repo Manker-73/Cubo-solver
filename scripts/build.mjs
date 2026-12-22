@@ -4,12 +4,16 @@
 //   El Web Worker es el mismo script (src/app/entrada.js): la app lo crea desde un blob con el texto del script.
 //   dist/pages/        -> la versión de GitHub Pages en varios ficheros con hash en el nombre (sesión «carga con
 //                         caché»): el navegador guarda el JavaScript ya compilado y las fuentes, y nunca mezcla
-//                         ficheros de dos versiones. PAGES=fuentes|js|ambas elige qué va aparte (para medir; por
+//                         ficheros de dos versiones. El CSS va dentro del HTML: aparte retrasaba el
+//                         primer pintado. PAGES=fuentes|js|ambas|js-fuentes elige qué va aparte (para medir; por
 //                         defecto, VARIANTE_PAGES).
+//   SALIDA=<carpeta>   -> construye ahí en vez de en dist/ (tests/build.test.mjs).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { construirApp, construirTailwind, construirTutoriales, raiz } from './construir.mjs';
+
+const salida = process.env.SALIDA ? path.resolve(process.env.SALIDA) : path.join(raiz, 'dist');
 
 const { app } = await construirApp();
 // Tutoriales (sesión «Tutorials»): en un solo HTML van como texto (no se ejecutan hasta entrar en la sección); en
@@ -36,8 +40,8 @@ const CORTE_APP = '<div class="app"';
 const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILOS*/', () => css).replace('/*TAILWIND*/', () => tailwind).replace('/*SCRIPT*/', () => js)
   .replace('/*TUTORIALES*/', () => jsTutoriales);
 
-fs.mkdirSync(path.join(raiz, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(raiz, 'dist/artifact.html'), cuerpo);
+fs.mkdirSync(salida, { recursive: true });
+fs.writeFileSync(path.join(salida, 'artifact.html'), cuerpo);
 /**
  * Documento completo (index.html) a partir del cuerpo del artifact.
  * @param {string} cuerpo
@@ -64,12 +68,12 @@ ${cuerpo.slice(corte)}
 `;
 }
 const completo = documento(cuerpo);
-fs.writeFileSync(path.join(raiz, 'dist/index.html'), completo);
+fs.writeFileSync(path.join(salida, 'index.html'), completo);
 
 // ---------- Versión de GitHub Pages (varios ficheros) ----------
-const VARIANTE_PAGES = 'ambas';
+const VARIANTE_PAGES = 'js-fuentes';
 const variante = process.env.PAGES || VARIANTE_PAGES;
-const dirPages = path.join(raiz, 'dist/pages');
+const dirPages = path.join(salida, 'pages');
 fs.rmSync(dirPages, { recursive: true, force: true });
 fs.mkdirSync(dirPages, { recursive: true });
 /** @param {string} nombre @param {string} ext @param {string | Buffer} datos nombre con hash (8 cifras del sha256) */

@@ -242,3 +242,25 @@ Descartado: nada de lo que señaló.
 
 **Por comprobar con los puzzles físicos**: colores (esquema del cubo, blanco arriba y verde delante), sentido de `2U` y `2D`
 (2D, horario visto desde abajo) y que los laterales de esa marca solo giren 180° o el usuario no los gire 90°.
+
+# Sesión «mantenimiento: pendientes pequeños» (22/12/2026)
+
+## Scramble del 3x3x1: como poco, 3 giros
+- **Problema**: el Floppy tiene 192 posiciones y el scramble es un estado uniforme: 4 de 191 (2,1 %) están a 1 giro y 10
+  (5,2 %) a 2.
+- **Decisión: mínimo 3** (`distanciaMinima` de `crearCuboide`, solo en el 3x3x1). Un giro o dos se deshacen a ojo, sin
+  resolver nada. Con 3 se descartan 14 de 191 estados (7,3 %); con 4 serían 38 (19,9 %), demasiado en un puzzle con número
+  de Dios 8. La WCA hace lo mismo con el 2x2 (scrambles de 4 giros o más).
+- **Sin sesgo entre los demás**: si el estado sale demasiado cerca se saca otro. Los 177 que quedan siguen siendo
+  equiprobables (χ² con 20.000 semillas en `tests/cuboides.test.mjs`). Media: 4,45 → 4,67 giros.
+- Los demás cuboides no cambian: en el 2x2x3 lo cercano ya es raro (43 de 241.919 a menos de 3 giros).
+
+## Super Floppy de imitación (`superfloppy-imitacion`)
+- **Qué es**: lo dice Jaap (floppy2.htm): la imitación no tiene el mecanismo que bloquea un lado sin esquinas, así que una
+  arista suelta gira sola. Mismas piezas, colores, notación y posiciones; solo cambian los giros posibles en cada forma.
+- **Modelo**: `crearSuperFloppy({ id, nombre, bloqueo })` en `super-floppy.js`. El oficial es el mismo de antes (mismas
+  huellas y misma tabla). Entrada propia en el registro, con enlace propio, y no un interruptor: scrambles, soluciones y
+  estados guardados son de uno u otro.
+- **Cifras**: el BFS completo da exactamente la tabla de Jaap para la imitación (1, 12, 90, 584, 3301, 15536, 64935, 226464,
+  602629, 1027956, 861916, 230224, 7600, 32): 3.041.280 posiciones, número de Dios 13, media 9,0040.
+- **Ojo con el físico**: un scramble de la imitación puede no poder hacerse en el oficial (lado bloqueado); al revés, siempre.

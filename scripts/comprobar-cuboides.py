@@ -13,7 +13,7 @@
 # Capturas en docs/capturas/cuboids-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -98,7 +98,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
             antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
             await pulsar(pg, '#paleta button.color >> nth=2', tactil)
             if modo == '3d':
-                caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+                caja = await caja_de(pg, pg.locator('#vista3d-editor canvas'))
                 pos = {'x': caja['width'] * 0.5, 'y': caja['height'] * 0.45}
                 if tactil: await pg.locator('#vista3d-editor canvas').tap(position=pos)
                 else: await pg.locator('#vista3d-editor canvas').click(position=pos)

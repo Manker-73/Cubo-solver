@@ -7,6 +7,7 @@
 #                          ellas. Para lo que hace la página en su hilo; lo que responde el Worker, con esperar().
 #   asentar(pg)            hasta que la página se queda quieta: fuentes, animaciones, DOM, desplazamiento y tamaño
 #   fotogramas(pg, n)      n fotogramas pintados (para capturas a mitad de una animación)
+#   caja_de(pg, loc)       la caja de un elemento, cuando ya se ve
 #   ir(pg, url) / ir_hash  navegar y esperar a que la app haya atendido el cambio de ruta: con goto() a otro hash del mismo
 #                          documento, lo de la página anterior sigue ahí un momento y una condición puede cumplirse con ello
 # TOPE solo evita que un cuelgue de verdad deje el script esperando para siempre; no es un plazo: ninguna espera normal se
@@ -65,6 +66,17 @@ async def asentar(pg, quietas=10):
         antes = ahora;
       }
       obs.disconnect(); }""" % _VUELTA, quietas)
+
+
+async def caja_de(pg, loc):
+    """La caja de un elemento cuando ya se ve y se puede tocar (bounding_box() da None si en ese momento no está pintado). Si no
+    llega a verse, dice en qué está la app: con WebGL perdido, por ejemplo, el editor pasa a 2D y no hay lienzo."""
+    for _ in range(VUELTAS):
+        caja = await loc.bounding_box() if await loc.count() else None
+        if caja and caja['width'] > 0 and caja['height'] > 0: return caja
+        await fotogramas(pg, 1)
+    modos = await pg.evaluate("[...document.querySelectorAll('[data-modo][aria-pressed=\"true\"]')].map((b) => b.parentElement.id + ':' + b.dataset.modo).join(' ')")
+    raise AssertionError(f'{loc} no se ve (modos: {modos})')
 
 
 _MARCAR = "() => { window.__rutaVieja = true; addEventListener('hashchange', () => { setTimeout(() => { window.__rutaVieja = false; }, 0); }, { once: true }); }"

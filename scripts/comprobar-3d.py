@@ -7,7 +7,7 @@
 # docs/capturas/ y falla si hay errores en la consola.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, esperar, fotogramas, ir
+from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -90,7 +90,7 @@ async def probar(pg, cfg, nombre, capturas, res):
         await pg.click('#modo-editor button[data-modo="3d"]')
     await pg.locator('#paleta .color').nth(3).click()  # un color que no tenga la pegatina del centro de la vista
     antes = await pg.evaluate("JSON.stringify(cuboSolver.editor())")
-    caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+    caja = await caja_de(pg, pg.locator('#vista3d-editor canvas'))
     pos = {'x': caja['width'] / 2, 'y': caja['height'] / 2}
     if 'movil' in cfg:
         await pg.locator('#vista3d-editor canvas').tap(position=pos)

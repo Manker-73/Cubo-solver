@@ -17,6 +17,7 @@ function esperasFijas(texto) {
     if (/\btimeout\s*=\s*[\d_]+/.test(codigo)) malas.push(`${i + 1}: plazo de reloj`);
     if (/setTimeout\(r, *(?!0\))\d*[1-9]\d*\)/.test(codigo) && !/while \(!cond\(\)\)/.test(codigo)) malas.push(`${i + 1}: espera fija en la página`);
     if (/while time\.time\(\)/.test(codigo)) malas.push(`${i + 1}: bucle con plazo`);
+    if (/\.bounding_box\(\)/.test(codigo)) malas.push(`${i + 1}: caja sin esperar a que el elemento se vea (caja_de de esperas.py)`);
   });
   if (/playwright/.test(texto) && !/^(from esperas import|import esperas)/m.test(texto)) malas.push('no usa scripts/esperas.py (plazos por defecto de 30 s)');
   return malas;
@@ -31,7 +32,7 @@ test('scripts de Chromium: ninguna espera ni plazo depende de la velocidad de la
 test('scripts de Chromium: la comprobación ve las esperas fijas de antes (sabotaje)', () => {
   const cab = 'from playwright.async_api import x\nfrom esperas import ir\n';
   assert.deepEqual(esperasFijas(`${cab}await pg.wait_for_function(c)`), []);
-  for (const mala of ['await pg.wait_for_timeout(300)', 'await pg.wait_for_function(c, timeout=10000)', 'await new Promise((r) => setTimeout(r, 60));', 'while time.time() - t0 < 180:']) {
+  for (const mala of ['await pg.wait_for_timeout(300)', 'await pg.wait_for_function(c, timeout=10000)', 'await new Promise((r) => setTimeout(r, 60));', 'while time.time() - t0 < 180:', 'caja = await lienzo.bounding_box()']) {
     assert.equal(esperasFijas(cab + mala).length, 1, mala);
   }
   assert.equal(esperasFijas('from playwright.async_api import x\n').length, 1, 'sin esperas.py');

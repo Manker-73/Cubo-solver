@@ -69,6 +69,7 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   colores por «cara de casilla»: 17 casillas (centro, 4 aristas, 12 sitios de esquina: los 4 del plano y encima/debajo de
   cada arista) × 6 caras, −1 donde no hay pegatina. Cada giro (R, L, F, B × 90°/180°/−90°) es una permutación fija; un
   lado sin ninguna esquina está bloqueado (versión oficial): `aplicarMovimiento` y `giro3D` lanzan, `sePuedeGirar(e, m)` lo dice.
+  `crearSuperFloppy({ id, nombre, bloqueo: false })` da la imitación, sin ese bloqueo (`superfloppy-imitacion`).
 - Al construir se comprueba que la orientación de una esquina depende solo de su sitio; el estado compacto es (sitio de
   cada esquina, orientación de cada arista): 12⁴·256 índices, 3.041.280 válidos. `inicializar()` hace el BFS completo
   (un byte por índice, 5,3 MB; ~1,8 s en un portátil) y el solver baja por la tabla (óptimo). Scramble = estado uniforme →

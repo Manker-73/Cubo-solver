@@ -17,7 +17,7 @@
 # Capturas en docs/capturas/editor-piezas-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, ir
+from esperas import caja_de, asentar, cumple, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -206,7 +206,7 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
     # un toque real en el modelo 3D: tiene que elegir un hueco
     if modo == '3d':
         lienzo = pg.locator('#colocar-3d canvas')
-        caja = await lienzo.bounding_box()
+        caja = await caja_de(pg, lienzo)
         pos = {'x': caja['width'] * 0.47, 'y': caja['height'] * 0.38}
         if tactil: await lienzo.tap(position=pos)
         else: await lienzo.click(position=pos)

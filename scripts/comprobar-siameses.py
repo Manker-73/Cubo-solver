@@ -13,7 +13,7 @@
 # Capturas y resumen en docs/capturas/siameses-* (no se suben).
 import asyncio, json, os, re, sys, time, traceback
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -84,7 +84,7 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
     antes = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
     await pulsar(pg, '#paleta button.color >> nth=3', tactil)
     if modo == '3d':
-        caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+        caja = await caja_de(pg, pg.locator('#vista3d-editor canvas'))
         pos = {'x': caja['width'] * 0.45, 'y': caja['height'] * 0.55}
         if tactil: await pg.locator('#vista3d-editor canvas').tap(position=pos)
         else: await pg.locator('#vista3d-editor canvas').click(position=pos)

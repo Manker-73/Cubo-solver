@@ -225,3 +225,16 @@
 - **Tests**: la cobertura de las OLL (216 casos) y las PLL (288), que estaba en `aprender.test.mjs`, pasa a
   `tests/ultima-capa.test.mjs`, sin el motor que se ha borrado. `oll-numeros`, `tutoriales` y `diagramas` solo cambian el import,
   salvo la parte de `tutoriales` que comprobaba «Practicar». El de nombres propios de los colores comprueba ahora los mensajes.
+
+# Sesión «mantenimiento: pendientes pequeños» (22/12/2026): diagrama del Axis
+
+- **Ya tiene diagrama** (`src/tutoriales/diagrama-shapemod.js`), así que todos los algoritmos de Tutoriales tienen el suyo.
+  Aparte de `diagrama.js` por lo mismo que el Square-1: su estado va por piezas.
+- **Calculado**: se aplica el algoritmo al resuelto y se mira cuánto gira cada centro. Si se mueve otra pieza no hay diagrama
+  (quedaría a medias). Se dibuja el modelo 3D del puzzle proyectado: a color, los centros que giran; el resto, en gris.
+- **Una marca por centro que gira**, sobre sus pegatinas: arco con punta en un cuarto de vuelta (horario o antihorario visto
+  desde fuera) y dos arcos que se persiguen en la media vuelta, donde el sentido da igual. El del tutorial es media vuelta.
+- **Solo las vistas (delante, detrás) con algún centro que gira**, algo inclinadas hacia él: en la vista 2D normal el centro es
+  pequeño y la marca lo tapaba.
+- **Test por otro camino**: el ángulo entre las caras del centro antes y después, medido en la geometría 3D, no los contadores
+  del estado. Con cuartos de vuelta en los dos sentidos y sabotaje (otro algoritmo, sentido cambiado, centro o marca de menos).

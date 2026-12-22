@@ -54,11 +54,12 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Cuboides (3x3x1 Floppy, 3x3x2 Domino, 2x2x3 Tower, 2x2x4, 3x3x4, 3x3x5, Super Floppy)
 - **Hay**: modelo genérico `crearCuboide` (también con piezas iguales), cifras de Jaap comprobadas donde las hay, pintar y
   «Colocar piezas»; solver óptimo salvo en el 3x3x4 (~20,3 giros) y el 3x3x5 (~22,5), en dos fases con progreso y
-  «Cancelar»; Super Floppy con modelo propio y BFS completo.
-- **Limitaciones**: el scramble del 3x3x1 puede ser de 1 giro (2 %); 2x2x4 y 3x3x5 solo en la versión que no cambia de forma
+  «Cancelar»; Super Floppy, oficial y de imitación (sin bloqueo), con modelo propio y BFS completo; scrambles del
+  3x3x1 de 3 giros o más.
+- **Limitaciones**: 2x2x4 y 3x3x5 solo en la versión que no cambia de forma
   (laterales a 180°); en móvil lento, tablas de 6–8 s la primera vez.
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
-  de forma; Super Floppy imitación (sin bloqueo).
+  de forma; la imitación del Super Floppy, con el físico.
 
 ### Otros (Clover Cube sin jumbling)
 - **Hay**: cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos, 2D/3D.
@@ -75,8 +76,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ### Tutoriales
 - **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) con 166+ algoritmos comprobados sobre el modelo, consejos de bandaged,
-  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red o, en el Square-1, sus dos capas), salvo el del Axis.
-- **Pendiente**: diagrama del Axis (solo gira centros); tutorial del FTO; consejos de bandaged
+  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis).
+- **Pendiente**: tutorial del FTO; consejos de bandaged
   con un ejemplo de 4x4/5x5; comprobar con puzzles físicos que los textos se entienden.
 
 ### App, diseño, carga y build
@@ -89,4 +90,4 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ### Tests y documentación
 - **Hay**: `test:humo` (~5 min en este portátil), `test:solo` (deduce las áreas), Action «Tests (rápido)» repartida en cada push
-  con código (~5 min) y nivel `completo` manual (~22 min 54 s); huellas de giros; ningún test depende del reloj; documentación partida por áreas y skills del proyecto.
+  con código (~5 min) y nivel `completo` manual (~22 min 54 s); huellas de giros; ningún test ni script de Chromium depende del reloj (`scripts/esperas.py`); documentación partida por áreas y skills del proyecto.

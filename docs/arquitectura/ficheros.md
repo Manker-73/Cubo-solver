@@ -64,7 +64,7 @@ src/
     cuboide-3x3x4.js  3x3x4: solver de dos fases con la fase 2 entera tabulada (12,9 M casillas)
     cuboide-3x3x5.js  3x3x5: solver de dos fases con una tabla de fase 1 compartida por simetría entre capas
     cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
-    super-floppy.js Super Floppy: 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
+    super-floppy.js Super Floppy (oficial y, sin el bloqueo, la imitación: crearSuperFloppy): 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
     clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
     clover-datos.js Clover: palabras de la fase 2 (generado por scripts/clover-datos.mjs)
     siames.js       SIAMESE CUBES (sesión «Siamese Cubes»): crearSiames({ id, nombre, desplazamiento }) = dos 3x3 con un bloque compartido fijo; giros legales desde la geometría, notación «b» del cubo B, validador por mitades, 3D (eje en el centro de cada cubo) y dos redes 2D
@@ -101,6 +101,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
   siameses.test.mjs Siamese Cubes: giros legales contra lo esperado, ningún giro mueve el bloque ni mezcla cubos, grupos (Jaap y motor de bloqueos), scrambles, solver giro a giro, rechazos
   clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
+  comprobaciones.test.mjs ningún script de Chromium depende de la velocidad de la máquina (esperas y plazos)
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
   huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
   ultima-capa.test.mjs  las OLL y PLL respetan las dos capas y resuelven los 216 y 288 casos con un algoritmo
@@ -122,6 +123,7 @@ scripts/
   reparto.mjs     qué ficheros o trozos ejecuta cada máquina de la Action; comprobación de que no falta ninguno
   areas.mjs       áreas de test:solo y qué áreas toca cada fichero cambiado
   reporter-tiempos.mjs  reporter de node:test: una línea JSON por test
+  esperas.py      esperas de los scripts comprobar-*.py: a condiciones, nunca a un tiempo fijo
   comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)
   comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)

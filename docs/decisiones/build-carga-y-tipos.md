@@ -191,3 +191,25 @@ Lo que recomendó la investigación (arriba), hecho en main paso a paso, con un 
 - **Sin service worker** (pedido). `dist/index.html` y `dist/artifact.html`, un solo fichero como siempre.
 - **No resuelto**: el primer pintado en frío llega 0,4–0,75 s más tarde (la portada completa, antes). Probado el CSS
   dentro del HTML con JS y fuentes aparte: diferencias dentro del ruido. Se queda la versión más simple (todo aparte).
+
+# Sesión «mantenimiento: pendientes pequeños» (22/12/2026): el CSS de Pages, dentro del HTML
+
+- **Decisión**: en `dist/pages` el JavaScript y las fuentes siguen aparte; el CSS (~10 KB comprimido) vuelve al HTML
+  (`VARIANTE_PAGES = 'js-fuentes'`). En su fichero, el navegador no pinta nada hasta recibir otra petición, que compite con el
+  script y las fuentes precargadas.
+- **Medido** (`medir-carga.py`, medianas intercaladas; 7 repeticiones en Fast 3G ×4, 5 en Fast 3G ×1, 3 en Slow 3G; ms):
+
+| Condición | Primer pintado en frío | Portada en frío | Primer pintado, caché | Portada, caché |
+|---|---|---|---|---|
+| Fast 3G, CPU ×4 | 1948 → **1384** | 2870 → 2807 | 432 → 348 | 503 → 528 |
+| Fast 3G, CPU ×1 | 1572 → **824** | 2683 → 2646 | 96 → 88 | 90 → 86 |
+| Slow 3G, CPU ×4 | 5568 → **2372** | 9609 → 9443 | 376 → 452 | 556 → 678 |
+| Slow 3G, CPU ×1 | 5156 → **2288** | 9473 → 9263 | 108 → 92 | 82 → 92 |
+
+- El primer pintado en frío mejora sin solape: en Fast 3G ×4, 1888–2416 antes y 1280–1492 después. Las diferencias con caché
+  van en los dos sentidos y son del tamaño del ruido (con 3 repeticiones, Slow 3G ×4 no permite afinar más).
+- El HTML único, en la misma tanda (Fast 3G ×4): 1012 de primer pintado y 2392 de portada en frío, 1206 con caché. Quedan
+  ~0,37 s de diferencia en frío, a cambio de la caché.
+- **Corrige** lo anotado el 15/12 («diferencias dentro del ruido»): entonces se midió con otra versión; ahora es clara.
+- **Probado y descartado**: además, precargar el script con `fetchpriority="low"` (1348 de primer pintado: dentro del ruido).
+- **Test**: `tests/build.test.mjs` construye en una carpeta temporal (`SALIDA`) y exige el CSS dentro y lo demás con su hash.
