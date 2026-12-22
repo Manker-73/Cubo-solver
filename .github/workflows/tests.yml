@@ -38,8 +38,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Para cambiar el número de máquinas (como mucho 10) basta con esta lista.
-        parte: ${{ fromJSON(inputs.nivel == 'humo' && '["1/1"]' || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}
+        # Para cambiar el número de máquinas (como mucho 10) basta con estas listas: humo, completo y rápido.
+        parte: ${{ fromJSON(inputs.nivel == 'humo' && '["1/1"]' || inputs.nivel == 'completo' && '["1/10", "2/10", "3/10", "4/10", "5/10", "6/10", "7/10", "8/10", "9/10", "10/10"]' || '["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]') }}
     env:
       NIVEL_SUITE: ${{ inputs.nivel || 'rapido' }}
       PARTE: ${{ matrix.parte }}

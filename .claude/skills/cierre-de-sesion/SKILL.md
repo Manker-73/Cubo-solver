@@ -9,8 +9,9 @@ Las salidas largas (tests, builds, scripts) van a un fichero del scratchpad; en 
 resumen (p. ej. `npm run test:humo > <scratchpad>/humo.log 2>&1; echo exit=$?; grep -E "✖|not ok|fail" <scratchpad>/humo.log | head; tail -5 <scratchpad>/humo.log`).
 
 ## 1. Verificación completa (el «Flujo de verificación» de CLAUDE.md)
-1. `npm run test:humo` y `npm run test:solo -- <área>` de lo tocado, sin regresiones respecto a `tests/resultados/*.json`
-   ni `tests/huellas.json`. **No** `test:rapido` en local. Suite completa en GitHub si se tocaron solvers, modelos o bloqueos.
+1. `npm run test:solo` (sin áreas: las deduce de lo cambiado; si avisa de que ha cambiado algo común, haz lo que propone) y
+   `npm run test:humo`, sin regresiones respecto a `tests/resultados/*.json` ni `tests/huellas.json`. **No** `test:rapido`
+   ni `npm test` en local.
 2. `npm run tipos` limpio.
 3. Si cambió la UI, WebGL, bloqueos o el modo aprender: skill `comprobacion-visual`.
 4. Build: `npm run build` (`scripts/construir.mjs` solo exporta las funciones del empaquetado); `dist/index.html` y `dist/artifact.html` sin errores.
@@ -34,10 +35,19 @@ Si un test falla, arréglalo o explica por qué en el resumen; nunca lo des por 
 - Termina el mensaje con la línea de coautoría que indique el sistema.
 - `git push` a `main`.
 
-## 4. Comprobación limpia (no en sesiones rápidas)
-- Espera a la Action «Tests (rápido)» y al despliegue de Pages (`gh run list`, `gh run watch`; sin `gh`, la API pública de
-  GitHub). Anota el resultado en `ESTADO.md` (commit aparte) y súbelo.
-- En una sesión rápida no se espera: queda en «Comprobación pendiente» para la próxima sesión.
+## 4. Comprobación limpia
+
+| Sesión | Action «Tests (rápido)» | Suite completa |
+|---|---|---|
+| Rápida | no se espera: a «Comprobación pendiente» de `ESTADO.md` | no se lanza |
+| Normal | **se espera** (~5 min, 8 máquinas; manda el trabajo «Resultado») | si se tocaron solvers, modelos o bloqueos, se lanza y **nunca se espera** |
+
+- Rápida y Pages: `gh run list`, `gh run watch <número> --exit-status` (sin `gh`, la API pública de GitHub).
+- Completa: `gh workflow run tests.yml -f nivel=completo` después del último push con código; apunta su número y el commit en
+  «Comprobación pendiente» de `ESTADO.md`. La comprueba la siguiente sesión. Una segunda completa cancela la anterior de `main`.
+- El commit que anota esto en `ESTADO.md` solo cambia documentación: no lanza los tests ni cancela los del commit anterior.
+- Si una parte pasa mucho de las demás (tabla de la página de la ejecución) o hay ficheros nuevos largos, actualiza los
+  tiempos: `gh run download <número> -D <dir>` y `node scripts/tests.mjs resumen <dir> --guardar`.
 
 ## 5. Artifact
 Si el bundle cambió: comprobar que `dist/artifact.html` es el build del último commit y republicarlo en el artifact de

@@ -1,6 +1,6 @@
 // FTO (Face-Turning Octahedron): geometría y notación WCA, restricciones demostradas,
 // validador, scrambles de estado aleatorio y solver.
-import { test } from 'node:test';
+import { test } from './trozos.mjs';
 import assert from 'node:assert/strict';
 import p from '../src/puzzles/fto.js';
 import {

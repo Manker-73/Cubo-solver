@@ -6,7 +6,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 ## Documentación (lee solo lo necesario; `grep` antes de abrir un fichero entero)
 * `ESTADO.md` (≤ 12 KB): situación por áreas y últimas líneas de progreso; historial en `docs/historial/estado-sesiones.md`.
 * `DECISIONES.md` (índice ≤ 6 KB) → `docs/decisiones/<área>.md`: consúltalo antes de refactorizar, para no revertir decisiones cerradas.
-* `ARQUITECTURA.md` (con índice) y su detalle en `docs/arquitectura/`.
+* `ARQUITECTURA.md` (con índice) y `docs/arquitectura/`.
 * Skills (`.claude/skills/`): `puzzle-nuevo`, `cierre-de-sesion`, `comprobacion-visual`.
 
 ## Invariantes del dominio (detalle en `docs/arquitectura/estructura-de-archivos.md`)
@@ -33,31 +33,31 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 
 ## Flujo de Verificación
 Antes de dar por terminado un cambio:
-1. **Tests en Node.js**: en local, `npm run test:humo` y `npm run test:solo -- <área>` de lo que se haya tocado, sin regresiones respecto a `tests/resultados/*.json` ni `tests/huellas.json`. **No lances `test:rapido` en local** (en este portátil tarda más de 15 min): lo ejecuta la Action «Tests (rápido)» en cada push y su resultado es la comprobación limpia. La suite completa (`npm test`) se lanza en GitHub (Action «Tests (rápido)», Run workflow, nivel `completo`) si se tocaron solvers, modelos o bloqueos.
-   * **Ningún test puede depender de la velocidad de la máquina**: nada de esperas o aserciones en milisegundos de reloj. En la app, `hasta(cond, ms)` (vueltas ociosas, no reloj); en solvers con límite de tiempo, afirmar solo lo que se cumple aun sin tiempo (comprobarlo con `conRelojLento` de `tests/util.mjs`) o usar presupuestos en nodos.
+1. **Tests en Node.js**: en local, `npm run test:solo` (sin áreas, las deduce de lo cambiado; o `-- <área>`) y `npm run test:humo`, sin regresiones respecto a `tests/resultados/*.json` ni `tests/huellas.json`. **Nunca `test:rapido` ni `npm test` en local**: la rápida la pasa la Action «Tests (rápido)» en cada push con código (8 máquinas, ~5 min). Si se tocaron solvers, modelos o bloqueos, lanza la completa en GitHub (`gh workflow run tests.yml -f nivel=completo`) y **no la esperes**: apunta su número en `ESTADO.md` y la comprueba la siguiente sesión.
+   * **Ningún test puede depender de la velocidad de la máquina**: nada de esperas o aserciones en milisegundos de reloj. En la app, `hasta(cond, ms)` (vueltas ociosas); en solvers con límite de tiempo, afirmar solo lo que se cumple aun sin tiempo (`conRelojLento` de `tests/util.mjs`) o usar presupuestos en nodos.
    * **Salida de los tests**: el log completo a un fichero del scratchpad; en la conversación, solo los fallos y el resumen.
 2. **Tipos**: `npm run tipos` limpio, sin `any` ni `@ts-ignore` sin un comentario que lo justifique.
-3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o el modo Aprender, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal). No abras más capturas que las necesarias.
+3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o el modo Aprender, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal), con las capturas justas.
 4. **Build autónomo**: `npm run build`; `dist/index.html` y `dist/artifact.html` sin errores.
 
 ## Flujo de una sesión de trabajo ("noche")
-El prompt de cada sesión solo trae su objetivo, restricciones y verificación; esta sección se aplica SIEMPRE, aunque no lo repita.
+Se aplica SIEMPRE, aunque el prompt de la sesión no lo repita.
 
 ### Permisos (lo primero de todo)
-Nadie aprobará permisos durante la sesión: en los primeros minutos, ANTES de trabajar, pide de una vez todos los que puedas necesitar: ejecutar npm/node/python, instalar paquetes, git commit y push, consultar GitHub Actions y Pages, y republicar el artifact. Si alguno no se concede, sigue con lo que no lo necesite y apúntalo en el resumen final.
+Nadie los aprobará después: ANTES de trabajar pide todos los que puedas necesitar (npm/node/python, instalar paquetes, git commit y push, Actions y Pages, republicar el artifact). Si falta alguno, sigue sin él y apúntalo en el resumen.
 
 ### Antes de empezar
 1. `git status` y `git fetch`. Si hay cambios sin commitear o commits sin subir, PARA y explica qué son antes de tocar nada. Si está limpio, `git pull`.
 2. Lee `ESTADO.md`, el índice de `DECISIONES.md` y solo los ficheros de `docs/decisiones/` (y secciones de `ARQUITECTURA.md`) de las áreas de la noche; `grep` antes de leer ficheros enteros.
 3. `npm run test:humo` como referencia de partida.
-4. Si la sesión anterior dejó pendiente el resultado de una Action o de la suite completa, compruébalo y anótalo en `ESTADO.md`. Si falló, arréglalo antes de seguir.
+4. Si la sesión anterior dejó pendiente el resultado de una Action o de la suite completa, compruébalo (`gh run view <número>`) y anótalo en `ESTADO.md`. Si falló, arréglalo antes de seguir; si sigue en marcha, míralo al acabar.
 5. Un commit pequeño ("ESTADO: empieza la noche N") y push, para confirmar que se puede subir.
 
 ### Durante la sesión
 - Por orden de prioridad del prompt; si no da tiempo a todo, deja lo hecho funcionando y escribe qué falta.
 - Commit y push tras cada hito: nunca dejes trabajo importante solo en local.
-- Si lanzas algo en segundo plano, compruébalo tú cada pocos minutos (o espera en primer plano si es lo último que queda): si el turno termina con un proceso en marcha, nadie lo retomará.
-- `npm run test:solo -- <área>` mientras trabajas y `npm run test:humo` tras cada hito.
+- Si lanzas algo en segundo plano, compruébalo tú cada pocos minutos: si el turno termina con un proceso en marcha, nadie lo retomará.
+- Mientras trabajas, solo `npm run test:solo` de lo tocado; `npm run test:humo` en cada hito.
 - No esperes respuestas del usuario: toma la decisión más razonable y documéntala en el fichero de su área de `docs/decisiones/`. Excepción: algo irreversible o destructivo (reescribir el historial de git, borrar ramas o datos, cambiar el formato de enlaces o datos guardados de los usuarios). Ahí, prepara todo, explica la decisión y PARA.
 - Los cambios propios del usuario (te lo dirá) van en commits aparte y no se tocan sin preguntar.
 - Restricciones de grupos (paridades, orientaciones, tamaño): se demuestran con `src/core/grupo.js` / `schreier.js` y se comprueban empíricamente, nunca se suponen. Las cifras se contrastan con las publicadas cuando existan.
@@ -68,7 +68,7 @@ Nadie aprobará permisos durante la sesión: en los primeros minutos, ANTES de t
 `git status` y `git log` (local y `origin/main`), push de lo que falte, comprobar lo que esté a medias (`tipos`, `test:solo`), relanzar lo necesario y seguir.
 
 ### Sesiones rápidas
-Si el prompt lo dice, o el cambio es pequeño y solo de aspecto o de texto (sin tocar solvers, modelos, scrambles, bloqueos ni la estructura de la app): sin commit de prueba al empezar; al terminar, `cierre-de-sesion` sin esperar a la Action y con la línea de progreso corta.
+Si el prompt lo dice, o el cambio es pequeño y solo de aspecto o de texto (sin tocar solvers, modelos, scrambles, bloqueos ni la estructura de la app): sin commit de prueba al empezar; al terminar, `cierre-de-sesion` sin esperar a la Action y con la línea de progreso corta. En una sesión normal sí se espera a la Action rápida.
 
 ### Al terminar
-Skill `cierre-de-sesion`: verificación; la sección de la noche al principio de `docs/historial/estado-sesiones.md`, `ESTADO.md` actualizado sin pasar de 12 KB y las decisiones en el fichero de su área; commits, push, Action, Pages, artifact y resumen en español.
+Skill `cierre-de-sesion`: verificación; la sección de la noche, al inicio de `docs/historial/estado-sesiones.md`, `ESTADO.md` actualizado sin pasar de 12 KB y las decisiones en el fichero de su área; commits, push, Action, Pages, artifact y resumen en español.

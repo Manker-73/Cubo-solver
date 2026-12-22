@@ -100,9 +100,12 @@ test('reparto: el resumen final falla si falta una parte, un fichero, un trozo o
 
 test('reparto: la Action lanza todas las partes, como mucho 10, y el resultado depende de todas', () => {
   const yml = fs.readFileSync(path.join(raiz, '.github/workflows/tests.yml'), 'utf8');
-  const partes = JSON.parse(yml.match(/'(\["1\/\d+", ?"2\/.*?\])'/)[1]);
-  assert.ok(partes.length <= 10);
-  assert.deepEqual(partes, partes.map((_, i) => `${i + 1}/${partes.length}`));
+  const listas = [...yml.matchAll(/'(\["1\/\d+".*?\])'/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(listas.length, 3, 'humo, completo y rápido');
+  for (const partes of listas) {
+    assert.ok(partes.length <= 10);
+    assert.deepEqual(partes, partes.map((_, i) => `${i + 1}/${partes.length}`));
+  }
   assert.match(yml, /fail-fast: false/);
   assert.match(yml, /needs: partes\n\s+if: always\(\)/);
 });

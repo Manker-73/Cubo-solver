@@ -1,6 +1,6 @@
 // Cubos grandes (4x4..7x7): validador y solver por reducción.
 // Casos: 500 en 4x4/5x5 y 100 en 6x6/7x7 con `npm test`; 20 por tamaño con `npm run test:rapido`.
-import { test } from 'node:test';
+import { test } from './trozos.mjs';
 import assert from 'node:assert/strict';
 import { crearCuboGrande } from '../src/puzzles/cubo-grande.js';
 import { geometriaNxN } from '../src/puzzles/nxn.js';

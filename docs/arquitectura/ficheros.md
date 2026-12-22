@@ -114,6 +114,9 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
   aprender-comprobar.mjs  objetivos por etapa y comprobación de una solución del modo aprender (aprender y humo)
   util.mjs        CASOS, NIVEL, casosPor, guardarResultado, probarScrambles, probarSolver, debeRechazar
+  reparto.test.mjs reparto entre máquinas (ni repite ni olvida), resumen con sabotajes, Action y áreas de test:solo
+  trozos.mjs      `test` para los ficheros que se pueden partir entre máquinas (app, bloqueos, fto, cubo-grande)
+  tiempos.json    segundos de cada fichero en la Action (rápida y completa), para equilibrar el reparto
   paralelo.mjs    reparte los casos de los tests largos entre worker_threads
   trabajador.mjs  hilo de trabajo (importa el puzzle, genera sus tablas, resuelve)
 scripts/
@@ -124,7 +127,10 @@ scripts/
   comprobar-diseno.py  rediseño en Chromium real: portada, WCA (3x3 en 3D) y Bandaged, escritorio/móvil, oscuro/claro, sin red
   construir.mjs   empaquetado con esbuild: un solo script (src/app/entrada.js) para la página y el Worker; el código de los solvers va una vez
   bench.mjs       benchmark de todos los solvers (npm run bench)
-  tests.mjs       lanzador de los tests por niveles (test:humo, test:rapido, test:solo)
+  tests.mjs       lanzador de los tests por niveles (test:humo, test:rapido, test:solo), partes de la Action y su resumen
+  reparto.mjs     qué ficheros o trozos ejecuta cada máquina de la Action; comprobación de que no falta ninguno
+  areas.mjs       áreas de test:solo y qué áreas toca cada fichero cambiado
+  reporter-tiempos.mjs  reporter de node:test: una línea JSON por test
   comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
   comprobar-aprender.py  modo aprender en Chromium real (escritorio y móvil)
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)

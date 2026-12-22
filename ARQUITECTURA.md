@@ -407,7 +407,7 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 | `npm run test:humo` | `npm run tipos`, `humo.test.mjs`, `registro.test.mjs`, `diseno.test.mjs` y seis tests de `app.test.mjs` (sin Worker, con Worker, navegación, tema, enlaces antiguos y recorrido completo), con `--test-name-pattern` | ~3 min 15 s |
 | `npm run test:rapido` | todos los ficheros con `NIVEL=rapido CASOS=100` | ~8 min 20 s |
 | `npm test` | todos los ficheros con `CASOS=1000` (el comando de siempre) | ~1 h |
-| `npm run test:solo -- <áreas>` | los ficheros de esas áreas y, en los compartidos, los tests que las nombran (nivel rápido) | según el área |
+| `npm run test:solo [-- <áreas>]` | los ficheros de esas áreas (sin áreas, las deducidas de lo cambiado con `scripts/areas.mjs`) y, en los compartidos, los tests que las nombran (nivel rápido) | según el área |
 
 `tests/util.mjs` exporta `NIVEL` (`humo`, `rapido` o `completo`; por defecto, `completo` si `CASOS >= 1000`) y `casosPor(completo, rapido, variable)`: cada test caro pide así su número de casos, de modo que la suite completa usa exactamente los de siempre y las demás menos. Todo test con datos al azar usa `rngConSemilla` (semilla fija).
 
@@ -433,7 +433,11 @@ Un límite en ms solo puede cambiar cuánto tarda un test, no si pasa (DECISIONE
   de la calidad del resultado.
 
 ### Integración continua
-`.github/workflows/tests.yml`: `npm run tipos` y `npm run test:rapido` en cada push a `main` y en los PR, independiente de `pages.yml` (a mano se elige el nivel; `tipos` se ejecuta en todos).
+`.github/workflows/tests.yml` (cada push a `main` y PR con algo más que documentación; a mano se elige el nivel), independiente de `pages.yml`:
+1. **Partes** (matrix de 8, o de 10 en la completa; `fail-fast: false`): `scripts/tests.mjs <nivel> --parte n/total`. `scripts/reparto.mjs` calcula en cada máquina el mismo reparto con `tests/tiempos.json` (del más largo al más corto, a la parte menos cargada). Dentro de cada una, fichero a fichero; deja un informe JSON (`scripts/reporter-tiempos.mjs`: tests, tiempos y resultado).
+2. **Trozos**: un fichero que importa `test` de `tests/trozos.mjs` y pesa demasiado se parte por tests (`TROZO=2/5`); cada test cae en un trozo y solo en uno. Sus tests no pueden depender del orden.
+3. **Resultado**: `scripts/tests.mjs resumen` junta los informes y falla si falta o se repite algo; además exige que todas las partes hayan acabado bien.
+
 `.github/workflows/capturas.yml` (manual): construye, ejecuta los `scripts/comprobar-*.py` elegidos con el Chrome del runner y sube `docs/capturas/` como artifact (30 días). `docs/capturas/` no está en git.
 
 ## Plan para las próximas noches

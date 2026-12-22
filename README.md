@@ -179,14 +179,19 @@ node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x
   npm run test:solo -- 4x4          # el fichero de cubos grandes solo con el 4x4 (TAMANOS=4)
   ```
 
-  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `vendado` (o `bloqueos`), `colocar`, `aprender`, `3d`, `app`, `humo`, `registro`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, aprender, vista 3D, registro), los tests cuyo nombre la menciona.
+  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `vendado` (o `bloqueos`), `colocar`, `aprender`, `tutoriales`, `3d`, `app`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, aprender, vista 3D, registro), los tests cuyo nombre la menciona.
+
+  Sin áreas (`npm run test:solo`), las deduce de los ficheros cambiados respecto a `origin/main` (commits sin subir, cambios sin commitear y ficheros nuevos; reglas en `scripts/areas.mjs`). Si ha cambiado algo común (`src/core`, el registro…), lo dice y propone qué lanzar.
 - Variables: `HILOS=n` (hilos de los tests largos), `CASOS_NXN`, `CASOS_MEGA`, `CASOS_BLOQUEOS`, `CASOS_APRENDER` (casos de esos tests), `TAMANOS=4,5` (cubos grandes), `BLOQUEOS=pareja,cab` (configuraciones vendadas).
 - **Ningún test depende de la velocidad de la máquina** (sesión de mantenimiento, 27/11/2026): las esperas de la app cuentan vueltas en las que la app no hace nada (no milisegundos de reloj), los scrambles del 3x3 tienen presupuesto en nodos, los tests de bloqueos no cortan la búsqueda a los 30 s y hay tests con un «reloj de máquina lenta» (`conRelojLento` en `tests/util.mjs`). Ver DECISIONES.md.
 - Los resultados (porcentajes, longitudes, tiempos) de `npm test` se guardan en `tests/resultados/`; los de los niveles con menos casos van a `tests/.resultados-parciales/` (ignorado por git), para no pisar los de la suite completa (`GUARDAR=1` lo fuerza).
 
 - **`npm run tipos`**: el código es JavaScript; TypeScript solo comprueba los tipos (no genera nada ni cambia lo que se ejecuta). Los contratos (interfaz de un puzzle, bloqueos, modo aprender, vista 3D, secciones, mensajes con el Worker) están en `src/core/tipos.d.ts`; qué ficheros se comprueban y cómo tipar un puzzle nuevo, en ARQUITECTURA.md («Tipos»).
 
-**En GitHub**: `.github/workflows/tests.yml` ejecuta `npm run tipos` y `npm run test:rapido` en cada push a `main` y en cada pull request, aparte de la publicación en Pages (que no espera a los tests). El resultado se ve en la pestaña **Actions** del repositorio → *Tests (rápido)*, o en el icono ✔/✘ junto a cada commit (en la portada y en *Commits*); al pulsarlo se ve el registro de la ejecución.
+**En GitHub**: `.github/workflows/tests.yml` ejecuta `npm run tipos` y la suite rápida en cada push a `main` y en cada pull request, repartida entre 8 máquinas (la completa, entre 10), aparte de la publicación en Pages (que no espera a los tests). El trabajo **Resultado** da el único ✔/✘: falla si alguna parte falla, se cancela o no se ejecuta, o si entre todas no han ejecutado cada fichero exactamente una vez. Se ve en la pestaña **Actions** → *Tests (rápido)* (con la tabla de tiempos por fichero) o en el icono ✔/✘ junto a cada commit. Un push que solo cambia `*.md` o `docs/` no lanza los tests (ninguno lee esos ficheros, y hay un test que lo comprueba). La suite completa, a mano: *Run workflow*, nivel `completo`.
+
+- **Reparto**: `node scripts/tests.mjs rapido --parte 3/8` (también `completo`) ejecuta la parte 3 de 8, fichero a fichero. Lo calcula `scripts/reparto.mjs` con `tests/tiempos.json`; un fichero sin tiempo guardado se asigna igualmente. Los ficheros que importan `test` de `tests/trozos.mjs` (`app`, `bloqueos`, `fto` y `cubo-grande`) se pueden partir por tests entre varias máquinas.
+- **Actualizar los tiempos**: `gh run download <número> -D <dir>` y `node scripts/tests.mjs resumen <dir> --guardar`.
 
 ## Documentación
 
