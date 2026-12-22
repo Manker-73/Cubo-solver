@@ -7,6 +7,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «mantenimiento: pendientes pequeños» (22/12/2026): en marcha.
+
 > Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
 
 > Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
