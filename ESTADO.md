@@ -14,7 +14,9 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «diagramas de los algoritmos» (20/12/2026): diagrama 2D calculado junto a cada algoritmo de Tutoriales (`src/tutoriales/diagrama.js`) ✔ · cenital en cubos y Megaminx si solo cambia la capa U (116), red del puzzle en lo demás (53, bandaged con sus bloques) y en «Con tu cubo» ✔ · solo lo afectado a color, el resto en gris del tema; flechas y marcas de giro con halo (≥ 3:1) ✔ · perezosos, ampliables, «Girar la vista» ✔ · sin diagrama: Square-1 y Axis (estado no es de pegatinas) ✘ · test contra el algoritmo aplicado y su `efecto`, con sabotaje ✔ · `test:humo` ✔ · Chromium 360/768/1280 claro y oscuro, 0 fallos ✔ · abrir el 3x3: ~30 ms / ~250 ms (CPU ×4) · HTML 831,5 → 845,4 KB · Action «Tests (rápido)» ✔ · Pages ✔ · artifact actualizado.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- PENDIENTE_RUNS
+- Suite completa (nivel `completo`, ~114 min) de la sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»: run **51155511876**, commit
+  e0a0969. No se esperó: comprobar el resultado antes de seguir.
+- Action «Tests (rápido)» de ese mismo commit: run **51155483872**. Tampoco se esperó. Artifact ya actualizado.
 - (Hecho el 22/12/2026: la Action «Tests (rápido)» de «anclas y diagramas del Square-1», run 50666761999, pasó.)
 
 ## Situación por áreas
