@@ -1,6 +1,6 @@
 // @ts-check
 // Clases de Tailwind de los componentes compartidos de las herramientas (sesión «herramientas con el estilo nuevo»):
-// botones, chips, mensajes, fases y movimientos de la solución, pasos del modo aprender… Con el estilo de la portada
+// botones, chips, mensajes, fases y movimientos de la solución… Con el estilo de la portada
 // (src/app/tailwind.css): colores con significado (bg-superficie, text-tenue, border-linea…: cada tema elige los
 // suyos, así que no hace falta dark:), Space Grotesk en los títulos y JetBrains Mono en la notación y los chips.
 //
@@ -64,8 +64,7 @@ export const MENSAJE = {
 /** Tono de cada fase (por su grupo o nombre, sin signos: f-<clave>): el color de su borde y de sus movimientos. */
 const TONO_FASE = /** @type {Record<string, 'tenue' | 'acento' | 'ok' | 'aviso' | 'error'>} */ ({
   paridad: 'error', centros: 'acento', aristas: 'ok', '3x3': 'tenue', base: 'tenue', anillo: 'acento', f2l: 'ok', ultima: 'error',
-  prep: 'tenue', cara: 'tenue', cruz: 'acento', capa1: 'acento', capa2: 'ok', cruzam: 'aviso', caraam: 'aviso', oll: 'aviso',
-  esqam: 'error', ariam: 'error', pll: 'error', pbl: 'error', geometria: 'aviso', permutacion: 'acento',
+  geometria: 'aviso', permutacion: 'acento',
   cuboa: 'acento', cubob: 'ok', // (Siamese Cubes) la solución de cada cubo
 });
 /** @param {string} clave @returns {'tenue' | 'acento' | 'ok' | 'aviso' | 'error' | ''} */
@@ -100,16 +99,6 @@ export const MOV = {
 export const MOV_HECHO = 'text-tenue';
 export const MOV_INICIO_FASE = 'ml-1 shadow-[-3px_0_0_var(--color-tinta)]';
 export const MOV_ROTACION = 'italic';
-
-// ---------- Modo aprender ----------
-/** Un paso de la etapa en la explicación del modo aprender. */
-export const PASO_APRENDER = {
-  normal: 'cursor-pointer rounded-xl border border-transparent px-2.5 py-1.5 hover:border-linea',
-  hecho: 'hecho cursor-pointer rounded-xl border border-transparent px-2.5 py-1.5 opacity-60 hover:border-linea',
-  actual: 'actual cursor-pointer rounded-xl border border-acento bg-acento-suave px-2.5 py-1.5',
-};
-/** Insignia con el nombre del algoritmo (OLL 21, T-perm…). */
-export const ALG = 'alg ml-1 inline-block rounded-full bg-acento px-2 py-px align-[1px] font-mono text-xs font-medium text-acento-tinta';
 
 // ---------- Editor ----------
 /** Un color de la paleta para pintar (radio). */

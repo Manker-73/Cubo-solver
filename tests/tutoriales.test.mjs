@@ -1,6 +1,6 @@
 // Tutoriales (sesión «Tutorials»): cada algoritmo y cada ejemplo de los tutoriales y de los consejos se aplica al
 // modelo de su puzzle y tiene que hacer lo que dice su `efecto` (qué piezas cambia, qué deja igual, su orden…); cada
-// giro de la notación existe; cada «practicar» apunta a un método y una etapa reales del modo aprender.
+// giro de la notación existe.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TUTORIALES } from '../src/tutoriales/indice.js';
@@ -8,8 +8,7 @@ import { cargarPuzzle } from '../src/puzzles/index.js';
 import { crearEfecto } from './tutoriales-efecto.mjs';
 import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
-import { rngConSemilla } from '../src/core/rng.js';
-import { SQUARE1 } from '../src/aprender/algoritmos.js';
+import { SQUARE1 } from '../src/tutoriales/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
 function* algoritmosDe(t) {
@@ -158,28 +157,10 @@ for (const t of TUTORIALES) {
   test(`tutorial ${t.id}: toda secuencia de los textos es un algoritmo comprobado`, async () => {
     assert.deepEqual(await secuenciasSinComprobar(t), []);
   });
-  test(`tutorial ${t.id}: notación, rutas y etapas del modo aprender`, async () => {
+  test(`tutorial ${t.id}: notación`, async () => {
     const p = await cargarPuzzle(t.puzzle);
     for (const g of (t.notacion && t.notacion.giros) || []) p.aplicarSecuencia(p.estadoResuelto(), p.parsear(g));
     if (t.vista) p.aplicarSecuencia(p.estadoResuelto(), p.parsear(t.vista));
-    const practicas = t.partes.flatMap((x) => x.etapas).map((et) => et.practicar).filter(Boolean);
-    if (!practicas.length) return;
-    assert.ok(p.metodosAprender, `${t.puzzle} no tiene modo aprender`);
-    const rng = rngConSemilla(7);
-    /** @type {Map<string, Set<string>>} */
-    const vistas = new Map();
-    const falta = () => practicas.filter((x) => !(vistas.get(x.metodo) || new Set()).has(x.etapa));
-    for (let k = 0; k < 40 && falta().length; k++) {
-      const scr = p.generarScramble(rng);
-      for (const m of new Set(falta().map((x) => x.metodo))) {
-        assert.ok(p.metodosAprender.some((x) => x.id === m), `método ${m}`);
-        const r = p.aprender(p.aplicarSecuencia(p.estadoResuelto(), scr), m);
-        assert.ok(r.ok);
-        if (!vistas.has(m)) vistas.set(m, new Set());
-        for (const et of r.etapas) /** @type {Set<string>} */ (vistas.get(m)).add(et.nombre);
-      }
-    }
-    assert.deepEqual(falta(), []);
   });
 }
 test('tutoriales: ids únicos y cuenta de algoritmos', () => {

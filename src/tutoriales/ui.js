@@ -43,9 +43,6 @@ const htmlAlg = (alg) => alg.trim().split(/\s+/).map((m) => `<span class="whites
  */
 export const hashVendado = (bloques, caso) => `#/bandaged?bloqueos=${encodeURIComponent(bloques.filter((g) => g.length >= 2).map((g) => g.slice().sort().join('.')).sort().join('-'))}${caso ? `&caso=${encodeURIComponent(caso)}` : ''}`;
 
-/** Hash del modo aprender en la herramienta con un método y una etapa. @param {Tutorial} t @param {{ metodo: string, etapa: string }} pr */
-export const hashPracticar = (t, pr) => `${t.herramienta}?aprender=${encodeURIComponent(pr.metodo)}&etapa=${encodeURIComponent(pr.etapa)}`;
-
 /**
  * Hueco del diagrama de un algoritmo (sesión «diagramas de los algoritmos»): se dibuja al verse (perezoso) y se amplía
  * al tocarlo. Las dos clases, enteras (Tailwind): pequeño y ampliado.
@@ -73,7 +70,7 @@ function htmlIndice() {
   <a class="${VOLVER}" href="#/">${FLECHA_ATRAS}Inicio</a>
   <p class="m-0 font-mono text-sm text-acento-texto">Tutoriales</p>
   <h1 class="m-0 font-display text-4xl leading-none font-bold tracking-tight focus:outline-none sm:text-5xl" id="t-tutoriales" tabindex="-1">Tutoriales</h1>
-  <p class="m-0 max-w-180 text-tenue">Cómo se resuelve cada puzzle, paso a paso y con sus algoritmos (puedes verlos en el puzzle y practicarlos en el modo aprender), y consejos para los que no tienen un método propio.</p>
+  <p class="m-0 max-w-180 text-tenue">Cómo se resuelve cada puzzle, paso a paso y con sus algoritmos (puedes verlos en el puzzle), y consejos para los que no tienen un método propio.</p>
 </div>
 <section class="mt-10" aria-labelledby="t-basicos">
   <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-basicos">Básicos</h2>
@@ -93,11 +90,9 @@ function htmlIndice() {
  * @param {AlgoritmoTutorial} a
  * @param {string} clave identificador del algoritmo en la página
  * @param {EtapaTutorial | null} et
- * @param {boolean} compacto fila de una tabla (sin texto ni practicar)
+ * @param {boolean} compacto fila de una tabla (sin texto)
  */
 function htmlAlgoritmo(t, a, clave, et, compacto) {
-  const practicar = !compacto && et && et.practicar
-    ? `<a class="practicar ${ENLACE_BOTON}" href="${esc(hashPracticar(t, et.practicar))}">Practicar en el modo aprender</a>` : '';
   return `<li class="algoritmo flex min-w-0 flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4" data-alg="${esc(clave)}">
   <div class="flex flex-wrap items-start gap-3">${htmlDiagrama(clave, a.nombre)}
     <div class="flex min-w-0 flex-1 basis-40 flex-col gap-2">
@@ -107,7 +102,7 @@ function htmlAlgoritmo(t, a, clave, et, compacto) {
   </div>
   ${a.texto ? `<p class="m-0 text-sm text-tenue">${esc(a.texto)}</p>` : ''}
   <div class="flex flex-wrap gap-2">
-    <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>${htmlGirar(clave)}${practicar}
+    <button type="button" class="ver ${BOTON}" aria-expanded="false" aria-controls="rep-${esc(clave)}">Ver en el puzzle</button>${htmlGirar(clave)}
   </div>
   <div class="reproductor-tutorial flex flex-col gap-2" id="rep-${esc(clave)}" hidden></div>
 </li>`;
@@ -145,8 +140,6 @@ function htmlTutorial(t) {
   <ol class="mt-6 flex list-none flex-col gap-8 p-0">`;
     for (const [ie, et] of parte.etapas.entries()) {
       const algsEt = (et.algoritmos || []).map((a) => htmlAlgoritmo(t, a, registrar(a), et, false)).join('');
-      const practicarSolo = et.practicar && !(et.algoritmos || []).length
-        ? `<p class="mt-3 mb-0"><a class="practicar ${ENLACE_BOTON}" href="${esc(hashPracticar(t, et.practicar))}">Practicar en el modo aprender</a></p>` : '';
       const tabla = et.tabla
         ? `<details class="tabla-algoritmos mt-4 rounded-2xl border border-linea bg-superficie">
   <summary class="flex min-h-11 cursor-pointer items-center px-4 font-medium">${esc(et.tabla.titulo)} <span class="ml-2 font-mono text-sm text-tenue">(${et.tabla.algoritmos.length})</span></summary>
@@ -155,7 +148,7 @@ function htmlTutorial(t) {
       h += `<li class="etapa">
     <h3 class="m-0 flex items-baseline gap-3 font-display text-xl font-bold tracking-tight"><span class="font-mono text-sm text-acento-texto">${String(ie + 1).padStart(2, '0')}</span>${esc(et.titulo)}</h3>
     ${et.texto.map((p) => `<p class="mt-2 mb-0">${esc(p)}</p>`).join('')}
-    ${algsEt ? `<ul class="mt-4 grid list-none gap-3 p-0 lg:grid-cols-2">${algsEt}</ul>` : ''}${practicarSolo}${tabla}
+    ${algsEt ? `<ul class="mt-4 grid list-none gap-3 p-0 lg:grid-cols-2">${algsEt}</ul>` : ''}${tabla}
   </li>`;
     }
     h += '</ol></section>';

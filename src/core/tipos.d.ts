@@ -257,72 +257,6 @@ export interface Modelo3D<E> {
 }
 
 // ---------------------------------------------------------------------------
-// Modo aprender (src/aprender/guion.js; ARQUITECTURA.md, "Modo aprender")
-// ---------------------------------------------------------------------------
-
-export interface MetodoAprender {
-  id: string;
-  nombre: string;
-  descripcion: string;
-}
-
-export interface BloqueGuion {
-  inicio: number;
-  fin: number;
-  /** Lo que consigue el bloque. */
-  texto: string;
-  /** Nombre del algoritmo, si es uno conocido (Sune, PLL T-perm, OLL 33…). */
-  algoritmo: string | null;
-  /** Pegatinas de las piezas en las que se trabaja AL EMPEZAR el bloque. */
-  piezas: number[];
-}
-
-export interface EtapaGuion {
-  nombre: string;
-  objetivo: string;
-  grupo: string;
-  inicio: number;
-  fin: number;
-  bloques: BloqueGuion[];
-}
-
-/** Resultado de `aprender(estado, metodo)`: el guion o, si el estado no es válido, los errores. */
-export type ResultadoAprender = GuionAprender | AprenderError;
-
-export interface AprenderError {
-  ok: false;
-  errores: string[];
-  ms?: number;
-}
-
-/** Lo que devuelve `crearGuion(...).resultado(metodo)`. */
-export interface GuionAprender {
-  ok: true;
-  metodo: string;
-  /** Incluye las rotaciones del cubo entero (x, y, z). */
-  movimientos: Movimiento[];
-  /** Movimientos que no son rotaciones. */
-  giros: number;
-  fases: Fase[];
-  etapas: EtapaGuion[];
-  ms?: number;
-}
-
-export interface OpcionesBloque {
-  algoritmo?: string | null;
-  piezas?: number[];
-}
-
-/** Constructor de guiones que devuelve `crearGuion`. */
-export interface Guion<E> {
-  readonly estado: E;
-  etapa(nombre: string, objetivo: string, grupo?: string | null): void;
-  bloque(movs: Movimiento[], texto: string, opciones?: OpcionesBloque): void;
-  comprobar(ok: boolean, que: string): void;
-  resultado(metodo: string): GuionAprender;
-}
-
-// ---------------------------------------------------------------------------
 // Interfaz común de un puzzle (src/core/puzzle.js; ARQUITECTURA.md, "Interfaz común")
 // ---------------------------------------------------------------------------
 
@@ -387,9 +321,6 @@ export interface DefinicionPuzzle<E> {
   vista3D?(estado: E): Vista3D;
   giro3D?(estado: E, mov: Movimiento): ParteGiro3D[];
   reorientar3D?(estado: E): Reorientacion3D<E> | null;
-  // modo aprender
-  metodosAprender?: MetodoAprender[];
-  aprender?(estado: E, metodo?: string): ResultadoAprender;
   // estado aleatorio y bloqueos
   estadoAleatorio?(rng: Rng): E;
   soporteBloqueos?: SoporteBloqueos<E>;
@@ -613,7 +544,7 @@ export interface Ruta {
   ancla?: string;
   redirigir?: boolean;
   antigua?: boolean;
-  /** Se ha entrado por una ruta antigua de la sección (#/cuboids…): main.js reescribe la URL con hashDe. */
+  /** Se ha entrado por una ruta antigua (#/cuboids…, ?aprender=…): main.js reescribe la URL con hashDe. */
   rutaAntigua?: boolean;
 }
 
@@ -825,7 +756,6 @@ export type Peticion =
   | (PeticionPuzzle & { op: 'scramble'; opciones?: { modo?: 'practico' | 'mezclado'; giros?: number } })
   | (PeticionPuzzle & { op: 'validar'; estado: unknown; opciones?: OpcionesValidar })
   | (PeticionPuzzle & { op: 'resolver'; estado: unknown; opciones?: OpcionesResolver })
-  | (PeticionPuzzle & { op: 'aprender'; estado: unknown; opciones?: { metodo?: string } })
   /** (sesión «conmutadores y conjugados para tu 3x3 bandaged») Algoritmos útiles de un 3x3 con bloques. */
   | (PeticionPuzzle & { op: 'algoritmos'; opciones?: Omit<OpcionesAlgoritmos, 'alProgreso'> })
   /** Conjugado de uno de esos algoritmos que mueve una pieza concreta. */
@@ -842,7 +772,6 @@ export interface RespuestasPorOperacion {
   scramble: { movimientos: Movimiento[]; ms: number };
   validar: Validacion;
   resolver: RespuestaResolver;
-  aprender: ResultadoAprender & { ms: number };
   algoritmos: ResultadoAlgoritmos;
   conjugado: ResultadoConjugado;
 }
@@ -935,8 +864,6 @@ export interface EtapaTutorial {
   algoritmos?: AlgoritmoTutorial[];
   /** Una tabla larga (OLL, PLL…), plegada bajo su título. */
   tabla?: { titulo: string; algoritmos: AlgoritmoTutorial[] };
-  /** Etapa del modo aprender que la practica. */
-  practicar?: { metodo: string; etapa: string };
 }
 
 export interface ParteTutorial {

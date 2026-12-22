@@ -2,8 +2,7 @@
  "rapido": {
   "ficheros": {
    "algoritmos-bandaged.test.mjs": 26,
-   "app.test.mjs": 616.2,
-   "aprender.test.mjs": 38.1,
+   "app.test.mjs": 542.7,
    "bloqueos.test.mjs": 353.6,
    "clover.test.mjs": 28.4,
    "colocar.test.mjs": 58.3,
@@ -46,7 +45,6 @@
     "app: Resolver con un scramble cargado mientras se generan las tablas: un clic y aparece la solución": 2,
     "app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, cargar, resolver, reproducir y colocar piezas)": 14.6,
     "app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)": 13,
-    "app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las herramientas)": 4.5,
     "app: bloqueos (sin Worker): crear bloques tocando piezas, aplicar, resolver, ejemplos, firmas y guardar": 10.8,
     "app: bloqueos compartidos por URL (#bloqueos=...) y ?firma=... (enlaces antiguos → Bandaged Cubes)": 11.7,
     "app: bloqueos con los Workers reales (tablas por configuración en el Worker)": 8.7,
@@ -66,7 +64,6 @@
     "app: la portada no construye ningún puzzle (página y Workers); al entrar en el 3x3 se construye solo ese": 1.1,
     "app: la portada no crea ningún contexto WebGL (se comprueba al abrir un puzzle)": 1.2,
     "app: las rutas antiguas redirigen a las nuevas (sin y con parámetros) y los nombres en español": 5.4,
-    "app: modo aprender (sin WebGL, en 2D): 3x3, 2x2, 4x4, 5x5, Pyraminx, Skewb y Square-1 con sus métodos": 73.5,
     "app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Bandaged Cubes); las bloqueadas no se pueden abrir": 7.8,
     "app: recorrido completo (scramble → resolver → reproducir) en WCA Puzzles (3x3 y FTO) y en Bandaged Cubes": 14.8,
     "app: si el Worker no se puede crear o falla, todo sigue en el hilo principal": 5.9,
@@ -75,7 +72,8 @@
     "app: tema oscuro por defecto aunque el sistema esté en claro; el botón lo cambia y se guarda": 1.1,
     "app: tras un scramble nuevo, Resolver no resuelve el estado del scramble anterior": 2.8,
     "app: una respuesta tardía de un puzzle anterior no cambia la vista (y queda precargada)": 1.5,
-    "build: el código de los solvers va una sola vez y el Worker es el mismo script que la página": 0.7
+    "build: el código de los solvers va una sola vez y el Worker es el mismo script que la página": 0.7,
+    "app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender y enlaces de las herramientas)": 4.5
    },
    "bloqueos.test.mjs": {
     "bloqueos NxN: 4x4: casi bloqueada (solo U y R; espacio pequeño): 6 scrambles y soluciones": 0.1,
@@ -182,8 +180,7 @@
  "completo": {
   "ficheros": {
    "algoritmos-bandaged.test.mjs": 34.6,
-   "app.test.mjs": 630.4,
-   "aprender.test.mjs": 822.1,
+   "app.test.mjs": 570.8,
    "bloqueos.test.mjs": 2516.2,
    "clover.test.mjs": 187.3,
    "colocar.test.mjs": 154.7,
@@ -226,7 +223,6 @@
     "app: Resolver con un scramble cargado mientras se generan las tablas: un clic y aparece la solución": 2.1,
     "app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, cargar, resolver, reproducir y colocar piezas)": 15.4,
     "app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)": 13.8,
-    "app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las herramientas)": 5.2,
     "app: bloqueos (sin Worker): crear bloques tocando piezas, aplicar, resolver, ejemplos, firmas y guardar": 10.3,
     "app: bloqueos compartidos por URL (#bloqueos=...) y ?firma=... (enlaces antiguos → Bandaged Cubes)": 12,
     "app: bloqueos con los Workers reales (tablas por configuración en el Worker)": 9.1,
@@ -246,7 +242,6 @@
     "app: la portada no construye ningún puzzle (página y Workers); al entrar en el 3x3 se construye solo ese": 1.2,
     "app: la portada no crea ningún contexto WebGL (se comprueba al abrir un puzzle)": 1.8,
     "app: las rutas antiguas redirigen a las nuevas (sin y con parámetros) y los nombres en español": 5.8,
-    "app: modo aprender (sin WebGL, en 2D): 3x3, 2x2, 4x4, 5x5, Pyraminx, Skewb y Square-1 con sus métodos": 59.6,
     "app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Bandaged Cubes); las bloqueadas no se pueden abrir": 11,
     "app: recorrido completo (scramble → resolver → reproducir) en WCA Puzzles (3x3 y FTO) y en Bandaged Cubes": 18.2,
     "app: si el Worker no se puede crear o falla, todo sigue en el hilo principal": 8.2,
@@ -255,7 +250,8 @@
     "app: tema oscuro por defecto aunque el sistema esté en claro; el botón lo cambia y se guarda": 1.2,
     "app: tras un scramble nuevo, Resolver no resuelve el estado del scramble anterior": 2.8,
     "app: una respuesta tardía de un puzzle anterior no cambia la vista (y queda precargada)": 1.5,
-    "build: el código de los solvers va una sola vez y el Worker es el mismo script que la página": 1.1
+    "build: el código de los solvers va una sola vez y el Worker es el mismo script que la página": 1.1,
+    "app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender y enlaces de las herramientas)": 5.2
    },
    "bloqueos.test.mjs": {
     "bloqueos NxN: 4x4: casi bloqueada (solo U y R; espacio pequeño): 500 scrambles y soluciones": 1.1,

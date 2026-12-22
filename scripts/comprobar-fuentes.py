@@ -4,8 +4,7 @@
 #   python scripts/comprobar-fuentes.py comparar ANTES DESPUES        capturas de las mismas pantallas en las dos
 #                                                                     versiones y diferencia píxel a píxel
 # Pantallas (escritorio 1280 y móvil 390, oscuro y claro, en 2D): portada; cada puzzle de WCA, Cuboids y Shape Mods;
-# Bandaged 3x3/4x4/5x5; una solución con su reproductor; el modo aprender (3x3 CFOP y principiantes, 2x2 Ortega,
-# 4x4, Pyraminx, Skewb, Square-1) con su explicación; «Colocar piezas». Para que dos versiones den la misma
+# Bandaged 3x3/4x4/5x5; una solución con su reproductor; «Colocar piezas». Para que dos versiones den la misma
 # pantalla: sin Worker y con el azar de la página fijado (mismos scrambles), y se tapan los textos con tiempos.
 import asyncio, json, os, subprocess, sys
 from playwright.async_api import async_playwright
@@ -17,7 +16,6 @@ LISTO = "() => window.cuboSolver && document.getElementById('scramble').textCont
 WCA = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto']
 RUTAS = (['#/'] + [f'#/wca/{p}' for p in WCA] + ['#/cuboides/3x3x1', '#/cuboides/3x3x2', '#/cuboides/2x2x3', '#/shapemods/mirror', '#/shapemods/ghost']
          + ['#/bandaged', '#/bandaged?puzzle=4x4', '#/bandaged?puzzle=5x5'])
-APRENDER = [('3x3', 'cfop'), ('3x3', 'principiantes'), ('2x2', 'ortega'), ('4x4', 'cfop'), ('pyraminx', 'principiantes'), ('skewb', 'principiantes'), ('square1', 'principiantes')]
 TAPAR = ['#aviso-tablas', '#modo-calculo', '#mensajes', '#t-sol', '.tiempo', '#info-sol', '#sol-resumen']  # textos con tiempos medidos
 # azar fijo en la página (sin Worker, los scrambles salen de aquí) y modo 2D
 INICIO = """(() => {
@@ -63,14 +61,6 @@ async def pantallas(pg, accion):
     await pg.click('#colocar-piezas'); await pg.wait_for_selector('#colocar'); await pg.wait_for_timeout(300)
     await accion('colocar-3x3')
     await pg.click('#colocar-cancelar'); await pg.wait_for_function("!document.getElementById('colocar')")
-    for pid, metodo in APRENDER:
-        await pg.evaluate(f"location.hash = '#/wca/{pid}'"); await pg.wait_for_function(LISTO, timeout=180000)
-        await pg.select_option('#sel-metodo', metodo)
-        await pg.click('#cargar'); await pg.click('#resolver')
-        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')", timeout=300000)
-        await pg.click('#r-adelante'); await pg.wait_for_timeout(300)
-        await accion(f'aprender-{pid}-{metodo}')
-        await pg.select_option('#sel-metodo', '')
 
 
 async def contexto(b, dispositivo, tema):

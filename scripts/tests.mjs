@@ -4,7 +4,7 @@
 //   node scripts/tests.mjs rapido               # todo, con menos casos en los tests caros
 //   node scripts/tests.mjs completo             # los mismos tests y casos que npm test
 //   node scripts/tests.mjs rapido --parte 3/8   # solo la parte 3 de 8 (la Action las lanza a la vez); también completo
-//   node scripts/tests.mjs solo skewb aprender  # solo lo de esas áreas (nivel rápido)
+//   node scripts/tests.mjs solo skewb app       # solo lo de esas áreas (nivel rápido)
 //   node scripts/tests.mjs solo                 # las áreas, deducidas de los ficheros cambiados respecto a origin/main
 //   node scripts/tests.mjs resumen <dir>        # junta los informes de las partes: ✔/✘ y tiempos por fichero
 //                                               # (--guardar: actualiza tests/tiempos.json con ellos)
@@ -12,7 +12,7 @@
 // Siempre un fichero a la vez (--test-concurrency=1): los tests largos ya reparten los casos
 // entre worker_threads y varios solvers tienen límite de tiempo (ver DECISIONES.md).
 // Variables que se respetan si vienen de fuera: CASOS, NIVEL, HILOS, CASOS_NXN, CASOS_MEGA,
-// CASOS_BLOQUEOS, CASOS_APRENDER, TAMANOS, BLOQUEOS. INFORME=<fichero>: dónde dejar el informe de una parte.
+// CASOS_BLOQUEOS, TAMANOS, BLOQUEOS. INFORME=<fichero>: dónde dejar el informe de una parte.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

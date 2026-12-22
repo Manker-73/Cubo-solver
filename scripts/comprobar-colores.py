@@ -3,7 +3,7 @@
 # Para cada configuración (escritorio / móvil 390 px, tema oscuro / claro):
 #   - Square-1: «Colores» → negro en lugar de blanco; la vista 2D y la 3D (paleta de la escena) lo usan; el
 #     scramble no cambia; tras recargar se conserva; «Restablecer colores estándar» vuelve al blanco.
-#   - 3x3: nombres propios en el modo aprender (negro en vez de blanco) y aviso al elegir un color igual a otro.
+#   - 3x3: nombres propios en los mensajes (negro en vez de blanco) y aviso al elegir un color igual a otro.
 #   - Mirror Blocks: otro color de material (dorado) en 2D y 3D.
 #   - Objetivos táctiles del panel ≥ 44 px, sin scroll horizontal, sin errores de consola.
 # Capturas en docs/capturas/colores/ (no se suben a git).
@@ -89,7 +89,7 @@ async def probar(b, cfg, opts, tema, errores, res):
     pal = await pg.evaluate('cuboSolver.paleta()')
     fila['sq1_tras_recargar'] = pal[0]['hex'] == NEGRO and pal[0]['nombre'] == 'negro'
 
-    # ---- 3x3: nombres en el modo aprender y aviso de colores iguales ----
+    # ---- 3x3: nombres en los mensajes y aviso de colores iguales ----
     await pg.goto(URL + '#/wca/3x3')
     await listo(pg)
     await pg.click('#colores')
@@ -105,13 +105,17 @@ async def probar(b, cfg, opts, tema, errores, res):
     await pg.click('#hoja-colores li[data-i="5"] .color-sugerido[data-hex="#1d5ad8"]')
     fila['aviso_quitado'] = await pg.locator('#hoja-colores .color-aviso').count() == 0
     await pg.click('#hoja-colores .hoja-pie .principal')
-    await pg.select_option('#sel-metodo', 'principiantes')
-    await pg.click('#cargar')
+    # una pegatina blanca pintada de rojo: el validador dice qué color falta, con su nombre
+    await pg.click('#modo-editor button[data-modo="2d"]')
+    await pg.click('#resetear')
+    await pg.locator('#paleta .color').nth(1).click()
+    await pg.click('#vista-editor [data-i="0"]')
     await pg.click('#resolver')
-    await pg.wait_for_selector('#explicacion:not([hidden])', timeout=60000)
-    txt = await pg.text_content('#explicacion') or ''
-    fila['aprender_negro'] = ('negr' in txt) and ('blanc' not in txt.lower())
-    await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-3x3-aprender.png')
+    await pg.wait_for_selector('#mensajes .mensaje.error', timeout=60000)
+    txt = await pg.text_content('#mensajes') or ''
+    fila['mensajes_negro'] = ('negr' in txt) and ('blanc' not in txt.lower())
+    await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/{cfg}-3x3-mensajes.png')
+    await pg.click('#resetear')
     # restablecer
     await pg.click('#colores')
     await pg.click('#hoja-colores [data-accion="restablecer"]')

@@ -60,7 +60,7 @@ test('registro: ids únicos y todos los puzzles pedidos', () => {
 
 // ---------- Campos de cada puzzle ----------
 // `npm run tipos` no ve un campo OPCIONAL mal escrito en la definición de un puzzle
-// (`metodosAprendr` cae en los campos propios del puzzle, ver ARQUITECTURA.md, «Tipos»). Este
+// (`leyendaNotacon` cae en los campos propios del puzzle, ver ARQUITECTURA.md, «Tipos»). Este
 // test lo detecta: todo campo de un puzzle del registro tiene que ser de la interfaz común
 // (DefinicionPuzzle o Puzzle, leídos de src/core/tipos.d.ts, más `categoria` del registro) o
 // estar en la lista de campos propios permitidos de ese puzzle.
@@ -73,7 +73,7 @@ function camposDe(nombre) {
   return [...cuerpo.matchAll(/^ {2}(\w+)\??\s*[:(<]/gm)].map((m) => m[1]);
 }
 const CAMPOS_INTERFAZ = new Set([...camposDe('DefinicionPuzzle'), ...camposDe('Puzzle'), 'categoria']);
-/** Campos propios permitidos (los usan sus tests, scripts o el modo aprender). */
+/** Campos propios permitidos (los usan sus tests o scripts). */
 const EXTRAS = {
   '4x4': ['longitudScramble', 'nombresFase', '_interno'],
   '5x5': ['longitudScramble', 'nombresFase', '_interno'],
@@ -111,7 +111,7 @@ const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).fi
 
 test('registro: cada campo de cada puzzle es de la interfaz común (o un campo propio permitido)', () => {
   // la lectura de tipos.d.ts encuentra los campos de las dos tablas de ARQUITECTURA.md
-  for (const k of ['id', 'paleta', 'estadoResuelto', 'renderizar', 'validar', 'resolver', 'metodosAprender', 'vista3D', 'soporteBloqueos', 'aplicarSecuencia', 'invertir', 'categoria']) {
+  for (const k of ['id', 'paleta', 'estadoResuelto', 'renderizar', 'validar', 'resolver', 'leyendaNotacion', 'vista3D', 'soporteBloqueos', 'aplicarSecuencia', 'invertir', 'categoria']) {
     assert.ok(CAMPOS_INTERFAZ.has(k), k);
   }
   for (const p of PUZZLES) assert.deepEqual(camposDesconocidos(p), [], `${p.nombre}: campos que no son de la interfaz (¿mal escritos?)`);
@@ -123,10 +123,10 @@ test('registro: cada campo de cada puzzle es de la interfaz común (o un campo p
   }
 });
 
-test('registro: un campo opcional mal escrito se detecta (metodosAprendr)', () => {
+test('registro: un campo opcional mal escrito se detecta (leyendaNotacon)', () => {
   const skewb = PUZZLES.find((p) => p.id === 'skewb');
-  const malo = definirPuzzle({ ...skewb, metodosAprendr: skewb.metodosAprender });
-  assert.deepEqual(camposDesconocidos(malo, EXTRAS.skewb), ['metodosAprendr']);
+  const malo = definirPuzzle({ ...skewb, leyendaNotacon: () => ({ svg: '', texto: '' }) });
+  assert.deepEqual(camposDesconocidos(malo, EXTRAS.skewb), ['leyendaNotacon']);
   // también en un puzzle sin campos propios
   const cubo2 = PUZZLES.find((p) => p.id === '2x2');
   assert.deepEqual(camposDesconocidos(definirPuzzle({ ...cubo2, avisoInicialisacion: 'x' })), ['avisoInicialisacion']);

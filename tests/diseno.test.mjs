@@ -67,7 +67,7 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.deepEqual(leerRuta('#/tutoriales/3x3', ''), { seccion: 'tutorials', puzzle: '3x3' });
   assert.equal(hashDe({ seccion: 'tutorials', puzzle: 'bandaged' }), '#/tutoriales/bandaged');
   assert.equal(hashDe({ seccion: 'tutorials' }), '#/tutoriales');
-  assert.deepEqual(leerRuta('#/wca/3x3?aprender=cfop&etapa=OLL', ''), { seccion: 'wca', puzzle: '3x3', consulta: 'aprender=cfop&etapa=OLL' });
+  assert.deepEqual(leerRuta('#/wca/3x3?caso=R%20U', ''), { seccion: 'wca', puzzle: '3x3', consulta: 'caso=R%20U' });
   assert.deepEqual(leerRuta('#/wca/3x3', ''), { seccion: 'wca', puzzle: '3x3' });
   assert.equal(tutorialDe('wca', '3x3'), '3x3');
   assert.equal(tutorialDe('wca', 'fto'), null);
@@ -400,7 +400,7 @@ test('diseño: las rutas antiguas llevan a las nuevas (con subrutas y parámetro
     ['#/cuboids/3x3x2?caso=R2%20U2', '#/cuboides/3x3x2?caso=R2%20U2', { seccion: 'cuboids', puzzle: '3x3x2', consulta: 'caso=R2%20U2' }],
     ['#/others', '#/otros', { seccion: 'others', puzzle: null }],
     ['#/others/clover', '#/otros/clover', { seccion: 'others', puzzle: 'clover' }],
-    ['#/others/clover?aprender=x&etapa=y', '#/otros/clover?aprender=x&etapa=y', { seccion: 'others', puzzle: 'clover', consulta: 'aprender=x&etapa=y' }],
+    ['#/others/clover?caso=x&y=z', '#/otros/clover?caso=x&y=z', { seccion: 'others', puzzle: 'clover', consulta: 'caso=x&y=z' }],
     ['#/tutorials', '#/tutoriales', { seccion: 'tutorials', puzzle: null }],
     ['#/tutorials/3x3', '#/tutoriales/3x3', { seccion: 'tutorials', puzzle: '3x3' }],
     ['#/tutorials/bandaged', '#/tutoriales/bandaged', { seccion: 'tutorials', puzzle: 'bandaged' }],
@@ -416,6 +416,24 @@ test('diseño: las rutas antiguas llevan a las nuevas (con subrutas y parámetro
   // nombres en la URL y en la interfaz
   assert.deepEqual(SECCIONES.map((s) => hashDe({ seccion: s.id })), ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/siameses', '#/tutoriales']);
   assert.deepEqual(SECCIONES.map((s) => s.nombre), ['WCA Puzzles', 'Bandaged Cubes', 'Shape Mods', 'Cuboides', 'Otros', 'Siamese Cubes', 'Tutoriales']);
+});
+
+// Los enlaces del modo Aprender (sesión «quitar el modo Aprender»): el tutorial del mismo puzzle o, si no tiene, el índice.
+test('diseño: los enlaces antiguos del modo Aprender llevan a Tutoriales', () => {
+  for (const [vieja, nueva] of [
+    ...['2x2', '3x3', '4x4', '5x5', 'pyraminx', 'skewb', 'square1'].map((p) => [`#/wca/${p}?aprender=principiantes&etapa=Primera%20capa`, `#/tutoriales/${p}`]),
+    ['#/wca/3x3?aprender=cfop', '#/tutoriales/3x3'],
+    ['#/wca/3x3?caso=R&aprender=cfop', '#/tutoriales/3x3'],
+    ['#/wca/fto?aprender=x', '#/tutoriales'],
+    ['#/wca?aprender=cfop', '#/tutoriales'],
+    ['#/others/clover?aprender=x&etapa=y', '#/tutoriales/clover'],
+    ['#/cuboides/3x3x2?aprender=x', '#/tutoriales/cuboids'],
+  ]) {
+    const r = leerRuta(vieja, '');
+    assert.equal(r.seccion, 'tutorials', vieja);
+    assert.equal(r.rutaAntigua, true, vieja);
+    assert.equal(hashDe(r), nueva, vieja);
+  }
 });
 
 // Ningún texto visible (cadenas de src/ con prosa, texto de plantilla.html, la cabecera que escribe el build) dice

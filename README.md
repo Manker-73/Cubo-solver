@@ -4,20 +4,19 @@ Generador de scrambles WCA, validador de estado y solucionador visual de puzzles
 Aplicación web en un único HTML, sin servidor.
 
 **Mezcla. Resuelve. Aprende.** La portada (`#/`, con sus partes en `#/puzzles`, `#/funciones` y `#/como-funciona`) lleva a las secciones (los nombres, en inglés, como en la comunidad):
-- **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D y modo aprender de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
+- **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
 - **Bandaged Cubes** (`#/bandaged`): el 3x3, el 4x4 y el 5x5 vendados con tus bloques, y las firmas de la comunidad (3x3).
 - **Cuboides** (`#/cuboides`, y `#/cuboides/<puzzle>`: `#/cuboides/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; Super Floppy (giros de 90° que cambian la forma: scramble de estado aleatorio y solución óptima; pintar, aún no); 2x2x4 (solución óptima), 3x3x4 y 3x3x5 (solución corta en dos fases, ~20 y ~22 giros), con los laterales solo a 180°.
 - **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16 y sesión «Shape Mods con colores»): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) y Fisher, Windmill y Axis (con los seis colores), con scramble de estado aleatorio, validador (pintando —los de colores— o colocando piezas, con su forma), solución y vista 3D.
 - **Otros** (`#/otros/clover`; noche 19): Clover Cube sin jumbling.
 - **Siamese Cubes** (`#/siameses`, y `#/siameses/siamese3` o `#/siameses/siamese6`): dos 3x3 que comparten un bloque que no se mueve nunca (Siamese 3, una barra de 3 piezas; Siamese 6, un bloque de 3x2), con scramble de estado aleatorio, solución por cubos en el Worker (con su progreso y «Cancelar»), vista 3D, pintar sobre las dos redes y «Colocar piezas» con una bandeja por cubo. Los giros del cubo B llevan una «b» delante (`bR`, `bM'`).
-- Las rutas de antes (`#/cuboids…`, `#/others…`, `#/tutorials…`) siguen funcionando: llevan a las nuevas, con su subruta y sus parámetros.
-- **Tutoriales** (`#/tutoriales`, y `#/tutoriales/<puzzle>`: `#/tutoriales/3x3`): los básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx (notación con dibujos, etapas, algoritmos que se pueden ver en el puzzle, abrir en la herramienta o practicar en el modo aprender) y consejos para los vendados, los cuboides, los shape mods y el Clover. Cada algoritmo está comprobado sobre el modelo del puzzle (`tests/tutoriales.test.mjs`). Cada herramienta enlaza su tutorial.
+- Las rutas de antes (`#/cuboids…`, `#/others…`, `#/tutorials…`) siguen funcionando: llevan a las nuevas, con su subruta y sus parámetros. Los enlaces del antiguo modo Aprender (`#/wca/3x3?aprender=cfop&etapa=OLL`) llevan al tutorial de su puzzle.
+- **Tutoriales** (`#/tutoriales`, y `#/tutoriales/<puzzle>`: `#/tutoriales/3x3`): los básicos de 2x2–7x7, Pyraminx, Skewb, Square-1 y Megaminx (notación con dibujos, etapas, algoritmos que se pueden ver en el puzzle o abrir en la herramienta) y consejos para los vendados, los cuboides, los shape mods y el Clover. Cada algoritmo está comprobado sobre el modelo del puzzle (`tests/tutoriales.test.mjs`). Cada herramienta enlaza su tutorial.
 
 Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda en el navegador). Funciona sin conexión: las fuentes van dentro del HTML y no se pide nada a la red. La portada, la cabecera y el pie usan Tailwind CSS v4, solo al construir (`npm run build` lo compila e incrusta su CSS; en el navegador no se carga nada de Tailwind).
 
 - **Scrambles**: 2x2 a 7x7, Square-1, Skewb, Pyraminx, Megaminx, FTO y los cuboides (estado aleatorio en 2x2, 3x3, Pyraminx, Skewb, Square-1, FTO y todos los cuboides).
 - **Validador y solucionador en todos los puzzles**: 2x2 (óptimo), 3x3 (dos fases de Kociemba), 4x4 (reducción en tres fases de búsqueda, sin paridades OLL ni PLL, ~55 movimientos) y 5x5 a 7x7 (reducción: búsqueda por etapas en los centros, aristas emparejadas con un voraz de macros que no mueven los centros y conmutadores para lo que quede; ~109, ~256 y ~356 movimientos), Pyraminx (óptimo), Skewb (óptimo), Square-1 (dos fases: forma de cubo y permutación, solo con giros posibles) Megaminx (por etapas con búsqueda IDA* y la última capa con macros buscadas automáticamente; ~90 giros de cara de media) y FTO (tres fases con tablas de poda, como el scrambler oficial de TNoodle; ~27 giros de media, cota inferior 21). Cuboides: óptimo (3x3x1, 3x3x2 y 2x2x3).
-- **Modo aprender** (2x2, 3x3, 4x4, 5x5, Pyraminx, Skewb y Square-1): además de la solución por ordenador, una solución por un **método humano** explicada paso a paso: 3x3 por capas para principiantes o CFOP; 2x2 por capas o Ortega; 4x4 y 5x5 por reducción (con el 3x3 por capas o CFOP y las paridades); Pyraminx, Skewb y Square-1 por sus métodos de principiantes.
 - **3x3 vendado** (bloqueos definidos por el usuario): pega piezas entre sí (parejas, barras, bloques 1x2x2, 2x2x2…) y el 3x3 se comporta como un cubo vendado real: solo giros que no rompen ningún bloque, scramble y solución adaptados a cada configuración, dos estrategias de solución (búsqueda directa, y geometría y luego permutación) y comparación con la solución sin bloqueos.
 - **4x4 y 5x5 vendados** (noche 13): lo mismo con capas anchas e interiores, piezas iguales (centros del mismo color) contadas una sola vez y, en el 5x5, bloques que unen centros opuestos a través del núcleo. Si el espacio es pequeño, solución óptima; si es grande, la solución es larga (cientos de giros: geometría y luego piezas con tablas de Minkwitz), siempre comprobada giro a giro.
 - Las tablas se generan en el navegador dentro de un Web Worker (la página no se bloquea); si no hay Worker, en el hilo principal.
@@ -34,7 +33,7 @@ Tema oscuro por defecto; el botón de la cabecera cambia a claro (y lo recuerda 
 ### Los colores de tu puzzle
 Si tu puzzle no tiene los colores estándar (por ejemplo, negro en lugar de blanco), pulsa **Colores** junto al selector
 de puzzles: elige el color de cada cara y cómo se llama. La app lo dibuja así en 2D, 3D, al pintar y en «Colocar piezas»,
-y los textos (modo aprender, mensajes) usan tus nombres («las aristas negras»). Se guarda para cada puzzle en este
+y los mensajes usan tus nombres («color negro»). Se guarda para cada puzzle en este
 navegador; *Restablecer colores estándar* vuelve al esquema de siempre. Si eliges un color igual o casi igual al de otra
 cara, te avisa. En los shape mods, eliges el color del material. Los scrambles y las soluciones no cambian.
 
@@ -68,27 +67,6 @@ un estado a mano (pintar no puede saber qué centro es cuál).
 
 Toques para introducir un estado mezclado (medidos con el test de ida y vuelta): ~52 en el 3x3, ~120 en el 4x4 y
 ~195 en el 5x5 (unos 45–50 en un 3x3 vendado con bloques: cada bloque se coloca de una vez).
-
-### Modo aprender (2x2, 3x3, 4x4, 5x5, Pyraminx, Skewb y Square-1)
-Para aprender a resolver el puzzle, no solo resolverlo. Encima de *Resolver* hay un selector **Solución**: *Solución óptima (por ordenador)* o *Aprender (método …)*.
-
-| Puzzle | Métodos |
-|---|---|
-| 3x3 | **Principiantes (por capas)**: cruz blanca, esquinas blancas con R U R' U', segunda capa con los algoritmos de la derecha y la izquierda, y la última capa en cuatro pasos (F R U R' U' F', Sune, A-perm, U-perm). **CFOP**: cruz planificada entera, F2L por parejas, OLL (57 casos) y PLL (21 casos). |
-| 2x2 | **Principiantes (por capas)**: una esquina blanca de referencia, la primera capa con R U R' U', la cara amarilla con Sune y las esquinas con la T-perm. **Ortega**: cara blanca, OLL (7 casos) y PBL (las dos capas a la vez). |
-| 4x4 | **Reducción**: centro blanco, centro amarillo, los cuatro centros de los lados, emparejar las aristas, y el resto como un 3x3 (por capas o CFOP), con la **paridad OLL** y la **paridad PLL** cuando aparecen. |
-| 5x5 | **Reducción**: cada centro en dos partes (primero la X y luego la cruz: blanco, amarillo y los cuatro de los lados), aristas de tres piezas (tredges, con la **paridad de aristas** del 5x5 cuando aparece) y el resto como un 3x3 (por capas o CFOP). |
-| Pyraminx | **Principiantes**: puntas, centros, primera capa (las tres aristas de abajo) y última capa con dos algoritmos (ciclo de tres aristas y voltear dos aristas). |
-| Skewb | **Principiantes**: primera capa (la de arriba, la de la esquina que no se mueve con R, U, L, B), esquinas de abajo con sledgehammers (R' B R B'…) y centros. |
-| Square-1 | **Principiantes**: forma de cubo, orientar esquinas y aristas, permutar esquinas (y la capa del medio), **paridad** si hace falta y permutar aristas. |
-
-Al resolver en modo aprender:
-- La solución va dividida en **etapas con nombre** (barra de fases); el recuadro de explicación dice el **objetivo** de la etapa actual y lista sus pasos: qué consigue cada bloque de movimientos ("Lleva la arista blanca y roja abajo…", "Pareja 2: junta la esquina… con la arista…"), con el **nombre del algoritmo** cuando es uno conocido (*Sune*, *PLL T-perm*, *OLL 33*, *Paridad OLL*, *Sledgehammer*…; las 57 OLL llevan su número, comprobado contra dos referencias de la comunidad). Tocar un paso salta al final de ese paso.
-- En la vista 3D (y en 2D) se **resaltan las piezas** con las que se trabaja en cada paso; las demás quedan atenuadas (en todos menos el Square-1).
-- Arriba se muestra la **longitud total** del método frente a la de la **solución óptima** (por ejemplo, "Método CFOP: 56 giros (+ 4 giros del cubo entero) · solución óptima: 20 giros"). Las rotaciones del cubo entero (`x`, `y`, `z`) se cuentan aparte.
-- Los nombres estándar (F2L, OLL, PLL, T-perm, Sune…) se dejan en inglés; las explicaciones, en español. Los algoritmos son los habituales de la comunidad; los casos de la última capa (y lo que hace cada PLL) se describen a partir del estado real, no de una tabla.
-
-Longitudes medias (500 casos por método): 3x3 por capas ~145 giros y CFOP ~56; 2x2 por capas ~70 y Ortega ~23; 4x4 por reducción ~270 (por capas) y ~183 (CFOP); 5x5 ~424 y ~337; Pyraminx ~26; Skewb ~22; Square-1 ~60 movimientos. Aún no hay modo aprender en 6x6, 7x7, Megaminx ni FTO.
 
 ### 3x3, 4x4 y 5x5 vendados (sección *Bandaged Cubes*)
 En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima del scramble y del solucionador, está **Tus bloques** (en WCA Puzzles los cubos son siempre los normales):
@@ -165,28 +143,28 @@ npm run tipos         # < 1 s: TypeScript (tsc --noEmit) comprueba los ficheros 
 npm run test:humo     # ~3 min: tipos, humo de cada puzzle, registro, diseño (rutas y contraste) y humo de la app (sin Worker, con Worker,
                       # navegación entre secciones, tema, enlaces antiguos, recorrido completo en WCA y Bandaged, «Colocar piezas» y Cuboids)
 npm run test:rapido   # ~8 min 20 s: las mismas comprobaciones que npm test, con menos casos en los tests caros
-npm test              # suite completa (1000 casos por puzzle; 500 en 4x4, 5x5, Megaminx, el modo aprender
+npm test              # suite completa (1000 casos por puzzle; 500 en 4x4, 5x5, Megaminx
                       # y cada configuración vendada; 100 en 6x6 y 7x7); ~1 h
 npm run bench         # benchmark de los solvers (N=200 npm run bench para más casos)
 node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x2 (406 M posiciones, unos minutos): número de Dios y distribución
 ```
 
-- **`test:humo`** es el paso de "Antes de empezar" de cada noche: para cada puzzle del registro, scrambles, validador (rechaza una pegatina pintada de otro color) y solver con 1–3 casos; el 3x3 vendado (un espacio grande y uno pequeño); un caso de cada método del modo aprender; las **huellas de los giros** (`tests/huellas.json`: el estado tras cada giro básico y tras una secuencia fija; es lo que detecta un giro invertido) y la prueba de humo de la app. Si se cambia un giro a propósito: `HUELLAS=actualizar npm run test:humo` y revisar el diff de `tests/huellas.json`.
+- **`test:humo`** es el paso de "Antes de empezar" de cada noche: para cada puzzle del registro, scrambles, validador (rechaza una pegatina pintada de otro color) y solver con 1–3 casos; el 3x3 vendado (un espacio grande y uno pequeño); las **huellas de los giros** (`tests/huellas.json`: el estado tras cada giro básico y tras una secuencia fija; es lo que detecta un giro invertido) y la prueba de humo de la app. Si se cambia un giro a propósito: `HUELLAS=actualizar npm run test:humo` y revisar el diff de `tests/huellas.json`.
 - **`test:solo`**: solo los tests de unas áreas, al nivel rápido, mientras se trabaja:
 
   ```
-  npm run test:solo -- skewb aprender
+  npm run test:solo -- skewb tutoriales
   npm run test:solo -- 4x4          # el fichero de cubos grandes solo con el 4x4 (TAMANOS=4)
   ```
 
-  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `vendado` (o `bloqueos`), `colocar`, `aprender`, `tutoriales`, `3d`, `app`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, aprender, vista 3D, registro), los tests cuyo nombre la menciona.
+  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `vendado` (o `bloqueos`), `colocar`, `tutoriales`, `3d`, `app`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, vista 3D, registro), los tests cuyo nombre la menciona.
 
   Sin áreas (`npm run test:solo`), las deduce de los ficheros cambiados respecto a `origin/main` (commits sin subir, cambios sin commitear y ficheros nuevos; reglas en `scripts/areas.mjs`). Si ha cambiado algo común (`src/core`, el registro…), lo dice y propone qué lanzar.
-- Variables: `HILOS=n` (hilos de los tests largos), `CASOS_NXN`, `CASOS_MEGA`, `CASOS_BLOQUEOS`, `CASOS_APRENDER` (casos de esos tests), `TAMANOS=4,5` (cubos grandes), `BLOQUEOS=pareja,cab` (configuraciones vendadas).
+- Variables: `HILOS=n` (hilos de los tests largos), `CASOS_NXN`, `CASOS_MEGA`, `CASOS_BLOQUEOS` (casos de esos tests), `TAMANOS=4,5` (cubos grandes), `BLOQUEOS=pareja,cab` (configuraciones vendadas).
 - **Ningún test depende de la velocidad de la máquina** (sesión de mantenimiento, 27/11/2026): las esperas de la app cuentan vueltas en las que la app no hace nada (no milisegundos de reloj), los scrambles del 3x3 tienen presupuesto en nodos, los tests de bloqueos no cortan la búsqueda a los 30 s y hay tests con un «reloj de máquina lenta» (`conRelojLento` en `tests/util.mjs`). Ver DECISIONES.md.
 - Los resultados (porcentajes, longitudes, tiempos) de `npm test` se guardan en `tests/resultados/`; los de los niveles con menos casos van a `tests/.resultados-parciales/` (ignorado por git), para no pisar los de la suite completa (`GUARDAR=1` lo fuerza).
 
-- **`npm run tipos`**: el código es JavaScript; TypeScript solo comprueba los tipos (no genera nada ni cambia lo que se ejecuta). Los contratos (interfaz de un puzzle, bloqueos, modo aprender, vista 3D, secciones, mensajes con el Worker) están en `src/core/tipos.d.ts`; qué ficheros se comprueban y cómo tipar un puzzle nuevo, en ARQUITECTURA.md («Tipos»).
+- **`npm run tipos`**: el código es JavaScript; TypeScript solo comprueba los tipos (no genera nada ni cambia lo que se ejecuta). Los contratos (interfaz de un puzzle, bloqueos, vista 3D, secciones, mensajes con el Worker) están en `src/core/tipos.d.ts`; qué ficheros se comprueban y cómo tipar un puzzle nuevo, en ARQUITECTURA.md («Tipos»).
 
 **En GitHub**: `.github/workflows/tests.yml` ejecuta `npm run tipos` y la suite rápida en cada push a `main` y en cada pull request, repartida entre 8 máquinas (la completa, entre 10), aparte de la publicación en Pages (que no espera a los tests). El trabajo **Resultado** da el único ✔/✘: falla si alguna parte falla, se cancela o no se ejecuta, o si entre todas no han ejecutado cada fichero exactamente una vez. Se ve en la pestaña **Actions** → *Tests (rápido)* (con la tabla de tiempos por fichero) o en el icono ✔/✘ junto a cada commit. Un push que solo cambia `*.md` o `docs/` no lanza los tests (ninguno lee esos ficheros, y hay un test que lo comprueba). La suite completa, a mano: *Run workflow*, nivel `completo`.
 
@@ -210,11 +188,12 @@ python3 scripts/comprobar-diseno.py          # portada (360/768/1280 px, con y s
 python3 scripts/comparar-secciones.py capturar <dir con index.html> <salida>   # y luego: comparar <capturas A> <capturas B>
 python3 scripts/comprobar-bloqueos.py        # cubo vendado (2D y 3D); "nxn": solo 4x4 y 5x5 (escritorio/móvil, oscuro/claro)
 python3 scripts/comprobar-3d.py              # vista 3D
-python3 scripts/comprobar-aprender.py        # modo aprender
+python3 scripts/comprobar-tutoriales.py      # Tutoriales: índice, cada tutorial, «Ver» y «Abrir en la herramienta»; 360/768/1280, oscuro/claro
+python3 scripts/comprobar-secciones-es.py    # secciones, textos y redirecciones (rutas en inglés y enlaces del antiguo modo Aprender)
 python3 scripts/comprobar-cambios.py         # cambios rápidos de puzzle
 python3 scripts/comprobar-primer-resolver.py # un clic en Resolver nada más cargar
 python3 scripts/comprobar-fto.py             # FTO: tiempos (CPU ×4) y recorrido completo en 4 modos
-python3 scripts/comprobar-colores.py         # colores personalizados: Square-1 negro (2D/3D), aprender, aviso, Mirror dorado; 4 configuraciones
+python3 scripts/comprobar-colores.py         # colores personalizados: Square-1 negro (2D/3D), mensajes, aviso, Mirror dorado; 4 configuraciones
 python3 scripts/comprobar-colocar.py         # «Colocar piezas» en pantalla completa: WCA y Bandaged 3x3/4x4, escritorio/móvil, oscuro/claro, 2D/3D
 PUZZLES=cuboids python3 scripts/comprobar-colocar.py  # «Colocar piezas» en los cuboides, las 8 combinaciones
 python3 scripts/comprobar-cuboides.py        # Cuboids: portada → cada cuboide → scramble → resolver → reproducir (12 combinaciones, 4 a la vez)

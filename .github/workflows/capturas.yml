@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       comprobaciones:
-        description: 'Scripts (sin "comprobar-" ni ".py"), separados por espacios: diseno colocar aprender 3d bloqueos cambios fto primer-resolver'
+        description: 'Scripts (sin "comprobar-" ni ".py"), separados por espacios: diseno colocar tutoriales 3d bloqueos cambios fto primer-resolver'
         default: diseno colocar
         type: string
 

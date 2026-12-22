@@ -56,7 +56,6 @@ export async function puzzleDePeticion(msg) {
  *   scramble                  -> { movimientos, ms }
  *   validar   (estado, opciones.secuencia) -> { valido, errores, resultado ('valido' | 'imposible' | 'sin-comprobar'), avisos }
  *   resolver  (estado)        -> { ok, movimientos, errores, ms, fases }
- *   aprender  (estado, opciones.metodo) -> guion del método humano (ver src/aprender/guion.js)
  *   algoritmos (con bloqueos, 3x3) -> conmutadores y conjugados útiles (src/core/bloqueos-algoritmos.js)
  *   conjugado  (opciones: tipo, pieza, algoritmos) -> el de la preparación más corta que mueve esa pieza
  * (Tipos de cada petición y su respuesta: Peticion y RespuestasPorOperacion en src/core/tipos.d.ts.)
@@ -113,12 +112,6 @@ export async function atender(msg, alProgreso) {
       const opciones = p.progresoResolver && alProgreso ? { ...op, alProgreso: (/** @type {number} */ f) => alProgreso('resolver', f) } : op;
       const r = /** @type {Required<Puzzle<unknown>>['resolver']} */ (p.resolver)(msg.estado, opciones);
       return { ...r, ok: r.ok, movimientos: r.movimientos || [], errores: r.errores || [], ms: r.ms, fases: r.fases || null };
-    }
-    case 'aprender': {
-      if (!p.aprender) throw new Error(`${p.nombre} no tiene modo aprender`);
-      const t0 = ahora();
-      const r = p.aprender(msg.estado, (msg.opciones || {}).metodo);
-      return { ...r, ms: ahora() - t0 };
     }
     case 'algoritmos': case 'conjugado': {
       if (!msg.bloqueos || !msg.bloqueos.length || !('modeloBloqueos' in p)) return { ok: false, errores: ['Sin bloques es un 3x3 normal: mira el tutorial del 3x3.'] };

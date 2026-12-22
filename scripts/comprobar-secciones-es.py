@@ -7,7 +7,8 @@
 #     alto), ≥ 44 px, con contraste ≥ 4,5:1 y foco visible;
 #   - con «despues», cada sección (#/wca, #/bandaged, #/shapemods, #/cuboides, #/otros, #/tutoriales): sin scroll
 #     horizontal, sin errores de consola y sin «vendad» ni los nombres en inglés en el texto visible; y las rutas
-#     antiguas (#/cuboids, #/others, #/tutorials, con subrutas y parámetros) acaban en las nuevas.
+#     antiguas (#/cuboids, #/others, #/tutorials, con subrutas y parámetros) acaban en las nuevas, y las del
+#     modo Aprender (?aprender=…&etapa=…), en el tutorial de su puzzle.
 # Resumen en docs/capturas/secciones-es.json.
 import asyncio, json, os, re, sys
 from playwright.async_api import async_playwright
@@ -23,7 +24,11 @@ FASE = sys.argv[1] if len(sys.argv) > 1 else 'despues'
 SECCIONES = ['#/wca', '#/bandaged', '#/shapemods', '#/cuboides', '#/otros', '#/siameses', '#/tutoriales', '#/tutoriales/bandaged', '#/tutoriales/cuboids']
 ANTIGUAS = [('#/cuboids', '#/cuboides/'), ('#/cuboids/3x3x2', '#/cuboides/3x3x2'), ('#/others/clover', '#/otros/clover'),
             ('#/tutorials', '#/tutoriales'), ('#/tutorials/3x3', '#/tutoriales/3x3'), ("#/cuboids/3x3x2?caso=R2", '#/cuboides/3x3x2')]
-PROHIBIDO = re.compile(r'vendad|\bTutorials\b|\bCuboids\b|\bOthers\b', re.I)
+# enlaces del modo Aprender (quitado): acaban exactamente en el tutorial de su puzzle o, si no tiene, en el índice
+APRENDER = [(f'#/wca/{p}?aprender={m}&etapa=Cruz', f'#/tutoriales/{p}') for p, m in [
+    ('2x2', 'ortega'), ('3x3', 'cfop'), ('4x4', 'cfop'), ('5x5', 'principiantes'), ('pyraminx', 'principiantes'), ('skewb', 'principiantes'), ('square1', 'principiantes')]] + [
+    ('#/wca/fto?aprender=x', '#/tutoriales'), ('#/wca?aprender=cfop', '#/tutoriales')]
+PROHIBIDO = re.compile(r'vendad|\bTutorials\b|\bCuboids\b|\bOthers\b|modo aprender|\bpracticar', re.I)
 
 BOTONES = """() => {
   // (los colores de Tailwind v4 vienen en oklch(): se pasan a sRGB pintándolos en un canvas)
@@ -44,8 +49,7 @@ async def main():
     async with async_playwright() as pw:
         chrome = os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), None)
         nav = await pw.chromium.launch(executable_path=chrome) if chrome else await pw.chromium.launch()
-        for ancho in ANCHOS:
-            for tema in TEMAS:
+        async def combinacion(ancho, tema):
                 movil = ancho < 700
                 ctx = await nav.new_context(viewport={'width': ancho, 'height': 900}, is_mobile=movil, has_touch=movil, device_scale_factor=2 if movil else 1)
                 await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
@@ -91,8 +95,17 @@ async def main():
                         h = await pag.evaluate('() => location.hash')
                         if not h.startswith(nueva.rstrip('/')) or re.search(r'#/(cuboids|others|tutorials)\b', h):
                             resumen['fallos'].append(f'{clave} {vieja}: acaba en {h}, no en {nueva}')
+                    for vieja, nueva in APRENDER:
+                        await pag.goto(BASE + '#/')
+                        await pag.goto(BASE + vieja)
+                        try:
+                            await pag.wait_for_function('(n) => location.hash === n && !document.getElementById("tutoriales").hidden && document.querySelector("#t-tutoriales")', arg=nueva, timeout=10000)
+                        except Exception:
+                            resumen['fallos'].append(f'{clave} {vieja}: acaba en {await pag.evaluate("() => location.hash")}, no en {nueva}')
                 if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
                 await ctx.close()
+        # cada ancho y tema, en su contexto: a la vez
+        await asyncio.gather(*(combinacion(a, t) for a in ANCHOS for t in TEMAS))
         await nav.close()
     with open(os.path.join(OUT, f'secciones-es-{FASE}.json'), 'w', encoding='utf-8') as f:
         json.dump(resumen, f, ensure_ascii=False, indent=1)

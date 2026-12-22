@@ -12,7 +12,7 @@ import { puzzleConBloqueos } from '../src/core/bloqueos.js';
 import { crearEfecto } from './tutoriales-efecto.mjs';
 import { crearDiagramasSquare1, svgDiagramaSquare1 } from '../src/tutoriales/diagrama-square1.js';
 import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
-import { SQUARE1 } from '../src/aprender/algoritmos.js';
+import { SQUARE1 } from '../src/tutoriales/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
 function* algoritmosDe(t) {

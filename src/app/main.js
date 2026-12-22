@@ -51,8 +51,6 @@ function repintarColores() {
   pintarPrevia();
   pintarEditor();
   pintarLeyenda();
-  pintarMetodo();
-  pintarExplicacion();
   const nota = $('nota-scramble');
   if (st.p.notaScramble && st.scramble.length) nota.textContent = T(st.p.notaScramble(st.scramble));
 }
@@ -114,10 +112,7 @@ const st = {
   v3d: { previa: null, editor: null },
   pasoScramble: 0,   // paso del reproductor del scramble (n = scramble aplicado)
   prefijos: [],      // estados del scramble tras 0..n movimientos (orientación real)
-  metodos: {},       // modo aprender: método elegido en cada puzzle ('' = solución óptima)
-  pendienteRuta: null, // (sesión «Tutorials») ?caso=… o ?aprender=…&etapa=… de la URL, hasta que su puzzle esté elegido
-  etapaPendiente: null, // (sesión «Tutorials») etapa del modo aprender en la que empezar la próxima solución
-  practicar: null,      // (sesión «Tutorials») puzzle cuyo próximo scramble se carga y se resuelve solo («Practicar»)
+  pendienteRuta: null, // (sesión «Tutorials») ?caso=… de la URL, hasta que su puzzle esté elegido
   bloqueos: [],      // bloques del puzzle vendado elegido (sección Bandaged Cubes): [[clave de pieza, ...]]
   vendado: '3x3',    // puzzle de Bandaged Cubes (su nombre en la URL: 3x3, 4x4 o 5x5; noche 13)
   bloqueosPor: {},   // bloques aplicados de cada puzzle de Bandaged Cubes (al cambiar de uno a otro)
@@ -482,7 +477,6 @@ async function seleccionar(id) {
   for (const b of ['resetear', 'cargar', 'resolver']) $(b).disabled = !activo;
   $('nuevo').disabled = false;
   pintarLeyenda();
-  pintarMetodo();
   pintarPaleta();
   pintarAccionesEditor();
   pintarVistas();
@@ -698,7 +692,6 @@ function mostrarScramble(p, movimientos) {
   nota.hidden = !p.notaScramble;
   pintarAvisoScramble();
   seguirScrambleEnEditor(p);
-  practicarSiToca(p);
 }
 
 /** ¿Se ha pedido el scramble de estado mezclado (y esta configuración tiene los dos modos)? */
@@ -1012,25 +1005,11 @@ function pintarEditor() {
       if (st.seleccion != null) {
         const sel = vista.geometria.pegatinas.find((q) => q.indice === st.seleccion);
         v.resaltar(sel ? vista.geometria.pegatinas.map((q, k) => (q.pieza === sel.pieza ? k : -1)).filter((k) => k >= 0) : null);
-      } else if (v.escena.resaltado && (v._resalteEditor || v._resalteAprender)) v.resaltar(null);
+      } else if (v.escena.resaltado && v._resalteEditor) v.resaltar(null);
       v._resalteEditor = st.seleccion != null;
-      v._resalteAprender = false;
-      // modo aprender: las piezas en las que se trabaja en este paso
-      const peg = st.seleccion == null ? pegatinasResaltadas() : null;
-      if (peg) {
-        const set = new Set(peg);
-        v.resaltar(vista.geometria.pegatinas.map((q, k) => (set.has(q.indice) ? k : -1)).filter((k) => k >= 0), 'brillo');
-        v._resalteAprender = true;
-      }
     }
   } else {
     $('vista-editor').innerHTML = p.renderizar(mostrado, { editable, editables, seleccion: st.seleccion, vista: st.vista, etiquetas: !!st.sol, paleta: pal() });
-    const peg = pegatinasResaltadas();
-    if (peg) {
-      const svg = $('vista-editor').querySelector('svg');
-      if (svg) svg.classList.add('con-resalte');
-      for (const i of peg) { const el = $('vista-editor').querySelector(`[data-i="${i}"]`); if (el) el.classList.add('resaltada'); }
-    }
   }
   pintarModos();
   $('deshacer').disabled = !editable || st.historial.length === 0;
@@ -1078,104 +1057,6 @@ function tocarPegatina(i) {
     if (st.historial.length > MAX_HISTORIAL) st.historial.shift();
   }
   pintarEditor();
-}
-
-// ---------- Modo aprender: selector de método ----------
-/** Método humano elegido en el puzzle actual ('' = solución óptima por ordenador). */
-function metodoActual(p = st.p) {
-  const m = st.metodos[p.id] || '';
-  return p.metodosAprender && p.metodosAprender.some((x) => x.id === m) ? m : '';
-}
-function pintarMetodo() {
-  const p = st.p;
-  const caja = $('metodo');
-  caja.hidden = !p.metodosAprender || !puedeResolver(p);
-  if (caja.hidden) return;
-  const sel = $('sel-metodo');
-  sel.innerHTML = '';
-  const opciones = [{ id: '', texto: 'Solución óptima (por ordenador)' }].concat(p.metodosAprender.map((m) => ({ id: m.id, texto: `Aprender (método ${m.nombre})` })));
-  for (const o of opciones) {
-    const op = document.createElement('option');
-    op.value = o.id;
-    op.textContent = T(o.texto);
-    sel.appendChild(op);
-  }
-  sel.value = metodoActual(p);
-  const m = p.metodosAprender.find((x) => x.id === sel.value);
-  $('desc-solver').textContent = T(m ? m.descripcion : (p.descripcion || ''));
-}
-function cambiarMetodo() {
-  st.metodos[st.p.id] = $('sel-metodo').value;
-  try { localStorage.setItem('cubo-solver:metodos', JSON.stringify(st.metodos)); } catch { /* sin almacenamiento */ }
-  if (st.sol) { st.editor = st.sol.base; quitarSolucion(); }
-  pintarMetodo();
-  limpiarMensajes();
-  pintarEditor();
-}
-
-/** Bloque del modo aprender en el que está el paso k (el siguiente movimiento), o null. */
-function bloqueDelPaso(k) {
-  const s = st.sol;
-  if (!s || !s.etapas || k >= s.movimientos.length) return null;
-  for (const et of s.etapas) for (const b of et.bloques) if (k >= b.inicio && k < b.fin) return { etapa: et, bloque: b };
-  return null;
-}
-/** Pegatinas (índices del estado) de las piezas del bloque actual en el paso actual. */
-function pegatinasResaltadas() {
-  const x = bloqueDelPaso(st.paso);
-  if (!x || !x.bloque.piezas.length) return null;
-  const p = st.p;
-  // se siguen las pegatinas desde el inicio del bloque: un "estado" con el índice de cada pegatina
-  let id = p.estadoResuelto().map((_, i) => i);
-  for (let i = x.bloque.inicio; i < st.paso; i++) id = p.aplicarMovimiento(id, st.sol.movimientos[i]);
-  const quiero = new Set(x.bloque.piezas);
-  const r = [];
-  id.forEach((orig, j) => { if (quiero.has(orig)) r.push(j); });
-  return r;
-}
-
-function pintarExplicacion() {
-  const caja = $('explicacion');
-  const s = st.sol;
-  if (!s || !s.etapas) { caja.hidden = true; caja.innerHTML = ''; return; }
-  caja.hidden = false;
-  const n = s.movimientos.length;
-  const x = bloqueDelPaso(st.paso);
-  // etapa a mostrar: la del siguiente movimiento (o la última al terminar)
-  const et = x ? x.etapa : s.etapas[s.etapas.length - 1];
-  const ie = s.etapas.indexOf(et);
-  caja.innerHTML = '';
-  const h = document.createElement('h3');
-  h.className = 'm-0 font-display text-lg font-bold tracking-tight';
-  h.textContent = T(st.paso >= n ? `¡Resuelto! Última etapa: ${et.nombre}` : `Etapa ${ie + 1}/${s.etapas.length} · ${et.nombre}`);
-  const obj = document.createElement('p');
-  obj.className = 'objetivo m-0 text-tenue';
-  obj.textContent = T(et.objetivo);
-  const ol = document.createElement('ol');
-  ol.className = 'm-0 flex max-h-65 list-none flex-col gap-1 overflow-y-auto p-0';
-  for (const b of et.bloques) {
-    const li = document.createElement('li');
-    li.className = x && x.bloque === b ? C.PASO_APRENDER.actual : st.paso >= b.fin ? C.PASO_APRENDER.hecho : C.PASO_APRENDER.normal;
-    const t = document.createElement('span');
-    t.textContent = T(b.texto);
-    li.appendChild(t);
-    if (b.algoritmo) {
-      const a = document.createElement('span');
-      a.className = C.ALG;
-      a.textContent = b.algoritmo;
-      li.appendChild(a);
-    }
-    const c = document.createElement('code');
-    c.className = 'mt-0.5 block font-mono text-sm font-medium break-words';
-    c.textContent = s.movimientos.slice(b.inicio, b.fin).join(' ');
-    li.appendChild(c);
-    li.title = 'Ir al final de este paso';
-    li.addEventListener('click', () => { repSol.parar(); repSol.irA(b.fin); });
-    ol.appendChild(li);
-  }
-  caja.append(h, obj, ol);
-  const act = ol.querySelector('li.actual');
-  if (act && ol.scrollHeight > ol.clientHeight) ol.scrollTop = Math.max(0, act.offsetTop - ol.offsetTop - 40);
 }
 
 // ---------- Leyenda de la notación ----------
@@ -1244,8 +1125,6 @@ async function resolver() {
       return;
     }
     if (resultado === 'sin-comprobar') (v.avisos || []).forEach((e) => mensaje('aviso', e));
-    const metodo = metodoActual(p);
-    if (metodo) { await resolverAprendiendo(p, metodo, vigente); return; }
     const mBusca = mensaje('info', 'Buscando solución…');
     let cancelada = false; // «Cancelar» pulsado antes de que la petición llegue al Worker
     // (sesión «Siamese Cubes») con progresoResolver: el avance de la búsqueda y «Cancelar» (para el Worker)
@@ -1295,37 +1174,6 @@ async function resolver() {
   }
 }
 
-/** Modo aprender: solución por el método humano (y la óptima, para comparar la longitud). */
-async function resolverAprendiendo(p, metodo, vigente) {
-  const nombre = p.metodosAprender.find((m) => m.id === metodo).nombre;
-  mensaje('info', `Preparando la solución paso a paso (método ${nombre})…`);
-  await esperarPintado();
-  const base = p.clonar(st.editor);
-  const r = await motor.pedir('aprender', p.id, datosDe(p, { estado: base, opciones: { metodo } }));
-  if (!vigente()) return;
-  let optima = null;
-  try {
-    const o = await motor.pedir('resolver', p.id, datosDe(p, { estado: base }));
-    if (o.ok) optima = o.movimientos.length;
-  } catch { /* la comparación es opcional */ }
-  if (!vigente()) return;
-  limpiarMensajes();
-  if (!r.ok) { (r.errores && r.errores.length ? r.errores : ['No se pudo resolver.']).forEach((e) => mensaje('error', e)); return; }
-  if (r.movimientos.length === 0) { mensaje('ok', 'El puzzle ya está resuelto.'); return; }
-  st.sol = { movimientos: r.movimientos, base, ms: r.ms, fases: r.fases || null, etapas: r.etapas, giros: r.giros, metodo: nombre, optima };
-  st.paso = 0;
-  pintarVistas();
-  mensaje('ok', `Estado válido. Solución por el método ${nombre}, etapa a etapa: avanza con los controles y lee qué consigue cada paso.`);
-  // «Practicar» desde un tutorial (sesión «Tutorials»): la solución empieza en esa etapa
-  if (st.etapaPendiente && st.etapaPendiente.puzzle === p.id) {
-    const nombreEtapa = st.etapaPendiente.etapa;
-    st.etapaPendiente = null;
-    const et = (r.etapas || []).find((x) => x.nombre === nombreEtapa);
-    if (et) { repSol.irA(et.inicio); mensaje('info', `Practicar «${nombreEtapa}»: la solución está al principio de esa etapa (las anteriores ya están hechas). Avanza paso a paso.`); }
-    else mensaje('info', `En este scramble no hace falta la etapa «${nombreEtapa}»: prueba con otro.`);
-  }
-}
-
 function quitarSolucion() {
   repSol.cancelar();
   const habia = !!st.sol;
@@ -1347,15 +1195,11 @@ function faseDelPaso(k) {
 
 function pintarSolucion() {
   const caja = $('solucion');
-  if (!st.sol) { caja.hidden = true; pintarExplicacion(); return; }
+  if (!st.sol) { caja.hidden = true; return; }
   caja.hidden = false;
   const n = st.sol.movimientos.length;
   const largo = st.p.describirLongitud ? st.p.describirLongitud(st.sol.movimientos) : `${n} movimiento${n === 1 ? '' : 's'}`;
-  if (st.sol.etapas) {
-    const rot = n - st.sol.giros;
-    $('sol-resumen').textContent = `Método ${st.sol.metodo}: ${st.sol.giros} giros${rot ? ` (+ ${rot} ${rot === 1 ? 'giro' : 'giros'} del cubo entero)` : ''}`
-      + (st.sol.optima != null ? ` · solución óptima: ${st.sol.optima} giros` : '');
-  } else if (st.sol.vendado) $('sol-resumen').textContent = resumenVendado(largo);
+  if (st.sol.vendado) $('sol-resumen').textContent = resumenVendado(largo);
   else $('sol-resumen').textContent = `${largo} · ${Math.max(1, Math.round(st.sol.ms))} ms`;
   // Fases: un botón por tramo que lleva al final de ese tramo
   const barra = $('fases');
@@ -1412,7 +1256,6 @@ function pintarSolucion() {
   $('r-play').textContent = repSol.reproduciendo ? '❚❚' : '▶';
   $('r-play').setAttribute('aria-label', repSol.reproduciendo ? 'Pausar' : 'Reproducir');
   $('r-velocidad').textContent = `×${st.velocidad}`;
-  pintarExplicacion();
 }
 
 /** Resumen de una solución del cubo vendado: estrategia, fases y comparación sin bloqueos. */
@@ -1578,23 +1421,12 @@ function pintarEnlaceAlgoritmos() {
   a.hidden = !con;
   if (con) a.setAttribute('href', `#/tutoriales/bandaged?bloqueos=${encodeURIComponent(claveBloqueos(st.bloqueos))}`);
 }
-/** Lee ?caso=… o ?aprender=…&etapa=… de la URL de una herramienta. @param {string} consulta @param {string} id */
+/** Lee ?caso=… de la URL de una herramienta. @param {string} consulta @param {string} id */
 function leerPendienteRuta(consulta, id) {
   if (!consulta) return;
   const q = new URLSearchParams(consulta);
-  const caso = q.get('caso'), metodo = q.get('aprender'), etapa = q.get('etapa');
-  if (caso || metodo) st.pendienteRuta = { puzzle: id, caso, metodo, etapa };
-}
-/** «Practicar» de un tutorial: el scramble actual al editor y Resolver con el método elegido (una vez). */
-function practicarSiToca(p) {
-  if (st.practicar !== p.id || st.p !== p || !puedeResolver(p)) return;
-  st.practicar = null;
-  quitarSolucion();
-  st.seleccion = null;
-  cargarScrambleEnEditor(p);
-  limpiarMensajes();
-  pintarEditor();
-  resolver();
+  const caso = q.get('caso');
+  if (caso) st.pendienteRuta = { puzzle: id, caso };
 }
 /** Aplica lo pendiente de la URL al puzzle ya elegido (si es el suyo). */
 function aplicarPendienteRuta() {
@@ -1603,16 +1435,6 @@ function aplicarPendienteRuta() {
   if (!pr || !p || p.id !== pr.puzzle) return;
   st.pendienteRuta = null;
   limpiarMensajes();
-  if (pr.metodo && p.metodosAprender && p.metodosAprender.some((m) => m.id === pr.metodo)) {
-    st.metodos[p.id] = pr.metodo;
-    try { localStorage.setItem('cubo-solver:metodos', JSON.stringify(st.metodos)); } catch { /* sin almacenamiento */ }
-    if (st.sol) quitarSolucion();
-    pintarMetodo();
-    st.etapaPendiente = pr.etapa ? { puzzle: p.id, etapa: pr.etapa } : null;
-    // con el scramble listo, se carga y se resuelve solo (practicarSiToca)
-    st.practicar = p.id;
-    if (st.scramble.length && st.estadoScramble && !$('scramble').classList.contains('generando')) practicarSiToca(p);
-  }
   if (pr.caso) {
     try {
       st.editor = p.aplicarSecuencia(p.estadoResuelto(), p.parsear(pr.caso));
@@ -1620,7 +1442,7 @@ function aplicarPendienteRuta() {
       st.secuenciaEditor = null;
       if (st.sol) quitarSolucion();
       pintarEditor();
-      mensaje('info', 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución (o elige un método del modo aprender).');
+      mensaje('info', 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución.');
     } catch { mensaje('error', 'El caso del enlace no es válido para este puzzle.'); }
   }
 }
@@ -1710,7 +1532,7 @@ function vigilarResolverFijo() {
 function aplicarRuta({ navegacion = false } = {}) {
   const r = leerRuta(location.hash, location.search);
   if (r.redirigir) reemplazarURL('#/');
-  // una ruta de antes (#/cuboids…, #/others…, #/tutorials…): la nueva, con su subruta y sus parámetros
+  // una ruta de antes (#/cuboids…, #/others…, #/tutorials…, ?aprender=…): la nueva, con su subruta y sus parámetros
   if (r.rutaAntigua) reemplazarURL(hashDe(r));
   const herramienta = CATALOGOS.includes(r.seccion) || r.seccion === 'bandaged';
   const tutoriales = r.seccion === 'tutorials';
@@ -1767,7 +1589,7 @@ function aplicarRuta({ navegacion = false } = {}) {
   if (CATALOGOS.includes(r.seccion)) {
     const valido = r.puzzle && REGISTRO.some((p) => p.id === r.puzzle && p.categoria === r.seccion);
     const id = valido ? r.puzzle : (st.p && !entra ? st.p.id : puzzleInicial(r.seccion));
-    // ?caso=… / ?aprender=…&etapa=… (enlaces de los tutoriales): se aplican cuando el puzzle esté elegido
+    // ?caso=… (enlaces de los tutoriales): se aplica cuando el puzzle esté elegido
     leerPendienteRuta(r.consulta || '', id);
     reemplazarURL(hashDe({ seccion: r.seccion, puzzle: id }));
     if (entra || !st.p || st.p.id !== id) seleccionar(id);
@@ -1840,8 +1662,6 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   $('colocar-piezas').addEventListener('click', abrirEditorColocar);
   $('colores').addEventListener('click', abrirPanelColores);
 
-  $('sel-metodo').addEventListener('change', cambiarMetodo);
-  try { st.metodos = JSON.parse(localStorage.getItem('cubo-solver:metodos') || '{}') || {}; } catch { /* */ }
   $('r-inicio').addEventListener('click', () => repSol.irA(0));
   $('r-atras').addEventListener('click', () => { repSol.parar(); repSol.atras(); });
   $('r-adelante').addEventListener('click', () => { repSol.parar(); repSol.adelante(); });
@@ -1865,7 +1685,7 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   $('centrar-previa').addEventListener('click', () => st.v3d.previa && st.v3d.previa.vistaInicial());
   $('centrar-editor').addEventListener('click', () => st.v3d.editor && st.v3d.editor.vistaInicial());
   try { Object.assign(st.modo, JSON.parse(localStorage.getItem('cubo-solver:modo3d') || '{}')); } catch { /* */ }
-  // Para el modo aprender (y para depurar): vistas 3D y resaltado de piezas
+  // Para depurar y para las comprobaciones en Chromium: vistas 3D y resaltado de piezas
   window.cuboSolver = {
     vista3D: (cual) => st.v3d[cual] || null,
     // colores personalizados: la paleta con la que se dibuja el puzzle actual y el panel abierto

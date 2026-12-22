@@ -7,7 +7,6 @@
 - Cómo añadir un puzzle → [docs/arquitectura/anadir-un-puzzle.md](docs/arquitectura/anadir-un-puzzle.md) (herramientas, Square-1, cubos grandes, cuboides, Super Floppy, Clover, shape mods, Megaminx, FTO)
 - Tipos
 - Vista 3D
-- Modo aprender
 - Bloqueos (puzzles vendados) → [docs/arquitectura/bloqueos.md](docs/arquitectura/bloqueos.md) (`soporteBloqueos`, modelo, análisis/scramble/solver, geometrías que no caben, geometrías difíciles y topes, validación, interfaz y Worker, algoritmos para un 3x3 bandaged)
 - Colocar piezas (noche 14)
 - Interfaz: secciones, navegación y temas (noche 11)
@@ -73,7 +72,6 @@ Opcional (según `capacidades`):
 | `vista3D(estado)`, `giro3D(estado, mov)`, `reorientar3D(estado)` | geometría 3D y giros para la vista 3D (ver "Vista 3D" más abajo) |
 | `aplicarSecuencia`, `invertir` | se rellenan automáticamente |
 | `tipoScramble`, `descripcion`, `avisoInicializacion`, `describirLongitud(movs)` | textos para la interfaz |
-| `metodosAprender`, `aprender(estado, metodo)` | modo aprender: `[{id, nombre, descripcion}]` y la solución por ese método humano (ver "Modo aprender"); si el estado no es válido, `{ ok: false, errores }` |
 | `costeScramble` | ms aproximados del primer scramble (las tablas que necesita generarScramble; 0 en los de movimientos aleatorios): ordena las precargas |
 
 Estas dos tablas están, como tipos, en `src/core/tipos.d.ts` (`DefinicionPuzzle<E>` y `Puzzle<E>`; ver "Tipos"). En los tipos `capacidades` es obligatorio (todos los puzzles lo dan), aunque en ejecución `definirPuzzle` lo rellena si falta.
@@ -92,15 +90,14 @@ Action de tests. No genera nada ni cambia el bundle (esbuild recibe un tsconfig 
 - **Dónde están**: los contratos, en `src/core/tipos.d.ts` (un solo sitio): `DefinicionPuzzle<E>` / `Puzzle<E>`
   (la interfaz común, con el estado como tipo genérico `E`; `EstadoPegatinas = number[]` en casi todos),
   `ResultadoResolver` y `Fase`, `Herramienta`/`AccionEditor`/`OpcionesRender`, la vista 3D (`Vista3D`,
-  `Geometria3D`, `Pegatina3D`, `ParteGiro3D`), el modo aprender (`ResultadoAprender`, `EtapaGuion`,
-  `BloqueGuion`, `Guion<E>`), los bloqueos (`SoporteBloqueos<E>`, `DefinicionBloqueos`, `InfoBloqueos`,
+  `Geometria3D`, `Pegatina3D`, `ParteGiro3D`), los bloqueos (`SoporteBloqueos<E>`, `DefinicionBloqueos`, `InfoBloqueos`,
   `PuzzleVendado<E>`), el registro y las secciones (`Categoria`, `PuzzleRegistrado`, `Seccion`, `Ruta`) y los
   mensajes con el Worker (`Peticion`, `RespuestasPorOperacion`, `MensajeAlWorker`, `MensajeDelWorker`). Los
   tipos internos de un módulo (numéricos, mínimos) van en ese módulo con `@typedef` (`EstadoOrbita` y
   `Buscador` en `piezas.js`; `ModeloBloqueos`, `Analisis`… en `bloqueos.js`).
 - **Qué se comprueba**: solo los ficheros que empiezan con `// @ts-check` (`tsconfig.json`: `allowJs`,
   `checkJs: false`, `strict`). Hoy: `core/puzzle.js`, `core/piezas.js`, `core/modelo3d.js`, `core/bloqueos.js`,
-  `aprender/guion.js`, `puzzles/index.js`, `app/servicio.js`, `app/secciones.js` y los puzzles `skewb.js`,
+  `puzzles/index.js`, `app/servicio.js`, `app/secciones.js` y los puzzles `skewb.js`,
   `pyraminx.js`, `cubo2.js` y los cuatro módulos del FTO; desde la noche 14, también `core/colocar.js`,
   `puzzles/nxn-colocar.js` y `app/colocar-ui.js`; desde la noche 15, `puzzles/cuboide.js` (los otros tres módulos de los
   cuboides son numéricos y no se comprueban; `cuboide.js` los usa como `any`). Los demás se leen para conocer sus tipos, pero no dan errores.
@@ -114,7 +111,7 @@ Action de tests. No genera nada ni cambia el bundle (esbuild recibe un tsconfig 
   'DefinicionPuzzle<…>'`. Las funciones que devuelven un resultado de la interfaz se anotan
   (`@returns {ResultadoResolver}`), así un campo mal escrito da `'fasses' does not exist in type 'ResolverOk'.
   Did you mean to write 'fases'?`. Un nombre mal escrito de un campo **opcional** de la definición
-  (`metodosAprendr`) no se detecta: cae en `X`. Lo detecta `tests/registro.test.mjs` (noche 12): cada campo de cada
+  (`leyendaNotacon`) no se detecta: cae en `X`. Lo detecta `tests/registro.test.mjs` (noche 12): cada campo de cada
   puzzle del registro tiene que estar en `DefinicionPuzzle`/`Puzzle` (los lee de este fichero) o en la lista de
   campos propios permitidos de ese puzzle (`EXTRAS`). Un puzzle nuevo con campos propios los añade ahí.
 
@@ -129,9 +126,7 @@ Action de tests. No genera nada ni cambia el bundle (esbuild recibe un tsconfig 
    `if (!a.valido)` estreche el tipo.
 4. Las tablas que son `null` hasta `inicializar()` se declaran sin `null` con un cast explicado en un
    comentario (el tipo no puede seguir esa invariante entre funciones).
-5. Si el modo aprender lo hace una fábrica de `src/aprender/`, poner `@returns {ResultadoAprender}` en la
-   función que devuelve (aunque ese fichero aún no tenga `@ts-check`, el tipo declarado se usa).
-6. `npm run tipos`, y que el bundle no cambie: `npm run build` y comparar `dist/index.html` con el de antes.
+5. `npm run tipos`, y que el bundle no cambie: `npm run build` y comparar `dist/index.html` con el de antes.
 
 ## Vista 3D
 
@@ -160,35 +155,9 @@ Piezas de la app:
 - `src/app/vista3d.js`: WebGL 1 con un solo shader; el giro en curso son dos matrices uniformes (cada vértice dice si es de la parte 1, de la 2 o fijo), así que animar no reescribe buffers. Se dibuja solo cuando algo cambia (animación, arrastre, nuevo estado). Arrastrar gira el puzzle (ratón o dedo); tocar sin arrastrar elige pegatina. Si no hay WebGL (o se pierde el contexto), la app usa la vista 2D.
 - `src/app/reproductor.js`: lo usan el scramble (vista previa) y la solución (editor). En 3D anima cada paso (velocidad ×1…×8, pausa, paso atrás animado, ir a cualquier paso); en 2D cambia al momento.
 
-**Resaltar piezas** (para el modo aprender): `vista.resaltar(indicesDeLaGeometria, 'brillo' | 'transparencia')`, `vista.resaltarPiezas(clavesDePieza, modo)` y `vista.resaltar(null)` para quitarlo; `pegatinasDePiezas(geometria, claves)` (en `modelo3d.js`) da las pegatinas de unas piezas. Desde la consola o desde otro módulo: `window.cuboSolver.vista3D('previa' | 'editor')` y `cuboSolver.resaltarPiezas('editor', claves, modo)`.
+**Resaltar piezas** (lo usan «Tus bloques» y «Colocar piezas»): `vista.resaltar(indicesDeLaGeometria, 'brillo' | 'transparencia')`, `vista.resaltarPiezas(clavesDePieza, modo)` y `vista.resaltar(null)` para quitarlo; `pegatinasDePiezas(geometria, claves)` (en `modelo3d.js`) da las pegatinas de unas piezas. Desde la consola o desde otro módulo: `window.cuboSolver.vista3D('previa' | 'editor')` y `cuboSolver.resaltarPiezas('editor', claves, modo)`.
 
 Para un puzzle nuevo: si es de cortes planos, `...modelo3DGeo(geo, camara)` y ya está; si no, `vista3D` y `giro3D` a mano, y el test `tests/vista3d.test.mjs` dice si la animación coincide con el modelo.
-
-## Modo aprender
-
-Un puzzle con `metodosAprender` y `aprender(estado, metodo)` tiene, además de la solución por
-ordenador, soluciones por métodos humanos. `aprender` devuelve un **guion** (`src/aprender/guion.js`):
-
-```
-{ ok, metodo, movimientos, giros, fases,
-  etapas: [{ nombre, objetivo, grupo, inicio, fin,
-             bloques: [{ inicio, fin, texto, algoritmo, piezas }] }] }
-```
-- `movimientos` incluye las rotaciones del cubo entero (`x`, `y`, `z`, que el NxN entiende desde la noche 8); `giros` = los que no son rotaciones.
-- Cada etapa tiene un objetivo en texto; cada bloque, lo que consigue, el nombre del algoritmo (si es uno conocido) y `piezas`: las pegatinas de las piezas en las que se trabaja **al empezar el bloque**. La interfaz las sigue movimiento a movimiento aplicando los movimientos a un "estado" con el índice de cada pegatina, y las resalta en la vista 3D (`resaltar`) o en el dibujo 2D (clase `resaltada`). Funciona en cualquier puzzle cuyo estado sea un array de pegatinas.
-- `fases` (las etapas con movimientos) alimenta la barra de fases de siempre.
-
-Cómo se construyen las soluciones:
-- **Tramos de búsqueda** (cruz, parejas de F2L, cara del Ortega): IDA* sobre las piezas que importan (cada pieza se sigue por una pegatina: su casilla dice a la vez posición y orientación), con tablas exactas de 1–3 piezas que se generan la primera vez, y el conjunto de giros que usaría una persona (F2L: primero solo R y U; con F si sale más corto).
-- **Recetas** (método de principiantes): lo que haría una persona, paso a paso (girar el cubo para tener el hueco delante a la derecha, poner la esquina encima, repetir R U R' U' hasta que baje bien…).
-- **Algoritmos** (última capa, PBL, paridades, emparejar aristas): búsqueda de coste uniforme sobre combinaciones de "macros" (ajustes de una capa y algoritmos con nombre) que cumplan el objetivo. Los textos de cada caso (cuántas aristas orientadas, qué intercambia una PLL…) se calculan del estado.
-- **4x4**: centros y aristas de pieza en pieza con macros humanas (giros de cara, Uw/Dw, conmutadores como `Rw U Rw'`, `Uw' R U R' F R' F' R Uw`) sobre una proyección del estado (solo centros o solo aristas, cada macro convertida en permutación); los cuatro últimos centros con dos tablas exactas (2¹⁶ estados) en el subgrupo F, R, B, L, Uw, Dw, que no toca los centros de arriba y abajo. Después, las etapas del 3x3 sobre un **3x3 virtual** (esquinas, una pieza de cada arista y un centro) a través de un guion intermedio que traduce los movimientos (`Rw` del 3x3 → `3Rw`) y las piezas; las paridades OLL y PLL se detectan en el 3x3 virtual (aristas volteadas impares; paridad distinta de esquinas y aristas) y se arreglan con sus algoritmos entre etapas.
-- **5x5**: centros en seis partes (X y cruz de cada centro; los dos primeros con una búsqueda exacta sobre las casillas de sus cuatro piezas, los cuatro últimos con dos tablas de 2¹⁶ como el 4x4; la cruz necesita conmutadores [capa interior, capa del medio] porque, con la X hecha, las piezas en cruz opuestas viajan juntas), aristas de tres piezas trabajando siempre en la de la izquierda hasta completarla (slice–flip–slice) con la paridad de aristas del 5x5, y el 3x3 virtual como en el 4x4 (en N impar no hay paridades de 3x3).
-- **Pyraminx, Skewb y Square-1** (`metodos-pyraminx.js`, `metodos-skewb.js`, `metodos-square1.js`): cada puzzle pasa sus piezas (validador, modelo de piezas, tablas del solver) a una fábrica `crearAprender…`, que devuelve `aprender(estado)`. Trabajan con los colores normalizados del validador (cualquier orientación) y escriben los textos con los colores reales. En el Square-1 el estado no es una lista de pegatinas: los bloques no llevan `piezas` y la interfaz no resalta nada.
-- Cada método comprueba al final de cada etapa su objetivo (`objetivos-cubo.js` o comprobaciones propias); los tests lo comprueban otra vez aplicando la solución movimiento a movimiento, con comprobaciones independientes del método (`tests/aprender.test.mjs`).
-- **Números de las OLL**: `tests/oll-numeros.test.mjs` contiene dos referencias de la comunidad y comprueba que cada algoritmo con número resuelve el caso de ese número (el caso se calcula sobre el cubo).
-
-Para añadir un método: una función que reciba el estado, cree un guion con `crearGuion`, añada etapas y bloques, y devuelva `g.resultado(id)`; en el puzzle, `metodosAprender` y `aprender`. La interfaz y el Worker (`op: 'aprender'`) no necesitan cambios.
 
 ## Bloqueos (puzzles vendados)
 
@@ -241,7 +210,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
 #/tutorials[/<id>]    Tutorials (sesión «Tutorials»): índice o un tutorial (básicos de los WCA y consejos)
 #/<catálogo>/<id>?caso=<movs>                      (desde un tutorial) carga el caso en el editor
-#/<catálogo>/<id>?aprender=<método>&etapa=<nombre>  (desde un tutorial) modo aprender en esa etapa
+#/<catálogo>/<id>?aprender=…[&etapa=…]            (enlaces del modo Aprender, quitado) -> #/tutoriales/<su tutorial> o #/tutoriales
 #/<bloqueada o desconocida>  -> #/ (replaceState)
 #bloqueos=… #firma=… ?bloqueos=… ?firma=…  (enlaces antiguos) -> #/bandaged?…
 ```
@@ -261,19 +230,19 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - Datos: `cubos.js` (2x2, 3x3), `grandes.js` (4x4–7x7), `wca.js` (Pyraminx, Skewb, Square-1, Megaminx),
   `consejos.js` (vendados, cuboides, shape mods, Clover) e `indice.js` (`TUTORIALES`, `tutorial(id)`). Tipos en
   `tipos.d.ts`: `Tutorial { id, nombre, tipo: 'basico'|'consejos', puzzle, herramienta, resumen, vista?, notacion?,
-  partes: [{ titulo, texto?, etapas: [{ titulo, texto, algoritmos?, tabla?, practicar? }] }], fuentes }` y
+  partes: [{ titulo, texto?, etapas: [{ titulo, texto, algoritmos?, tabla? }] }], fuentes }` y
   `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle? }` (`efecto.piezas`: las piezas que cambian, exactas;
   `efecto.bloqueAlReves`: los bloques acaban en su sitio, al revés). Los algoritmos salen de
-  `src/aprender/algoritmos.js` (una sola fuente con el modo aprender).
+  `src/tutoriales/algoritmos.js` (única fuente; `tests/oll-numeros.test.mjs`: el número de cada OLL contra dos referencias de
+  la comunidad; `tests/ultima-capa.test.mjs`: las OLL y PLL cubren todos los casos).
 - `ui.js` pinta el índice (tarjetas por sección) y cada tutorial: notación con un dibujo 2D por giro, etapas numeradas,
   tarjetas de algoritmo (JetBrains Mono, movimientos sin partir) con «Ver en el puzzle» (reproductor 2D en la tarjeta),
-  «Abrir en la herramienta» (`?caso=`) y «Practicar en el modo aprender» (`?aprender=&etapa=`), tablas plegables
+  «Abrir en la herramienta» (`?caso=`), tablas plegables
   (`<details>`) para las 57 OLL y las 21 PLL, y las fuentes al pie.
 - Herramientas: `#enlace-tutorial` («Tutorial del X →» / «Consejos para resolverlo →», `tutorialDe(seccion, puzzle)`).
-  La consulta `?caso`/`?aprender` la aplica `aplicarPendienteRuta` cuando el puzzle está elegido; «Practicar» espera al
-  scramble (`practicarSiToca`), resuelve con el método y salta a la etapa (`resolverAprendiendo`).
+  La consulta `?caso` la aplica `aplicarPendienteRuta` cuando el puzzle está elegido.
 - Tests: `tests/tutoriales.test.mjs` (cada algoritmo contra el modelo con `tests/tutoriales-efecto.mjs`; secuencias de
-  los textos; etapas de «Practicar»; el comprobador detecta efectos falsos), `tests/app.test.mjs` (navegación) y
+  los textos; el comprobador detecta efectos falsos), `tests/app.test.mjs` (navegación) y
   `scripts/comprobar-tutoriales.py` (Chromium, 360/768/1280, oscuro y claro).
 - Vendados (sesión «conmutadores de vendados», 18/12/2026): la `api` lleva también `conBloqueos(p, bloques)`
   (`puzzleConBloqueos`, que ya está en el script de la app; el de los tutoriales no lo trae). Un algoritmo con
@@ -333,7 +302,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   cadenas enteras: `BOTON`, `BOTON_PRINCIPAL`, `BOTON_PEQUENO`, `BOTON_ICONO(_PRINCIPAL)`, `BOTON_VELOCIDAD`,
   `BOTON_TEXTO`, `CHIP`, `PUNTO`, `CHIP_PRONTO`, `CHIP_PEQUENO`, `OPCION_LONGITUD`, `CAMPO`, `PANEL`, `TITULO_PANEL`,
   `CONMUTADOR_BOTON`, `ETIQUETA`, `MENSAJE[tipo]`, `FASE[tono|actual]` y `MOV[tono|actual]` (con `tonoFase(clave)`:
-  el color de cada fase), `PASO_APRENDER`, `ALG`, `COLOR`, `HERRAMIENTA`, `AVISO`, `BLOQUE`… La plantilla copia las
+  el color de cada fase), `COLOR`, `HERRAMIENTA`, `AVISO`, `BLOQUE`… La plantilla copia las
   mismas cadenas (lo comprueba `tests/diseno.test.mjs`); `colocar-ui.js` y `colores-ui.js` tienen sus mapas propios
   (bandeja, filas de la hoja). Lo que depende del estado se elige con un mapa de cadenas completas o con variantes
   de atributo (`aria-pressed:`, `aria-checked:`, `disabled:`, `in-aria-pressed:`), nunca juntando trozos.
@@ -411,7 +380,7 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 
 `tests/util.mjs` exporta `NIVEL` (`humo`, `rapido` o `completo`; por defecto, `completo` si `CASOS >= 1000`) y `casosPor(completo, rapido, variable)`: cada test caro pide así su número de casos, de modo que la suite completa usa exactamente los de siempre y las demás menos. Todo test con datos al azar usa `rngConSemilla` (semilla fija).
 
-**Qué recorta el nivel rápido** (solo número de casos; ninguna comprobación desaparece): FTO (scrambles y solver 100 en vez de 1000, reparto 60 en vez de 300), solver de 4x4–7x7 (6/4/2/2 casos), Megaminx (5), vista previa Pochmann (30), Square-1 scrambles y solver (30), 3x3 (50), modo aprender en 4x4/5x5 (8) y Square-1 (40), cada configuración vendada (10), capas centrales del vendado (6), método de respaldo de los NxN (1 por tamaño) y "sin aristas libres" (solo 5x5). Además, en rápido los vendados de espacio pequeño se resuelven en el hilo principal, que ya tiene la tabla del BFS completo (en lugar de generarla otra vez en cada worker_thread). En `humo.test.mjs`, en rápido y completo, solo se ejecutan las huellas: el resto es un subconjunto de lo que comprueban los demás ficheros.
+**Qué recorta el nivel rápido** (solo número de casos; ninguna comprobación desaparece): FTO (scrambles y solver 100 en vez de 1000, reparto 60 en vez de 300), solver de 4x4–7x7 (6/4/2/2 casos), Megaminx (5), vista previa Pochmann (30), Square-1 scrambles y solver (30), 3x3 (50), cada configuración vendada (10), capas centrales del vendado (6), método de respaldo de los NxN (1 por tamaño) y "sin aristas libres" (solo 5x5). Además, en rápido los vendados de espacio pequeño se resuelven en el hilo principal, que ya tiene la tabla del BFS completo (en lugar de generarla otra vez en cada worker_thread). En `humo.test.mjs`, en rápido y completo, solo se ejecutan las huellas: el resto es un subconjunto de lo que comprueban los demás ficheros.
 
 ### Huellas de los giros (`tests/huellas.json`)
 El solver, el scramble y la vista 3D de un puzzle salen del mismo modelo: si un giro se define al revés, todo sigue siendo coherente y los tests de "resuelve el 100 %" pasan. Lo detecta comparar el estado tras cada giro básico (y tras una secuencia fija) con el guardado. Se regeneran con `HUELLAS=actualizar npm run test:humo` cuando un cambio es intencionado.
@@ -441,7 +410,6 @@ Un límite en ms solo puede cambiar cuánto tarda un test, no si pasa (DECISIONE
 `.github/workflows/capturas.yml` (manual): construye, ejecuta los `scripts/comprobar-*.py` elegidos con el Chrome del runner y sube `docs/capturas/` como artifact (30 días). `docs/capturas/` no está en git.
 
 ## Plan para las próximas noches
-- Modo aprender en Megaminx (por capas) y 6x6/7x7 (reducción como el 5x5, más los centros oblicuos).
 - Cubos vendados (noche 13): soluciones más cortas en el 4x4/5x5 (hoy cientos de giros); vendados con todas
   las piezas en bloques (simulaciones de cuboides: la geometría es casi el estado entero y el BFS de geometrías
   no cabe), tratando los bloques como piezas de un puzzle reducido; el 6x6 y el 7x7 (el código es genérico,

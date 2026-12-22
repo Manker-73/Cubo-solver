@@ -19,7 +19,6 @@ import { entero, rngSeguro } from '../core/rng.js';
 import { paridad, permDeIndice } from '../core/perm.js';
 import { PALETA_CUBO } from './nxn.js';
 import { CAMARA_CUBO } from '../core/modelo3d.js';
-import { crearAprenderSkewb, METODOS_SKEWB } from '../aprender/metodos-skewb.js';
 
 /**
  * Interfaz común: DefinicionPuzzle en src/core/tipos.d.ts (definirPuzzle la comprueba con npm run tipos).
@@ -228,7 +227,6 @@ function generarScramble(rng = rngSeguro()) {
 }
 
 const caraDe = geo.pegatinas.map((p) => p.cara);
-const aprenderSkewb = crearAprenderSkewb({ geo, modelo, analizar, centros, esqA, esqB, coordsDe, buscadorDe: () => { inicializar(); return buscador; } });
 
 export default definirPuzzle({
   id: 'skewb',
@@ -269,9 +267,6 @@ export default definirPuzzle({
   validar: (e) => { const a = analizar(e); return { valido: a.valido, errores: a.errores }; },
   resolver,
   generarScramble,
-  // Modo aprender: método de principiantes, explicado por etapas
-  metodosAprender: METODOS_SKEWB,
-  aprender: (estado) => aprenderSkewb(estado),
   geo,
   ...modelo3DGeo(geo, CAMARA_CUBO),
   modelo,

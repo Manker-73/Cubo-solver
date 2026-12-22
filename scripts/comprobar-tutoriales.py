@@ -6,7 +6,7 @@
 #     ≥ 44 px, ningún algoritmo más ancho que su tarjeta y sin errores en consola;
 #   - consejos de vendados: todos los «Ver» con sus bloques, capturas de la barra, la pareja y las dos barras, y un
 #     ejemplo abierto en Bandaged Cubes (caso cargado, un bloque);
-#   - 3x3: «Ver» reproduce el Sune, «Abrir en la herramienta» lo carga y «Practicar» abre el modo aprender;
+#   - 3x3: «Ver» reproduce el Sune, «Abrir en la herramienta» lo carga, y un enlace antiguo del modo Aprender acaba aquí;
 #   - foco visible con el teclado en los enlaces y botones de un tutorial.
 # Capturas del tutorial del 3x3 y de los consejos de los vendados en docs/capturas/tutoriales-*.jpg y resumen en
 # docs/capturas/tutoriales.json.
@@ -48,8 +48,7 @@ async def main():
     async with async_playwright() as pw:
         chrome = os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), None)
         nav = await pw.chromium.launch(executable_path=chrome) if chrome else await pw.chromium.launch()
-        for ancho in ANCHOS:
-            for tema in TEMAS:
+        async def combinacion(ancho, tema):
                 movil = ancho < 700
                 ctx = await nav.new_context(viewport={'width': ancho, 'height': 900}, is_mobile=movil, has_touch=movil, device_scale_factor=2 if movil else 1)
                 await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
@@ -115,7 +114,7 @@ async def main():
                 await pag.screenshot(path=os.path.join(OUT, f'tutoriales-bandaged-herramienta-{ancho}-{tema}.jpg'), quality=75)
                 await pag.go_back()
                 await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
-                # 3x3: ver, foco, abrir caso, practicar
+                # 3x3: ver, foco, abrir caso, enlace antiguo del modo Aprender
                 await pag.goto(BASE + '#/tutoriales/3x3')
                 await pag.wait_for_function('() => document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
                 sune = pag.locator('li.algoritmo', has_text='Sune').first
@@ -134,13 +133,13 @@ async def main():
                 if await pag.evaluate('() => window.cuboSolver.resuelto()'): resumen['fallos'].append(f'{clave} 3x3: el caso no se carga')
                 await pag.go_back()
                 await pag.wait_for_function('() => !document.getElementById("tutoriales").hidden && document.querySelectorAll("#tutoriales li.algoritmo").length > 0')
-                href = await pag.locator('a.practicar').nth(2).get_attribute('href')
-                await pag.goto(BASE + href)
-                await pag.wait_for_function("() => !document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')", timeout=60000)
-                msg = await pag.evaluate("() => document.getElementById('mensajes').textContent")
-                if 'error' in (await pag.evaluate("() => document.querySelector('.mensaje.error') ? 'error' : ''")): resumen['fallos'].append(f'{clave} practicar: {msg}')
+                await pag.goto(BASE + '#/')
+                await pag.goto(BASE + '#/wca/3x3?aprender=principiantes&etapa=Segunda%20capa')
+                await pag.wait_for_function("() => location.hash === '#/tutoriales/3x3' && !document.getElementById('tutoriales').hidden && document.querySelectorAll('#tutoriales li.algoritmo').length > 0")
                 if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
                 await ctx.close()
+        # cada ancho y tema, en su contexto: a la vez
+        await asyncio.gather(*(combinacion(a, t) for a in ANCHOS for t in TEMAS))
         await nav.close()
     with open(os.path.join(OUT, 'tutoriales.json'), 'w', encoding='utf-8') as f:
         json.dump(resumen, f, ensure_ascii=False, indent=1)

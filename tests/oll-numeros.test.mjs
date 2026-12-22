@@ -1,4 +1,4 @@
-// Números de las OLL: cada algoritmo de src/aprender/algoritmos.js que lleva número tiene que
+// Números de las OLL: cada algoritmo de src/tutoriales/algoritmos.js que lleva número tiene que
 // resolver exactamente el caso de ese número según DOS referencias de la comunidad (numeración
 // del wiki de speedsolving.com). Un caso es el dibujo de la cara de arriba (qué pegatinas de la
 // capa de arriba tienen el color de arriba), sin importar el giro de U: se calcula aplicando la
@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { baseNxN } from '../src/puzzles/nxn.js';
-import { OLL } from '../src/aprender/algoritmos.js';
+import { OLL } from '../src/tutoriales/algoritmos.js';
 
 export const REF_A = {
   1: "R U2 R' R' F R F' U2 R' F R F'", 2: "F R U R' U' F' f R U R' U' f'", 3: "f R U R' U' f' U' F R U R' U' F'",

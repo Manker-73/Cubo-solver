@@ -1,6 +1,6 @@
 // Busca los algoritmos del tutorial del Square-1 (sesión «Tutorials»): para cada caso (un estado a un paso de una etapa
 // del método de principiantes), la solución con menos barras (/) del solver de la app. El resultado se copia a mano
-// en SQUARE1 (src/aprender/algoritmos.js) y tests/tutoriales.test.mjs comprueba qué piezas cambia cada uno.
+// en SQUARE1 (src/tutoriales/algoritmos.js) y tests/tutoriales.test.mjs comprueba qué piezas cambia cada uno.
 //   node scripts/tutoriales-square1.mjs
 // Piezas por id (src/puzzles/square1-motor.js): esquinas 0–7 (dos huecos), aristas 8–15; arriba 0–3 y 8–11.
 import { estadoResueltoIds, resolverIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';

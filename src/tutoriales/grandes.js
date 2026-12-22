@@ -1,9 +1,8 @@
 // @ts-check
 // Tutoriales de los cubos grandes, 4x4–7x7 (sesión «Tutorials»): reducción a un 3x3, emparejar aristas y paridades.
-// Los algoritmos salen de src/aprender/algoritmos.js (los del modo aprender del 4x4 y el 5x5, y las versiones del 6x6
-// y el 7x7, comprobadas en tests/tutoriales.test.mjs). Textos propios.
+// Los algoritmos salen de src/tutoriales/algoritmos.js, comprobados en tests/tutoriales.test.mjs). Textos propios.
 
-import { EMPAREJAR_ARISTAS, PARIDAD_ARISTA_5, PARIDAD_OLL_4, PARIDAD_PLL_4, PARIDADES_GRANDES } from '../aprender/algoritmos.js';
+import { EMPAREJAR_ARISTAS, PARIDAD_ARISTA_5, PARIDAD_OLL_4, PARIDAD_PLL_4, PARIDADES_GRANDES } from './algoritmos.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial } from '../core/tipos.js' */
 
@@ -21,9 +20,6 @@ const RESUMEN = {
 function tutorialGrande(N) {
   const id = `${N}x${N}`;
   const impar = N % 2 === 1;
-  const conAprender = N <= 5;
-  /** @param {string} etapa @returns {{ metodo: string, etapa: string } | undefined} */
-  const practicar = (etapa) => (conAprender ? { metodo: 'principiantes', etapa } : undefined);
   /** @type {AlgoritmoTutorial[]} */
   const emparejar = [
     { nombre: 'Emparejar', alg: EMPAREJAR_ARISTAS[0].alg, texto: 'El giro ancho alinea dos piezas de la misma arista, R U R\' F R\' F\' R cambia lo que hay en el hueco de delante a la derecha (lo voltea y mueve aristas de arriba) y el giro ancho de vuelta devuelve los centros a su sitio. No toca los centros.', efecto: { sinCambiar: ['centros'], mueve: ['aristas'] }, inicio: 'resuelto' },
@@ -56,7 +52,6 @@ function tutorialGrande(N) {
       algoritmos: [
         { nombre: 'Subir una pieza de centro', alg: "Rw U Rw'", texto: 'Mueve piezas de centro entre caras (y otras piezas que todavía no importan).', efecto: { mueve: ['centros'] }, inicio: 'resuelto' },
       ],
-      practicar: practicar(N === 5 ? 'Centro blanco: X' : 'Centro blanco'),
     },
     {
       titulo: 'Aristas',
@@ -65,14 +60,12 @@ function tutorialGrande(N) {
         'Al final quedan dos aristas que se emparejan a la vez; si en la última sale una pieza al revés, es la paridad de aristas.',
       ],
       algoritmos: emparejar,
-      practicar: practicar('Aristas'),
     },
     {
       titulo: 'Como un 3x3',
       texto: [
         'Con los centros hechos y las aristas emparejadas, el cubo se resuelve como un 3x3 (tutorial del 3x3): solo se giran las caras, nunca las capas interiores, para no romper lo que has juntado.',
       ],
-      practicar: practicar('Primera capa'),
     },
     {
       titulo: 'Paridades',
@@ -85,7 +78,6 @@ function tutorialGrande(N) {
           ...(N === 6 ? ['En el 6x6, cada capa de piezas de las aristas puede tener su paridad; estas versiones mueven a la vez las dos capas interiores.'] : []),
         ],
       algoritmos: paridades,
-      practicar: N === 4 ? practicar('Paridad OLL') : N === 5 ? practicar('Aristas') : undefined,
     },
   ];
   return {
@@ -107,7 +99,7 @@ function tutorialGrande(N) {
     partes: [{
       titulo: 'Reducción',
       texto: ['La idea es convertirlo en un 3x3 grande: centros de un color, aristas de una pieza (todas sus partes juntas) y después, como un 3x3.'],
-      etapas: etapas.map((et) => (et.practicar ? et : { titulo: et.titulo, texto: et.texto, ...(et.algoritmos ? { algoritmos: et.algoritmos } : {}) })),
+      etapas,
     }],
     fuentes: [
       'Método de reducción (centros, aristas y 3x3), el habitual para cubos grandes.',

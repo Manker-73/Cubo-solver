@@ -17,13 +17,13 @@
 
 /** @type {Seccion[]} */
 export const SECCIONES = [
-  { id: 'wca', nombre: 'WCA Puzzles', etiqueta: 'WCA', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D, con el modo aprender.' },
+  { id: 'wca', nombre: 'WCA Puzzles', etiqueta: 'WCA', descripcion: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', descripcionCorta: '2x2–7x7 · Pyraminx · Skewb · Square-1 · Megaminx · FTO', estado: 'disponible', estilo: 'acento', resumen: 'Todos los puzzles oficiales de competición: scrambles como los de la WCA, validador de estados y solución paso a paso, en 2D y 3D.' },
   { id: 'bandaged', nombre: 'Bandaged Cubes', etiqueta: 'Bandaged', descripcion: '3x3, 4x4 y 5x5 con tus bloques · firmas de la comunidad', descripcionCorta: '3x3–5x5 con tus bloques', estado: 'disponible', estilo: 'suave', resumen: 'Pega piezas con tus propios bloques y resuelve cualquier configuración bandaged de 3x3, 4x4 o 5x5 (en el 3x3, también las firmas de la comunidad).' },
   { id: 'shapemods', nombre: 'Shape Mods', etiqueta: 'Shape Mods', descripcion: 'Mirror Blocks · Ghost Cube · Fisher · Windmill · Axis · más pronto', descripcionCorta: 'Mirror · Ghost · Fisher · Windmill · Axis', estado: 'disponible', estilo: 'suave', resumen: 'Un 3x3 por dentro con otra forma por fuera, de un solo color o con los seis, con la forma real de cada pieza.' },
   { id: 'cuboids', nombre: 'Cuboides', etiqueta: 'Cuboides', ruta: 'cuboides', rutasAntiguas: ['cuboids'], descripcion: '3x3x1 Floppy · 3x3x2 Domino · 2x2x3 Tower · Super Floppy · 2x2x4 · 3x3x4 · 3x3x5', descripcionCorta: '3x3x1 · 3x3x2 · 2x2x3 · 2x2x4 · 3x3x4 · 3x3x5', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles con forma de prisma, cuyas caras no cuadradas solo giran media vuelta. Solución óptima en los pequeños y corta en el 3x3x4 y el 3x3x5.' },
   { id: 'others', nombre: 'Otros', etiqueta: 'Otros', ruta: 'otros', rutasAntiguas: ['others'], descripcion: 'Clover Cube · más pronto', descripcionCorta: 'Clover Cube · más pronto', estado: 'disponible', estilo: 'suave', resumen: 'Puzzles que no encajan en las otras secciones. El primero, el Clover Cube: gira por las aristas con cortes curvos (sin jumbling por ahora).' },
   { id: 'siamese', nombre: 'Siamese Cubes', etiqueta: 'Siamese', ruta: 'siameses', descripcion: 'Siamese 3 · Siamese 6', descripcionCorta: 'Siamese 3 · Siamese 6', estado: 'disponible', estilo: 'suave', resumen: 'Dos 3x3 que comparten un bloque de piezas que no se mueve nunca: solo giran las capas que no lo tocan. Cada cubo se resuelve por separado.' },
-  { id: 'tutorials', nombre: 'Tutoriales', etiqueta: 'Tutoriales', ruta: 'tutoriales', rutasAntiguas: ['tutorials'], descripcion: 'Cómo se resuelve cada puzzle · consejos para los demás', descripcionCorta: 'Básicos y consejos', estado: 'disponible', estilo: 'suave', resumen: 'Cómo se resuelve cada puzzle de la WCA, con su notación y los algoritmos de cada etapa (para verlos en el puzzle y practicarlos), y consejos para los bandaged, cuboides, shape mods y el Clover.' },
+  { id: 'tutorials', nombre: 'Tutoriales', etiqueta: 'Tutoriales', ruta: 'tutoriales', rutasAntiguas: ['tutorials'], descripcion: 'Cómo se resuelve cada puzzle · consejos para los demás', descripcionCorta: 'Básicos y consejos', estado: 'disponible', estilo: 'suave', resumen: 'Cómo se resuelve cada puzzle de la WCA, con su notación y los algoritmos de cada etapa (para verlos en el puzzle), y consejos para los bandaged, cuboides, shape mods y el Clover.' },
 ];
 
 /**
@@ -58,7 +58,7 @@ export function etiquetaHerramienta(id, puzzle) {
 
 /** Textos de cabecera de cada sección con herramienta (en español). @type {Record<string, string>} */
 export const INTRO_SECCION = {
-  wca: 'Scrambles oficiales, validador de estados y solucionador de los puzzles de la WCA, con la solución animada en 3D y el modo aprender.',
+  wca: 'Scrambles oficiales, validador de estados y solucionador de los puzzles de la WCA, con la solución animada en 3D.',
   cuboids: 'Cuboides: puzzles con forma de prisma cuyas caras no cuadradas solo giran media vuelta. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución (óptima en los pequeños, corta en el 3x3x4 y el 3x3x5), en 2D y 3D.',
   shapemods: 'Shape mods: un 3x3 por dentro con otra forma por fuera. Los de un solo color (Mirror, Ghost) se distinguen por la forma de sus piezas; Fisher, Windmill y Axis tienen los seis colores. Scramble de estado aleatorio, validador (pintando o colocando piezas, con su forma) y solución, en 2D y 3D.',
   others: 'Puzzles que no encajan en las otras secciones. Clover Cube: gira por las aristas (media vuelta) con cortes curvos; sin jumbling por ahora. Scramble de estado aleatorio, validador (pintando o colocando piezas) y solución, en 2D y 3D.',
@@ -103,8 +103,9 @@ export const disponible = (id) => !!seccion(id) && /** @type {Seccion} */ (secci
  *   #/shapemods, #/shapemods/<id> -> { seccion: 'shapemods', puzzle: id | null } (noche 16)
  *   #/otros, #/otros/<id> -> { seccion: 'others', puzzle: id | null } (noche 19: Clover Cube)
  *   #/siameses, #/siameses/<id> -> { seccion: 'siamese', puzzle: id | null } (sesión «Siamese Cubes»)
- *   #/<catálogo>/<id>?caso=…|?aprender=…&etapa=… -> { …, consulta } (sesión «Tutorials»: el caso de un
- *                         algoritmo en el editor, o el modo aprender con un método y una etapa)
+ *   #/<catálogo>/<id>?caso=… -> { …, consulta } (sesión «Tutorials»: el caso de un algoritmo en el editor)
+ *   #/<catálogo>/<id>?aprender=…[&etapa=…] (enlaces de antes, sesión «quitar el modo Aprender») -> el tutorial de ese
+ *                         puzzle o, si no tiene, el índice de Tutoriales, con rutaAntigua: true
  *   #/tutoriales, #/tutoriales/<id> -> { seccion: 'tutorials', puzzle: id | null } (sesión «Tutorials»)
  *   #/cuboids…, #/others…, #/tutorials… (las rutas de antes) -> lo mismo, con rutaAntigua: true (main.js reescribe
  *                         la URL con hashDe, con la subruta y los parámetros)
@@ -136,6 +137,7 @@ export function leerRuta(hash = '', search = '') {
   if (!sec || !disponible(sec.id)) return { seccion: 'portada', redirigir: true };
   const id = sec.id;
   const antigua = sec.antigua ? { rutaAntigua: true } : {};
+  if (CATALOGOS.includes(id) && new URLSearchParams(consulta).has('aprender')) return { seccion: 'tutorials', puzzle: tutorialDe(id, partes[1]), rutaAntigua: true };
   if (CATALOGOS.includes(id)) return consulta ? { seccion: id, puzzle: partes[1] || null, consulta, ...antigua } : { seccion: id, puzzle: partes[1] || null, ...antigua };
   // (la consulta de los tutoriales: ?bloqueos=… de «Con tu cubo» en los consejos de los bandaged)
   if (id === 'tutorials') return consulta ? { seccion: 'tutorials', puzzle: partes[1] || null, consulta, ...antigua } : { seccion: 'tutorials', puzzle: partes[1] || null, ...antigua };

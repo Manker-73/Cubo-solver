@@ -1,6 +1,6 @@
 ---
 name: comprobacion-visual
-description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con los scripts scripts/comprobar-*.py (Python + Playwright) — qué script usar para cada parte de la app, qué tamaños y temas, y cómo revisar las capturas sin abrirlas todas. Úsala cuando se cambie la UI, WebGL (src/app/), bloqueos, el modo aprender o una sección, o cuando haya que medir la carga.
+description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con los scripts scripts/comprobar-*.py (Python + Playwright) — qué script usar para cada parte de la app, qué tamaños y temas, y cómo revisar las capturas sin abrirlas todas. Úsala cuando se cambie la UI, WebGL (src/app/), bloqueos, los tutoriales o una sección, o cuando haya que medir la carga.
 ---
 
 # Comprobación visual en Chromium
@@ -13,10 +13,9 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 ## Qué script para qué
 | Cambio en… | Script |
 |---|---|
-| Portada, cabecera, pie, temas, fuentes, foco, objetivos táctiles | `comprobar-diseno.py`, `comprobar-secciones-es.py` |
+| Portada, cabecera, pie, temas, fuentes, foco, objetivos táctiles | `comprobar-diseno.py`, `comprobar-secciones-es.py` (también las rutas antiguas que redirigen) |
 | Vista 3D / WebGL | `comprobar-3d.py` |
 | Bandaged Cubes | `comprobar-bloqueos.py`, `comprobar-analisis.py` (configuración difícil), `comprobar-con-tu-cubo.py` |
-| Modo aprender | `comprobar-aprender.py` |
 | Tutoriales | `comprobar-tutoriales.py`; diagramas de los algoritmos: `comprobar-diagramas.py` (`tiempos`: solo las medidas) |
 | Colocar piezas | `comprobar-colocar.py` |
 | Colores personalizados | `comprobar-colores.py` |

@@ -7,7 +7,7 @@
 src/
   core/           piezas reutilizables, no saben de ningún puzzle concreto
     puzzle.js       definirPuzzle(): interfaz común + métodos por defecto
-    tipos.d.ts      TIPOS de los contratos (solo tipos, no se ejecuta): puzzle, bloqueos, modo aprender, 3D, secciones, Worker
+    tipos.d.ts      TIPOS de los contratos (solo tipos, no se ejecuta): puzzle, bloqueos, 3D, secciones, Worker
     perm.js         permutaciones, índices de Lehmer, paridad
     rng.js          aleatorios (con semilla para tests, criptográficos en la app)
     geometria.js    vectores, corte de polígonos, permutación de un giro, despliegue 2D
@@ -72,17 +72,8 @@ src/
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
-  aprender/       modo aprender: soluciones por métodos humanos, explicadas por etapas
-    guion.js          resultado común: etapas con objetivo, bloques con texto, algoritmo y piezas
-    motor-cubo.js     cubos 2x2/3x3: piezas por colores, IDA* con tablas de 1–3 piezas, búsqueda de algoritmos (macros)
-    algoritmos.js     OLL, PLL y los del método de principiantes (notación WCA; se comprueban al cargar)
-    objetivos-cubo.js objetivo de cada etapa comprobado sobre las pegatinas (lo usan los métodos y los tests)
-    metodos-3x3.js    3x3: por capas para principiantes y CFOP (también la etapa 3x3 del 4x4)
-    metodos-2x2.js    2x2: por capas y Ortega
-    metodos-nxn.js    4x4 y 5x5: reducción humana (centros —en el 5x5, X y cruz por separado—, aristas, 3x3 sobre un cubo virtual y paridades)
-    metodos-pyraminx.js  Pyraminx: puntas, centros, primera capa y última capa
-    metodos-skewb.js     Skewb: primera capa (arriba), esquinas de abajo (sledgehammers) y centros
-    metodos-square1.js   Square-1: forma de cubo, orientar, permutar y paridad (con las tablas de la fase 2 del solver)
+  tutoriales/     sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
+    algoritmos.js     OLL, PLL, principiantes, 2x2, Pyraminx, cubos grandes, Skewb, Megaminx y Square-1 (única fuente)
   app/            interfaz
     plantilla.html, estilos.css   (cabecera, portada, herramienta; estilos.css: base, maqueta, dibujos y estados)
     tailwind.css, clases.js       (tokens @theme de los dos temas; clases de los componentes de las herramientas)
@@ -101,7 +92,7 @@ src/
     colocar-ui.js   «Colocar piezas» en pantalla completa: puzzle vacío (2D/3D), bandeja, Girar / Siguiente posición / Quitar, validación en vivo
 tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
-  humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros, vendado y modo aprender
+  humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
@@ -112,7 +103,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
   huellas.json    huellas (hash del estado) de cada giro básico y de una secuencia fija por puzzle
-  aprender-comprobar.mjs  objetivos por etapa y comprobación de una solución del modo aprender (aprender y humo)
+  ultima-capa.test.mjs  las OLL y PLL respetan las dos capas y resuelven los 216 y 288 casos con un algoritmo
   util.mjs        CASOS, NIVEL, casosPor, guardarResultado, probarScrambles, probarSolver, debeRechazar
   reparto.test.mjs reparto entre máquinas (ni repite ni olvida), resumen con sabotajes, Action y áreas de test:solo
   trozos.mjs      `test` para los ficheros que se pueden partir entre máquinas (app, bloqueos, fto, cubo-grande)
@@ -132,7 +123,6 @@ scripts/
   areas.mjs       áreas de test:solo y qué áreas toca cada fichero cambiado
   reporter-tiempos.mjs  reporter de node:test: una línea JSON por test
   comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
-  comprobar-aprender.py  modo aprender en Chromium real (escritorio y móvil)
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)
   comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)
   comprobar-colocar.py   «Colocar piezas» en Chromium real (WCA y Bandaged 3x3/4x4; PUZZLES=cuboids; escritorio/móvil, oscuro/claro, 2D/3D)

@@ -29,7 +29,7 @@ export async function construirApp() {
 
 /**
  * Trozo de los tutoriales (sesión «Tutorials»): otro script (src/tutoriales/entrada.js), que la página solo carga al
- * entrar en #/tutoriales. No importa ningún puzzle (los pide a la app), solo textos y src/aprender/algoritmos.js.
+ * entrar en #/tutoriales. No importa ningún puzzle (los pide a la app), solo textos y src/tutoriales/algoritmos.js.
  */
 export async function construirTutoriales() {
   const r = await build({

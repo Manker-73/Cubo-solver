@@ -2,6 +2,28 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «quitar el modo Aprender» (22/12/2026)
+
+Objetivo: quitar el modo Aprender (aplicaba los tutoriales a un caso, sin dejar libertad: no enseñaba). Decisiones:
+[aprender-y-tutoriales.md](../decisiones/aprender-y-tutoriales.md).
+
+### Hecho
+- Movido: `src/aprender/algoritmos.js` (218 líneas) → `src/tutoriales/algoritmos.js`, mismos algoritmos. Borrado: los otros 9
+  ficheros de `src/aprender/` (2624 líneas), `aprender.test.mjs`, `aprender-comprobar.mjs`, `comprobar-aprender.py` (409) y
+  `tests/resultados/aprender.json`; y su parte en la app, los puzzles, el Worker y los tipos.
+- `#/<catálogo>/<id>?aprender=…[&etapa=…]` → tutorial del puzzle o, si no tiene, `#/tutoriales`.
+- Tests: `ultima-capa.test.mjs` nuevo (OLL 216 y PLL 288 casos); redirecciones en `diseno`, `app` y `comprobar-secciones-es.py`.
+- `comprobar-diseno.py`: fallaba en Bandaged también con el build anterior (elegía el ejemplo antes de llenarse el desplegable);
+  ahora lo espera. `comprobar-tutoriales.py` y `comprobar-secciones-es.py`, las 6 combinaciones a la vez (~20 s).
+
+### Medidas
+- `dist/index.html`: 875,3 → 784,1 KB (−91,2; el JS de la página, 629,6 → 541,4; Tutoriales, 99,3 → 96,9).
+
+### Verificación
+- `test:humo` y `test:solo` de app, tutoriales, 2x2, 3x3, 4x4, 5x5, pyraminx, skewb, square1, vendado, cuboides, megaminx,
+  colocar, 3d, registro y reparto ✔; tipos y build ✔. En `dist` no queda ningún texto del modo.
+- Chromium: tutoriales (84 páginas), secciones y redirecciones, diseño, colores y anclas, sin fallos.
+
 ## Sesión «tests que no frenan cada cambio» (22/12/2026)
 
 Objetivo: que cada cambio no espere más de media hora por los tests, sin quitar ninguno. Decisiones:

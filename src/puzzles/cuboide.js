@@ -22,7 +22,7 @@ import { crearGrupoCuboide } from './cuboide-grupo.js';
 import { crearSolverCuboide } from './cuboide-solver.js';
 
 /**
- * @import { EstadoPegatinas, ResultadoResolver, Rng, Movimiento, ResultadoAprender } from '../core/tipos.js'
+ * @import { EstadoPegatinas, ResultadoResolver, Rng, Movimiento } from '../core/tipos.js'
  */
 
 /**
@@ -40,7 +40,7 @@ const FEMENINO = /** @type {Record<string, boolean>} */ ({ esquina: true, arista
  * @param {number} a ancho (x: R/L)
  * @param {number} b fondo (z: F/B)
  * @param {number} c alto (y: U/D)
- * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, metodosAprender?: Array<{ id: string, nombre: string, descripcion: string }>, aprender?: (estado: EstadoPegatinas, metodo?: string) => ResultadoAprender, crearSolver?: (G: any, Gr: any) => SolverCuboide, progresoResolver?: boolean }} [opciones]
+ * @param {{ id?: string, nombre?: string, descripcion?: string, costeScramble?: number, crearSolver?: (G: any, Gr: any) => SolverCuboide, progresoResolver?: boolean }} [opciones]
  *   crearSolver: solver propio (los cuboides grandes, por fases) en lugar del óptimo; progresoResolver: su
  *   `resolverImg` avisa del avance (`alProgreso`) y la interfaz ofrece «Cancelar».
  */
@@ -274,7 +274,6 @@ export function crearCuboide(a, b, c, opciones = {}) {
         return [plural[0].toUpperCase() + plural.slice(1), clase];
       },
     },
-    ...(opciones.metodosAprender ? { metodosAprender: opciones.metodosAprender, aprender: opciones.aprender } : {}),
     ...G.modelo3D,
     // propio: geometría, grupo, solver y utilidades para los tests y scripts
     cuboide: { G, grupo: obtenerGrupo, solver: obtenerSolver, analizar, scrambleDetallado, sigmas: SIGMAS },

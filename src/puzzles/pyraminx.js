@@ -14,7 +14,6 @@ import { permutacionesDeColor, reetiquetar } from '../core/simetria.js';
 import { svgDePegatinas } from '../core/render.js';
 import { barajar, entero, rngSeguro } from '../core/rng.js';
 import { paridad } from '../core/perm.js';
-import { crearAprenderPyraminx, METODOS_PYRAMINX } from '../aprender/metodos-pyraminx.js';
 
 /**
  * Interfaz común: DefinicionPuzzle en src/core/tipos.d.ts (definirPuzzle la comprueba con npm run tipos).
@@ -247,7 +246,6 @@ function invertirMovimiento(m) {
 }
 
 const pegatinas2D = geo.pegatinas2D;
-const aprenderPyraminx = crearAprenderPyraminx({ geo, modelo, analizar, puntas, centros });
 
 export default definirPuzzle({
   id: 'pyraminx',
@@ -287,9 +285,6 @@ export default definirPuzzle({
   validar: (e) => { const a = analizar(e); return { valido: a.valido, errores: a.errores }; },
   resolver,
   generarScramble,
-  // Modo aprender: método de principiantes por capas, explicado por etapas
-  metodosAprender: METODOS_PYRAMINX,
-  aprender: (estado) => aprenderPyraminx(estado),
   geo,
   ...modelo3DGeo(geo, { desde: [0.75, 0.32, 1], arriba: [0, 1, 0] }),
   modelo,

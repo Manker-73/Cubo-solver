@@ -1,9 +1,8 @@
 // @ts-check
 // Tutoriales de Pyraminx, Skewb, Square-1 y Megaminx (sesión «Tutorials»). Los algoritmos salen de
-// src/aprender/algoritmos.js: los del modo aprender (Pyraminx) y los que solo usan los tutoriales (Skewb, Square-1 y
-// Megaminx), comprobados en tests/tutoriales.test.mjs. Textos propios.
+// src/tutoriales/algoritmos.js, comprobados en tests/tutoriales.test.mjs. Textos propios.
 
-import { ULTIMA_CAPA_PYRAMINX, SKEWB, SQUARE1, MEGAMINX } from '../aprender/algoritmos.js';
+import { ULTIMA_CAPA_PYRAMINX, SKEWB, SQUARE1, MEGAMINX } from './algoritmos.js';
 
 /** @import { Tutorial } from '../core/tipos.js' */
 
@@ -26,9 +25,9 @@ export const TUTORIAL_PYRAMINX = {
     titulo: 'Por capas',
     texto: ['Las puntas y los centros están siempre junto a su vértice, así que se arreglan primero y nunca se pierden: luego solo quedan las aristas.'],
     etapas: [
-      { titulo: 'Puntas', texto: ['Gira cada punta (su letra en minúscula) hasta que sus colores coincidan con los de la pieza central que tiene debajo. Como mucho un giro cada una.'], practicar: { metodo: 'principiantes', etapa: 'Puntas' } },
-      { titulo: 'Centros', texto: ['Elige el color de abajo y gira los vértices L, R y B para que sus piezas centrales lo tengan hacia abajo. Así quedan también a juego entre sí.'], practicar: { metodo: 'principiantes', etapa: 'Centros' } },
-      { titulo: 'Primera capa', texto: ['Coloca las tres aristas de abajo entre las piezas centrales, de una en una. Con la arista arriba, un giro de U la pone encima de su hueco y se baja con tres giros: apartar el vértice de al lado, girar U y devolver el vértice.'], practicar: { metodo: 'principiantes', etapa: 'Primera capa' } },
+      { titulo: 'Puntas', texto: ['Gira cada punta (su letra en minúscula) hasta que sus colores coincidan con los de la pieza central que tiene debajo. Como mucho un giro cada una.'] },
+      { titulo: 'Centros', texto: ['Elige el color de abajo y gira los vértices L, R y B para que sus piezas centrales lo tengan hacia abajo. Así quedan también a juego entre sí.'] },
+      { titulo: 'Primera capa', texto: ['Coloca las tres aristas de abajo entre las piezas centrales, de una en una. Con la arista arriba, un giro de U la pone encima de su hueco y se baja con tres giros: apartar el vértice de al lado, girar U y devolver el vértice.'] },
       {
         titulo: 'Última capa',
         texto: ['Quedan las tres aristas de arriba: o están en ciclo (ninguna en su sitio) o hay dos volteadas. Mira cuál es el caso y usa su algoritmo; al final, ajusta U.'],
@@ -37,7 +36,6 @@ export const TUTORIAL_PYRAMINX = {
           { nombre: 'Ciclo al revés', alg: ULTIMA_CAPA_PYRAMINX[1].alg, texto: 'El mismo ciclo en el otro sentido.', efecto: { respeta: ['D'], cambia: { aristas: 3 } } },
           { nombre: 'Voltear dos aristas', alg: ULTIMA_CAPA_PYRAMINX[4].alg, texto: 'Voltea dos aristas de arriba sin moverlas de sitio.', efecto: { respeta: ['D'], cambia: { aristas: 2 }, soloGiran: true } },
         ],
-        practicar: { metodo: 'principiantes', etapa: 'Última capa' },
       },
     ],
   }],
@@ -62,7 +60,7 @@ export const TUTORIAL_SKEWB = {
   partes: [{
     titulo: 'Por capas',
     etapas: [
-      { titulo: 'Primera capa', texto: ['Un centro y sus cuatro esquinas, con los colores de los lados a juego. Es intuitivo: cada esquina se coloca con dos o tres giros sin mover las anteriores.'], practicar: { metodo: 'principiantes', etapa: 'Primera capa' } },
+      { titulo: 'Primera capa', texto: ['Un centro y sus cuatro esquinas, con los colores de los lados a juego. Es intuitivo: cada esquina se coloca con dos o tres giros sin mover las anteriores.'] },
       {
         titulo: 'Esquinas de la otra capa',
         texto: ['Con la capa hecha arriba, las esquinas de abajo: primero que tengan su color hacia abajo y después que encajen con sus vecinas. El sledgehammer (cuatro giros) las cambia sin tocar la capa de arriba; repítelo o prepáralo con un giro hasta tenerlas.'],
@@ -70,7 +68,6 @@ export const TUTORIAL_SKEWB = {
           { nombre: 'Sledgehammer', alg: SKEWB.sledgehammer, texto: 'Gira y mueve esquinas de abajo (y centros) sin tocar la capa de arriba.', efecto: { respeta: ['U'], orden: 6 } },
           { nombre: 'Sledgehammer espejo', alg: SKEWB.sledgehammerEspejo, texto: 'El mismo con la otra mano.', efecto: { respeta: ['U'], orden: 6 } },
         ],
-        practicar: { metodo: 'principiantes', etapa: 'Esquinas de abajo' },
       },
       {
         titulo: 'Centros',
@@ -79,7 +76,6 @@ export const TUTORIAL_SKEWB = {
           { nombre: 'Tres centros', alg: SKEWB.centros3, texto: 'Tres centros en ciclo; nada más cambia.', efecto: { cambia: { centros: 3 } } },
           { nombre: 'Dos parejas', alg: SKEWB.centros2y2, texto: 'Dos parejas de centros intercambiadas; nada más cambia.', efecto: { cambia: { centros: 4 } } },
         ],
-        practicar: { metodo: 'principiantes', etapa: 'Centros' },
       },
     ],
   }],
@@ -105,18 +101,16 @@ export const TUTORIAL_SQUARE1 = {
     titulo: 'Principiantes',
     texto: ['Casi todos los algoritmos se hacen con el puzzle en forma de cubo: por eso es lo primero. La paridad (dos aristas cambiadas solas) se deja para el final.'],
     etapas: [
-      { titulo: 'Forma de cubo', texto: ['Sin mirar colores: junta en una capa las esquinas que puedas, pásalas a un lado del corte y ve llevando la otra capa a la misma forma. Cada forma tiene su camino corto; al principio basta con probar giros y / hasta tener dos cuadrados.'], practicar: { metodo: 'principiantes', etapa: 'Forma de cubo' } },
+      { titulo: 'Forma de cubo', texto: ['Sin mirar colores: junta en una capa las esquinas que puedas, pásalas a un lado del corte y ve llevando la otra capa a la misma forma. Cada forma tiene su camino corto; al principio basta con probar giros y / hasta tener dos cuadrados.'] },
       {
         titulo: 'Orientar esquinas',
         texto: ['Las cuatro esquinas de arriba con el color de arriba, y las de abajo abajo. Este algoritmo cambia dos esquinas de arriba por dos de abajo sin perder la forma.'],
         algoritmos: [{ nombre: 'Esquinas entre capas', alg: SQUARE1.esquinasEntreCapas, texto: 'Cambia dos esquinas de arriba por dos de abajo.', efecto: { square1: { esquinas: 4, aristas: 0 } } }],
-        practicar: { metodo: 'principiantes', etapa: 'Orientar esquinas' },
       },
       {
         titulo: 'Orientar aristas',
         texto: ['Lo mismo con las aristas, sin deshacer las esquinas.'],
         algoritmos: [{ nombre: 'Aristas entre capas', alg: SQUARE1.aristasEntreCapas, texto: 'Cambia dos aristas de arriba por dos de abajo (solo tres barras).', efecto: { square1: { esquinas: 0, aristas: 4 } } }],
-        practicar: { metodo: 'principiantes', etapa: 'Orientar aristas' },
       },
       {
         titulo: 'Permutar esquinas',
@@ -125,13 +119,11 @@ export const TUTORIAL_SQUARE1 = {
           { nombre: 'Contiguas', alg: SQUARE1.esquinasContiguas, texto: 'Intercambia dos esquinas contiguas arriba y dos abajo.', efecto: { square1: { esquinas: 4, aristas: 0 } } },
           { nombre: 'Diagonal', alg: SQUARE1.esquinasDiagonal, texto: 'Intercambia dos esquinas en diagonal arriba y dos abajo.', efecto: { square1: { esquinas: 4, aristas: 0 } } },
         ],
-        practicar: { metodo: 'principiantes', etapa: 'Permutar esquinas' },
       },
       {
         titulo: 'Paridad',
         texto: ['Si al final quedan dos aristas cambiadas solas, no hay forma de arreglarlo sin salir de la forma de cubo: es la paridad, con su algoritmo largo. Mejor hacerlo antes de permutar las aristas.'],
         algoritmos: [{ nombre: 'Paridad', alg: SQUARE1.paridad, texto: 'Intercambia dos aristas opuestas de arriba y nada más.', efecto: { square1: { esquinas: 0, aristas: 2 } } }],
-        practicar: { metodo: 'principiantes', etapa: 'Paridad' },
       },
       {
         titulo: 'Permutar aristas',
@@ -140,7 +132,6 @@ export const TUTORIAL_SQUARE1 = {
           { nombre: 'Ciclo de tres aristas', alg: SQUARE1.cicloAristas, texto: 'Tres aristas de arriba en ciclo.', efecto: { square1: { esquinas: 0, aristas: 3 } } },
           { nombre: 'Dos parejas', alg: SQUARE1.dosParesAristas, texto: 'Dos parejas de aristas opuestas de arriba intercambiadas.', efecto: { square1: { esquinas: 0, aristas: 4 } } },
         ],
-        practicar: { metodo: 'principiantes', etapa: 'Permutar aristas' },
       },
     ],
   }],
@@ -165,7 +156,7 @@ export const TUTORIAL_MEGAMINX = {
   },
   partes: [{
     titulo: 'Por capas',
-    texto: ['Como un 3x3 de principiantes, pero con más capas: la cara de abajo, la fila de en medio en dos partes y la última capa con cuatro algoritmos. (Todavía no hay modo aprender del Megaminx.)'],
+    texto: ['Como un 3x3 de principiantes, pero con más capas: la cara de abajo, la fila de en medio en dos partes y la última capa con cuatro algoritmos.'],
     etapas: [
       { titulo: 'Estrella y primera cara', texto: ['Las cinco aristas de la cara de abajo (una estrella) y después sus cinco esquinas, como la cruz y las esquinas del 3x3. Las esquinas se meten repitiendo R U R\' U\'.'], algoritmos: [{ nombre: 'R U R\' U\'', alg: MEGAMINX.sexy, texto: 'Como en el 3x3: saca y mete la esquina de delante a la derecha; seis veces vuelven al principio.', efecto: { orden: 6 }, inicio: 'resuelto' }] },
       { titulo: 'Capas del medio', texto: ['Las aristas y esquinas de las dos filas de en medio, cara a cara. Es lo más largo y casi todo intuitivo: junta cada esquina con su arista y mételas como en el F2L.', 'Las aristas de la última fila (las que tocan la cara de arriba) se meten como en la segunda capa del 3x3.'], algoritmos: [{ nombre: 'Arista a la derecha', alg: MEGAMINX.derecha, texto: 'Baja la arista de arriba al hueco entre F y R sin tocar nada de la mitad de abajo.', efecto: { respeta: ['D', 'DR', 'DBR', 'B', 'DBL', 'DL'] } }] },

@@ -241,7 +241,9 @@ async def main():
                     await pg.wait_for_selector('#portada:not([hidden])')
                     await pg.click('a.tarjeta-seccion[href="#/bandaged"]')
                     await esperar_scramble(pg)
-                    await pg.select_option('#bloq-config', 'ej:1x2x2') if await pg.locator('#bloq-config option[value="ej:1x2x2"]').count() else None
+                    # (el desplegable se llena un poco después del scramble: sin esperarlo, el ejemplo no se elegía)
+                    await pg.wait_for_selector('#bloq-config option[value="ej:1x2x2"]', state='attached')
+                    await pg.select_option('#bloq-config', 'ej:1x2x2')
                     await pg.wait_for_function("() => /geometrías/.test(document.getElementById('bloq-analisis').textContent)", timeout=90000)
                     await esperar_scramble(pg)
                     await resolver_y_reproducir(pg, f'{clave} Bandaged', fallos)

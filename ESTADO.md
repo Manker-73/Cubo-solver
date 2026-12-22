@@ -7,11 +7,11 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
+
 > Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
 
 > Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026): piezas iguales en `identificar` ✔ · 2x2x4 óptimo (203.212.800 posiciones, número de Dios 20, 14,0 giros) ✔ · 3x3x4 (= Jaap, 41.295.442.083.840.000; ~20,3 giros) y 3x3x5 (1.982.181.220.024.320.000; ~22,5) en dos fases ✔ · tablas ≤ 18 MB y ≤ 7,8 s con CPU ×4 ✔ · revisor independiente: 6 hallazgos arreglados ✔ · huellas y sabotajes ✔ · `test:humo` ✔ · Chromium 360/768/1280 ✔ · HTML 850,5 → 875,2 KB · suite completa y Action, sin esperar.
-
-> Sesión corta «anclas y diagramas del Square-1» (20/12/2026): anclas de la portada bajo la cabecera con su altura real (`--alto-cabecera` medida, `scroll-mt-(--alto-cabecera)`), también entrando con la URL (se recoloca al cargar las fuentes) ✔ · `scripts/comprobar-anclas.py` 360/768/1280 claro y oscuro, 66 casos, con sabotaje ✔ · diagramas propios de los 7 algoritmos del Square-1 (`diagrama-square1.js`: capa U desde arriba y D desde abajo, forma real, corte, flechas) ✔ · test contra el motor de ids y el `efecto`, con sabotaje ✔ · `test:humo`, `test:solo tutoriales app diseno` ✔ · Chromium diagramas 0 fallos ✔ · sin diagrama: solo el Axis · HTML 845,4 → 850,5 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
 - Suite completa de «cuboides 2x2x4, 3x3x4 y 3x3x5» con el sistema antiguo: run **51155511876** (commit e0a0969), aún en marcha. El
@@ -46,7 +46,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   centros, pintar, «Colocar piezas», 2D/3D.
 - **Limitaciones**: soluciones de ~29–36 giros; medidas del Ghost, Fisher y Windmill supuestas (no publicadas); pintar
   no cambia la forma; en móvil, en 2D, las caras pequeñas del Ghost cuestan de tocar.
-- **Pendiente**: búsqueda con los centros dentro (~25 giros); modo aprender; comprobación con los puzzles físicos.
+- **Pendiente**: búsqueda con los centros dentro (~25 giros); comprobación con los puzzles físicos.
 
 ### Cuboides (3x3x1 Floppy, 3x3x2 Domino, 2x2x3 Tower, 2x2x4, 3x3x4, 3x3x5, Super Floppy)
 - **Hay**: modelo genérico `crearCuboide` (también con piezas iguales), cifras de Jaap comprobadas donde las hay, pintar y
@@ -55,7 +55,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Limitaciones**: el scramble del 3x3x1 puede ser de 1 giro (2 %); 2x2x4 y 3x3x5 solo en la versión que no cambia de forma
   (laterales a 180°); en móvil lento, tablas de 6–8 s la primera vez.
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
-  de forma; Super Floppy imitación (sin bloqueo); modo aprender.
+  de forma; Super Floppy imitación (sin bloqueo).
 
 ### Otros (Clover Cube sin jumbling)
 - **Hay**: cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos, 2D/3D.
@@ -67,21 +67,20 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   Siamese 6 ~0,2 s) con progreso y «Cancelar», scramble de estado aleatorio, 3D, dos redes 2D, «Colocar piezas» por cubo.
 - **Limitaciones**: soluciones no óptimas (dos fases por mitad); las piezas de A y B con los mismos colores no se
   distinguen (no importa para resolver); colores de los dos cubos supuestos (esquema estándar con la misma orientación).
-- **Pendiente**: lo que Óscar tiene que comprobar con sus cubos (lista en `docs/decisiones/siamese.md`); modo aprender;
+- **Pendiente**: lo que Óscar tiene que comprobar con sus cubos (lista en `docs/decisiones/siamese.md`);
   otros pares de 3x3 siameses con otro `desplazamiento`.
 
-### Modo aprender y Tutoriales
-- **Hay**: métodos en español para 2x2, 3x3 (Principiantes, CFOP), 4x4, 5x5, Pyraminx, Skewb y Square-1 con objetivos
-  comprobados; Tutoriales (`#/tutoriales`) con 166+ algoritmos comprobados sobre el modelo, consejos de bandaged,
+### Tutoriales
+- **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) con 166+ algoritmos comprobados sobre el modelo, consejos de bandaged,
   cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red o, en el Square-1, sus dos capas), salvo el del Axis.
-- **Pendiente**: diagrama del Axis (solo gira centros); modo aprender en Megaminx, 6x6/7x7, FTO, cuboides y shape mods; tutorial del FTO; consejos de bandaged
+- **Pendiente**: diagrama del Axis (solo gira centros); tutorial del FTO; consejos de bandaged
   con un ejemplo de 4x4/5x5; comprobar con puzzles físicos que los textos se entienden.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~875 KB).
+  (~784 KB).
 - **Limitaciones**: primer pintado en frío de Pages +0,4–0,75 s; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

@@ -817,67 +817,6 @@ test('app: Resolver con un scramble cargado mientras se generan las tablas: un c
   ctx.w.close();
 });
 
-// ---------- Modo aprender ----------
-async function probarAprender(ctx, puzzle, metodo) {
-  const { doc, w, hasta } = ctx;
-  await elegirPuzzle(ctx, puzzle);
-  const sel = doc.getElementById('sel-metodo');
-  assert.equal(doc.getElementById('metodo').hidden, false, `${puzzle}: selector de método visible`);
-  assert.ok([...sel.options].some((o) => o.value === ''), 'opción de solución óptima');
-  sel.value = metodo;
-  sel.dispatchEvent(new w.Event('change'));
-  doc.getElementById('cargar').click();
-  doc.getElementById('resolver').click();
-  await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('.mensaje.error'));
-  assert.equal(doc.querySelector('.mensaje.error'), null, `${puzzle}/${metodo}: ${doc.getElementById('mensajes').textContent}`);
-  const exp = doc.getElementById('explicacion');
-  assert.equal(exp.hidden, false, 'explicación visible');
-  assert.match(exp.querySelector('h3').textContent, /^Etapa 1\//);
-  assert.ok(exp.querySelector('.objetivo').textContent.length > 20, 'objetivo de la etapa');
-  assert.match(doc.getElementById('sol-resumen').textContent, /^Método .*: \d+ giros.*solución óptima: \d+ giros/);
-  const n = doc.querySelectorAll('#movs li').length;
-  let conResalte = 0, etapas = new Set(), algoritmos = 0;
-  for (let i = 0; i < n; i++) {
-    if (doc.querySelectorAll('#vista-editor polygon.resaltada').length) conResalte++;
-    etapas.add(exp.querySelector('h3').textContent);
-    if (exp.querySelector('li.actual .alg')) algoritmos++;
-    assert.equal(exp.querySelectorAll('li.actual').length, 1, `un paso actual (paso ${i})`);
-    doc.getElementById('r-adelante').click();
-  }
-  assert.match(doc.getElementById('paso').textContent, /Resuelto/);
-  assert.match(exp.querySelector('h3').textContent, /Resuelto/);
-  assert.equal(w.cuboSolver.resuelto(), true, `${puzzle}/${metodo}: resuelto al final`);
-  // el Square-1 no resalta piezas (su estado no es una lista de pegatinas)
-  if (puzzle !== 'Square-1') assert.ok(conResalte > n / 2, `${puzzle}/${metodo}: piezas resaltadas en la mayoría de los pasos (${conResalte}/${n})`);
-  assert.ok(etapas.size >= 2, 'recorre varias etapas');
-  if (puzzle !== 'Square-1') assert.ok(algoritmos > 0, `${puzzle}/${metodo}: muestra el nombre de algún algoritmo`);
-  // saltar al final de un paso desde la lista de la explicación
-  doc.getElementById('r-inicio').click();
-  const segundo = exp.querySelectorAll('li')[1] || exp.querySelectorAll('li')[0];
-  segundo.click();
-  assert.ok(!/Inicio/.test(doc.getElementById('paso').textContent), 'clic en un paso de la explicación');
-  // volver a la solución óptima: sin explicación
-  sel.value = '';
-  sel.dispatchEvent(new w.Event('change'));
-  assert.equal(doc.getElementById('solucion').hidden, true);
-  doc.getElementById('resolver').click();
-  await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('.mensaje.error'));
-  assert.equal(doc.getElementById('explicacion').hidden, true, 'la solución óptima no lleva explicación');
-}
-
-test('app: modo aprender (sin WebGL, en 2D): 3x3, 2x2, 4x4, 5x5, Pyraminx, Skewb y Square-1 con sus métodos', async (t) => {
-  const ctx = await abrir(t);
-  if (!ctx) return;
-  for (const [puzzle, metodo] of [['3x3', 'principiantes'], ['3x3', 'cfop'], ['2x2', 'principiantes'], ['2x2', 'ortega'], ['4x4', 'cfop'],
-    ['5x5', 'cfop'], ['Pyraminx', 'principiantes'], ['Skewb', 'principiantes'], ['Square-1', 'principiantes']]) {
-    await probarAprender(ctx, puzzle, metodo);
-  }
-  // los puzzles sin modo aprender no muestran el selector
-  await elegirPuzzle(ctx, '6x6');
-  assert.equal(ctx.doc.getElementById('metodo').hidden, true);
-  assert.deepEqual(ctx.errores, []);
-});
-
 // ---------- Bloqueos (cubo vendado) ----------
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
 
@@ -1898,9 +1837,9 @@ test('app: la portada no crea ningún contexto WebGL (se comprueba al abrir un p
 });
 
 // Sesión «Tutorials»: el índice no construye puzzles; un tutorial construye solo el suyo; «Ver» reproduce el
-// algoritmo; «Abrir en la herramienta» carga el caso; «Practicar» abre el modo aprender en esa etapa; y cada
-// herramienta enlaza su tutorial o sus consejos.
-test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las herramientas)', async (t) => {
+// algoritmo; «Abrir en la herramienta» carga el caso; un enlace del modo Aprender (quitado) acaba en el tutorial de su
+// puzzle, también al navegar y sin dejar la URL antigua; y cada herramienta enlaza su tutorial o sus consejos.
+test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender y enlaces de las herramientas)', async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/tutoriales', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta } = ctx;
@@ -1929,13 +1868,19 @@ test('app: Tutorials (índice, tutorial, ver, caso, practicar y enlaces de las h
     assert.match(doc.getElementById('enlace-tutorial').getAttribute('href'), /#\/tutoriales\/3x3$/);
     w.history.back();
     await hasta(() => !doc.getElementById('tutoriales').hidden && doc.querySelectorAll('.algoritmo').length > 0);
-    // practicar una etapa: el modo aprender con ese método, en esa etapa
-    const practicar = [...doc.querySelectorAll('a.practicar')].find((a) => /Segunda/.test(decodeURIComponent(a.getAttribute('href'))));
-    w.location.hash = practicar.getAttribute('href');
-    await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('.mensaje.error'));
-    assert.equal(doc.querySelector('.mensaje.error'), null, doc.getElementById('mensajes').textContent);
-    assert.equal(doc.getElementById('sel-metodo').value, 'principiantes');
-    assert.match(doc.getElementById('mensajes').textContent, /Segunda capa/);
+    // enlaces antiguos del modo Aprender: el tutorial del mismo puzzle (o el índice, si no tiene)
+    assert.equal(doc.querySelectorAll('a[href*="aprender="], #sel-metodo, #explicacion').length, 0);
+    for (const [vieja, nueva, tarjetas] of [
+      ['#/wca/pyraminx?aprender=principiantes&etapa=Centros', '#/tutoriales/pyraminx', false],
+      ['#/wca/fto?aprender=principiantes', '#/tutoriales', true],
+      ['#/wca/3x3?aprender=cfop&etapa=OLL', '#/tutoriales/3x3', false],
+    ]) {
+      w.location.hash = vieja;
+      await hasta(() => w.location.hash === nueva && doc.querySelectorAll(tarjetas ? '.tarjeta-tutorial' : '.algoritmo').length > 0);
+      assert.equal(w.location.hash, nueva, vieja);
+      assert.equal(doc.getElementById('tutoriales').hidden, false, vieja);
+      assert.equal(doc.getElementById('herramienta').hidden, true, vieja);
+    }
     // los enlaces de cada herramienta
     for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboides/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/otros/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx']]) {
       w.location.hash = hash;

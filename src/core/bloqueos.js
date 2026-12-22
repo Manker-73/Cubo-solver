@@ -2827,8 +2827,6 @@ export function puzzleConBloqueos(puzzle, definicion, opcionesAnalisis = {}) {
       return { valido: a.valido, errores: a.errores, resultado: a.resultado, ...(a.avisos ? { avisos: a.avisos } : {}), ...(a.estado ? { estado: a.estado } : {}) };
     },
     resolver,
-    aprender: undefined,
-    metodosAprender: undefined,
     // solo si el puzzle de debajo tiene vista 3D (si no, la interfaz creería que la hay)
     vista3D: puzzle.vista3D ? vista3D : undefined,
     renderizar,

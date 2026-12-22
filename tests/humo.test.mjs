@@ -11,9 +11,8 @@
 //  2. Por puzzle: scrambles válidos y sin redundancias, el validador rechaza una pegatina
 //     pintada de otro color y el solver resuelve (1–3 casos).
 //  3. 3x3 vendado: un espacio grande y uno pequeño, giros legales paso a paso.
-//  4. Modo aprender: un caso de cada método, con el objetivo comprobado tras cada etapa.
-// En test:rapido y npm test solo se ejecuta 1 (2–4 son un subconjunto de lo que ya
-// comprueban los ficheros de cada puzzle, de los vendados y del modo aprender, con más casos).
+// En test:rapido y npm test solo se ejecuta 1 (2–3 son un subconjunto de lo que ya
+// comprueban los ficheros de cada puzzle y de los vendados, con más casos).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,7 +23,6 @@ const PUZZLES = await todosLosPuzzles();
 import { rngConSemilla } from '../src/core/rng.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
 import { probarScrambles, probarSolver, NIVEL } from './util.mjs';
-import { estadoAlAzar, comprobarCasoAprender } from './aprender-comprobar.mjs';
 
 const FICHERO_HUELLAS = new URL('./huellas.json', import.meta.url);
 const ACTUALIZAR = process.env.HUELLAS === 'actualizar';
@@ -129,18 +127,5 @@ for (const [nombre, def, n] of !enHumo ? [] : [['una pareja UFR+UF (espacio gran
     const ilegal = 'URFDLB'.split('').find((m) => !p.movimientoLegal(p.estadoResuelto(), m).legal);
     assert.ok(ilegal, 'hay algún giro ilegal en el resuelto');
     assert.throws(() => p.aplicarMovimiento(p.estadoResuelto(), ilegal), /ilegal/);
-  });
-}
-
-for (const p of PUZZLES.filter((q) => enHumo && q.metodosAprender && q.metodosAprender.length)) {
-  test(`humo: modo aprender, ${p.nombre} (${p.metodosAprender.map((m) => m.id).join(', ')})`, () => {
-    const rng = rngConSemilla(31);
-    const n = ['4x4', '5x5'].includes(p.id) ? 1 : 2;
-    for (const { id: metodo } of p.metodosAprender) {
-      for (let c = 0; c < n; c++) {
-        const e = estadoAlAzar(p, rng);
-        comprobarCasoAprender(p, metodo, e, p.aprender(e, metodo), c);
-      }
-    }
   });
 }

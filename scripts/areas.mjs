@@ -1,10 +1,10 @@
 // Áreas de `npm run test:solo` y qué áreas tocan los ficheros cambiados.
 
-// ficheros: se ejecutan enteros; patron: nombres de tests de los ficheros compartidos (humo, aprender, vista 3D,
+// ficheros: se ejecutan enteros; patron: nombres de tests de los ficheros compartidos (humo, vista 3D,
 // registro) que también son de esa área.
 export const AREAS = {
   '2x2': { ficheros: ['cubo2'], patron: '2x2' },
-  '3x3': { ficheros: ['cubo3', 'oll-numeros'], patron: '3x3' },
+  '3x3': { ficheros: ['cubo3', 'oll-numeros', 'ultima-capa'], patron: '3x3' },
   nxn: { ficheros: ['cubo-grande', 'nxn', 'nxn-grupo'], patron: 'NxN|[4-7]x[4-7]' },
   pyraminx: { ficheros: ['pyraminx'], patron: 'Pyraminx' },
   skewb: { ficheros: ['skewb'], patron: 'Skewb' },
@@ -18,7 +18,6 @@ export const AREAS = {
   algoritmos: { ficheros: ['algoritmos-bandaged'], patron: 'algoritmos de|Con tu cubo' },
   clover: { ficheros: ['clover'], patron: 'Clover' },
   colocar: { ficheros: ['colocar'], patron: 'colocar|Colocar' },
-  aprender: { ficheros: ['aprender', 'oll-numeros'], patron: 'aprender' },
   '3d': { ficheros: ['vista3d'], patron: '3D' },
   app: { ficheros: ['app', 'diseno', 'colores'], patron: null },
   colores: { ficheros: ['colores'], patron: null },
@@ -31,7 +30,7 @@ export const AREAS = {
 export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
-export const COMPARTIDOS = ['humo', 'aprender', 'vista3d', 'registro'];
+export const COMPARTIDOS = ['humo', 'vista3d', 'registro'];
 
 // Qué áreas toca cada fichero (la primera regla que casa). COMUN: lo usa casi todo, no se deduce un área. []: ningún
 // test. '=fichero': ese fichero de tests entero. tests/reparto.test.mjs comprueba que todo src/ tiene regla.
@@ -41,7 +40,6 @@ const REGLAS = [
   [/^tests\/reparto\.test|^tests\/(tiempos\.json|trozos\.mjs)$|^scripts\/(tests|reparto|areas|reporter-tiempos)\.mjs$|^\.github\/workflows\/tests\.yml$/, ['reparto']],
   [/^tests\/(.+)\.test\.mjs$/, ['=']],
   [/^tests\/huellas\.json$/, ['humo']],
-  [/^tests\/aprender-comprobar/, ['aprender']],
   [/^tests\/tutoriales-efecto/, ['tutoriales']],
   [/^tests\/textos-visibles/, ['diseno']],
   [/^tests\/kociemba-referencia/, ['shapemods']],
@@ -66,8 +64,7 @@ const REGLAS = [
   [/^src\/puzzles\/skewb/, ['skewb']],
   [/^src\/puzzles\/square1/, ['square1']],
   [/^src\/puzzles\/clover/, ['clover']],
-  [/^src\/aprender\/algoritmos/, ['aprender', 'tutoriales']],
-  [/^src\/aprender\//, ['aprender']],
+  [/^src\/tutoriales\/algoritmos/, ['tutoriales', '3x3']],
   [/^src\/tutoriales\//, ['tutoriales']],
   [/^src\/app\/(vista3d|escena3d)/, ['3d', 'app']],
   [/^src\/app\//, ['app']],

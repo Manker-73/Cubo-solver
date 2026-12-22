@@ -1,5 +1,8 @@
 <!-- índice: Decisiones: modo aprender y Tutoriales -->
 > Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Soluciones humanas por métodos y sección Tutoriales. Texto movido sin cambios, en orden cronológico.
+>
+> **El modo aprender ya no existe** (sesión «quitar el modo Aprender», 22/12/2026, al final de este fichero): lo de las noches 8 y 9
+> queda como historia. `src/aprender/algoritmos.js` es ahora `src/tutoriales/algoritmos.js`.
 
 # Noche 8: modo aprender
 
@@ -203,3 +206,22 @@
   del diagrama da la base. Sabotajes: el diagrama de la T-perm con la Y-perm, flechas al revés, giro cambiado, pieza de
   menos, una pegatina gris a color y una flecha borrada. Cambiar la T-perm de `algoritmos.js` por la Ua hace fallar el
   test (comprobado).
+
+# Sesión «quitar el modo Aprender» (22/12/2026)
+- **Por qué**: el modo Aprender aplicaba los tutoriales a un caso concreto, paso a paso, y no dejaba libertad: se seguía una
+  solución hecha, no se aprendía. Decisión de Óscar. Tutoriales (`#/tutoriales`) queda como el único sitio para aprender. No
+  volver a proponerlo para los puzzles que no lo tenían (Megaminx, 6x6/7x7, FTO, cuboides, shape mods, siameses).
+- **Qué se conserva**: solo `algoritmos.js`, lo único que usaba Tutoriales; pasa a `src/tutoriales/` con los mismos algoritmos y
+  orden. Los solvers no usaban nada de `src/aprender/` (la dependencia era al revés).
+- **Qué se quita**: guion, motor, objetivos y métodos; `metodosAprender`/`aprender` de la interfaz de puzzle y la operación del
+  Worker; el selector «Solución», la explicación y el resaltado de piezas de la herramienta; «Practicar» de los tutoriales (no
+  llevaba a otro sitio que al modo Aprender). La vista 3D conserva `resaltar` (bloqueos y «Colocar piezas»).
+- **Portada**: el titular sigue siendo «Mezcla. Resuelve. Aprende.»; la función «Modo aprender» y el paso 04 hablan ahora de
+  Tutoriales y los enlazan.
+- **Rutas**: el modo no tenía ruta propia, sino parámetros de la herramienta: `#/<catálogo>/<id>?aprender=…[&etapa=…]` →
+  `#/tutoriales/<tutorialDe>` o, sin tutorial (FTO, siameses) o sin puzzle, `#/tutoriales`. Lo hace `leerRuta` con `rutaAntigua`,
+  como las rutas en inglés. La etapa se pierde: las etapas de los tutoriales no tienen ancla.
+- **Datos guardados**: `cubo-solver:metodos` (localStorage) ya no se lee ni se escribe; no se borra de los navegadores.
+- **Tests**: la cobertura de las OLL (216 casos) y las PLL (288), que estaba en `aprender.test.mjs`, pasa a
+  `tests/ultima-capa.test.mjs`, sin el motor que se ha borrado. `oll-numeros`, `tutoriales` y `diagramas` solo cambian el import,
+  salvo la parte de `tutoriales` que comprobaba «Practicar». El de nombres propios de los colores comprueba ahora los mensajes.

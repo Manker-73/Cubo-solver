@@ -12,8 +12,8 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 ## Invariantes del dominio (detalle en `docs/arquitectura/estructura-de-archivos.md`)
 * Registro **perezoso** (`src/puzzles/index.js`, `crear()` con `import()`, `cargarPuzzle(id)`): nada debe construir puzzles al cargar la página (`tests/registro.test.mjs`, `tests/app.test.mjs`).
 * Bandaged: todo análisis con topes de **trabajo real** (nodos, elementos), no solo de pasos, y diciendo si el resultado es parcial; todo algoritmo se comprueba con el puzzle antes de mostrarse.
-* Tutoriales: algoritmos de `src/aprender/algoritmos.js`, cada uno con su `efecto` comprobado (`tests/tutoriales.test.mjs`); ninguna secuencia escrita a mano sin comprobar; sus diagramas 2D, calculados aplicando el algoritmo (`src/tutoriales/diagrama.js`, `tests/diagramas.test.mjs`), nunca dibujados a mano.
-* Textos visibles: «bandaged», nunca «vendado»; rutas en español (`#/cuboides`, `#/otros`, `#/siameses`, `#/tutoriales`; las antiguas redirigen) con los ids internos de siempre (`tests/diseno.test.mjs`).
+* Tutoriales: algoritmos de `src/tutoriales/algoritmos.js`, cada uno con su `efecto` comprobado (`tests/tutoriales.test.mjs`); ninguna secuencia escrita a mano sin comprobar; sus diagramas 2D, calculados aplicando el algoritmo (`src/tutoriales/diagrama.js`, `tests/diagramas.test.mjs`), nunca dibujados a mano.
+* Textos visibles: «bandaged», nunca «vendado»; rutas en español (`#/cuboides`, `#/otros`, `#/siameses`, `#/tutoriales`; las antiguas, también `?aprender=…`, redirigen) con los ids internos de siempre (`tests/diseno.test.mjs`).
 * `docs/capturas/` no se sube a git; ninguna captura en el repositorio salvo una que la documentación necesite.
 
 ## Convenciones y Reglas de Desarrollo
@@ -25,7 +25,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
    * Los tokens de diseño (colores, fuentes, radios, sombras, animaciones) en un único `@theme`, compartidos con las variables de `estilos.css`.
    * Lo nuevo puede usar Tailwind; lo existente no se migra salvo que una sesión lo pida expresamente (la portada, la cabecera, el pie y las herramientas ya están migradas).
    * Ningún color escrito fuera del `@theme`: `estilos.css` y las clases usan los colores con significado (`bg-superficie`, `text-tenue`…), que ya cambian con el tema (sin `dark:` en las herramientas); un color de texto nuevo necesita su par en `tests/diseno.test.mjs`.
-2. **Idioma y tipos**: Todo el código nuevo (nombres de archivos, variables, funciones, comentarios) y los textos de la interfaz / modo Aprender deben redactarse en **español**, manteniendo coherencia con el proyecto y respetando el chequeo de tipos de `tsconfig.json` / `src/core/tipos.d.ts`.
+2. **Idioma y tipos**: Todo el código nuevo (nombres de archivos, variables, funciones, comentarios) y los textos de la interfaz y de los tutoriales deben redactarse en **español**, manteniendo coherencia con el proyecto y respetando el chequeo de tipos de `tsconfig.json` / `src/core/tipos.d.ts`.
 3. **Separación de hilos (UI vs. Cálculo)**: Cualquier generación de tablas de poda (*pruning tables*), algoritmo de Schreier–Sims/Minkwitz o búsqueda IDA* pesada debe ejecutarse dentro de `src/app/worker.js` y comunicarse vía mensajes con la UI.
 4. **Integridad matemática y validación**: Todo puzle nuevo valida los estados que introduce el usuario (conteo de pegatinas, paridades de permutación/orientación y alcanzabilidad por el grupo o tablas de estados) antes de llamar a su solver y, si sus piezas tienen huecos fijos, da `colocarPiezas.generadores` («Colocar piezas»; en los vendados `validar(estado, { elegirIguales: true })`). Skill `puzzle-nuevo`.
 5. **Compatibilidad con el empaquetado único**: Evitar cargas dinámicas de recursos externos en tiempo de ejecución que puedan romper la generación de `dist/index.html` y `dist/artifact.html`.
@@ -37,7 +37,7 @@ Antes de dar por terminado un cambio:
    * **Ningún test puede depender de la velocidad de la máquina**: nada de esperas o aserciones en milisegundos de reloj. En la app, `hasta(cond, ms)` (vueltas ociosas); en solvers con límite de tiempo, afirmar solo lo que se cumple aun sin tiempo (`conRelojLento` de `tests/util.mjs`) o usar presupuestos en nodos.
    * **Salida de los tests**: el log completo a un fichero del scratchpad; en la conversación, solo los fallos y el resumen.
 2. **Tipos**: `npm run tipos` limpio, sin `any` ni `@ts-ignore` sin un comentario que lo justifique.
-3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o el modo Aprender, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal), con las capturas justas.
+3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o los tutoriales, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal), con las capturas justas.
 4. **Build autónomo**: `npm run build`; `dist/index.html` y `dist/artifact.html` sin errores.
 
 ## Flujo de una sesión de trabajo ("noche")

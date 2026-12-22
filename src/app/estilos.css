@@ -1,6 +1,6 @@
 /* Cubo-solver: lo que no son componentes de Tailwind (sesión «herramientas con el estilo nuevo»). Los componentes de
-   las herramientas (botones, chips, paneles, mensajes, reproductor, «Colores», «Colocar piezas», «Tus bloques», modo
-   aprender) son clases de Tailwind en la plantilla y en src/app/clases.js; los colores, del @theme de tailwind.css.
+   las herramientas (botones, chips, paneles, mensajes, reproductor, «Colores», «Colocar piezas», «Tus bloques») son
+   clases de Tailwind en la plantilla y en src/app/clases.js; los colores, del @theme de tailwind.css.
    Aquí queda: la base de la página, la maqueta de los paneles de cada sección, los dibujos SVG y WebGL que crea el
    código (render.js, vista3d.js) y los estados que pone el código con una clase (generando, cargando, desactivado…).
    Tema oscuro por defecto; claro con [data-theme="light"] en <html> (botón de la cabecera). */

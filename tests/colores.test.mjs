@@ -2,7 +2,7 @@
 //   - colores.js: guardar / leer / restablecer, localStorage bloqueado, renombrador con género y número,
 //     aviso de colores iguales o parecidos;
 //   - la app (jsdom, sin WebGL): elegir colores en el panel, «recargar» (otra página con el mismo
-//     localStorage), restablecer, nombres propios en el modo aprender, localStorage bloqueado → esquema
+//     localStorage), restablecer, nombres propios en los mensajes, localStorage bloqueado → esquema
 //     estándar, y el mismo scramble y la misma solución con y sin colores propios (misma semilla);
 //   - renderizar con opciones.paleta en los puzzles que dibujan con su paleta propia.
 import { test } from 'node:test';
@@ -247,33 +247,25 @@ test('app: colores — elegir en el panel, recargar, restablecer; mismo scramble
   for (const c of [ctx, limpia, otra, dos]) assert.deepEqual(c.errores, []);
 });
 
-test('app: colores — nombres propios en el modo aprender (3x3, principiantes)', async (t) => {
-  const guardado = { [claveColores('3x3')]: JSON.stringify({ v: 1, colores: [{ hex: '#1c1c1e', nombre: 'negro' }] }) };
-  const ctx = await abrir(t, { guardado });
-  if (!ctx) return;
-  const { w, doc, hasta } = ctx;
-  const sel = doc.getElementById('sel-metodo');
-  sel.value = 'principiantes';
-  sel.dispatchEvent(new w.Event('change'));
-  doc.getElementById('cargar').click();
-  doc.getElementById('resolver').click();
-  await hasta(() => !doc.getElementById('explicacion').hidden || doc.querySelector('.mensaje.error'), 60000);
-  const exp = doc.getElementById('explicacion');
-  let texto = '';
-  const n = doc.querySelectorAll('#movs li').length;
-  for (let i = 0; i <= n; i++) { texto += ' ' + exp.textContent; doc.getElementById('r-adelante').click(); }
-  assert.match(texto, /negr[oa]s?/, 'el modo aprender dice «negro»');
-  assert.doesNotMatch(texto, /blanc[oa]s?/i, 'y nunca «blanco»');
-  assert.equal(w.cuboSolver.resuelto(), true);
-  // el mismo puzzle sin colores propios dice «blanco»
-  const std = await abrir(t);
-  const s2 = std.doc.getElementById('sel-metodo');
-  s2.value = 'principiantes';
-  s2.dispatchEvent(new std.w.Event('change'));
-  std.doc.getElementById('cargar').click();
-  std.doc.getElementById('resolver').click();
-  await std.hasta(() => !std.doc.getElementById('explicacion').hidden, 60000);
-  assert.match(std.doc.getElementById('explicacion').textContent, /blanc/i);
+test('app: colores — nombres propios en los mensajes (3x3 con una pegatina de otro color)', async (t) => {
+  // una pegatina blanca pintada de otro color: el validador dice cuántas faltan y de qué color
+  const mensajes = async (guardado) => {
+    const ctx = await abrir(t, { guardado });
+    if (!ctx) return null;
+    const { doc, w, hasta } = ctx;
+    // en el resuelto, la primera pegatina de la cara U es blanca y no es un centro
+    doc.querySelectorAll('#paleta .color')[1].click();
+    doc.querySelector('#vista-editor [data-i="0"]').dispatchEvent(new w.Event('click', { bubbles: true }));
+    doc.getElementById('resolver').click();
+    await hasta(() => doc.querySelector('.mensaje.error'), 60000);
+    assert.deepEqual(ctx.errores, []);
+    return doc.getElementById('mensajes').textContent;
+  };
+  const propio = await mensajes({ [claveColores('3x3')]: JSON.stringify({ v: 1, colores: [{ hex: '#1c1c1e', nombre: 'negro' }] }) });
+  if (propio === null) return;
+  assert.match(propio, /negr[oa]/, 'los mensajes dicen «negro»');
+  assert.doesNotMatch(propio, /blanc[oa]/i, 'y nunca «blanco»');
+  assert.match(/** @type {string} */ (await mensajes(null)), /blanc[oa]/i, 'sin colores propios, «blanco»');
 });
 
 test('app: colores — localStorage bloqueado: esquema estándar y el panel funciona hasta recargar', async (t) => {

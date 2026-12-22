@@ -1,9 +1,9 @@
 // @ts-check
-// Tutoriales básicos de los cubos 2x2 y 3x3 (sesión «Tutorials»). Los algoritmos salen de src/aprender/algoritmos.js
-// (los mismos que usa el modo aprender); aquí solo van las explicaciones y lo que dice cada uno (`efecto`), que
-// comprueba tests/tutoriales.test.mjs sobre el modelo del puzzle. Textos propios.
+// Tutoriales básicos de los cubos 2x2 y 3x3 (sesión «Tutorials»). Los algoritmos salen de
+// src/tutoriales/algoritmos.js; aquí solo van las explicaciones y lo que dice cada uno (`efecto`), que comprueba
+// tests/tutoriales.test.mjs sobre el modelo del puzzle. Textos propios.
 
-import { OLL, OLL_ARISTAS, PLL, PRINCIPIANTES, OLL_2x2, PBL_2x2 } from '../aprender/algoritmos.js';
+import { OLL, OLL_ARISTAS, PLL, PRINCIPIANTES, OLL_2x2, PBL_2x2 } from './algoritmos.js';
 
 /** @import { Tutorial, AlgoritmoTutorial } from '../core/tipos.js' */
 
@@ -48,7 +48,6 @@ export const TUTORIAL_3x3 = {
             'Las cuatro aristas blancas abajo, formando una cruz, y cada una con su otro color igual que el centro de su lado.',
             'No hace falta ningún algoritmo: lleva cada arista arriba encima de su centro y bájala con media vuelta (F2, R2…). Si queda al revés, sácala y vuelve a meterla desde el otro lado.',
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Cruz' },
         },
         {
           titulo: 'Esquinas blancas',
@@ -59,7 +58,6 @@ export const TUTORIAL_3x3 = {
           algoritmos: [
             { nombre: 'R U R\' U\'', alg: PRINCIPIANTES.sexy, texto: 'Saca y mete la esquina de delante a la derecha; cada vez queda girada de otra forma. Con seis repeticiones todo vuelve a su sitio.', efecto: { orden: 6, enCara: { cara: 'D', n: 1 } }, inicio: 'resuelto' },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Primera capa' },
         },
         {
           titulo: 'Segunda capa',
@@ -71,7 +69,6 @@ export const TUTORIAL_3x3 = {
             { nombre: 'A la derecha', alg: PRINCIPIANTES.derecha, texto: 'Baja la arista de arriba delante al hueco de la derecha, sin romper la capa blanca.', efecto: { respeta: ['D'], cambia: { esquinas: 3, aristas: 5 } } },
             { nombre: 'A la izquierda', alg: PRINCIPIANTES.izquierda, texto: 'Lo mismo hacia el hueco de la izquierda.', efecto: { respeta: ['D'], cambia: { esquinas: 3, aristas: 5 } } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Segunda capa' },
         },
         {
           titulo: 'Cruz amarilla',
@@ -81,7 +78,6 @@ export const TUTORIAL_3x3 = {
           algoritmos: [
             { nombre: 'Cruz', alg: PRINCIPIANTES.cruz.alg, texto: 'Cambia la forma de las aristas amarillas (punto → L → línea → cruz) sin tocar las dos primeras capas.', efecto: { capa: 'U', sinColor: { cara: 'U', tipo: 'aristas', n: 2 } } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Cruz amarilla' },
         },
         {
           titulo: 'Cara amarilla',
@@ -91,7 +87,6 @@ export const TUTORIAL_3x3 = {
           algoritmos: [
             { nombre: 'Sune', alg: PRINCIPIANTES.sune.alg, texto: 'Gira tres esquinas de arriba (y mueve aristas de arriba, que se colocan después). Respeta las dos primeras capas.', efecto: { capa: 'U', orientaCara: 'U' } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Cara amarilla' },
         },
         {
           titulo: 'Esquinas amarillas',
@@ -102,7 +97,6 @@ export const TUTORIAL_3x3 = {
             { nombre: 'Aa', alg: pll('Aa'), texto: 'Tres esquinas de arriba en ciclo; la cara amarilla y las aristas no cambian.', efecto: { capa: 'U', cambia: { esquinas: 3 }, caraIgual: ['U'] } },
             { nombre: 'Ab', alg: pll('Ab'), texto: 'El mismo ciclo, en el otro sentido.', efecto: { capa: 'U', cambia: { esquinas: 3 }, caraIgual: ['U'] } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Esquinas amarillas' },
         },
         {
           titulo: 'Aristas amarillas',
@@ -113,7 +107,6 @@ export const TUTORIAL_3x3 = {
             { nombre: 'Ua', alg: pll('Ua'), texto: 'Tres aristas de arriba en ciclo; las esquinas no se mueven.', efecto: { capa: 'U', cambia: { aristas: 3 }, caraIgual: ['U'] } },
             { nombre: 'Ub', alg: pll('Ub'), texto: 'El mismo ciclo, en el otro sentido.', efecto: { capa: 'U', cambia: { aristas: 3 }, caraIgual: ['U'] } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Aristas amarillas' },
         },
       ],
     },
@@ -126,7 +119,6 @@ export const TUTORIAL_3x3 = {
         {
           titulo: 'Cruz',
           texto: ['La misma cruz blanca, pero pensada entera antes de empezar y hecha abajo desde el principio (en ocho giros o menos casi siempre).'],
-          practicar: { metodo: 'cfop', etapa: 'Cruz' },
         },
         {
           titulo: 'F2L',
@@ -134,7 +126,6 @@ export const TUTORIAL_3x3 = {
             'Las dos primeras capas a la vez, por parejas: cada esquina blanca con la arista que va a su lado. Se juntan arriba y se meten en su hueco con tres o cuatro giros, sin tocar los huecos ya hechos.',
             'Es intuitivo: busca dónde está cada pieza de la pareja y mueve solo la capa de arriba y el hueco libre.',
           ],
-          practicar: { metodo: 'cfop', etapa: 'F2L' },
         },
         {
           titulo: 'OLL',
@@ -146,7 +137,6 @@ export const TUTORIAL_3x3 = {
             ...[21, 22, 23, 24, 25, 26, 27].map((n) => ({ nombre: `OLL ${n}${(OLL.find((o) => o.n === n) || { apodo: '' }).apodo ? ` (${(OLL.find((o) => o.n === n) || { apodo: '' }).apodo})` : ''}`, alg: oll(n), texto: 'Con la cruz hecha, deja la cara amarilla entera.', efecto: { capa: 'U', orientaCara: 'U' } })),
           ],
           tabla: { titulo: 'Las 57 OLL', algoritmos: OLL_57 },
-          practicar: { metodo: 'cfop', etapa: 'OLL' },
         },
         {
           titulo: 'PLL',
@@ -156,7 +146,6 @@ export const TUTORIAL_3x3 = {
             { nombre: 'Y-perm', alg: pll('Y'), texto: 'Intercambia dos esquinas en diagonal y dos aristas.', efecto: { capa: 'U', cambia: { esquinas: 2, aristas: 2 }, caraIgual: ['U'] } },
           ],
           tabla: { titulo: 'Las 21 PLL', algoritmos: PLL.map((p) => ({ nombre: `${p.nombre}-perm`, alg: p.alg, texto: '', efecto: { capa: 'U', caraIgual: ['U'] } })) },
-          practicar: { metodo: 'cfop', etapa: 'PLL' },
         },
       ],
     },
@@ -193,7 +182,6 @@ export const TUTORIAL_2x2 = {
           algoritmos: [
             { nombre: 'R U R\' U\'', alg: PRINCIPIANTES.sexy, texto: 'Gira y baja la esquina de delante a la derecha. Seis veces seguidas dejan todo como estaba.', efecto: { orden: 6, enCara: { cara: 'D', n: 1 } }, inicio: 'resuelto' },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Primera capa' },
         },
         {
           titulo: 'Cara amarilla',
@@ -201,7 +189,6 @@ export const TUTORIAL_2x2 = {
           algoritmos: [
             { nombre: 'Sune', alg: PRINCIPIANTES.sune.alg, texto: 'Gira tres esquinas de arriba sin tocar la capa de abajo.', efecto: { capa: 'U', orientaCara: 'U' } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Cara amarilla' },
         },
         {
           titulo: 'Esquinas amarillas',
@@ -209,7 +196,6 @@ export const TUTORIAL_2x2 = {
           algoritmos: [
             { nombre: 'T-perm', alg: pll('T'), texto: 'Intercambia las dos esquinas de la derecha de la capa de arriba; la cara amarilla no cambia.', efecto: { capa: 'U', cambia: { esquinas: 2 }, caraIgual: ['U'] } },
           ],
-          practicar: { metodo: 'principiantes', etapa: 'Esquinas amarillas' },
         },
       ],
     },
@@ -220,19 +206,16 @@ export const TUTORIAL_2x2 = {
         {
           titulo: 'Cara',
           texto: ['Las cuatro esquinas blancas abajo con el blanco mirando abajo, aunque sus lados no coincidan. Es intuitivo y se hace en pocos giros.'],
-          practicar: { metodo: 'ortega', etapa: 'Cara' },
         },
         {
           titulo: 'OLL',
           texto: ['La cara amarilla de una vez: son los siete casos de esquinas de la OLL del 3x3.'],
           algoritmos: OLL_2x2.map(([nombre, alg]) => ({ nombre, alg, texto: 'Deja la cara de arriba amarilla sin tocar la de abajo.', efecto: { capa: 'U', orientaCara: 'U' } })),
-          practicar: { metodo: 'ortega', etapa: 'OLL' },
         },
         {
           titulo: 'PBL',
           texto: ['Las dos capas a la vez: mira si en cada una hay dos esquinas contiguas que encajan (o ninguna) y elige el algoritmo. Al final, ajusta U y D.'],
           algoritmos: PBL_2x2.map((p) => ({ nombre: p.nombre, alg: p.alg, texto: 'Coloca esquinas de arriba, de abajo o de las dos capas, sin perder las caras amarilla y blanca.', efecto: { caraIgual: ['U', 'D'] } })),
-          practicar: { metodo: 'ortega', etapa: 'PBL' },
         },
       ],
     },

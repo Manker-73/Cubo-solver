@@ -1,7 +1,7 @@
-// Algoritmos estándar de la comunidad para la última capa (escritos a mano en
-// notación WCA; sin movimientos de capa central: M = Rw' R). Al cargar el modo
-// aprender se comprueba cada uno (que respete las dos primeras capas y haga lo
-// que dice su familia); los tests comprueban además que cubren todos los casos.
+// Algoritmos de los tutoriales, en notación WCA (sin movimientos de capa central: M = Rw' R). Es la única fuente: los
+// tutoriales los importan de aquí y tests/tutoriales.test.mjs comprueba sobre el modelo del puzzle lo que dice cada uno.
+// Los de la última capa del 3x3 (OLL y PLL) respetan las dos primeras capas y cubren todos los casos
+// (tests/ultima-capa.test.mjs).
 
 /**
  * OLL: orientar la última capa. `n` = número de caso según la numeración del wiki de speedsolving.com,
@@ -79,7 +79,7 @@ export const OLL_ARISTAS = [
   { alg: "Fw R U R' U' Fw'", nombre: "Fw R U R' U' Fw'" },
 ];
 
-/** PLL: permutar la última capa. `familia` se comprueba al cargar. */
+/** PLL: permutar la última capa. `familia` se comprueba en tests/ultima-capa.test.mjs. */
 export const PLL = [
   ['Ua', "R U' R U R U R U' R' U' R2", 'U'],
   ['Ub', "R2 U R U R' U' R' U' R' U R'", 'U'],
@@ -116,9 +116,6 @@ export const PRINCIPIANTES = {
   izquierda: "U' L' U L U F U' F'",
 };
 
-// Los que usaban los métodos de otros puzzles: aquí para que el modo aprender y los tutoriales (src/tutoriales/)
-// tengan una sola fuente (sesión «Tutorials»; mismos textos y orden que antes).
-
 /** 2x2 (Ortega): los siete casos de orientar las esquinas (como la OCLL del 3x3; sin capas anchas). [nombre, alg] */
 export const OLL_2x2 = [
   ['Sune', "R U R' U R U2 R'"],
@@ -130,7 +127,7 @@ export const OLL_2x2 = [
   ['L (Bowtie)', "F R' F' R U R U' R'"],
 ];
 
-/** 2x2 (Ortega): PBL, las dos capas a la vez (el modo aprender usa solo las que respetan las dos caras). */
+/** 2x2 (Ortega): PBL, las dos capas a la vez. */
 export const PBL_2x2 = [
   { nombre: 'T-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
   { nombre: 'Y-perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
@@ -142,7 +139,7 @@ export const PBL_2x2 = [
   { nombre: 'Diagonal abajo', alg: "x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2" },
 ];
 
-/** Pyraminx: última capa (escritos a mano, notación WCA; se comprueban al cargar: no tocan la primera capa). */
+/** Pyraminx: última capa (no tocan la primera capa). */
 export const ULTIMA_CAPA_PYRAMINX = [
   { nombre: 'Ciclo de tres aristas', alg: "R U R' U R U R'" },
   { nombre: 'Ciclo de tres aristas', alg: "R U' R' U' R U' R'" },
@@ -153,7 +150,7 @@ export const ULTIMA_CAPA_PYRAMINX = [
   { nombre: 'Voltear dos aristas', alg: "R U' R' U R' L R L'" },
 ];
 
-/** Cubos grandes: emparejar aristas (sin romper los centros: el modo aprender lo comprueba). */
+/** Cubos grandes: emparejar aristas (sin romper los centros). */
 export const EMPAREJAR_ARISTAS = [
   { nombre: 'Emparejar', alg: "Uw' R U R' F R' F' R Uw" },
   { nombre: 'Emparejar', alg: "Uw R U R' F R' F' R Uw'" },
@@ -175,9 +172,6 @@ export const PARIDAD_OLL_4 = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' 
 /** 4x4: paridad PLL (intercambia dos aristas enteras). */
 // r2 U2 r2 Uw2 r2 Uw2 con r = la capa interior (en notación WCA, Rw2 R2)
 export const PARIDAD_PLL_4 = "Rw2 R2 U2 Rw2 R2 Uw2 Rw2 R2 Uw2";
-
-// ---------- Solo en los tutoriales (puzzles o etapas sin modo aprender todavía; sesión «Tutorials») ----------
-// Cada uno lo comprueba tests/tutoriales.test.mjs sobre el modelo del puzzle (qué piezas cambia y cuáles no).
 
 /** 6x6 y 7x7: las paridades del 4x4 con las capas anchas de tres (3Rw, 3Uw…) y la de aristas del 5x5 por capas. */
 export const PARIDADES_GRANDES = {
