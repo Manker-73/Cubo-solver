@@ -11,3 +11,4 @@ repomix-output.xml
 # "Capturas (Chromium)" como artifact; no se suben al repositorio (ver DECISIONES.md).
 docs/capturas/
 dist/pages/
+__pycache__/
