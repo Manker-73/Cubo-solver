@@ -7,17 +7,16 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
+
 > Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026): piezas iguales en `identificar` ✔ · 2x2x4 óptimo (203.212.800 posiciones, número de Dios 20, 14,0 giros) ✔ · 3x3x4 (= Jaap, 41.295.442.083.840.000; ~20,3 giros) y 3x3x5 (1.982.181.220.024.320.000; ~22,5) en dos fases ✔ · tablas ≤ 18 MB y ≤ 7,8 s con CPU ×4 ✔ · revisor independiente: 6 hallazgos arreglados ✔ · huellas y sabotajes ✔ · `test:humo` ✔ · Chromium 360/768/1280 ✔ · HTML 850,5 → 875,2 KB · suite completa y Action, sin esperar.
 
 > Sesión corta «anclas y diagramas del Square-1» (20/12/2026): anclas de la portada bajo la cabecera con su altura real (`--alto-cabecera` medida, `scroll-mt-(--alto-cabecera)`), también entrando con la URL (se recoloca al cargar las fuentes) ✔ · `scripts/comprobar-anclas.py` 360/768/1280 claro y oscuro, 66 casos, con sabotaje ✔ · diagramas propios de los 7 algoritmos del Square-1 (`diagrama-square1.js`: capa U desde arriba y D desde abajo, forma real, corte, flechas) ✔ · test contra el motor de ids y el `efecto`, con sabotaje ✔ · `test:humo`, `test:solo tutoriales app diseno` ✔ · Chromium diagramas 0 fallos ✔ · sin diagrama: solo el Axis · HTML 845,4 → 850,5 KB.
 
-> Sesión «diagramas de los algoritmos» (20/12/2026): diagrama 2D calculado junto a cada algoritmo de Tutoriales (`src/tutoriales/diagrama.js`) ✔ · cenital en cubos y Megaminx si solo cambia la capa U (116), red del puzzle en lo demás (53, bandaged con sus bloques) y en «Con tu cubo» ✔ · solo lo afectado a color, el resto en gris del tema; flechas y marcas de giro con halo (≥ 3:1) ✔ · perezosos, ampliables, «Girar la vista» ✔ · sin diagrama: Square-1 y Axis (estado no es de pegatinas) ✘ · test contra el algoritmo aplicado y su `efecto`, con sabotaje ✔ · `test:humo` ✔ · Chromium 360/768/1280 claro y oscuro, 0 fallos ✔ · abrir el 3x3: ~30 ms / ~250 ms (CPU ×4) · HTML 831,5 → 845,4 KB · Action «Tests (rápido)» ✔ · Pages ✔ · artifact actualizado.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa (nivel `completo`, ~114 min) de la sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»: run **51155511876**, commit
-  e0a0969. No se esperó: comprobar el resultado antes de seguir.
-- Action «Tests (rápido)» de ese mismo commit: run **51155483872**. Tampoco se esperó. Artifact ya actualizado.
-- (Hecho el 22/12/2026: la Action «Tests (rápido)» de «anclas y diagramas del Square-1», run 50666761999, pasó.)
+- Suite completa de «cuboides 2x2x4, 3x3x4 y 3x3x5» con el sistema antiguo: run **51155511876** (commit e0a0969), aún en marcha. El
+  mismo código de `src/` ya ha pasado la completa repartida (51157897947 y 51164078385).
+- (Hecho el 22/12/2026: la Action «Tests (rápido)» de esa sesión, run 51155483872, pasó.)
 
 ## Situación por áreas
 
@@ -87,5 +86,5 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: service worker / PWA.
 
 ### Tests y documentación
-- **Hay**: `test:humo` (~8 min en este portátil), `test:solo`, Action «Tests (rápido)» en cada push y nivel `completo`
-  manual; huellas de giros; ningún test depende del reloj; documentación partida por áreas y skills del proyecto.
+- **Hay**: `test:humo` (~5 min en este portátil), `test:solo` (deduce las áreas), Action «Tests (rápido)» repartida en cada push
+  con código (~5 min) y nivel `completo` manual (~22 min 54 s); huellas de giros; ningún test depende del reloj; documentación partida por áreas y skills del proyecto.

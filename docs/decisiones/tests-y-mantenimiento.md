@@ -93,3 +93,19 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
   skills; enlaces relativos sin contar los de bloques de código). Se queda en el repositorio para cuando se vuelva a mover documentación.
 - **Lo que no se tocó**: los comentarios de `src/` que dicen «ver DECISIONES.md» (la sesión no podía tocar `src/`; el
   índice lleva al área) y las referencias dentro del historial, que se mueven sin cambios.
+
+# Sesión «tests que no frenan cada cambio» (22/12/2026)
+
+- **Por qué**: la rápida tardaba 23–31 min y la completa 114, con todos los ficheros en fila en una máquina.
+- **Reparto por ficheros enteros y, si uno pesa demasiado, por tests**. `app` tardaba él solo ~12 min en la rápida y `bloqueos` ~37 en la
+  completa: sin partirlos no se bajaba de ahí. Trozos de hasta 0,6 veces la carga media de una máquina.
+- **Partir con un `test` envuelto** (`tests/trozos.mjs`) y no con `--test-name-pattern`: los nombres llevan números de casos y un test
+  nuevo podría no casar con ningún patrón y no ejecutarse. El envoltorio asigna cada test a un trozo y solo a uno, y cuenta los que ve.
+- **Los tiempos guardados solo equilibran**: nunca deciden si algo se ejecuta. Sin tiempo, un fichero cuenta como la media.
+- **El resultado no se fía del reparto**: «Resultado» comprueba con los informes que cada fichero, trozo y test se ha ejecutado una vez.
+- **`paths-ignore`** y no un trabajo que decida: así un push de documentación tampoco cancela los tests del commit de código anterior
+  (con `cancel-in-progress` los habría cancelado y ese código se quedaría sin probar). Ese commit no lleva ✔/✘ de tests.
+- **Las máquinas de GitHub varían mucho**: el mismo fichero tardó hasta 1,6 veces más de una ejecución a otra.
+- **Fichero de tests nuevo**: ponlo en un área de `scripts/areas.mjs` (si no, falla `reparto.test.mjs`).
+- **Suelo actual de la completa**: un solo test, el solver del FTO (1000 casos, ~12 min en un hilo). Para bajar más, pasarlo a
+  `resolverEnParalelo`; en la rápida, partir en dos los tests más largos de `app`.

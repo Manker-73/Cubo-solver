@@ -2,6 +2,32 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «tests que no frenan cada cambio» (22/12/2026)
+
+Objetivo: que cada cambio no espere más de media hora por los tests, sin quitar ninguno. Decisiones:
+[tests-y-mantenimiento.md](../decisiones/tests-y-mantenimiento.md).
+
+### Hecho
+- Action repartida entre máquinas (8 la rápida, 10 la completa) con `scripts/reparto.mjs` y `tests/tiempos.json`; `app`, `bloqueos`,
+  `fto` y `cubo-grande` se pueden partir por tests (`tests/trozos.mjs`). Un solo ✔/✘: el trabajo «Resultado».
+- Los push de solo documentación no lanzan los tests. `test:solo` sin áreas las deduce de lo cambiado (`scripts/areas.mjs`).
+- Reglas nuevas en `CLAUDE.md` y en la skill `cierre-de-sesion`: la rápida se espera, la completa nunca.
+
+### Medidas (GitHub)
+
+| | Antes | Después |
+|---|---|---|
+| Rápida | 28 min 59 s, 536 tests (run 51155483872) | 5 min 42 s (51157890222) y 5 min 0 s (51164072482), 545 tests |
+| Completa | 1 h 53 min 44 s (50646161508) | 28 min 33 s con 8 máquinas (51157897947); 22 min 54 s con 10 y más ficheros partidos (51164078385); 552 tests |
+
+Los 9 tests de más son los de `tests/reparto.test.mjs`. La completa tiene 7 más que la rápida porque algunos casos solo existen en
+ese nivel (6x6 y 7x7 en `nxn-grupo`, cinco configuraciones al azar en `algoritmos-bandaged`).
+
+### Verificación
+- `test:humo`, `tipos`, `app`, `bloqueos`, `fto`, `cubo-grande` y `reparto` en local ✔.
+- Rama temporal (borrada) con un fichero nuevo, sin tiempo guardado, que falla: se ejecutó en la parte 2 y «Resultado» salió ✘ (51157905214).
+- `src/` no se ha tocado: ni la app ni el artifact cambian.
+
 ## Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026)
 
 Objetivo: los tres cuboides anunciados, con agentes (investigación, uno por puzzle, revisor). Decisiones, cifras y fuentes:
