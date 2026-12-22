@@ -13,7 +13,7 @@
 # Capturas y resumen en docs/capturas/siameses-* (no se suben).
 import asyncio, json, os, re, sys, time, traceback
 from playwright.async_api import async_playwright
-from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -58,7 +58,7 @@ async def puzzle(pg, clave, dispositivo, tema, id_, modo, tactil, fallos, datos)
     await pulsar(pg, '#cargar', tactil)
     t0 = time.time()
     await pulsar(pg, '#resolver', tactil)
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+    await solucion(pg)
     d['resolver_s'] = round(time.time() - t0, 2)
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
     if err:
@@ -120,7 +120,7 @@ async def cancelar(pg, clave, fallos, datos):
     await pg.wait_for_function("/cancelada/.test(document.getElementById('mensajes').textContent)")
     # la app sigue: vuelve a resolver
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+    await solucion(pg)
     ok = await pg.evaluate("!document.getElementById('solucion').hidden")
     datos['cancelar'] = ok
     if not ok: fallos.append(f'{clave}: tras cancelar no se pudo resolver')

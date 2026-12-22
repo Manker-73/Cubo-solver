@@ -15,7 +15,7 @@
 # Capturas en docs/capturas/diseno-*.jpg y resumen en docs/capturas/diseno.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, ir
+from esperas import asentar, cumple, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html')
@@ -131,7 +131,7 @@ async def esperar_scramble(pg):
 async def resolver_y_reproducir(pg, nombre, fallos):
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("() => !document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+    await solucion(pg)
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && e.textContent; }")
     if err:
         fallos.append(f'{nombre}: {err}')

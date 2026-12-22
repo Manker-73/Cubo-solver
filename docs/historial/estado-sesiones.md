@@ -2,6 +2,31 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «mantenimiento: pendientes pequeños» (22/12/2026)
+
+Objetivo: cinco pendientes pequeños. Decisiones: [cuboides](../decisiones/cuboides.md),
+[tutoriales](../decisiones/aprender-y-tutoriales.md), [tests](../decisiones/tests-y-mantenimiento.md) y
+[carga](../decisiones/build-carga-y-tipos.md).
+
+### Hecho
+- **Scripts de Chromium**: `scripts/esperas.py`, con esperas a condiciones, en todos los `comprobar-*.py` con Playwright.
+  `tests/comprobaciones.test.mjs` impide que vuelvan las esperas fijas.
+- **Diagrama del Axis**: `src/tutoriales/diagrama-shapemod.js`, los centros que giran con su sentido, calculado. Test y sabotaje.
+- **3x3x1**: scrambles de 3 giros o más (se descartan 14 de 191 estados; los demás, equiprobables). Media 4,45 → 4,67.
+- **Super Floppy de imitación**: `superfloppy-imitacion`, sin bloqueo; mismas cifras que Jaap (número de Dios 13, media 9,0040).
+- **Carga**: el CSS de Pages, dentro del HTML. `tests/build.test.mjs`.
+
+### Medidas
+- Primer pintado en frío: Fast 3G ×4, 1948 → 1384 ms; Fast 3G ×1, 1572 → 824; Slow 3G ×1, 5156 → 2288. Portada completa en
+  frío, 2870 → 2807 ms (Fast 3G ×4). Con caché, sin cambio claro.
+- `dist/index.html`: 784,1 → 788,1 KB.
+
+### Verificación
+- `test:humo` (89 tests) ✔, también con los scripts de Chromium a la vez; `test:solo` de cuboides, tutoriales, comprobaciones,
+  reparto, registro, colocar y 3d ✔; tipos y build ✔. Action rápida y Pages ✔.
+- Chromium, dos pasadas. La primera dio 2 fallos (entornos: choque de nombres; siameses: lienzo aún sin caja) y la segunda, con
+  `test:humo` a la vez, 3 (bloqueos 3x3 y 5x5, y colores: límites de tiempo del solver y una espera floja). Arreglados y repetidos con carga.
+
 ## Sesión «quitar el modo Aprender» (22/12/2026)
 
 Objetivo: quitar el modo Aprender (aplicaba los tutoriales a un caso, sin dejar libertad: no enseñaba). Decisiones:

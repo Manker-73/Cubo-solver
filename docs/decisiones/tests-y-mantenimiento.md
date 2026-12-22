@@ -122,6 +122,12 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **`cumple` no sirve para lo que responde el Worker** (la página está ociosa mientras calcula): ahí, `esperar`.
 - **`caja_de`** en vez de `bounding_box()`, que da None si el elemento aún no se ve: con la máquina cargada, `comprobar-siameses.py`
   fallaba al tocar el lienzo 3D.
+- **`solucion`**, tras «Resolver»: el solver de Bandaged Cubes tiene un límite de tiempo real y, con la máquina al 90 %, contesta «No se
+  encontró solución en el tiempo disponible». No es un fallo de lo que se comprueba: se vuelve a pulsar (20 veces como mucho).
+- **Estrategia B de los bandaged**: si no le da tiempo, el solver da la A, y `comprobar-bloqueos.py` fallaba. Ahora usa un caso corto
+  (`B2 U2 D B2 U2`) en el que la B sale con sus dos fases (2 + 7 giros) también con el reloj acelerado.
+- **`HERRAMIENTA_LISTA`** en `comprobar-colores.py`, `comprobar-3d.py` y `comprobar-fto.py`: miraban un botón activo y podían leer
+  el scramble antes de que llegara el nuevo.
 - **`comprobar-diagramas.py` exige además un diagrama por algoritmo**: si uno fallaba al dibujarse, la app quita su hueco y antes no se veía.
 - **`tests/comprobaciones.test.mjs`** falla si un script vuelve a tener una espera o un plazo de reloj.
 - Se quedan los tiempos que solo se miden (`time.time()`): ninguno decide si la comprobación pasa.

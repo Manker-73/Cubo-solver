@@ -7,19 +7,16 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «mantenimiento: pendientes pequeños» (22/12/2026): en marcha.
+> Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas (`scripts/esperas.py`), dos pasadas, una con `test:humo` a la vez ✔ · diagrama del Axis ✔ · scrambles del 3x3x1 de 3 giros o más ✔ · Super Floppy de imitación (= Jaap, número de Dios 13) ✔ · CSS de Pages dentro del HTML: primer pintado en frío 1,95 → 1,38 s ✔ · `test:humo`, `test:solo`, tipos, build ✔ · HTML 784,1 → 788,1 KB.
 
 > Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
 
 > Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
 
-> Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026): piezas iguales en `identificar` ✔ · 2x2x4 óptimo (203.212.800 posiciones, número de Dios 20, 14,0 giros) ✔ · 3x3x4 (= Jaap, 41.295.442.083.840.000; ~20,3 giros) y 3x3x5 (1.982.181.220.024.320.000; ~22,5) en dos fases ✔ · tablas ≤ 18 MB y ≤ 7,8 s con CPU ×4 ✔ · revisor independiente: 6 hallazgos arreglados ✔ · huellas y sabotajes ✔ · `test:humo` ✔ · Chromium 360/768/1280 ✔ · HTML 850,5 → 875,2 KB · suite completa y Action, sin esperar.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa de «quitar el modo Aprender»: run **51174229249** (commit 56a2b75), en marcha al cerrar.
-- Artifact: sin republicar (la sesión no tenía la herramienta); subir `dist/artifact.html` de 56a2b75 o posterior.
-- (Hecho) Action rápida (51174227466) y Pages (51174227280) de 56a2b75 ✔. La completa antigua 51155511876 la canceló la nueva;
-  ese `src/` ya había pasado la completa repartida (51164078385).
+- Suite completa de «mantenimiento: pendientes pequeños»: run **51187107295** (09acfec), en marcha al cerrar.
+- Artifact: sin republicar (la sesión no tenía la herramienta); subir `dist/artifact.html` del último commit.
+- (Hecho) Completa de «quitar el modo Aprender» (51174229249) ✔. Rápida (51185044115) y Pages (51185044085) de 29e5f2e ✔.
 
 ## Situación por áreas
 
@@ -84,8 +81,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~784 KB).
-- **Limitaciones**: primer pintado en frío de Pages +0,4–0,75 s; maquetar la portada es lo que más CPU gasta en móvil.
+  (~788 KB).
+- **Limitaciones**: primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 
 ### Tests y documentación

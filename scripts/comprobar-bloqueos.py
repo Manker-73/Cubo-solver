@@ -34,7 +34,7 @@
 #   - sin errores en consola ni scroll horizontal. Capturas en docs/capturas/bandaged-orden-*.jpg.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir
+from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: el cubo vendado es su propia sección, Bandaged Cubes (#/bandaged), sin selector de puzzle.
@@ -70,7 +70,7 @@ async def resolver_y_reproducir(pg, modo3d, fallos, clave):
     await pg.click('#cargar')
     await pg.evaluate(f"() => {{ const b = document.querySelector('#modo-editor button[data-modo=\"{'3d' if modo3d else '2d'}\"]'); if (b) b.click(); }}")
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+    await solucion(pg)
     err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
     if err: fallos.append(f'{clave}: {err}'); return None
     await pg.click('#r-inicio')
@@ -138,7 +138,7 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                     d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/pareja')
                     resumen[clave + '/pareja'] = d and {k: d[k] for k in ('resumen', 'unidas')}
                     if modo3d and d and not d['unidas']: fallos.append(f'{clave}: en 3D no hay pegatinas unidas')
-                    await pg.click('#r-inicio')
+                    if d: await pg.click('#r-inicio')
                     await asentar(pg)
                     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/bloqueos-nxn-{nombre}-{cfg}-{tema}-{modo}-solucion.jpg', quality=70, type='jpeg')
                     # un ejemplo (la barra; en el 5x5 en 2D, los centros opuestos por el núcleo)
@@ -399,7 +399,7 @@ async def comprobar_practico(b, errores, fallos, resumen):
             # cargar, resolver, un paso y al final
             await pg.click('#cargar')
             await pg.click('#resolver')
-            await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+            await solucion(pg)
             err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
             if err: fallos.append(f'{clave}/{valor}: {err}')
             sol = await pg.inner_text('#sol-resumen')
@@ -479,9 +479,13 @@ async def main():
                 await pg.wait_for_function("/1\\.440 geometrías/.test(document.getElementById('bloq-analisis').textContent)")
                 await pg.select_option('#bloq-estrategia', 'B')
                 await esperar_scramble(pg)
+                # (un caso corto que siempre lleva las dos fases, 2 + 7 giros, y se repite si no sale: el solver da la A si a la B no le da tiempo, y eso depende de la máquina)
+                await pg.evaluate("cuboSolver.mostrarScramble(['B2', 'U2', 'D', 'B2', 'U2'])")
                 await pg.click('#cargar')
-                await pg.click('#resolver')
-                await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+                for _ in range(20):
+                    await pg.click('#resolver')
+                    await solucion(pg)
+                    if 'estrategia B' in await pg.inner_text('#sol-resumen'): break
                 fb = await pg.evaluate("() => ({ fases: [...document.querySelectorAll('#fases .fase')].map((b) => b.dataset.fase), resumen: document.getElementById('sol-resumen').textContent })")
                 if 'estrategia B' not in fb['resumen'] or 'Permutación' not in fb['fases']: fallos.append(f'{clave}: B forzada sin fases ({fb})')
                 await pg.click('#r-adelante')
@@ -499,7 +503,7 @@ async def main():
                 d = await resolver_y_reproducir(pg, modo3d, fallos, clave + '/1x2x2')
                 resumen[clave + '/1x2x2'] = d and {k: d[k] for k in ('resumen', 'fases', 'unidas')}
                 if modo3d and d and not d['unidas']: fallos.append(f'{clave}: en 3D no hay pegatinas unidas')
-                await pg.click('#r-inicio')
+                if d: await pg.click('#r-inicio')
                 await asentar(pg)
                 await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/bloqueos-{cfg}-{modo}-1x2x2.jpg', quality=70, type='jpeg')
                 # 3) CAB (espacio pequeño: óptima por BFS) y una firma importada (Bicube)

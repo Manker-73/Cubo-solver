@@ -8,7 +8,7 @@
 #    Capturas en docs/capturas/fto-*.jpg y resultados en docs/capturas/fto-resultados.json.
 import asyncio, functools, http.server, json, os, threading, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, cumple, fotogramas, ir
+from esperas import HERRAMIENTA_LISTA, esperar, caja_de, cumple, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html') + '#/'
@@ -71,7 +71,7 @@ async def recorrido(b, disp, tema, opts, errores):
     await chip.click()
     await pg.wait_for_function("location.hash === '#/wca/fto'")
     t0 = time.time()
-    await pg.wait_for_function("!document.getElementById('cargar').disabled")
+    await esperar(pg, HERRAMIENTA_LISTA)
     fila['primer_scramble_s'] = round(time.time() - t0, 1)
     fila['scramble'] = (await pg.locator('#scramble').text_content()).strip()
     assert await pg.locator('#vista3d-scramble canvas').is_visible(), 'la vista previa no está en 3D'
@@ -83,7 +83,7 @@ async def recorrido(b, disp, tema, opts, errores):
     await pg.click('#cargar')
     t0 = time.time()
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')")
+    await solucion(pg)
     fila['resolver_s'] = round(time.time() - t0, 1)
     assert not await pg.locator('.mensaje.error').count(), await pg.locator('#mensajes').text_content()
     fila['movs'] = await pg.locator('#movs li').count()

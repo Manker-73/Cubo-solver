@@ -16,7 +16,7 @@ import asyncio, json, os, subprocess, sys, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import threading
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, fotogramas, ir as navegar, ir_hash
+from esperas import HERRAMIENTA_LISTA, fotogramas, ir as navegar, ir_hash, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(RAIZ, 'dist')
@@ -110,7 +110,7 @@ async def comprobar(b, entorno, dispositivo, opts, tema, fallos, resumen):
         await app.wait_for_function(LISTO)
         await pulsar(app, '#cargar', tactil)
         await pulsar(app, '#resolver', tactil)
-        await app.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+        await solucion(app)
         err = await app.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err: fallos.append(f'{clave} {hash_}: {err}'); continue
         await pulsar(app, '#r-adelante', tactil)

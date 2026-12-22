@@ -7,7 +7,7 @@
 # docs/capturas/ y falla si hay errores en la consola.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir
+from esperas import HERRAMIENTA_LISTA, caja_de, asentar, cumple, esperar, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -36,7 +36,7 @@ async def esperar_texto(pg, sel, patron):
 async def probar(pg, cfg, nombre, capturas, res):
     fila = {'config': cfg, 'puzzle': nombre}
     await pg.locator('#selector .chip', has_text=nombre).first.click()
-    await pg.wait_for_function("!document.getElementById('nuevo').disabled")
+    await esperar(pg, HERRAMIENTA_LISTA)
     await asentar(pg)
     assert await pg.locator('#vista3d-scramble canvas').is_visible(), 'la vista previa no está en 3D'
     # scramble animado en la vista previa
@@ -54,7 +54,7 @@ async def probar(pg, cfg, nombre, capturas, res):
     # cargar, resolver y reproducir en 3D
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('.mensaje.error')")
+    await solucion(pg)
     assert not await pg.locator('.mensaje.error').count(), await texto(pg, '#mensajes')
     assert await pg.locator('#vista3d-editor canvas').is_visible(), 'la solución no se reproduce en 3D'
     n = await pg.locator('#movs li').count()

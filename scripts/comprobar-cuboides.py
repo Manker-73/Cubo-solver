@@ -13,7 +13,7 @@
 # Capturas en docs/capturas/cuboids-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, ir_hash, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -73,7 +73,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         await pulsar(pg, '#cargar', tactil)
         t1 = time.time()
         await pulsar(pg, '#resolver', tactil)
-        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+        await solucion(pg)
         msSol = round((time.time() - t1) * 1000)
         err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err:

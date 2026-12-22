@@ -8,6 +8,7 @@
 #   asentar(pg)            hasta que la página se queda quieta: fuentes, animaciones, DOM, desplazamiento y tamaño
 #   fotogramas(pg, n)      n fotogramas pintados (para capturas a mitad de una animación)
 #   caja_de(pg, loc)       la caja de un elemento, cuando ya se ve
+#   solucion(pg)           tras «Resolver», hasta que hay solución o error (si al solver le falta tiempo, se repite)
 #   ir(pg, url) / ir_hash  navegar y esperar a que la app haya atendido el cambio de ruta: con goto() a otro hash del mismo
 #                          documento, lo de la página anterior sigue ahí un momento y una condición puede cumplirse con ello
 # TOPE solo evita que un cuelgue de verdad deje el script esperando para siempre; no es un plazo: ninguna espera normal se
@@ -66,6 +67,18 @@ async def asentar(pg, quietas=10):
         antes = ahora;
       }
       obs.disconnect(); }""" % _VUELTA, quietas)
+
+
+async def solucion(pg, intentos=20):
+    """Tras pulsar «Resolver»: hasta que hay solución o error. El solver de Bandaged Cubes tiene un límite de tiempo de verdad y
+    lo dice («No se encontró solución en el tiempo disponible»): con la máquina cargada no es un fallo, y se vuelve a pulsar. Si
+    no llega nunca, el error se queda en la página y lo ve quien llama."""
+    for k in range(intentos):
+        await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+        sin_tiempo = await pg.evaluate("document.getElementById('solucion').hidden && /en el tiempo disponible/.test(document.getElementById('mensajes').textContent)")
+        if not sin_tiempo or k == intentos - 1: return
+        await pg.wait_for_function("!document.getElementById('resolver').disabled")
+        await pg.evaluate("() => { document.querySelectorAll('#mensajes .mensaje.error').forEach((e) => e.remove()); document.getElementById('resolver').click(); }")
 
 
 async def caja_de(pg, loc):

@@ -10,7 +10,7 @@
 # Los tiempos se imprimen, no se exigen. Capturas en docs/capturas/analisis/ (no se suben a git).
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, esperar, fotogramas, ir, ir_hash
+from esperas import caja_de, asentar, esperar, fotogramas, ir, ir_hash, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -100,7 +100,7 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     await pg.click('#cargar')
     t = time.time()
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')")
+    await solucion(pg)
     assert not await pg.query_selector('#mensajes .error'), await pg.text_content('#mensajes')
     fila['resolver (s)'] = round(time.time() - t, 1)
     fila['solución'] = await pg.evaluate("document.querySelectorAll('#solucion .movs li').length")
@@ -122,7 +122,7 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     fila['guardado'] = await pg.inner_text('#bloq-analisis .tenue')
     await pg.click('#cargar')
     await pg.click('#resolver')
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .error')")
+    await solucion(pg)
     assert not await pg.query_selector('#mensajes .error'), await pg.text_content('#mensajes')
     res.append(fila)
     print(json.dumps(fila, ensure_ascii=False, indent=1), flush=True)

@@ -9,7 +9,7 @@
 # Capturas en docs/capturas/colores/ (no se suben a git).
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import asentar, ir
+from esperas import HERRAMIENTA_LISTA, asentar, esperar, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/')
@@ -28,7 +28,7 @@ NEGRO = '#1c1c1e'
 DORADO = '#d4af37'
 
 async def listo(pg):
-    await pg.wait_for_function("!document.getElementById('nuevo').disabled")
+    await esperar(pg, HERRAMIENTA_LISTA)
     await asentar(pg)
 
 async def poner_tema(pg, tema):

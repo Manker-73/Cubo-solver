@@ -13,7 +13,7 @@
 # «Colocar piezas»: scripts/comprobar-colocar.py (PUZZLES=noche19). Capturas en docs/capturas/clover-*.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir
+from esperas import caja_de, HERRAMIENTA_LISTA, asentar, cumple, esperar, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -71,7 +71,7 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
     await pulsar(pg, '#cargar', tactil)
     t0 = time.time()
     await pulsar(pg, '#resolver', tactil)
-    await pg.wait_for_function("!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error')")
+    await solucion(pg)
     datos['resolver_s'] = round(time.time() - t0, 2)
     err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
     if err:
