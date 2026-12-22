@@ -14,9 +14,10 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «cuboides 2x2x4, 3x3x4 y 3x3x5» (22/12/2026): piezas iguales en `identificar` ✔ · 2x2x4 óptimo (203.212.800 posiciones, número de Dios 20, 14,0 giros) ✔ · 3x3x4 (= Jaap, 41.295.442.083.840.000; ~20,3 giros) y 3x3x5 (1.982.181.220.024.320.000; ~22,5) en dos fases ✔ · tablas ≤ 18 MB y ≤ 7,8 s con CPU ×4 ✔ · revisor independiente: 6 hallazgos arreglados ✔ · huellas y sabotajes ✔ · `test:humo` ✔ · Chromium 360/768/1280 ✔ · HTML 850,5 → 875,2 KB · suite completa y Action, sin esperar.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa de «cuboides 2x2x4, 3x3x4 y 3x3x5» con el sistema antiguo: run **51155511876** (commit e0a0969), aún en marcha. El
-  mismo código de `src/` ya ha pasado la completa repartida (51157897947 y 51164078385).
-- (Hecho el 22/12/2026: la Action «Tests (rápido)» de esa sesión, run 51155483872, pasó.)
+- Suite completa de «quitar el modo Aprender»: run **51174229249** (commit 56a2b75), en marcha al cerrar.
+- Artifact: sin republicar (la sesión no tenía la herramienta); subir `dist/artifact.html` de 56a2b75 o posterior.
+- (Hecho) Action rápida (51174227466) y Pages (51174227280) de 56a2b75 ✔. La completa antigua 51155511876 la canceló la nueva;
+  ese `src/` ya había pasado la completa repartida (51164078385).
 
 ## Situación por áreas
 
