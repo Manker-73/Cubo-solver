@@ -9,6 +9,7 @@
 #   fotogramas(pg, n)      n fotogramas pintados (para capturas a mitad de una animación)
 #   caja_de(pg, loc)       la caja de un elemento, cuando ya se ve
 #   solucion(pg)           tras «Resolver», hasta que hay solución o error (si al solver le falta tiempo, se repite)
+#   acaba(pg)              tras «Reproducir»: si llega a «Resuelto» o se queda parado
 #   ir(pg, url) / ir_hash  navegar y esperar a que la app haya atendido el cambio de ruta: con goto() a otro hash del mismo
 #                          documento, lo de la página anterior sigue ahí un momento y una condición puede cumplirse con ello
 # TOPE solo evita que un cuelgue de verdad deje el script esperando para siempre; no es un plazo: ninguna espera normal se
@@ -79,6 +80,18 @@ async def solucion(pg, intentos=20):
         if not sin_tiempo or k == intentos - 1: return
         await pg.wait_for_function("!document.getElementById('resolver').disabled")
         await pg.evaluate("() => { document.querySelectorAll('#mensajes .mensaje.error').forEach((e) => e.remove()); document.getElementById('resolver').click(); }")
+
+
+async def acaba(pg, quietas=1500):
+    """Tras «Reproducir»: True cuando llega a «Resuelto»; False si el paso deja de avanzar (`quietas` vueltas ociosas seguidas)."""
+    return await pg.evaluate("""async (quietas) => { %s
+      const paso = () => document.getElementById('paso').textContent;
+      for (let antes = paso(), k = 0; k < quietas; k++) {
+        if (paso().includes('Resuelto')) return true;
+        await vuelta();
+        if (paso() !== antes) { antes = paso(); k = 0; }
+      }
+      return false; }""" % _VUELTA, quietas)
 
 
 async def caja_de(pg, loc):

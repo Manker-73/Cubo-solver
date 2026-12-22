@@ -123,7 +123,13 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **`caja_de`** en vez de `bounding_box()`, que da None si el elemento aún no se ve: con la máquina cargada, `comprobar-siameses.py`
   fallaba al tocar el lienzo 3D.
 - **`solucion`**, tras «Resolver»: el solver de Bandaged Cubes tiene un límite de tiempo real y, con la máquina al 90 %, contesta «No se
-  encontró solución en el tiempo disponible». No es un fallo de lo que se comprueba: se vuelve a pulsar (20 veces como mucho).
+  encontró solución en el tiempo disponible». No es un fallo de lo que se comprueba: se vuelve a pulsar y, si
+  sigue sin llegar, se prueba con otro scramble. En Node, el 4x4 con la barra resolvió 29 de 29 casos con la máquina libre y 2 de 4
+  encareciendo cada lectura del reloj 5 ms.
+- **`acaba`**, tras «Reproducir»: hasta «Resuelto» o hasta que el paso deja de avanzar, y entonces dice dónde.
+- **Sin explicar**: una vez, con la máquina al máximo, la reproducción de un 5x5 con la barra no llegó al final en 10 min (libre, 36 s).
+  No se ha repetido en las pasadas siguientes. Perder el contexto WebGL a mitad de giro, provocado, no la para. Si vuelve, `acaba` dirá el paso.
+- **`comprobar-bloqueos.py nxn` se reparte** con `TAMANOS` y `SOLO=movil/claro/3d`: 16 partes, ~6 min en vez de ~20.
 - **Estrategia B de los bandaged**: si no le da tiempo, el solver da la A, y `comprobar-bloqueos.py` fallaba. Ahora usa un caso corto
   (`B2 U2 D B2 U2`) en el que la B sale con sus dos fases (2 + 7 giros) también con el reloj acelerado.
 - **`HERRAMIENTA_LISTA`** en `comprobar-colores.py`, `comprobar-3d.py` y `comprobar-fto.py`: miraban un botón activo y podían leer

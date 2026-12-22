@@ -23,9 +23,10 @@ Objetivo: cinco pendientes pequeños. Decisiones: [cuboides](../decisiones/cuboi
 
 ### Verificación
 - `test:humo` (89 tests) ✔, también con los scripts de Chromium a la vez; `test:solo` de cuboides, tutoriales, comprobaciones,
-  reparto, registro, colocar y 3d ✔; tipos y build ✔. Action rápida y Pages ✔.
+  reparto, registro, colocar y 3d ✔; tipos y build ✔. Action rápida, completa (51187107295) y Pages ✔.
 - Chromium, dos pasadas. La primera dio 2 fallos (entornos: choque de nombres; siameses: lienzo aún sin caja) y la segunda, con
-  `test:humo` a la vez, 3 (bloqueos 3x3 y 5x5, y colores: límites de tiempo del solver y una espera floja). Arreglados y repetidos con carga.
+  `test:humo` a la vez, 3 (bloqueos 3x3 y 5x5, y colores: límites de tiempo del solver y una espera floja). Arreglados y repetidos con carga: los bloqueos en
+  4x4 y 5x5 necesitaron otra vuelta (límite de tiempo del solver). Queda sin explicar un parón de la reproducción de un 5x5, una sola vez.
 
 ## Sesión «quitar el modo Aprender» (22/12/2026)
 

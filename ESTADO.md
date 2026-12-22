@@ -14,8 +14,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa de «mantenimiento: pendientes pequeños»: run **51187107295** (09acfec), en marcha al cerrar.
 - Artifact: sin republicar (la sesión no tenía la herramienta); subir `dist/artifact.html` del último commit.
+- (Hecho) Completa de «mantenimiento: pendientes pequeños» (51187107295, 09acfec) ✔; después solo han cambiado scripts de Chromium.
 - (Hecho) Completa de «quitar el modo Aprender» (51174229249) ✔. Rápida (51185044115) y Pages (51185044085) de 29e5f2e ✔.
 
 ## Situación por áreas

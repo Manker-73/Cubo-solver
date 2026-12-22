@@ -11,7 +11,7 @@
 # Capturas en docs/capturas/bloqueos-*.jpg.
 #
 # Noche 13: también el 4x4 y el 5x5 vendados (python3 scripts/comprobar-bloqueos.py nxn para solo
-# esta parte; 3x3 para solo la de antes): escritorio y móvil, oscuro y claro, con y sin 3D:
+# esta parte (con SOLO=movil/claro/3d, una combinación); 3x3 para solo la de antes): escritorio y móvil, oscuro y claro, con y sin 3D:
 #   - elegir el puzzle en el selector de Bandaged Cubes (la URL lleva puzzle=);
 #   - pintar está desactivado (aviso al tocar);
 #   - crear un bloque tocando piezas (en 3D, un toque en el modelo; en 2D, las pegatinas de UFR y de
@@ -34,7 +34,7 @@
 #   - sin errores en consola ni scroll horizontal. Capturas en docs/capturas/bandaged-orden-*.jpg.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir, solucion
+from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir, solucion, acaba
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: el cubo vendado es su propia sección, Bandaged Cubes (#/bandaged), sin selector de puzzle.
@@ -67,19 +67,25 @@ async def esperar_scramble(pg):
     await pg.wait_for_function("!document.getElementById('scramble').classList.contains('generando') && document.getElementById('scramble').textContent.length > 0")
 
 async def resolver_y_reproducir(pg, modo3d, fallos, clave):
-    await pg.click('#cargar')
-    await pg.evaluate(f"() => {{ const b = document.querySelector('#modo-editor button[data-modo=\"{'3d' if modo3d else '2d'}\"]'); if (b) b.click(); }}")
-    await pg.click('#resolver')
-    await solucion(pg)
-    err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
-    if err: fallos.append(f'{clave}: {err}'); return None
+    for _ in range(8):
+        await pg.click('#cargar')
+        await pg.evaluate(f"() => {{ const b = document.querySelector('#modo-editor button[data-modo=\"{'3d' if modo3d else '2d'}\"]'); if (b) b.click(); }}")
+        await pg.click('#resolver')
+        await solucion(pg, 2)
+        err = await pg.evaluate("document.querySelector('#mensajes .mensaje.error') ? document.getElementById('mensajes').textContent : null")
+        if not err or 'en el tiempo disponible' not in err: break
+        # (al solver no le da tiempo con este estado y la máquina así: otro scramble)
+        await pg.click('#nuevo')
+        await asentar(pg)
+        await esperar_scramble(pg)
+    if err: fallos.append(f"{clave}: {err} (scramble: {await pg.inner_text('#scramble')})"); return None
     await pg.click('#r-inicio')
     while (await pg.inner_text('#r-velocidad')) != '×8':
         await pg.click('#r-velocidad')
     await pg.click('#r-play')
     await fotogramas(pg, 30)
     d = await pg.evaluate(INFO)
-    await pg.wait_for_function("document.getElementById('paso').textContent.includes('Resuelto')")
+    if not await acaba(pg): fallos.append(f"{clave}: la reproducción se para en {await pg.inner_text('#paso')} ({await pg.evaluate('JSON.stringify(cuboSolver.estado())')})"); return d
     ok = await pg.evaluate("window.cuboSolver.resuelto()")
     if not ok: fallos.append(f'{clave}: no queda resuelto')
     return d
@@ -94,6 +100,8 @@ async def comprobar_nxn(b, errores, fallos, resumen):
                 for modo3d in (True, False):
                     modo = '3d' if modo3d else '2d'
                     clave = f'{nombre}/{cfg}/{tema}/{modo}'
+                    if os.environ.get('SOLO') not in (None, f'{cfg}/{tema}/{modo}'): continue
+                    print(clave, flush=True)
                     ctx = await b.new_context(**opts)
                     await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
                     pg = await ctx.new_page()
