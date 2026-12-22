@@ -30,7 +30,7 @@ const AREAS = {
   square1: { ficheros: ['square1'], patron: 'Square-1' },
   megaminx: { ficheros: ['megaminx', 'megaminx-pochmann'], patron: 'Megaminx' },
   fto: { ficheros: ['fto'], patron: 'FTO' },
-  cuboides: { ficheros: ['cuboides', 'cuboides-base', 'super-floppy'], patron: 'Cuboids|cuboides|3x3x1|3x3x2|2x2x3|2x2x4|3x3x4|3x3x5|Super Floppy' },
+  cuboides: { ficheros: ['cuboides', 'cuboides-base', 'cuboide-2x2x4', 'cuboide-3x3x4', 'cuboide-3x3x5', 'super-floppy'], patron: 'Cuboids|cuboides|3x3x1|3x3x2|2x2x3|2x2x4|3x3x4|3x3x5|Super Floppy' },
   shapemods: { ficheros: ['shapemods', 'shapemods-colores'], patron: 'Shape Mods|shape mods|Mirror|Ghost|Fisher|Windmill|Axis' },
   siamese: { ficheros: ['siameses'], patron: 'Siamese' },
   vendado: { ficheros: ['bloqueos', 'algoritmos-bandaged'], patron: 'vendado|bloqueos' },

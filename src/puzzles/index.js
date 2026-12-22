@@ -40,7 +40,7 @@ const cuboGrande = (n) => ({
 
 /**
  * Cuboids (noche 15): a = ancho (R/L), b = fondo (F/B), c = alto (U/D); las caras cuadradas arriba y abajo.
- * Un cuboide más (2x2x4, 3x3x4…) es una línea aquí: crearCuboide deduce todo de las medidas.
+ * Un cuboide pequeño más es una línea aquí: crearCuboide deduce todo de las medidas (los grandes, con su solver, abajo).
  * @param {number} a @param {number} b @param {number} c @param {string} nombre @param {number} costeScramble
  * @returns {Omit<EntradaRegistro, 'categoria'>}
  */
@@ -66,6 +66,10 @@ export const REGISTRO = conCategoria('wca', [
   cuboide(3, 3, 1, '3x3x1 Floppy', 5),
   cuboide(3, 3, 2, '3x3x2 Domino', 1200),
   cuboide(2, 2, 3, '2x2x3 Tower', 120),
+  // (sesión «cuboides 2x2x4, 3x3x4 y 3x3x5») crearCuboide con un solver propio cada uno
+  { id: '2x2x4', nombre: '2x2x4', costeScramble: 50, capacidades: TODAS, crear: async () => (await import('./cuboide-2x2x4.js')).default },
+  { id: '3x3x4', nombre: '3x3x4', costeScramble: 500, capacidades: TODAS, crear: async () => (await import('./cuboide-3x3x4.js')).default },
+  { id: '3x3x5', nombre: '3x3x5', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./cuboide-3x3x5.js')).default },
   // Super Floppy (sesión «carga con caché + Super Floppy»): 3x3x1 con giros de 90° que lo deforman; modelo propio
   // (la forma cambia, como en el Square-1), no crearCuboide. Fuente: Jaap's Puzzle Page (floppy2.htm).
   { id: 'superfloppy', nombre: 'Super Floppy', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).default },
@@ -139,9 +143,6 @@ function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
 /** Puzzles anunciados que aún no existen: el selector los muestra bloqueados ("pronto"). */
 /** @type {PuzzlePronto[]} */
 export const PUZZLES_PRONTO = [
-  { id: '2x2x4', nombre: '2x2x4', categoria: 'cuboids' },
-  { id: '3x3x4', nombre: '3x3x4', categoria: 'cuboids' },
-  { id: '3x3x5', nombre: '3x3x5', categoria: 'cuboids' },
   // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
   // (noche 19) Others: el Clover Cube ya está; el jumbling y los demás, pronto

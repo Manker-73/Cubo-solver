@@ -195,7 +195,7 @@ export const CONSEJOS_CUBOIDES = {
         titulo: 'En qué se diferencia',
         texto: [
           'Una media vuelta no cambia la orientación de las piezas, así que en el Domino y en la Tower no hay aristas volteadas ni esquinas giradas: solo hay que colocarlas.',
-          'Hay muy pocos estados comparados con un 3x3 (el Floppy, apenas unos cientos), y la herramienta da siempre la solución más corta.',
+          'Hay muy pocos estados comparados con un 3x3 (el Floppy, apenas unos cientos), y la herramienta da siempre la solución más corta (en el 3x3x4 y el 3x3x5, mucho más grandes, una corta pero no siempre la mínima).',
         ],
       },
       {

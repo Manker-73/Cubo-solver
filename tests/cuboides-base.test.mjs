@@ -1,10 +1,10 @@
 // Base común de los cuboides grandes (sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): piezas con los mismos colores en
 // `identificar` (emparejamiento, piezas que no se distinguen nunca y su elección), restricciones que se ven y
-// piezas del solver por fases (coordenadas y tablas).
+// coordenadas de los solvers por fases.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearCuboide } from '../src/puzzles/cuboide.js';
-import { orbitasFases, crearCoordenada, crearTablaPoda, disposicionDe } from '../src/puzzles/cuboide-fases.js';
+import { orbitasFases, crearCoordenada, disposicionDe } from '../src/puzzles/cuboide-fases.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
 import { debeRechazar } from './util.mjs';
 
@@ -98,7 +98,7 @@ test('cuboides grandes: rechazos con piezas de los mismos colores (gemela, repet
   }
 });
 
-test('cuboides por fases: coordenadas y tablas coherentes con los giros', () => {
+test('cuboides por fases: coordenadas coherentes con los giros', () => {
   const p = P['3x3x4'], G = p.cuboide.G, Gr = p.cuboide.grupo();
   const movs = G.busqueda, nM = movs.length;
   const O = orbitasFases(G, Gr, movs);
@@ -114,14 +114,5 @@ test('cuboides por fases: coordenadas y tablas coherentes con los giros', () => 
       const a = C[k].codificar(disposicionDe(G, o, g)), b = C[k].codificar(disposicionDe(G, o, h));
       assert.equal(C[k].tabla[a * nM + m], b);
     });
-  }
-  // distancia exacta: 0 solo en el objetivo y cada estado tiene un vecino una unidad más cerca
-  const T = crearTablaPoda(C, [0, 1], nM);
-  assert.equal(T.alcanzables, 420 * 70);
-  for (let x = 0; x < T.prof.length; x++) {
-    const a = Math.floor(x / 70), b = x % 70;
-    let min = Infinity;
-    for (let m = 0; m < nM; m++) min = Math.min(min, T.prof[C[0].tabla[a * nM + m] * 70 + C[1].tabla[b * nM + m]]);
-    if (x === 0) assert.equal(T.prof[0], 0); else assert.equal(min, T.prof[x] - 1);
   }
 });

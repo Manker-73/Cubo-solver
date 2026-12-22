@@ -1,0 +1,33 @@
+{
+  "grupo": "1321454146682880000",
+  "posiciones": "41295442083840000",
+  "casos": 1000,
+  "fecha": "2026-12-22T19:30:42.524Z",
+  "mbTablas": 18,
+  "msTablas": 1516,
+  "fase2": {
+    "estados": 12939264,
+    "max": 17
+  },
+  "uniformes": 200,
+  "longitudMedia": 20.32,
+  "longitudMin": 16,
+  "longitudMax": 24,
+  "msMedio": 299.2,
+  "msMax": 456.7,
+  "scramble": {
+    "scrambles": 100,
+    "longitudMedia": 20.48,
+    "longitudMin": 17,
+    "longitudMax": 24,
+    "msPorScramble": 307.04
+  },
+  "solver": {
+    "resueltos": "100/100 (100.0%)",
+    "longitudMediaSolucion": 19.97,
+    "longitudMaxSolucion": 23,
+    "msMedioSolucion": 336.86,
+    "msMaxSolucion": 509.1,
+    "msInicializacion": 1516
+  }
+}

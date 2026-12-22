@@ -2,9 +2,9 @@
 #   npm run build && python scripts/comprobar-cuboides.py
 # (CHROME=ruta del ejecutable; por defecto el Chrome instalado.)
 #
-# En escritorio 1280 / móvil 390 (táctil) × oscuro / claro × 2D / 3D:
-#   - portada: la tarjeta «Cuboids» es un enlace con los tres puzzles y «más pronto»; un toque la abre;
-#   - para 3x3x1, 3x3x2, 2x2x3 y Super Floppy: elegir el chip (la URL pasa a #/cuboides/<id>), Nuevo scramble, Cargar,
+# En escritorio 1280 / tableta 768 / móvil 360 (táctil) × oscuro / claro × 2D / 3D (cuatro combinaciones a la vez):
+#   - portada: la tarjeta «Cuboides» es un enlace con todos los puzzles; un toque la abre;
+#   - para cada cuboide (CUBOIDES=2x2x4,3x3x4 para elegir): elegir el chip (la URL pasa a #/cuboides/<id>), Nuevo scramble, Cargar,
 #     Resolver, unos pasos animados con el reproductor y luego hasta «Resuelto»; la solución deja el
 #     puzzle resuelto; tiempo de las tablas y de la solución;
 #   - las rutas de siempre (#/wca/3x3, #/bandaged) siguen funcionando;
@@ -21,10 +21,12 @@ CHROME = os.environ.get('CHROME') or next((c for c in [
     r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'] if os.path.exists(c)), None)
 DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
-    ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
+    ('tableta', dict(viewport={'width': 768, 'height': 1024}, has_touch=True)),
+    ('movil', dict(viewport={'width': 360, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
 # (sesión «carga con caché + Super Floppy»: + el Super Floppy, con la forma que cambia y lados bloqueados)
-CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('superfloppy', 'Super Floppy')]
+CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('2x2x4', '2x2x4'), ('3x3x4', '3x3x4'), ('3x3x5', '3x3x5'), ('superfloppy', 'Super Floppy')]
+if os.environ.get('CUBOIDES'): CUBOIDES = [c for c in CUBOIDES if c[0] in os.environ['CUBOIDES'].split(',')]
 LISTO = "() => window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled"
 
 
@@ -50,7 +52,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/cuboides"]'); const r = a.getBoundingClientRect(); const art = a.closest('article') || a;
       return { texto: art.textContent, alto: r.height, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
-    if 'más pronto' not in tarjeta['texto'] or '3x3x2' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
+    if 'más pronto' in tarjeta['texto'] or any(x not in tarjeta['texto'] for x in ('3x3x2', '2x2x4', '3x3x4', '3x3x5')): fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Cuboides' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Cuboides sigue bloqueada')
     if (dispositivo, modo) == ('escritorio', '3d') or (dispositivo, modo) == ('movil', '2d'):
         await pg.screenshot(path=f'{OUT}/cuboids-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
@@ -130,14 +132,15 @@ async def main():
     errores, fallos, resumen = [], [], {}
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        for dispositivo, opts in DISPOSITIVOS:
-            for tema in ('dark', 'light'):
-                for modo in ('3d', '2d'):
-                    try:
-                        await comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen)
-                    except Exception as e:
-                        fallos.append(f'{dispositivo}/{tema}/{modo}: excepción {e}')
-                        print('EXCEPCIÓN', dispositivo, tema, modo, e, flush=True)
+        turno = asyncio.Semaphore(4)
+        async def una(dispositivo, opts, tema, modo):
+            async with turno:
+                try:
+                    await comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen)
+                except Exception as e:
+                    fallos.append(f'{dispositivo}/{tema}/{modo}: excepción {e}')
+                    print('EXCEPCIÓN', dispositivo, tema, modo, e, flush=True)
+        await asyncio.gather(*(una(d, o, t, m) for d, o in DISPOSITIVOS for t in ('dark', 'light') for m in ('3d', '2d')))
         await b.close()
     print('errores de consola:', errores or 'ninguno')
     print('fallos:', fallos or 'ninguno')

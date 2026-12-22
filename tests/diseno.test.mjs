@@ -356,7 +356,7 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.equal(puzzlesDeSeccion('wca', datos).nombres.length, 11);
   assert.ok(puzzlesDeSeccion('wca', datos).nombres.includes('FTO'));
   assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
-  assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, true);
+  assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, false);
   // (noche 19) Others: el Clover Cube y más pronto
   assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube']);
   assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);

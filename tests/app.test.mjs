@@ -1281,8 +1281,8 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.deepEqual(chips(tarjetas[0]), ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'FTO']);
   assert.match(tarjeta(tarjetas[0]).textContent, /11 puzzles/);
   assert.deepEqual(chips(tarjetas[1]), ['3x3', '4x4', '5x5']);
-  // Cuboids (noche 15): los tres disponibles y «más pronto» para los siguientes
-  assert.match(tarjeta(tarjetas[3]).textContent, /3x3x1.*3x3x2.*2x2x3.*más pronto/);
+  // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
+  assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy']);
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
@@ -1638,7 +1638,7 @@ test('app: colocar piezas en pantalla completa (WCA 3x3 y 4x4, Bandaged 3x3 y 4x
 // Noche 15: Cuboids. Portada → Cuboids → cada puzzle → scramble → cargar → resolver → reproducir;
 // «Colocar piezas» con los tres; rutas nuevas (#/cuboides, #/cuboides/<id>) y las de siempre.
 // ===========================================================================
-test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
+test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3 / 2x2x4 / 3x3x4 / 3x3x5: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta, errores } = ctx;
@@ -1648,13 +1648,13 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3: scramble, cargar, res
   assert.equal(doc.getElementById('t-seccion').textContent, 'Cuboides');
   assert.equal(doc.getElementById('panel-bloqueos').hidden, true);
   assert.deepEqual(ordenPaneles(doc), ['panel-scramble', 'panel-resolver']);
-  // selector: los tres y los anunciados bloqueados
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', 'Super Floppy']);
-  assert.ok(doc.querySelectorAll('#selector .chip-pronto').length >= 1);
-  assert.match(doc.getElementById('selector').textContent, /pronto/);
-  const MOVS = { '3x3x1': /^[RLFB]$/, '3x3x2': /^(U['2]?|[RLFB]2)$/, '2x2x3': /^([UD]['2]?|[RF]2)$/ };
+  // selector: todos, sin anunciados
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy']);
+  assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 0);
+  const MOVS = { '3x3x1': /^[RLFB]$/, '3x3x2': /^(U['2]?|[RLFB]2)$/, '2x2x3': /^([UD]['2]?|[RF]2)$/,
+    '2x2x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x5': /^(2?[UD]['2]?|[RLFB]2)$/ };
   const toques = {};
-  for (const [id, nombre] of [['3x3x1', '3x3x1 Floppy'], ['3x3x2', '3x3x2 Domino'], ['2x2x3', '2x2x3 Tower']]) {
+  for (const [id, nombre] of [['3x3x1', '3x3x1 Floppy'], ['3x3x2', '3x3x2 Domino'], ['2x2x3', '2x2x3 Tower'], ['2x2x4', '2x2x4'], ['3x3x4', '3x3x4'], ['3x3x5', '3x3x5']]) {
     chipDe(doc, nombre).click();
     await herramientaLista(ctx, 'cuboids', id);
     assert.equal(w.location.hash, `#/cuboides/${id}`);

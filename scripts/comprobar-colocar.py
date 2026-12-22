@@ -45,6 +45,9 @@ PUZZLES = {
     'cub331': ('#/cuboides/3x3x1', '3x3x1 Floppy'),
     'cub332': ('#/cuboides/3x3x2', '3x3x2 Domino'),
     'cub223': ('#/cuboides/2x2x3', '2x2x3 Tower'),
+    'cub224': ('#/cuboides/2x2x4', '2x2x4'),
+    'cub334': ('#/cuboides/3x3x4', '3x3x4'),
+    'cub335': ('#/cuboides/3x3x5', '3x3x5'),
     # Shape Mods (noche 16): PUZZLES=shapemods, las 8 combinaciones de cada uno (estado como marcas)
     'mirror': ('#/shapemods/mirror', 'Mirror Blocks'),
     'ghost': ('#/shapemods/ghost', 'Ghost Cube'),
@@ -59,7 +62,7 @@ PUZZLES = {
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']
 REPETIDOS = [0]  # toques 2D que cayeron en otro hueco y se repitieron (ver tocar_pegatina)
-CUBOIDS = ['cub331', 'cub332', 'cub223']
+CUBOIDS = ['cub331', 'cub332', 'cub223', 'cub224', 'cub334', 'cub335']
 RESTO = ['wca2', 'wca5', 'pyraminx', 'skewb', 'megaminx', 'fto', 'band5']
 
 # Coloca el objetivo: devuelve los pasos que la página tiene que hacer (lo decide el modelo del editor)

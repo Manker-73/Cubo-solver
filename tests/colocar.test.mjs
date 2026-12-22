@@ -144,7 +144,7 @@ for (const id of ['3x3', '4x4', '5x5']) {
 }
 
 // Cuboids (noche 15): estados de scrambles de estado aleatorio, y además girados al azar (orientación libre)
-for (const id of ['3x3x1', '3x3x2', '2x2x3']) {
+for (const id of ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5']) {
   test(`colocar: ida y vuelta, Cuboids ${id} (también sujetado de cualquier forma)`, { timeout: 600000 }, () => {
     const p = wca(id);
     const rots = p.cuboide.G.geo.rotaciones;
@@ -234,6 +234,7 @@ test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Squar
     megaminx: { piezas: 62, solas: 12 }, fto: { piezas: 42, solas: 0 },
     // cuboides (noche 15): con las rotaciones como generadores (orientación libre) nada queda solo
     '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
+    '2x2x4': { piezas: 16, solas: 0 }, '3x3x4': { piezas: 34, solas: 0 }, '3x3x5': { piezas: 42, solas: 0 },
     // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
     mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
     // (sesión «shape mods con colores») con colores
