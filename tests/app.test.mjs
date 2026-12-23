@@ -2066,3 +2066,100 @@ test('app: Con tu cubo: algoritmos para los bloques del enlace, cancelar y el 5x
     w.close();
   }
 });
+
+// ---------- Repaso general, parte 2 (23/12/2026): el editor mientras se resuelve o se editan los bloques ----------
+/** Worker simulado que responde «R U → U' R'» al resolver cuando el test lo pide (ctl.responder()). */
+async function abrirConBusqueda(t, url = 'https://localhost/#/wca') {
+  const ctl = { workers: 0, mensajes: [], retraso: {}, espera: [] };
+  ctl.responder = () => { const f = ctl.espera.shift(); assert.ok(f, 'hay una búsqueda sin responder'); f(); };
+  ctl.busquedas = () => ctl.mensajes.filter((m) => m.op === 'resolver').length;
+  const ctx = await abrir(t, { url, beforeParse: (win) => {
+    workerControlado(win, ctl);
+    const original = win.Worker.prototype.postMessage;
+    win.Worker.prototype.postMessage = function (m) {
+      if (m.op !== 'resolver') return original.call(this, m);
+      ctl.mensajes.push(m);
+      ctl.espera.push(() => this.onmessage({ data: { id: m.id, ok: true, resultado: { ok: true, movimientos: ["U'", "R'"], errores: [], ms: 1 } } }));
+    };
+  } });
+  t.after(() => ctx.w.close()); // también si el test falla: si no, el proceso no acaba
+  return { ...ctx, ctl, ver: (id) => ctx.doc.getElementById(id) };
+}
+
+test('app: el editor no cambia mientras se busca, y la solución es siempre la del estado que se ve', async (t) => {
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t);
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 1);
+  for (const id of ['resetear', 'cargar', 'resolver', 'colocar-piezas']) assert.equal(ver(id).disabled, true, id);
+  ver('resetear').click();
+  ctl.responder();
+  await hasta(() => !ver('solucion').hidden);
+  ver('r-fin').click();
+  assert.match(ver('paso').textContent, /Resuelto/);
+  assert.equal(w.cuboSolver.resuelto(), true, 'la solución resuelve el estado del editor');
+  for (const id of ['resetear', 'cargar', 'resolver', 'colocar-piezas']) assert.equal(ver(id).disabled, false, id);
+  // un enlace ?caso=… al mismo puzzle durante la búsqueda: manda el caso, y la respuesta vieja se descarta
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 2);
+  w.location.hash = '#/wca/3x3?caso=F';
+  await hasta(() => /Caso del tutorial/.test(ver('mensajes').textContent));
+  const caso = JSON.stringify(w.cuboSolver.editor());
+  ctl.responder();
+  await espera(60);
+  assert.equal(ver('solucion').hidden, true);
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), caso);
+  assert.equal(ver('resolver').disabled, false);
+  assert.deepEqual(errores, []);
+});
+
+test('app: al volver a un puzzle que se dejó resolviendo se puede usar y resolver otra vez', async (t) => {
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t);
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 1);
+  chipDe(doc, 'Skewb').click();
+  await hasta(() => w.cuboSolver.estado().puzzle === 'skewb' && !generando(doc));
+  chipDe(doc, '3x3').click();
+  await hasta(() => w.cuboSolver.estado().puzzle === '3x3' && !generando(doc));
+  assert.equal(ver('colocar-piezas').disabled, false);
+  ver('cargar').click();
+  ver('resolver').click();
+  await espera(60);
+  assert.doesNotMatch(ver('mensajes').textContent, /Ya se está calculando/);
+  // llega la respuesta abandonada: no se muestra; la nueva, sí
+  ctl.responder();
+  await espera(60);
+  assert.equal(ver('solucion').hidden, true);
+  await hasta(() => ctl.busquedas() === 2);
+  ctl.responder();
+  await hasta(() => !ver('solucion').hidden);
+  ver('r-fin').click();
+  assert.equal(w.cuboSolver.resuelto(), true);
+  assert.deepEqual(errores, []);
+});
+
+test('app: mientras se editan los bloques no se resuelve ni se cambia el estado que no se ve', async (t) => {
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t, 'https://localhost/#/bandaged');
+  const botones = (apagados) => { for (const id of ['resetear', 'cargar', 'resolver', 'deshacer']) assert.equal(ver(id).disabled, apagados, id); };
+  ver('cargar').click();
+  botones(false);
+  const antes = JSON.stringify(w.cuboSolver.editor());
+  ver('bloq-nuevo').click();
+  botones(true);
+  doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), antes, 'Ctrl+Z no deshace lo que no se ve');
+  // al terminar (sin bloques: el 3x3 de siempre) se puede volver a resolver
+  ver('bloq-aplicar').click();
+  await hasta(() => !ver('resolver').disabled && !generando(doc));
+  // empezar a editar durante una búsqueda: su respuesta ya no se muestra
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 1);
+  ver('bloq-nuevo').click();
+  ctl.responder();
+  await espera(60);
+  assert.equal(ver('solucion').hidden, true);
+  assert.deepEqual(errores, []);
+});

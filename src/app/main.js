@@ -94,7 +94,7 @@ const st = {
   sol: null,       // { movimientos, base, ms }
   paso: 0,
   timer: null,
-  ocupado: false,    // id del puzzle que se está resolviendo (o false)
+  ocupado: null,     // búsqueda de solución en marcha para lo que se ve (una marca propia de cada una) o null
   gen: 0,            // generación de la vista del scramble (cambia al elegir puzzle o pedir otro)
   precargados: new Map(), // puzzle -> scramble listo para mostrar
   enCamino: new Map(),    // puzzle -> petición de scramble en marcha
@@ -146,7 +146,12 @@ function cambiarVendado(url) {
   st.bloqueos = st.bloqueosPor[st.vendado] || leerBloqueosGuardados(st.vendado);
 }
 const ms3D = () => 420 / st.velocidad;
-const ocupado = () => !!st.ocupado && !!st.p && st.ocupado === claveP(st.p);
+const ocupado = () => !!st.ocupado;
+/** El estado que se estaba resolviendo ya no es el que se ve: la búsqueda sigue en el Worker, pero su respuesta no se mostrará. */
+function soltarBusqueda() {
+  st.ocupado = null;
+  oyenteResolver = null;
+}
 
 // ---------- Vista 3D ----------
 function usar3D(cual) {
@@ -266,7 +271,7 @@ function recordar() {
   if (st.historial.length > MAX_HISTORIAL) st.historial.shift();
 }
 function deshacer() {
-  if (!st.historial.length || ocupado()) return;
+  if (!st.historial.length || ocupado() || panelBloqueos.editando()) return;
   quitarSolucion();
   st.seleccion = null;
   st.editor = st.historial.pop();
@@ -292,7 +297,7 @@ const panelBloqueos = crearPanelBloqueos({
     seleccionar(st.p.id);
   },
   pintarEditor: () => pintarEditor(),
-  quitarSolucion: () => quitarSolucion(),
+  quitarSolucion: () => { soltarBusqueda(); quitarSolucion(); },
   mensaje: (t, x) => mensaje(t, x),
   limpiarMensajes: () => limpiarMensajes(),
   vistaEditor: () => vista3D('editor'),
@@ -319,6 +324,16 @@ function pintarBotonColocar() {
   const ok = !!p && puedeResolver(p) && puedeColocar(baseDe(p) || p) && !panelBloqueos.editando();
   b.hidden = !ok;
   b.disabled = !ok || ocupado();
+}
+/**
+ * Botones que actúan sobre el estado del editor: apagados mientras se resuelve (la solución es la de ese estado) y mientras
+ * se editan los bloques (el editor enseña el borrador, no ese estado).
+ */
+function pintarBotonesEditor() {
+  const no = !st.p || !puedeResolver(st.p) || ocupado() || panelBloqueos.editando();
+  for (const b of ['resetear', 'cargar', 'resolver']) $(b).disabled = no;
+  for (const b of $('acciones-editor').querySelectorAll('button')) b.disabled = no;
+  pintarBotonColocar();
 }
 function abrirEditorColocar() {
   const p = st.p;
@@ -445,6 +460,7 @@ async function seleccionar(id) {
   // puzzle anterior sigue en el Worker, pero su respuesta ya no se mostrará.
   pararReproduccion();
   repScr.cancelar();
+  soltarBusqueda();
   st.sel++;
   st.p = p;
   st.scramble = [];
@@ -474,7 +490,6 @@ async function seleccionar(id) {
   const pista = document.querySelector('#vista3d-editor .pista-3d');
   if (pista) pista.textContent = p.avisoPintar ? 'Arrastra para girarlo' : 'Arrastra para girarlo · toca para pintar';
   $('tipo-scramble').textContent = p.tipoScramble || '';
-  for (const b of ['resetear', 'cargar', 'resolver']) $(b).disabled = !activo;
   $('nuevo').disabled = false;
   pintarLeyenda();
   pintarPaleta();
@@ -976,7 +991,7 @@ function estadoMostrado() {
 
 function pintarEditor() {
   const p = st.p;
-  pintarBotonColocar();
+  pintarBotonesEditor();
   if (panelBloqueos.editando()) {
     // editando los bloques: el editor enseña el cubo resuelto con los bloques del borrador
     $('panel-resolver').dataset.puzzle = p.id;
@@ -1089,15 +1104,18 @@ async function resolver() {
   if (!p) { mensaje('info', 'Cargando la aplicación… vuelve a pulsar en un momento.'); return; }
   if (ocupado()) { mensaje('info', 'Ya se está calculando la solución: aparecerá aquí al terminar.'); return; }
   if (!puedeResolver(p)) { mensaje('error', 'Este puzzle aún no tiene solucionador.'); return; }
-  const sel = st.sel; // si se cambia de puzzle (aunque se vuelva a este), la respuesta no se muestra
-  const vigente = () => st.p === p && st.sel === sel;
-  st.ocupado = claveP(p);
-  $('resolver').disabled = true;
+  // si se cambia de puzzle (aunque se vuelva a este) o de estado, la respuesta no se muestra (soltarBusqueda)
+  const busqueda = {};
+  const vigente = () => st.ocupado === busqueda;
+  st.ocupado = busqueda;
   let reloj = null;
   try {
     if (st.sol) { st.editor = st.sol.base; quitarSolucion(); }
     st.seleccion = null;
     limpiarMensajes();
+    pintarBotonesEditor();
+    // El estado que se resuelve es el de ahora: la solución parte de él, pase lo que pase con el editor
+    const estado = p.clonar(st.editor);
     if (!st.listos.has(claveP(p))) {
       // tablas en camino (o por pedir): el clic queda en espera, con el tiempo a la vista
       const pedidas = asegurarTablas();
@@ -1114,7 +1132,7 @@ async function resolver() {
     // secuencia (el Worker comprueba que el estado es exactamente el que da; si se ha editado, no
     // lo es y se valida como siempre). Sesión «validador con muchas geometrías».
     const secuencia = p.bloqueos && st.secuenciaEditor ? st.secuenciaEditor : null;
-    const v = await motor.pedir('validar', p.id, datosDe(p, secuencia ? { estado: st.editor, opciones: { secuencia } } : { estado: st.editor }));
+    const v = await motor.pedir('validar', p.id, datosDe(p, secuencia ? { estado, opciones: { secuencia } } : { estado }));
     if (!vigente()) return;
     // Tres resultados: válido e imposible (demostrados) y sin comprobar, que es un aviso (nunca un
     // error) y deja intentar resolver
@@ -1141,8 +1159,9 @@ async function resolver() {
       oyenteResolver = (f) => { texto.textContent = `Buscando solución… ${Math.round(Math.max(0, Math.min(1, f)) * 100)} %`; };
     }
     await esperarPintado();
+    if (!vigente()) return;
     if (cancelada) throw Object.assign(new Error('cancelado'), { cancelado: true, op: 'resolver' });
-    const r = await motor.pedir('resolver', p.id, datosDe(p, p.bloqueos ? { estado: st.editor, opciones: { estrategia: panelBloqueos.estrategia(), ...(secuencia ? { secuencia } : {}) } } : { estado: st.editor }));
+    const r = await motor.pedir('resolver', p.id, datosDe(p, p.bloqueos ? { estado, opciones: { estrategia: panelBloqueos.estrategia(), ...(secuencia ? { secuencia } : {}) } } : { estado }));
     if (!vigente()) return;
     limpiarMensajes();
     if (!r.ok) {
@@ -1153,7 +1172,7 @@ async function resolver() {
       mensaje('ok', 'El puzzle ya está resuelto.');
       return;
     }
-    st.sol = { movimientos: r.movimientos, base: p.clonar(st.editor), ms: r.ms, fases: r.fases || null, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
+    st.sol = { movimientos: r.movimientos, base: estado, ms: r.ms, fases: r.fases || null, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
     st.paso = 0;
     pintarVistas();
     mensaje('ok', 'Estado válido. Sigue la solución paso a paso con los controles.');
@@ -1164,11 +1183,9 @@ async function resolver() {
     if (err.cancelado) { mensaje('info', 'Se canceló el análisis: no hay solución.'); return; }
     mensaje('error', `Error al resolver: ${err.message}`);
   } finally {
-    oyenteResolver = null;
     if (reloj) clearInterval(reloj);
-    if (st.ocupado === claveP(p)) st.ocupado = false;
     if (vigente()) {
-      $('resolver').disabled = !puedeResolver(st.p);
+      soltarBusqueda();
       pintarEditor();
     }
   }
@@ -1434,6 +1451,7 @@ function aplicarPendienteRuta() {
   const p = st.p;
   if (!pr || !p || p.id !== pr.puzzle) return;
   st.pendienteRuta = null;
+  soltarBusqueda();
   limpiarMensajes();
   if (pr.caso) {
     try {
