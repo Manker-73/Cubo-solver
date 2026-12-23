@@ -14,10 +14,12 @@
 #   - validación en vivo: «Estado válido»; «Aplicar y salir» sale de la pantalla completa;
 #   - Resolver y reproducir hasta «Resuelto»;
 #   - objetivos táctiles ≥ 44 px, sin scroll horizontal, foco visible, y sin errores de consola.
+# Y con PUZZLES=listas (también al final de cada pasada): en móvil pequeño, vertical y apaisado, toda pieza de la lista de un
+# hueco vacío se puede llegar a tocar (repaso general, INT-2).
 # Capturas en docs/capturas/editor-piezas-*.jpg.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, cumple, ir, solucion
+from esperas import caja_de, asentar, cumple, ir, solucion, HERRAMIENTA_LISTA
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -254,6 +256,49 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
     await ctx.close()
 
 
+# Las piezas de la lista del hueco con más candidatos: cuántas se pueden tocar tras desplazar la lista hasta ellas
+ALCANZABLES = """() => {
+  const ed = window.cuboSolver.colocar(), M = ed.modelo;
+  let peor = 0, n = -1;
+  for (let h = 0; h < M.nHuecos; h++) {
+    if (ed.sesion.colocada(h)) continue;
+    ed.elegirHueco(h);
+    const k = document.querySelectorAll('#colocar-contexto button').length;
+    if (k > n) { n = k; peor = h; }
+  }
+  ed.elegirHueco(peor);
+  const bs = [...document.querySelectorAll('#colocar-contexto button')];
+  const mal = bs.filter((x) => {
+    // como el dedo: solo se desplaza lo que el usuario puede desplazar (scrollIntoView mueve también lo que tiene overflow: hidden)
+    const caja = document.getElementById('colocar-contexto');
+    if (/auto|scroll/.test(getComputedStyle(caja).overflowY)) caja.scrollTop += x.getBoundingClientRect().top - caja.getBoundingClientRect().top;
+    const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !(e && x.contains(e));
+  });
+  const v = document.querySelector('.colocar-vistas').getBoundingClientRect(), pie = document.querySelector('.colocar-panel').getBoundingClientRect();
+  return { total: bs.length, mal: mal.length, vista: Math.round(v.height), panelDentro: pie.bottom <= innerHeight + 1 };
+}"""
+
+
+async def listas(b, errores, fallos, resumen):
+    for ancho, alto in ((360, 640), (390, 844), (844, 390), (740, 360), (1280, 800)):
+        ctx = await b.new_context(viewport={'width': ancho, 'height': alto}, is_mobile=ancho < 1000, has_touch=ancho < 1000)
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errores.append(f'listas: {e}'))
+        for puzzle in ('wca3', 'megaminx', 'fto', 'ghost'):
+            await ir(pg, BASE + PUZZLES[puzzle][0])
+            await pg.wait_for_function(HERRAMIENTA_LISTA)
+            await pg.click('#colocar-piezas')
+            await pg.wait_for_function('() => !!window.cuboSolver.colocar()')
+            await asentar(pg)
+            r = await pg.evaluate(ALCANZABLES)
+            resumen[f'lista/{puzzle}/{ancho}x{alto}'] = r
+            if not r['total'] or r['mal'] or r['vista'] < 100 or not r['panelDentro']: fallos.append(f'lista/{puzzle}/{ancho}x{alto}: {r}')
+            await pg.click('#colocar-cancelar')
+            await pg.wait_for_function('() => !window.cuboSolver.colocar()')
+        await ctx.close()
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     errores, fallos, resumen = [], [], {}
@@ -263,6 +308,7 @@ async def main():
     if lista == ['cuboids']: lista = CUBOIDS
     if lista == ['noche19']: lista = NOCHE19
     if lista == ['shapemods']: lista = SHAPEMODS
+    if lista == ['listas']: lista = []
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         for puzzle in lista:
@@ -279,6 +325,7 @@ async def main():
                         except Exception as e:
                             fallos.append(f'{puzzle}/{dispositivo}/{tema}/{modo}: excepción {e}')
                             print('EXCEPCIÓN', puzzle, dispositivo, tema, modo, e, flush=True)
+        await listas(b, errores, fallos, resumen)
         await b.close()
     print(json.dumps(resumen, indent=1, ensure_ascii=False))
     print('errores de consola:', errores or 'ninguno')

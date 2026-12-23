@@ -101,12 +101,12 @@ export function abrirColocar(doc, op) {
       </div>
       <button type="button" class="${BOTON}" id="colocar-cancelar">Cancelar</button>
     </header>
-    <div class="colocar-cuerpo grid min-h-0 grid-rows-[minmax(160px,1fr)_minmax(0,auto)] overflow-hidden min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] min-[900px]:grid-rows-none">
+    <div class="colocar-cuerpo grid min-h-0 grid-rows-[minmax(160px,1fr)_minmax(0,46dvh)] overflow-hidden min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] min-[900px]:grid-rows-none [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:grid-cols-[minmax(0,1fr)_minmax(320px,45%)] [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:grid-rows-none">
       <div class="colocar-vistas flex min-h-0 px-4 pt-2 max-[420px]:px-3 max-[420px]:pt-1.5 min-[900px]:p-4">
         <div class="vista editable colocar-2d flex size-full min-h-0 flex-auto items-center justify-center rounded-2xl bg-lienzo p-1.5" id="colocar-2d"></div>
         <div class="vista vista-3d editable colocar-3d relative size-full min-h-0 flex-auto overflow-hidden rounded-2xl bg-lienzo" id="colocar-3d" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca un hueco</span></div>
       </div>
-      <div class="colocar-panel flex h-[46dvh] min-h-0 flex-col gap-2 overflow-hidden border-t border-linea bg-superficie px-4 py-2 max-[420px]:px-3 min-[900px]:h-auto min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:p-4">
+      <div class="colocar-panel flex min-h-0 flex-col gap-2 overflow-hidden border-t border-linea bg-superficie px-4 py-2 max-[420px]:px-3 min-[900px]:border-t-0 min-[900px]:border-l min-[900px]:p-4 [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:border-t-0 [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:border-l">
         <p class="colocar-ayuda m-0 text-sm text-tinta" id="colocar-ayuda"></p>
         <div class="colocar-contexto" id="colocar-contexto"></div>
         <div class="mensaje" id="colocar-mensaje" role="status" hidden></div>
@@ -317,10 +317,21 @@ export function abrirColocar(doc, op) {
     ? `<span class="muestra-pieza forma inline-flex [&_svg]:block [&_svg]:size-10" aria-hidden="true">${miniatura(colores, { paleta })}</span>`
     : `<span class="muestra-pieza inline-flex gap-0.5" aria-hidden="true">${colores.map((c) => `<i class="inline-block size-4 rounded-[3px] border border-black/45" style="background:${paleta[c] ? paleta[c].hex : '#888'}"></i>`).join('')}</span>`);
 
+  /**
+   * Con la lista de piezas de un hueco vacío (12 aristas, 30 en el Megaminx), lo que se desplaza es la lista; en pantallas
+   * pequeñas la bandeja, que enseña esas mismas piezas, le deja su sitio.
+   * @param {boolean} si
+   */
+  function contextoConLista(si) {
+    $('colocar-contexto').className = si ? 'colocar-contexto min-h-0 flex-auto overflow-y-auto overscroll-contain min-[900px]:flex-initial' : 'colocar-contexto shrink-0';
+    $('colocar-bandeja').classList.toggle('max-[899px]:hidden', si);
+  }
+
   function pintarContexto() {
     const cont = $('colocar-contexto');
     const ayuda = $('colocar-ayuda');
     cont.innerHTML = '';
+    contextoConLista(false);
     if (!sel) {
       ayuda.textContent = M.bloques.some((b) => S.colocacionBloque(b.id) < 0)
         ? 'Empieza por los bloques: elige uno en la bandeja y toca un hueco que vaya a ocupar. Luego, las piezas sueltas: toca un hueco gris y elige la pieza.'
@@ -351,6 +362,7 @@ export function abrirColocar(doc, op) {
         lista.appendChild(b);
       }
       cont.appendChild(lista);
+      contextoConLista(cand.length > 0);
       return;
     }
     const pz = M.piezas[c.pieza];
