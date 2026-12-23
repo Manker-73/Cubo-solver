@@ -46,7 +46,7 @@ function tutorialGrande(N) {
       texto: [
         impar
           ? `Cada centro tiene ${(N - 2) ** 2} piezas y la del medio no se mueve: marca el color de esa cara. Empieza por el blanco (abajo) y el amarillo (arriba) y luego los cuatro de los lados, sin romper los anteriores.`
-          : `Cada centro tiene ${(N - 2) ** 2} piezas y ninguna está fija: tú decides dónde va cada color, respetando el orden de un 3x3 (blanco opuesto al amarillo y, con el blanco abajo y el verde delante, el rojo a la derecha).`,
+          : `Cada centro tiene ${(N - 2) ** 2} piezas y ninguna está fija: tú decides dónde va cada color, respetando el orden de un 3x3 (blanco opuesto al amarillo y, con el blanco abajo y el verde delante, el naranja a la derecha).`,
         'Las piezas se suben de los lados a la cara de arriba con giros como Rw U Rw\': la columna sube, U aparta la pieza que ya está arriba y la columna vuelve a bajar sin ella. Los centros que ya están hechos no se tocan si solo mueves capas que no los cruzan.',
       ],
       algoritmos: [

@@ -8,7 +8,7 @@ import { cargarPuzzle } from '../src/puzzles/index.js';
 import { crearEfecto } from './tutoriales-efecto.mjs';
 import { estadoResueltoIds, aplicarSecuenciaIds } from '../src/puzzles/square1-motor.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
-import { SQUARE1 } from '../src/tutoriales/algoritmos.js';
+import { SQUARE1, PARIDADES_GRANDES, PBL_2x2, OLL, OLL_ARISTAS, PLL } from '../src/tutoriales/algoritmos.js';
 
 /** @param {import('../src/core/tipos.js').Tutorial} t */
 function* algoritmosDe(t) {
@@ -266,4 +266,26 @@ test('consejos de vendados: «Abrir en la herramienta» usa el formato de bloque
   assert.equal(new URLSearchParams(consulta).get('bloqueos'), textoDeBloqueos(DOS_BARRAS));
   assert.equal(claveBloqueos(bloqueosDeURL({ hash: '#' + consulta, search: '' })), claveBloqueos(DOS_BARRAS));
   assert.equal(new URLSearchParams(consulta).get('caso'), "F2 U D' R2 D U' F2");
+});
+
+// ---------- Lo que dicen las frases, no solo el algoritmo (repaso general, parte 2, 23/12/2026) ----------
+const textosDe = (id) => { const t = TUTORIALES.find((x) => x.id === id); return t.partes.flatMap((x) => [...(x.texto || []), ...x.etapas.flatMap((et) => [...et.texto, ...(et.algoritmos || []).map((a) => a.texto)])]).join('\n'); };
+const etapaDe = (id, titulo) => TUTORIALES.find((x) => x.id === id).partes.flatMap((x) => x.etapas).find((et) => et.titulo === titulo);
+/** Pegatina de la pieza `c` (p. ej. UFR) que está en la cara k. */
+const pegatina = (E, c, k) => E.piezas.find((z) => z.caras.length === c.length && [...c].every((q) => z.caras.includes(q))).pegatinas.find((i) => E.caras[E.s0[i]] === k);
+const aplicar = (E, e, alg) => (alg ? E.p.aplicarSecuencia(e, E.p.parsear(alg)) : e);
+const casoDe = (E, alg) => E.p.aplicarSecuencia(E.s0.slice(), E.p.invertir(E.p.parsear(alg)));
+/** Lados de una capa en los que las dos esquinas enseñan el mismo color («faros»). */
+const faros = (E, e, capa) => ['F', 'R', 'B', 'L'].filter((f) => { const [a, b] = 'FB'.includes(f) ? 'LR' : 'FB'; return e[pegatina(E, capa + f + a, f)] === e[pegatina(E, capa + f + b, f)]; }).join('');
+const GIROS_U = ['', 'U', 'U2', "U'"];
+
+test('tutoriales 4x4 y 6x6: el orden de los centros que dice el texto es el del cubo', async () => {
+  const COLOR = ['blanco', 'rojo', 'verde', 'amarillo', 'naranja', 'azul'];
+  for (const id of ['4x4', '6x6']) {
+    const E = await crearEfecto(id), e = aplicar(E, E.s0.slice(), 'z2');
+    const ver = (c) => COLOR[e[E.pegatinasCara(c)[0]]];
+    const m = /con el (\w+) abajo y el (\w+) delante, el (\w+) a la derecha/.exec(textosDe(id));
+    assert.ok(m, id);
+    assert.deepEqual(m.slice(1), [ver('D'), ver('F'), ver('R')], id);
+  }
 });
