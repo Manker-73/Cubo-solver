@@ -36,7 +36,7 @@ En los nueve, **ninguna solución de un estado mezclado cambia de longitud**.
 
 ### Pendiente
 - Fisher mezclado: con los volteos bajaría la media, pero alargaría uno de cada cuatro (`shapemods.md`).
-- El Megaminx tarda ~3 s también a un giro del resuelto (la solución sí es corta): le serviría `busqueda-corta.js`.
+- El Megaminx tarda ~0,8 s o más ya a tres giros del resuelto (la solución sí es corta): quizá le sirva `busqueda-corta.js`.
 
 ## Sesión «publicar el Clover con jumbling» (23/12/2026)
 

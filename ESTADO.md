@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (hasta 4 ms más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
+> Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (un 0–2 % más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
 
 > Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · HTML 845,2 → 845,5 KB.
 
 > Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa ✔ · HTML 819,2 → 845,2 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa de «cubos casi resueltos»: NUMERO, sobre el commit COMMIT. Comprobar su resultado.
+- Completa de «cubos casi resueltos»: 51361931151, sobre el commit `b48952f`. Comprobar su resultado.
 - Action rápida (51357852516) y Pages (51357852350) de esa sesión, commit `46ca1ad`: terminaron bien ✔.
 
 ## Situación por áreas
