@@ -2,6 +2,40 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «más shape mods» (23/12/2026)
+
+Objetivo: Mastermorphix (3x3 con forma de tetraedro) y Pyramorphix (2x2). Decisiones y fuentes: [shapemods.md](../decisiones/shapemods.md).
+
+### Hecho
+- `crearShapeMod`: `cortes.cuerpo: 'tetraedro'`, `cortes.mecanismo: 2` y `paleta`; piezas que se ven iguales (`G.representante`);
+  `shapemod2-solver.js` (todas las posiciones del 2x2). Los cinco de antes no cambian: mismas huellas y mismos tests.
+- Los dos en el registro (30 puzzles); «Más shape mods» sigue anunciado. Consejos de shape mods con lo propio de los tetraedros.
+- `tests/shapemods-tetraedro.test.mjs` (11 tests); `comprobar-shapemods.py` admite `PUZZLES=`.
+
+### Medidas
+| | Mastermorphix | Pyramorphix |
+|---|---|---|
+| Posiciones | 5.062.877.383.753.728.000 (= Wikipedia) | 136.080 (= Jaap y Wikipedia) |
+| Centros con orientación visible | los seis (los cuatro giros) | no tiene centros |
+| Scramble, media (mín.–máx.) | 33,26 (19–53), 1000 casos | 6,65 (4–8), 3000 casos |
+| Solución, media (máx.) | 33,24 (54), 1000 casos | 6,61 (9), 3000 casos; de todas las posiciones, 6,6337 (9) |
+| Tiempo por solución (Node) | 87 ms (máx. 0,54 s) | 0,2 ms |
+| Tablas (Node) | las de Kociemba (~0,8 s) | ~0,6 MB, 65–85 ms |
+
+- `dist/index.html`: 813,4 → 819,2 KB (+5,8 los dos juntos; comparten todo el código). Sin medir en móvil con CPU ×4.
+
+### Verificación
+- Sabotaje: con F2 cambiado por F, el `test:humo` falla en los dos («el giro F2 no deja el estado de siempre»). Deshecho.
+- `test:solo` (shapemods, colocar, app, tutoriales, comprobaciones; registro, reparto y vista3d enteros), `test:humo`, tipos y build ✔.
+- Chromium: `comprobar-shapemods.py` y `comprobar-colocar.py`, solo con los dos nuevos, 8 combinaciones cada uno, sin errores ✔.
+- El primer `test:humo` (referencia de partida) dio 2 fallos del recuento del registro porque ya se estaba editando `index.js`
+  mientras corría; repetido al final, 95 de 95.
+- Action rápida y Pages ✔; completa, 51276243777, lanzada. La del Kilominx (51270642077) terminó bien.
+
+### Pendiente
+- Con los puzzles físicos: orden de los colores, proporción de los cortes del Mastermorphix y que un scramble deja lo mismo que la imagen.
+- Republicar el artifact (sin herramienta en esta sesión).
+
 ## Sesión «Kilominx» (23/12/2026)
 
 Objetivo: el Kilominx (Megaminx con solo las esquinas) en Otros. Decisiones y fuentes: [otros.md](../decisiones/otros.md).

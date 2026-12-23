@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «más shape mods» (23/12/2026): Mastermorphix (3x3 por dentro) y Pyramorphix (2x2) en Shape Mods ✔ · posiciones = Wikipedia y Jaap, y el reparto por giros del Pyramorphix = Jaap ✔ · soluciones de ~33 giros y óptimas (~6,6) ✔ · shape mods anteriores sin cambios (mismas huellas) ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 813,4 → 819,2 KB.
+
 > Sesión «Kilominx» (23/12/2026): Kilominx en Otros ✔ · grupo 20!/2·3¹⁹ y 19!·3¹⁸/2 posiciones (= Jaap) ✔ · solver en tres fases, ~20,8 giros en ~0,25 s, tablas de 16 MB ✔ · scramble de estado aleatorio exacto, validador, «Colocar piezas», 2D/3D ✔ · Megaminx sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 795,6 → 813,4 KB.
 
 > Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): 42 hallazgos: 31 fallos confirmados y arreglados (uno, en parte), cada uno con su test ✔ · 11 mejoras, como propuestas ([lista](docs/historial/repaso-general.md)) · bandaged `UF+F+DF`, Siamese 3 y shape mods casi resueltos ya tienen solución ✔ · 4x4: máximo 223 → 58 giros ✔ · `test:humo`, tests de lo tocado, tipos, build y Chromium ✔ · Action rápida, completa y Pages ✔ · HTML 788,1 → 795,5 KB.
 
-> Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas (`scripts/esperas.py`), dos pasadas, una con `test:humo` a la vez ✔ · diagrama del Axis ✔ · scrambles del 3x3x1 de 3 giros o más ✔ · Super Floppy de imitación (= Jaap, número de Dios 13) ✔ · CSS de Pages dentro del HTML: primer pintado en frío 1,95 → 1,38 s ✔ · `test:humo`, `test:solo`, tipos, build ✔ · HTML 784,1 → 788,1 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa del Kilominx: ejecución 51270642077 (commit 41117fe): `gh run view 51270642077`.
+- Suite completa de «más shape mods»: ejecución 51276243777: `gh run view 51276243777`. (La del Kilominx, 51270642077, terminó bien ✔.)
 - Artifact: sin republicar (esta sesión tampoco tenía la herramienta); subir `dist/artifact.html` del último commit.
 
 ## Situación por áreas
@@ -41,10 +41,10 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: «Con tu cubo» para 4x4/5x5; comprobar con cubos físicos algunos algoritmos generados (barra:
   `[D B U F, R]`, `[D F' L2 F D', R2]`) y el 5x5 de TheMaoiSha.
 
-### Shape Mods (Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis)
+### Shape Mods (Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
-  centros, pintar, «Colocar piezas», 2D/3D.
-- **Limitaciones**: soluciones de ~29–36 giros, también a un giro del resuelto en el Fisher (OTR-2) y el Mirror (OTR-3); medidas del Ghost, Fisher y Windmill supuestas (no publicadas); pintar
+  centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
+- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix), también a un giro del resuelto en el Fisher (OTR-2) y el Mirror (OTR-3); medidas del Ghost, Fisher y Windmill supuestas (no publicadas), y las del Mastermorphix (caras planas, cortes a 1/5); pintar
   no cambia la forma; en móvil, en 2D, las caras pequeñas del Ghost cuestan de tocar.
 - **Pendiente**: búsqueda con los centros dentro (~25 giros); comprobación con los puzzles físicos.
 
@@ -84,7 +84,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~813 KB).
+  (~819 KB).
 - **Limitaciones**: primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

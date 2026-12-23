@@ -154,6 +154,10 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   (identidades sin la orientación que no se ve, `valorVisible`), que `colocar.js` prefiere. Marcas de centro: tantas
   por casilla como el mayor periodo. Registro: `shapeModGirado(id, nombre, eje, grados, corte, semilado)` con
   `cuboGirado` (shapemod-geo.js).
+- **Tetraedros** (sesión «más shape mods»): `cortes.cuerpo = 'tetraedro'` (inscrito en el cubo de `semilado`) y `paleta` propia; piezas
+  que se ven iguales en `G.representante` (`canonico` las reparte y la bandeja las junta). `cortes.mecanismo = 2` (con `corte: 0`) = un 2x2
+  por dentro: solo los huecos 0–7 (`G.nHuecos`), marco por la pieza DBL y `shapemod2-solver.js`; pide que el giro de DBL no se vea.
+  Registro: `shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble)`.
 
 ### Megaminx (cómo está hecho)
 - `megaminx-geo.js`: el motor geométrico da las 132 pegatinas, la red (dos flores), los 48 giros de cara (`R`, `R'`, `R2`, `R2'`…), los de Pochmann (`R++`, `D--`, `U`) y las 60 rotaciones. `megaminx-piezas.js` agrupa las pegatinas en piezas por las capas en las que están y crea el modelo de piezas; los centros pintados dan la orientación (se reetiquetan los colores).

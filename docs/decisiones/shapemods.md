@@ -1,5 +1,5 @@
 <!-- índice: Decisiones: shape mods -->
-> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Mirror Blocks, Ghost Cube, Fisher, Windmill y Axis. Texto movido sin cambios, en orden cronológico.
+> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis, Mastermorphix y Pyramorphix. Texto movido sin cambios, en orden cronológico.
 
 # Noche 16: Shape Mods — Mirror Blocks y Ghost Cube (27/11/2026)
 
@@ -193,3 +193,38 @@ las 24, como en la noche 16.)
   estados, 5–46 ms, solo cuando hace falta), con cinco algoritmos puros de 14 y 16 giros.
 - En 3000 estados al azar la primera solución llega antes de 530.000 nodos: los scrambles y las soluciones de siempre no cambian (480
   comparados, 0 distintos).
+
+# Sesión «más shape mods» (23/12/2026): Mastermorphix y Pyramorphix
+
+## Geometría (fuentes y supuestos)
+- Cuerpo: el tetraedro regular inscrito en el cubo de semilado h (vértices en URF, ULB, DLF y DRB). Los centros del 3x3 son los
+  puntos medios de sus seis aristas; las otras cuatro esquinas, los centros de sus caras. Piezas = las de Wikipedia
+  («Pyramorphix»): 4 puntas, 4 centros de cara, 6 piezas de arista y 12 de cara. Pyramorphix: un corte por eje, por el centro (Jaap,
+  pyramorf.htm: «each face is divided into 4 smaller triangles»).
+- **Supuesto** (Mastermorphix): caras planas (el de Meffert's es abombado; planos los hay de aficionados, según Wikipedia) y
+  cortes a h/5; ninguna fuente leída da medidas. Con h/3 o más los centros de cara desaparecen. No cambia el grupo.
+- **Supuesto**: colores del Pyraminx en su mismo orden (verde delante-abajo, rojo a la izquierda, azul a la derecha, amarillo en la cara
+  opuesta a la punta URF). Notación: la del cubo de dentro, con esa punta hacia quien mira; cada letra gira alrededor de una arista del tetraedro.
+
+## Lo que se ve (deducido de la forma y los colores)
+- Los seis centros tienen dos colores: se ven sus cuatro giros. No se ve el giro de los cuatro centros de cara (triángulos de un color).
+  El volteo de una arista sí (cambia la forma).
+- **Piezas iguales**, nuevo: las tres aristas de cada cara son idénticas. `G.representante` las agrupa comparando poliedros y colores;
+  `canonico` las reparte siempre igual y, si la paridad no sale, cambia dos iguales. En los cinco shape mods de antes no hay ninguna (test).
+- Restricciones que quedan. Mastermorphix: volteo de aristas y paridad de los centros = la de las esquinas (la de Jaap, cubevari.htm).
+  Pyramorphix: **ninguna**; solo se rechazan piezas que no existen, repetidas o que faltan.
+- Cifras. Mastermorphix: |G| del supercubo / 17.496 disposiciones que se ven resueltas = 5.062.877.383.753.728.000 = Wikipedia
+  (8!·3⁴·12!·2¹⁰·4⁶/6⁴). Jaap da 136.697.689.361.350.656.000 = 27 veces más: cuenta como distintos los giros de los centros de cara
+  (3⁷ en vez de 3⁴). Pyramorphix: 8!·3⁴/24 = 136.080, con el mismo reparto por número de giros que la tabla de Jaap (máximo 9, media 6,6337).
+
+## El 2x2 por dentro
+- Mismo estado `{ cp, co, ep, eo, ct }`, con las aristas y los centros quietos y sus piezas sin forma. Descartado un módulo aparte:
+  pintar, «Colocar piezas», 2D y 3D son los mismos.
+- Sin centros no hay marco: `normalizar` gira el puzzle hasta dejar DBL en su sitio. DBL es un centro de cara y su giro no se ve, así
+  que hay tres formas: se toma la de clave menor, y la tabla sale de los tres resueltos (408.240 estados = 3 × 136.080).
+- Scramble: la solución puede acabar con el puzzle sujetado de otra forma; sus giros se renombran a ese marco (sin eso no era exacto).
+
+## Cerca del resuelto
+- El reparto canónico de las aristas iguales puede dejar un estado a un giro del resuelto lejos de él para Kociemba. Solo si hay
+  piezas iguales se prueban antes todas las secuencias de hasta 3 giros mirando el aspecto. No se aprovecha la libertad de repartir las
+  iguales para acortar las demás soluciones (posible mejora).

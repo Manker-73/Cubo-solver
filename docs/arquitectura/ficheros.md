@@ -75,6 +75,7 @@ src/
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
+    shapemod2-solver.js shape mods con un 2x2 por dentro (Pyramorphix): distancia de todas las posiciones (BFS) y solución óptima
   tutoriales/     sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
     algoritmos.js     OLL, PLL, principiantes, 2x2, Pyraminx, cubos grandes, Skewb, Megaminx y Square-1 (única fuente)
   app/            interfaz
@@ -98,6 +99,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
+  shapemods-tetraedro.test.mjs Mastermorphix y Pyramorphix: geometría, piezas iguales, cifras publicadas, rechazos, pintar, scrambles exactos y solver
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
   cuboides-base.test.mjs    cuboides grandes: piezas iguales, restricciones que se ven, rechazos, coordenadas de las fases
   cuboide-2x2x4.test.mjs, cuboide-3x3x4.test.mjs, cuboide-3x3x5.test.mjs  grupo, solver, scramble y validador de cada uno
