@@ -26,25 +26,67 @@ const base = soporteBloqueosNxN(3);
 // Los giros de búsqueda del soporte (U U2 U' R ...) tienen el mismo orden que los de Kociemba
 if (base.busqueda.join() !== NOMBRES_MOV.join()) throw new Error('orden de giros distinto del de Kociemba');
 
+// El cubo visto desde sus tres ejes (girado 0, 120 y 240° alrededor de la diagonal URF–DBL: U→R→F→U).
+// Kociemba acaba siempre con cuartos de vuelta de U y D y medias vueltas de lo demás: desde otra
+// orientación, ese eje es el R-L o el F-B. gira[i] = posición a la que va la pegatina i;
+// aGirada[c] = cara de la variante que ocupa la cara c, y giros[m] = giro original del giro m de la variante.
+const EJES = (() => {
+  const cara = (i) => Math.floor(i / 9);
+  const r120 = base.rotaciones.find((m) => cara(m[4]) === 1 && cara(m[13]) === 2 && cara(m[22]) === 0);
+  const ejes = [];
+  let gira = RESUELTO.map((_, i) => i);
+  for (let k = 0; k < 3; k++) {
+    const aGirada = [0, 1, 2, 3, 4, 5].map((c) => cara(gira[9 * c + 4]));
+    ejes.push({ gira, aGirada, giros: NOMBRES_MOV.map((_, m) => 3 * aGirada.indexOf(Math.floor(m / 3)) + (m % 3)) });
+    gira = gira.map((i) => r120[i]);
+  }
+  return ejes;
+})();
+
+/** Orden en que se prueban los ejes: antes los que tienen más caras con el cuarto de vuelta libre (cubo resuelto). */
+const ordenEjes = new WeakMap();
+function ejesDe(mod) {
+  let r = ordenEjes.get(mod);
+  if (!r) {
+    const libres = (e) => [0, 9].filter((m) => mod.legal(mod.resuelto, e.giros[m])).length;
+    // (la ordenación es estable: a igualdad, el U-D de siempre)
+    r = EJES.map((e) => ({ e, n: libres(e) })).sort((x, y) => y.n - x.n).map((x) => x.e);
+    ordenEjes.set(mod, r);
+  }
+  return r;
+}
+
+/** Kociemba con legalidad desde uno de los tres ejes. */
+function kociembaPorEje(mod, S, eje, { msMax, maxLong, objetivo, ultima }) {
+  const colores = base.estadoDesde(mod.dondeDesdeS(S));
+  const girado = new Array(54);
+  colores.forEach((c, i) => { girado[eje.gira[i]] = eje.aGirada[c]; });
+  const pila = [S];
+  for (let i = 1; i < 64; i++) pila.push(new Int16Array(mod.nS));
+  const r = resolverKociemba(cuboDeColores(girado), {
+    msMax, maxLong, objetivo,
+    ultimaInicial: ultima >= 0 ? eje.aGirada[Math.floor(ultima / 3)] : -1, // giros: 3 por cara, en el orden de Kociemba
+    esLegal: (m, k) => mod.legal(pila[k], eje.giros[m]),
+    alAvanzar: (m, k) => { mod.aplicarEn(pila[k], eje.giros[m], pila[k + 1]); },
+  });
+  return r ? r.movimientos.map((n) => eje.giros[NOMBRES_MOV.indexOf(n)]) : null;
+}
+
 /**
  * Búsqueda directa del 3x3: Kociemba con cada giro filtrado por la legalidad del
  * estado de su profundidad (las tablas de poda son las del 3x3 normal: siguen
  * siendo cotas inferiores, porque con menos giros nunca se llega antes).
+ * Su fase 2 necesita cuartos de vuelta de las dos caras del eje: si los bloques los
+ * impiden (UF+F+DF con U y D) casi nunca acaba, así que se empieza por el eje que los
+ * tiene libres y, si con ese no sale en msMax, se prueban los otros (con la cuarta parte cada uno).
  * Devuelve la lista de índices de giro o null.
  */
 function busquedaRapida(mod, S, { msMax = 500, maxLong = 30, objetivo = 0, ultima = -1 } = {}) {
-  const colores = base.estadoDesde(mod.dondeDesdeS(S));
-  const cubo = cuboDeColores(colores);
-  const pila = [S];
-  for (let i = 1; i < 64; i++) pila.push(new Int16Array(mod.nS));
-  const r = resolverKociemba(cubo, {
-    msMax, maxLong, objetivo,
-    ultimaInicial: ultima >= 0 ? Math.floor(ultima / 3) : -1, // giros: 3 por cara, en el orden de Kociemba
-    esLegal: (m, k) => mod.legal(pila[k], m),
-    alAvanzar: (m, k) => { mod.aplicarEn(pila[k], m, pila[k + 1]); },
-  });
-  if (!r) return null;
-  return r.movimientos.map((n) => NOMBRES_MOV.indexOf(n));
+  for (const [i, eje] of ejesDe(mod).entries()) {
+    const r = kociembaPorEje(mod, S, eje, { msMax: i ? msMax / 4 : msMax, maxLong, objetivo, ultima });
+    if (r) return r;
+  }
+  return null;
 }
 
 export const soporteBloqueos3x3 = { ...base, busquedaRapida };

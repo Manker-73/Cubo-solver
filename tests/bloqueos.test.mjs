@@ -1010,3 +1010,41 @@ test('bloqueos difíciles: si no se puede escribir un estado mezclado, se dice y
   assert.equal(s.length, 40);
   aplicarComprobando(p, p.estadoResuelto(), s, 'práctico');
 });
+
+/**
+ * Ejecuta fn con un reloj que avanza `paso` ms en cada lectura (los solvers lo leen cada 1.024 nodos): los límites
+ * de tiempo pasan a ser presupuestos en nodos, iguales en cualquier máquina.
+ */
+function conRelojDeNodos(fn, paso) {
+  const dn = Date.now;
+  let t = 0;
+  const reloj = () => (t += paso);
+  Date.now = reloj;
+  moduloBloqueos.fijarRelojBloqueos(reloj);
+  try { return fn(); } finally { Date.now = dn; moduloBloqueos.fijarRelojBloqueos(null); }
+}
+
+test('bloqueos: 3x3 con los cuartos de vuelta de U y D impedidos (Kociemba desde otro eje)', () => {
+  // antes no salía ninguna en 30 s: la fase 2 de Kociemba necesita girar las dos caras de su eje
+  for (const c of ['UF+F+DF', 'DF+F+UF BL+UBL', 'UL+L+DL', 'UFR+FR+DFR', 'UF+U+UB', 'UF+F+DF U+UB', 'FL+F+FR']) {
+    const p = crear3x3Vendado(c.split(' ').map((b) => b.split('+')), { rng: rngConSemilla(1) });
+    p.inicializar();
+    const { mod } = p.analisisInterno();
+    for (let s = 1; s <= 3; s++) {
+      const e = aplicarComprobando(p, p.estadoResuelto(), p.generarScramble(rngConSemilla(s)), c);
+      const S = mod.SDesdeDonde(mod.soporte.identificar(e).donde);
+      // hasta 4.000 lecturas del reloj = unos 4 millones de nodos; con objetivo 30 vale la primera solución
+      const movs = conRelojDeNodos(() => mod.soporte.busquedaRapida(mod, S, { msMax: 4000, objetivo: 30 }), 1);
+      assert.ok(movs, `${c}: semilla ${s} sin solución`);
+      assert.ok(movs.length <= 30);
+      assert.ok(p.estaResuelto(aplicarComprobando(p, e, movs.map((m) => mod.movs[m]), `${c}: solución`)), `${c}: semilla ${s}`);
+      // continuación de un giro (fase 2 de la estrategia B): no repite su cara, tampoco desde otro eje
+      const ultima = movs[0];
+      const otra = conRelojDeNodos(() => mod.soporte.busquedaRapida(mod, S, { msMax: 4000, objetivo: 30, ultima }), 1);
+      if (otra) {
+        assert.notEqual(mod.caraDe[otra[0]], mod.caraDe[ultima], `${c}: repite la cara`);
+        assert.ok(p.estaResuelto(aplicarComprobando(p, e, otra.map((m) => mod.movs[m]), `${c}: continuación`)));
+      }
+    }
+  }
+});
