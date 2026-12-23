@@ -15,6 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Comprobación pendiente al empezar la próxima sesión
 - Action rápida (51343402148) y Pages (51343402012) de «publicar el Clover con jumbling», commit `13c9f1e`: terminaron bien ✔.
+- Sesión «cubos casi resueltos» empezada el 23/12/2026 a las 15:10.
 - Nada en marcha: la completa del Clover con jumbling (51282764459, commit `b3da65a`) y la de «más shape mods» (51276243777) terminaron bien ✔.
 
 ## Situación por áreas
