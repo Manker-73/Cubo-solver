@@ -15,6 +15,7 @@
 
 export function crearReproductor(o) {
   let reproduciendo = false;
+  let bucle = 0;           // turno del bucle que reproduce: al pausar y seguir, el anterior (dormido en su pausa) no vuelve
   let gen = 0;             // cambia al saltar o parar: las tareas viejas no hacen nada
   let cola = Promise.resolve();
   let pendientes = 0;
@@ -91,14 +92,15 @@ export function crearReproductor(o) {
       if (o.leer() >= o.total()) { o.fijar(0); }
       reproduciendo = true;
       o.alCambiar();
-      const g = gen;
+      const g = gen, mio = ++bucle;
+      const sigo = () => reproduciendo && g === gen && mio === bucle;
       (async () => {
-        while (reproduciendo && g === gen && o.leer() < o.total()) {
+        while (sigo() && o.leer() < o.total()) {
           await mover(1);
-          if (!reproduciendo || g !== gen) break;
+          if (!sigo()) break;
           await esperar(o.vista() ? o.pausa3D() : o.pausa());
         }
-        if (g === gen && reproduciendo) { reproduciendo = false; o.alCambiar(); }
+        if (sigo()) { reproduciendo = false; o.alCambiar(); }
       })();
     },
     /** Promesa que se cumple cuando acaban las animaciones encoladas (tests). */

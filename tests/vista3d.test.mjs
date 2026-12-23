@@ -323,3 +323,22 @@ test('3D: tocar una pegatina (rayo) elige la que se ve', () => {
   const editables = new Set(sq.pegatinasEditables());
   assert.ok(editables.has(es.geometria.pegatinas[ks].indice));
 });
+
+test('reproductor: pausar y reproducir enseguida no deja dos bucles (un paso por pausa)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const micro = async () => { for (let i = 0; i < 20; i++) await null; };
+  let paso = 0;
+  const rep = crearReproductor({ total: () => 50, leer: () => paso, fijar: (k) => { paso = k; }, transicion: () => [], estadoEn: () => null, vista: () => null, puzzle: () => null, alCambiar() {}, ms: () => 420, pausa: () => 550, pausa3D: () => 100 });
+  rep.alternar();
+  await micro();
+  assert.equal(paso, 1);
+  for (let i = 0; i < 3; i++) { t.mock.timers.tick(100); rep.alternar(); rep.alternar(); await micro(); }
+  assert.ok(rep.reproduciendo);
+  const antes = paso;
+  for (let i = 0; i < 5; i++) { t.mock.timers.tick(550); await micro(); }
+  assert.equal(paso - antes, 5, 'un paso por cada pausa de 550 ms');
+  rep.parar();
+  t.mock.timers.tick(5000);
+  await micro();
+  assert.equal(paso - antes, 5, 'en pausa no avanza');
+});
