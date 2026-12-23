@@ -96,6 +96,14 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   de dentro y de fuera). `giro3D`: los elementos con el bit de la arista, 180° alrededor de su eje.
 - **2D**: red en cruz con caminos SVG (arcos de radio 1).
 
+### Kilominx (cómo está hecho, sesión «Kilominx», 23/12/2026)
+- **Geometría** (`kilominx-geo.js`): las caras de `megaminx-geo.js` con cinco cometas cada una, dadas a `crearGeoPuzzle` en
+  `pegatinas` (sus cortes no son planos). Gira con una cara todo lo que tiene el centro por encima de `UMBRAL` en su dirección.
+- **Estado = 60 colores, en cualquier orientación**: `reducir()` da posición y giro de las 20 esquinas sin reetiquetar.
+- **Solver** (`kilominx-solver.js`): hueco = posición·3 + orientación; una rotación es el hueco al que lleva `BASE`, y `ROT`/`ROTI`
+  dan las 60. Con la primera cara hecha se elige un `marco` que la pone abajo, y las tablas de las fases 2 y 3 valen para todas.
+- **Scramble**: la solución al revés con las caras renombradas según la orientación en que acaba (`scrambleDetallado`).
+
 ### Siamese Cubes (cómo está hecho, sesión «Siamese Cubes», 20/12/2026)
 - **Geometría** (`crearSiames`): los 27 cubitos de A y los de B = A + `desplazamiento`; la unión, el bloque (intersección)
   y las pegatinas que se ven (una cara tapada por un cubito de la unión no es pegatina; las del bloque, una vez). `mapa[h][i]`

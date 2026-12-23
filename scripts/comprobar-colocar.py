@@ -62,6 +62,8 @@ PUZZLES = {
     'superfloppy': ('#/cuboides/superfloppy', 'Super Floppy'),
     'superfloppy-imitacion': ('#/cuboides/superfloppy-imitacion', 'Super Floppy (imitación)'),
     'clover': ('#/otros/clover', 'Clover Cube'),
+    # (sesión «Kilominx») PUZZLES=kilominx, las 8 combinaciones
+    'kilominx': ('#/otros/kilominx', 'Kilominx'),
 }
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']
@@ -316,7 +318,7 @@ async def main():
                 for tema in ('dark', 'light'):
                     for modo in ('2d', '3d'):
                         # los 4x4: una combinación por dispositivo (tardan más) salvo que se pidan todas
-                        if puzzle not in ('wca3', 'band3', *CUBOIDS, *NOCHE19) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
+                        if puzzle not in ('wca3', 'band3', 'kilominx', *CUBOIDS, *NOCHE19) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
                             continue
                         if rapido and (tema, modo) != ('dark', '2d'): continue
                         todas = (dispositivo, tema, modo) in (('escritorio', 'dark', '3d'), ('movil', 'light', '2d'))

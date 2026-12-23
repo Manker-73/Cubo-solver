@@ -362,8 +362,8 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.ok(puzzlesDeSeccion('wca', datos).nombres.includes('FTO'));
   assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
   assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, false);
-  // (noche 19) Others: el Clover Cube y más pronto
-  assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube']);
+  // (noche 19) Others: el Clover Cube, el Kilominx y más pronto
+  assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube', 'Kilominx']);
   assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);
   assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
   assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');

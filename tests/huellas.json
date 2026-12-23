@@ -160,5 +160,11 @@
   "total": "b43c5edce4c99948",
   "giros": { "2D": "89451c4088c62e71", "2D'": "6c0e6bb1f0647055", "2D2": "bdac7bbb2bb736ff", "2U": "2d79d01648fd1719", "2U'": "c51edfcdd64b6575", "2U2": "2263db0e019da934", "3U": "333fdff83cdd1ccf", "3U'": "77327efc1765e3c9", "3U2": "628fef35faa6127c", "B2": "314d35637ae27b80", "D": "90e0abfe422a962e", "D'": "ce8368e9d7d7acb3", "D2": "33c1bbe3e9582226", "F2": "eef9af2d3e0f03d7", "L2": "1228783369aa5779", "M2": "77f4e38f9636fe80", "R2": "fec387fcf732f424", "S2": "14bccc84e2603b9f", "U": "5248730c9596290a", "U'": "3ed6a8e130b54c13", "U2": "40a56334c5947e53", "x2": "8dc8bf2fa8faca24", "y": "d8b4ed7d189bfb10", "y'": "4aaf2ce7664a07dd", "y2": "f68eb116856c7d0b", "z2": "6a3100153b9672c9"
   }
+ },
+ "kilominx": {
+  "secuencia": [ "D", "B", "D2", "DBR", "B2'", "D2'", "DBR2'", "B'", "D'", "DR2", "BR'", "R'", "BR'", "B", "BR2'", "U2'", "BL2'", "BR'", "L2", "U", "BR2" ],
+  "total": "585f482248c6b1a7",
+  "giros": { "B": "635a63ad91d00312", "B'": "bfc0f7df4208b8e9", "B2": "73c0203a50a1a400", "B2'": "18dd8561634926a2", "BL": "c5e5f4b57c0dd7ab", "BL'": "5bcff74e84362d1c", "BL2": "797ede796ba8b0cf", "BL2'": "5f899c55bc7ca196", "BR": "97c48387d97dcb06", "BR'": "811f020ad595a60d", "BR2": "f0b27617bd5f9b93", "BR2'": "d0708243a85502b6", "D": "ca0519c8b3ce9504", "D'": "5fb0ed14b4e0759b", "D2": "6f10be3b46dfaf4c", "D2'": "33acb58d34b12be8", "DBL": "83be503b04af7718", "DBL'": "7d18b0cb1ed65bc5", "DBL2": "8b5f2e1280232fd8", "DBL2'": "7682aeb1bdb2bdc3", "DBR": "b85b89bf2f66ca35", "DBR'": "f9a50b28468d851f", "DBR2": "33ece961c3f52c1d", "DBR2'": "4ca90be7393ae0e1", "DL": "a1ea93a5dca37ad4", "DL'": "cb7fb8487d9712b4", "DL2": "1c344831dc348be7", "DL2'": "5613bfee37861c21", "DR": "008d786375d527e9", "DR'": "70ccea0ceaad9402", "DR2": "f8a7beea01178d56", "DR2'": "cd438685add6dae7", "F": "90b9084113c205c2", "F'": "ba760772c01a2924", "F2": "46103053700bcd2b", "F2'": "7a498046a3a9e405", "L": "c0a7ae06be8f271e", "L'": "3cffff7a896c3bac", "L2": "141650913c12e861", "L2'": "6ab3b99945c5ec44", "R": "6d4810d61ab1abc4", "R'": "7027e9b4d35ba51a", "R2": "a4154368a981897c", "R2'": "790bf83e59b39047", "U": "6ea74c4147419562", "U'": "012ea9b30d866781", "U2": "0c2d60fb172fdeef", "U2'": "ac558b3d4e2f1276"
+  }
  }
 }

@@ -1222,7 +1222,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*más pronto/);
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Kilominx.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias

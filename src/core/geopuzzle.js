@@ -12,6 +12,7 @@ import { matrizRotacion, mulMat, ejeAngulo, modelo3DPegatinas } from './modelo3d
  * def: {
  *   caras: [{normal, poligono}],
  *   cortes: [{n, h}],
+ *   pegatinas: [{ cara, poligono, centro }]   // opcional: ya hechas (Kilominx: sus cortes no son planos); si no, las de los cortes
  *   giros: { nombre: { eje, ang, umbral } }   // gira las pegatinas con eje·centro > umbral
  *   rotaciones: [{ eje, ang }]                // generadores de las rotaciones del puzzle entero
  *   red: { arboles: [{ raiz, arriba, hijos, origen }] } // despliegue 2D
@@ -19,7 +20,8 @@ import { matrizRotacion, mulMat, ejeAngulo, modelo3DPegatinas } from './modelo3d
  * }
  */
 export function crearGeoPuzzle(def) {
-  const pegatinas = construirPegatinas(def.caras, def.cortes);
+  /** @type {ReturnType<typeof construirPegatinas>} */
+  const pegatinas = def.pegatinas || construirPegatinas(def.caras, def.cortes);
   const n = pegatinas.length;
   const perms = {};
   const giros3D = {}; // para la vista 3D: eje, ángulo y pegatinas que gira cada movimiento
@@ -118,7 +120,10 @@ function encoger2D(poly, k) {
   return poly.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
 }
 
-/** Modelo 3D (vista3D / giro3D) de un puzzle hecho con crearGeoPuzzle. */
+/**
+ * Modelo 3D (vista3D / giro3D) de un puzzle hecho con crearGeoPuzzle.
+ * @param {any} geo @param {import('./tipos.js').Camara3D} camara @param {import('./tipos.js').Etiqueta3D[] | null} [etiquetas]
+ */
 export function modelo3DGeo(geo, camara, etiquetas = null) {
   return modelo3DPegatinas({
     etiquetas,

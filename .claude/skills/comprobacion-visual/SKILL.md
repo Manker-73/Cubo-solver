@@ -20,7 +20,7 @@ description: Comprobaciones visuales y E2E de Cubo-solver en Chromium real con l
 | Colocar piezas | `comprobar-colocar.py` |
 | Colores personalizados | `comprobar-colores.py` |
 | Cambio de puzzle, scrambles precargados, primer «Resolver» | `comprobar-cambios.py`, `comprobar-primer-resolver.py` |
-| Cuboides / Shape Mods / Clover / FTO / Siamese | `comprobar-cuboides.py`, `comprobar-shapemods.py`, `comprobar-clover.py`, `comprobar-fto.py`, `comprobar-siameses.py` |
+| Cuboides / Shape Mods / Clover / Kilominx / FTO / Siamese | `comprobar-cuboides.py`, `comprobar-shapemods.py`, `comprobar-clover.py`, `comprobar-kilominx.py`, `comprobar-fto.py`, `comprobar-siameses.py` |
 | Build, Pages, artifact, file:// | `comprobar-entornos.py`, `comprobar-fuentes.py` |
 | Cabecera, pie o portada que no deben tocar las herramientas | `comparar-secciones.py` (antes/después píxel a píxel) |
 | Tiempos de carga | `medir-carga.py`, `medir-primer-uso.py` (red y CPU simuladas) |

@@ -55,7 +55,7 @@ test('registro: cada puzzle se construye una sola vez; un id desconocido se rech
 test('registro: ids únicos y todos los puzzles pedidos', () => {
   const ids = PUZZLES.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion']) assert.ok(ids.includes(id), id);
+  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion', 'clover', 'kilominx']) assert.ok(ids.includes(id), id);
 });
 
 // ---------- Campos de cada puzzle ----------
@@ -106,6 +106,8 @@ const EXTRAS = {
   siamese6: ['siames'],
   // (noche 19) Clover Cube: lo propio para los tests y las mediciones
   clover: ['clover'],
+  // Kilominx: piezas, estados al azar, orientación respecto a una esquina y solver, para los tests
+  kilominx: ['geo', 'kilominx'],
 };
 /** Campos de `p` que no son de la interfaz ni están permitidos. */
 const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).filter((k) => !CAMPOS_INTERFAZ.has(k) && !extras.includes(k));

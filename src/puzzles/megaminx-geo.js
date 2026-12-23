@@ -67,7 +67,7 @@ const { V, normales } = construir();
 export { normales };
 export const CARAS = ['U', 'F', 'R', 'BR', 'BL', 'L', 'D', 'DR', 'DBR', 'B', 'DBL', 'DL'];
 export const IDX = Object.fromEntries(CARAS.map((n, i) => [n, i]));
-const caras = carasDesdeVertices(V, normales);
+export const caras = carasDesdeVertices(V, normales);
 export const H = 0.7; // profundidad de los cortes (fracción del inradio)
 const T = (2 * Math.PI) / 5;
 const nU = normales[IDX.U], nDBR = normales[IDX.DBR], nD = normales[IDX.D], nF = normales[IDX.F];

@@ -122,6 +122,8 @@ export const REGISTRO = conCategoria('wca', [
 ])).concat(conCategoria('others', [
   // Others (noche 19): el Clover Cube sin jumbling (cortes esféricos; docs/investigacion-clover.md)
   { id: 'clover', nombre: 'Clover Cube', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./clover.js')).default },
+  // (sesión «Kilominx», 23/12/2026) el Megaminx con solo las esquinas; docs/decisiones/otros.md
+  { id: 'kilominx', nombre: 'Kilominx', costeScramble: 1800, capacidades: TODAS, crear: async () => (await import('./kilominx.js')).default },
 ]));
 
 /**
@@ -148,8 +150,7 @@ function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
 export const PUZZLES_PRONTO = [
   // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
-  // (noche 19) Others: el Clover Cube ya está; el jumbling y los demás, pronto
-  { id: 'kilominx', nombre: 'Kilominx', categoria: 'others' },
+  // Otros: el Clover Cube y el Kilominx ya están; el jumbling y los demás, pronto
   { id: 'mas-others', nombre: 'Más puzzles', categoria: 'others' },
 ];
 

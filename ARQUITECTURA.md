@@ -4,7 +4,7 @@
 **Índice** (busca con grep el título de la sección antes de leer el fichero entero):
 
 - Interfaz común de un puzzle
-- Cómo añadir un puzzle → [docs/arquitectura/anadir-un-puzzle.md](docs/arquitectura/anadir-un-puzzle.md) (herramientas, Square-1, cubos grandes, cuboides, Super Floppy, Clover, shape mods, Megaminx, FTO)
+- Cómo añadir un puzzle → [docs/arquitectura/anadir-un-puzzle.md](docs/arquitectura/anadir-un-puzzle.md) (herramientas, Square-1, cubos grandes, cuboides, Super Floppy, Clover, Kilominx, shape mods, Megaminx, FTO)
 - Tipos
 - Vista 3D
 - Bloqueos (puzzles vendados) → [docs/arquitectura/bloqueos.md](docs/arquitectura/bloqueos.md) (`soporteBloqueos`, modelo, análisis/scramble/solver, geometrías que no caben, geometrías difíciles y topes, validación, interfaz y Worker, algoritmos para un 3x3 bandaged)
@@ -205,7 +205,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/wca[/<id>]          WCA Puzzles: la herramienta con el selector (puzzles con categoria 'wca' + PUZZLES_PRONTO bloqueados)
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
-#/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube)
+#/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube y Kilominx)
 #/siameses[/<id>]     Siamese Cubes (sesión «Siamese Cubes»): igual, con la categoria 'siamese' (Siamese 3 y Siamese 6)
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
 #/tutorials[/<id>]    Tutorials (sesión «Tutorials»): índice o un tutorial (básicos de los WCA y consejos)
