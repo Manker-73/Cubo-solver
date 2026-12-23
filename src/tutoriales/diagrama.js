@@ -151,6 +151,9 @@ export function crearDiagramas(p) {
   function sentido(k, r) {
     const pz = piezas[k];
     if (pz.tipo === 2) return 'volteo';
+    // media vuelta (la arista del Floppy: arriba y abajo se cambian y la del lado se queda): también es un volteo
+    const de = (/** @type {number | undefined} */ i) => pz.pegatinas.find((j) => i != null && s0[j] === s0[r[i]]);
+    if (pz.pegatinas.every((i) => de(de(i)) === i)) return 'volteo';
     const eje = unit(pz.pegatinas.reduce((a, i) => suma(a, /** @type {any} */ (geo[i]).centro), /** @type {V3} */ ([0, 0, 0])));
     // la pegatina de la pieza que tenía el color que ahora tiene q (la misma que r[q] si la pieza no se mueve; si llega
     // otra igual, la que se ve igual)

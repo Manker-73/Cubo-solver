@@ -44,6 +44,10 @@ const multiconjunto = (l) => l.slice().sort((a, b) => a - b).join(',');
 function sentidoPorColores(D, E, k, despues) {
   const pz = D.piezas[k];
   if (pz.pegatinas.length === 2) return 'volteo';
+  // tres pegatinas o más: girar una esquina las cambia todas; si solo se intercambian dos y las demás siguen igual (la
+  // arista del Floppy), es un volteo, sin sentido
+  const cambian = pz.pegatinas.filter((i) => despues[i] !== E.s0[i]);
+  if (cambian.length === 2 && despues[cambian[0]] === E.s0[cambian[1]] && despues[cambian[1]] === E.s0[cambian[0]]) return 'volteo';
   const c = (i) => D.geo[i].centro;
   const eje = (() => { const s = pz.pegatinas.reduce((a, i) => a.map((x, j) => x + c(i)[j]), [0, 0, 0]); const l = Math.hypot(...s); return s.map((x) => x / l); })();
   const q = pz.pegatinas.find((i) => despues[i] !== E.s0[i]);
@@ -199,6 +203,10 @@ test('diagramas: casos conocidos (T-perm, Ua, giro de esquina, colores personali
   const ufr = D.piezas.findIndex((x) => x.nombre === 'UFR');
   assert.deepEqual(giro.marcas.find((m) => m.pieza === ufr), { pieza: ufr, giro: 'antihorario' });
   assert.equal(giro.vista, 'red');
+  // las aristas del Floppy (tres pegatinas) solo pueden voltearse: ni horario ni antihorario
+  const floppy = (await preparar('3x3x1')).D.calcular('F R F R F R', { inicio: 'resuelto' });
+  assert.deepEqual(floppy.marcas.map((m) => m.giro), ['volteo', 'volteo']);
+  assert.match(floppy.descripcion, /UDR \(volteada\), UDF \(volteada\)/);
   // colores personalizados: los del caso, con la paleta que se pase
   const paleta = D.p.paleta.map((c, k) => ({ ...c, hex: `#00000${k}` }));
   const svg = svgDiagrama(D, ua, { paleta });
