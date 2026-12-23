@@ -30,6 +30,7 @@ function movimientosDe(p) {
   if (p.cuboide) return Object.keys(p.cuboide.G.movimientos); // cuboides (noche 15): capas y rotaciones
   if (p.clover) return p.colocarPiezas.generadores; // Clover (noche 19): los 12 giros de 180°
   if (p.siames) return p.siames.giros; // Siamese Cubes: todos los giros legales de los dos cubos (cuartos, medias e inversos)
+  if (p.jumbling) return null; // Clover con jumbling: dependen de la forma
   if (p.shapeMod) return null; // shape mods (noche 16): dependen del estado (Ghost Cube: forma de cubo o alineado)
   return null; // Square-1: dependen del estado
 }
@@ -65,7 +66,9 @@ for (const p of PUZZLES) {
       } else {
         for (let i = 0; i < 60; i++) {
           // (Super Floppy: los giros que deja la forma)
-          const legales = p.shapeMod ? p.shapeMod.movimientosLegales(e) : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x)) : null;
+          const legales = p.shapeMod ? p.shapeMod.movimientosLegales(e) : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x))
+            // (Clover con jumbling: los de las aristas que no están bloqueadas, con todos sus ángulos)
+            : p.jumbling ? p.girosManuales(e).flatMap((c) => c.giros.map((g) => g.mov)) : null;
           const m = legales ? legales[entero(rng, legales.length)] : movSquare1(p, e, rng);
           const r = comprobarGiro3D(p, e, m);
           assert.equal(r, null, `${p.id}: ${m}: ${r}`);
@@ -271,6 +274,7 @@ test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', ()
   const esperado = { '2x2': 8, '3x3': 26, '4x4': 56, '5x5': 98, '6x6': 152, '7x7': 218, pyraminx: 14, skewb: 14, megaminx: 62, square1: 18, fto: 42, '3x3x1': 9, '3x3x2': 18, '2x2x3': 12, '2x2x4': 16, '3x3x4': 34, '3x3x5': 42, superfloppy: 9, 'superfloppy-imitacion': 9, mirror: 26, ghost: 26, fisher: 26, windmill: 26, axis: 26, mastermorphix: 26, pyramorphix: 8,
     // (noche 19) Clover: 24 pétalos + 12 hojas + el plástico de los cortes entre piezas de dentro sin pegatinas
     clover: 37,
+    'clover-jumbling': 45, // con las 8 esquinas escondidas
     kilominx: 20,
     // (sesión «Siamese Cubes») 26 + 26 cubitos menos los compartidos, contados una vez, y menos los del bloque que no se
     // ven (el del medio de la barra del Siamese 3; los dos del medio del bloque de 3x2 del Siamese 6)

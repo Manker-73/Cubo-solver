@@ -364,7 +364,7 @@ export const CONSEJOS_CLOVER = {
         titulo: 'Errores típicos',
         texto: [
           'Buscar un pétalo fuera de su grupo: no puede estar ahí.',
-          'Intentar giros a medias (jumbling): la app modela el Clover sin ellos, solo con medias vueltas completas.',
+          'Mezclar con giros a medias (jumbling) y buscarlo en «Clover Cube», que solo hace medias vueltas completas: para eso está «Clover Cube con jumbling», también en Otros.',
         ],
       },
     ],

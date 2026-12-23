@@ -483,7 +483,7 @@ async function seleccionar(id) {
   st.editor = p.estadoResuelto();
   st.sol = null;
   st.historial = [];
-  if (CATALOGOS.includes(st.seccion) && !p.beta) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
+  if (CATALOGOS.includes(st.seccion) && REGISTRO.some((e) => e.id === id)) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
   pintarSelector();
   actualizarColores();
   pintarBotonColores();
@@ -494,8 +494,8 @@ async function seleccionar(id) {
   // la pista de la vista 3D del editor: en el 4x4 y el 5x5 vendados no se pinta
   const pista = document.querySelector('#vista3d-editor .pista-3d');
   if (pista) pista.textContent = p.avisoPintar ? 'Arrastra para girarlo' : 'Arrastra para girarlo · toca para pintar';
-  $('aviso-beta').hidden = !p.beta;
-  $('aviso-beta-texto').textContent = p.beta || '';
+  $('nota-puzzle').hidden = !p.nota;
+  $('nota-puzzle').textContent = p.nota || '';
   $('tipo-scramble').textContent = p.tipoScramble || '';
   $('nuevo').disabled = false;
   pintarLeyenda();
@@ -1533,8 +1533,8 @@ function aplicarPendienteRuta() {
       st.secuenciaEditor = null;
       if (st.sol) quitarSolucion();
       pintarEditor();
-      mensaje('info', p.beta ? `Caso del enlace cargado en el editor: ${p.formatear(p.parsear(pr.caso))}` : 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución.');
-    } catch (err) { mensaje('error', p.beta ? `El caso del enlace no se puede hacer: ${err.message}` : 'El caso del enlace no es válido para este puzzle.'); }
+      mensaje('info', p.girosManuales ? `Caso del enlace cargado en el editor: ${p.formatear(p.parsear(pr.caso))}` : 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución.');
+    } catch (err) { mensaje('error', p.girosManuales ? `El caso del enlace no se puede hacer: ${err.message}` : 'El caso del enlace no es válido para este puzzle.'); }
   }
 }
 

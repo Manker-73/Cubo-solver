@@ -67,7 +67,7 @@ src/
     super-floppy.js Super Floppy (oficial y, sin el bloqueo, la imitación: crearSuperFloppy): 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
     clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
     clover-datos.js Clover: palabras de la fase 2 (generado por scripts/clover-datos.mjs)
-    clover-jumbling.js  Clover con jumbling (beta oculta): puzzle, scramble, validador, vista 3D por postura, «Colocar piezas»
+    clover-jumbling.js  Clover con jumbling: puzzle, scramble, validador, vista 3D por postura, «Colocar piezas»
     clover-jumbling-geo.js     sus posturas exactas, ángulos, piezas partidas y aristas bloqueadas
     clover-jumbling-solver.js  su solver: volver al cubo, pétalos a su órbita y clover.js
     kilominx.js     Kilominx: validador (orientación libre), scramble de estado aleatorio, dibujo, notación
@@ -109,7 +109,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   cuboides.test.mjs cuboides: geometría y giros legales, grupo frente a Jaap, BFS completo, scrambles exactos y uniformes, solver óptimo (oráculo de colores), rechazos
   siameses.test.mjs Siamese Cubes: giros legales contra lo esperado, ningún giro mueve el bloque ni mezcla cubos, grupos (Jaap y motor de bloqueos), scrambles, solver giro a giro, rechazos
   clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
-  clover-jumbling.test.mjs Clover con jumbling: geometría exacta, bloqueos conocidos, grupo 24!·2¹¹, solver giro a giro, colocar, registro oculto
+  clover-jumbling.test.mjs Clover con jumbling: geometría exacta, bloqueos conocidos, grupo 24!·2¹¹, solver giro a giro, colocar, registro
   kilominx.test.mjs Kilominx: frente a las esquinas del Megaminx, grupo (Jaap), orientación libre, validador, scrambles exactos y solver (400 casos), colocar
   comprobaciones.test.mjs ningún script de Chromium depende de la velocidad de la máquina (esperas y plazos)
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D

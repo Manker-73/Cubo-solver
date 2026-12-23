@@ -1,5 +1,5 @@
 // @ts-check
-// Clover Cube con jumbling (beta): geometría exacta de las formas (docs/investigacion-clover.md, sección 2.2, y
+// Clover Cube con jumbling: geometría exacta de las formas (docs/investigacion-clover.md, sección 2.2, y
 // docs/decisiones/clover.md). La geometría es la del Clover sin jumbling (clover.js: s = √2, r = 1, cubo de lado 2).
 //
 // Piezas: las regiones del cubo con la misma firma (esferas que las contienen). Se mueven 44: 12 hojas (una esfera),

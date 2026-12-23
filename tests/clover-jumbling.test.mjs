@@ -1,6 +1,6 @@
-// Clover Cube con jumbling (beta oculta): geometría exacta (distancias contrastadas con puntos al azar), giros permitidos en
+// Clover Cube con jumbling (#/otros/clover-jumbling): geometría exacta (distancias contrastadas con puntos al azar), giros permitidos en
 // los estados conocidos de la investigación (docs/investigacion-clover.md), conservación de piezas, grupo en forma de cubo
-// (24!·2¹¹ con Schreier–Sims), solver desde cualquier forma (cada solución, giro a giro), «Colocar piezas» y registro oculto.
+// (24!·2¹¹ con Schreier–Sims), solver desde cualquier forma (cada solución, giro a giro), «Colocar piezas» y registro.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -20,12 +20,15 @@ const tras = (texto, e = R) => p.aplicarSecuencia(e, p.parsear(texto));
 const bloqueadas = (e) => p.girosManuales(e).filter((c) => c.motivo).map((c) => c.nombre).sort();
 const lista = (t) => t.split(' ').sort();
 
-test('Clover con jumbling: registro oculto (enlace directo, fuera del menú) y aviso de beta', () => {
-  const e = OCULTOS.find((x) => x.id === 'clover-jumbling');
+test('Clover con jumbling: publicado en el registro, justo después del Clover Cube, con su nota y sin beta', () => {
+  const e = REGISTRO.find((x) => x.id === 'clover-jumbling');
   assert.equal(entradaDe('clover-jumbling'), e);
-  assert.ok(![...REGISTRO, ...PUZZLES_PRONTO].some((x) => /jumbling/.test(x.id + x.nombre)));
+  assert.equal(REGISTRO[REGISTRO.indexOf(e) - 1].id, 'clover');
+  assert.ok(![...OCULTOS, ...PUZZLES_PRONTO].some((x) => /jumbling/.test(x.id + x.nombre)));
   assert.deepEqual([p.nombre, p.categoria, p.costeScramble, p.capacidades], [e.nombre, e.categoria, e.costeScramble, e.capacidades]);
-  assert.match(p.beta, /no se ha comprobado con un Clover Cube físico/);
+  // lo que hay que saber: qué es el jumbling, que no se pinta y cómo se introduce un cubo deformado
+  assert.match(p.nota, /^Jumbling: .*no se puede pintar.*Colocar piezas.*deformado.*Girar a mano/);
+  assert.doesNotMatch(JSON.stringify([p.nota, p.descripcion, p.avisoPintar, p.leyendaNotacion().texto]), /\bbeta\b/i);
 });
 
 test('Clover con jumbling: 12 hojas, 24 pétalos y 8 esquinas; distancias exactas frente a puntos al azar de cada pieza', () => {

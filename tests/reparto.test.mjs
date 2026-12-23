@@ -149,7 +149,7 @@ test('areas: al cambiar un tutorial se prueba su página, y al cambiar un puzzle
     const suyos = app.filter((n) => n.startsWith(inicio));
     assert.ok(suyos.length && suyos.every((n) => casa('tutoriales', n)), inicio);
   }
-  const deId = { fto: 'fto', clover: 'clover' };
+  const deId = { fto: 'fto', clover: 'clover', 'clover-jumbling': 'clover' };
   for (const { id, nombre, categoria } of REGISTRO) {
     const area = AREAS[id] ? id : deId[id] ?? { shapemods: 'shapemods', siamese: 'siamese', cuboids: 'cuboides', cuboides: 'cuboides' }[categoria];
     assert.ok(area, `${id} (${categoria}): sin área`);

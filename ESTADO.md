@@ -58,13 +58,13 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
   de forma; la imitación del Super Floppy, con el físico.
 
-### Otros (Clover Cube sin jumbling, Kilominx; en beta oculta, Clover con jumbling)
+### Otros (Clover Cube sin y con jumbling, Kilominx)
 - **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
-  notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. **Beta oculta** `#/otros/clover-jumbling`: giros parciales, bloqueos
+  notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. Clover con jumbling (`#/otros/clover-jumbling`): giros parciales, bloqueos
   con su motivo, «Girar a mano», solver en tres fases y «Colocar piezas» (con forma de cubo).
 - **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
   introduce repitiendo los giros.
-- **Pendiente**: que Óscar compruebe el jumbling con su cubo (lista en `docs/decisiones/clover.md`) antes de publicarlo; medir fps con GPU real; comprobar los dos con el
+- **Pendiente**: las cinco pruebas del jumbling que faltan con el físico (3 y 5–8 de `docs/decisiones/clover.md`; la 1, la 2 y la 4 coinciden); medir fps con GPU real; comprobar los dos con el
   físico (Kilominx: colores, `docs/decisiones/otros.md`).
 
 ### Siamese Cubes (Siamese 3, Siamese 6)

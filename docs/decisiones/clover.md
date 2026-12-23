@@ -171,12 +171,15 @@ jumbling (`clover.js`) no se ha tocado y es la última fase del solver.
 Sujeta el cubo con U arriba y F delante. «Horario» es mirando la arista desde fuera. Cada enlace carga el caso en el editor
 («Resolver»), y los botones tachados de «Girar a mano» son las aristas que el modelo da por bloqueadas.
 
+**Comprobadas por Óscar con su cubo (23/12/2026): la 1, la 2 y la 4 (✔); coinciden con el modelo.** Las demás, y las preguntas de
+debajo de la tabla, siguen pendientes.
+
 | # | Haz esto desde el cubo resuelto | Según el modelo | Enlace |
 |---|---|---|---|
-| 1 | UF horario hasta el primer punto en que se suelte una vecina | Son 70,53° (algo menos de 1/4 de vuelta). Libres UL y FR; **bloqueadas UR y FL** | [UF+](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B) |
-| 2 | Lo mismo, antihorario | Al revés: libres UR y FL; **bloqueadas UL y FR** | [UF-](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF-) |
+| 1 ✔ | UF horario hasta el primer punto en que se suelte una vecina | Son 70,53° (algo menos de 1/4 de vuelta). Libres UL y FR; **bloqueadas UR y FL** | [UF+](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B) |
+| 2 ✔ | Lo mismo, antihorario | Al revés: libres UR y FL; **bloqueadas UL y FR** | [UF-](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF-) |
 | 3 | UF horario hasta el segundo punto | Son 109,47° (algo más de 1/4 de vuelta). Libres UR y FL; bloqueadas UL y FR | [UF+109.47](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B109.47) |
-| 4 | UF a medias, lejos de esos dos puntos (p. ej. 39°) | Bloqueadas UR, UL, FR y FL; **UB y DF siguen libres** | [UF+38.94](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B38.94) |
+| 4 ✔ | UF a medias, lejos de esos dos puntos (p. ej. 39°) | Bloqueadas UR, UL, FR y FL; **UB y DF siguen libres** | [UF+38.94](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B38.94) |
 | 5 | `UF+ UL+` | Bloqueadas UF, UR, BL y FL; las otras ocho, libres | [UF+ UL+](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20UL%2B) |
 | 6 | `UF+ BL+ UL` | Bloqueadas UR, UB, FL y DL; las otras ocho, libres | [UF+ BL+ UL](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20BL%2B%20UL) |
 | 7 | `UF+ DR+ FR DR- UF-` (de Jaap) | Todos los giros se pueden hacer; vuelve a la forma de cubo, sin resolver, con los colores de la app | [caso](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20DR%2B%20FR%20DR-%20UF-) |
@@ -193,3 +196,16 @@ Si falla el 1, el 2 o el 4, están mal los bloqueos y hay que revisar la geometr
 ## Lo que no funcionó
 - **Cruzar más de dos pétalos de una vez**: no hay bucles de hasta 6 giros que lo hagan; la fase 2 encadena bucles cortos.
 - **`estadoColocar` (gancho de pruebas)** daba las posturas en vez de los colores y `comprobar-colocar.py` esperaba sin fin.
+
+# Sesión «publicar el Clover con jumbling» (23/12/2026)
+
+- **Publicado**: su entrada pasa de `OCULTOS` a `REGISTRO`, justo después del Clover Cube. Las pruebas 1, 2 y 4 de la lista (las que
+  decidían si los bloqueos estaban bien) coinciden con el cubo físico de Óscar. Las otras cinco siguen pendientes.
+- **Los dos Clover se quedan**: el normal no cambia (se pinta, tiene consejos en Tutoriales y es la última fase del solver del otro).
+- **`nota` en lugar de `beta`**: un campo del puzzle que la herramienta enseña encima de los paneles (`#nota-puzzle`), sin la palabra
+  «beta»: qué es el jumbling, que no se pinta y que un cubo deformado se introduce con «Girar a mano».
+- **`OCULTOS` se conserva, vacío**, para futuras betas: solo por enlace, sin precarga y sin recordarse como último puzzle (ahora por no
+  estar en `REGISTRO`, no por un campo). El aviso de una beta iría en su `nota`.
+- **Los mensajes de `?caso=`** dependen de `girosManuales`: son los puzzles en los que un caso puede tener giros bloqueados.
+- **Huellas**: se añaden las suyas a `tests/huellas.json` a mano. `HUELLAS=actualizar` regenera también las secuencias de los demás
+  (salen de scrambles nuevos), y así se perdería la referencia.

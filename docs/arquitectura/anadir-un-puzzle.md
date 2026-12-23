@@ -96,12 +96,12 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   de dentro y de fuera). `giro3D`: los elementos con el bit de la arista, 180° alrededor de su eje.
 - **2D**: red en cruz con caminos SVG (arcos de radio 1).
 
-### Clover Cube con jumbling (cómo está hecho, beta, 23/12/2026)
+### Clover Cube con jumbling (cómo está hecho, 23/12/2026)
 - **Estado = 44 posturas** (cuaterniones enteros en 16 bits; `clover-jumbling-geo.js`): 12 hojas, 24 pétalos y 8 esquinas escondidas.
   `bloqueadas(P)` da las aristas cuya esfera parte alguna pieza; `paradas(P, e)`, los ángulos en los que puede parar una arista.
 - **Solver** (`clover-jumbling-solver.js`): haz de formas hasta el cubo, bucles de 5 giros para las órbitas y `clover.js`.
 - **3D**: las mallas de `clover.js` giradas por la postura de su pieza; `giro3D` con cualquier ángulo. 2D, solo con forma de cubo.
-- **Piezas reutilizables**: `OCULTOS` (puzzle solo por enlace), `beta` (texto del aviso) y `girosManuales(estado)` (botones «Girar a
+- **Piezas reutilizables**: `OCULTOS` (puzzle en beta, solo por enlace; ahora vacío), `nota` (lo que hay que saber, encima de los paneles) y `girosManuales(estado)` (botones «Girar a
   mano», con el motivo si la arista está bloqueada). «Colocar piezas» usa un adaptador sobre los 48 colores.
 
 ### Kilominx (cómo está hecho, sesión «Kilominx», 23/12/2026)

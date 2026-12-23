@@ -245,6 +245,8 @@ const MODELOS_ESPERADOS = {
   superfloppy: { piezas: 9, solas: 1 }, 'superfloppy-imitacion': { piezas: 9, solas: 1 },
   // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija
   clover: { piezas: 36, solas: 0 },
+  // con jumbling, sobre su adaptador de 48 colores: las mismas piezas
+  'clover-jumbling': { piezas: 36, solas: 0 },
   // Kilominx: 20 esquinas; sin centros ninguna es fija
   kilominx: { piezas: 20, solas: 0 },
   // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se

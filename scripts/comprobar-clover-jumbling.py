@@ -1,7 +1,7 @@
-# Comprobación en Chromium real del Clover Cube con jumbling (beta oculta; Python + Playwright + Chrome).
+# Comprobación en Chromium real del Clover Cube con jumbling (Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-clover-jumbling.py
-# 360, 768 y 1280 px × oscuro / claro (a 360, táctil y CPU ×4), por enlace directo:
-#   - no está en la portada ni en el selector; el aviso de beta se ve;
+# 360, 768 y 1280 px × oscuro / claro (a 360, táctil y CPU ×4):
+#   - está en la portada (tarjeta de Otros) y en el selector, justo después del Clover Cube; su nota se ve, sin «beta»;
 #   - un caso del enlace, girar a mano (animado) una arista libre y tocar una bloqueada (dice por qué);
 #   - 20 giros al azar, resolver, reproducir en 3D (capturas a mitad de giro y fps) y hasta «Resuelto»; vista 2D;
 #   - sin errores de consola, sin scroll horizontal, botones de 44 px o más.
@@ -52,14 +52,21 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
 
     datos = {}
     await ir(pg, BASE + '#/')
-    if await pg.evaluate("/con jumbling/.test(document.getElementById('portada').textContent)"): fallos.append(f'{clave}: sale en la portada')
+    chips = await pg.evaluate("""[...document.querySelectorAll('article[data-seccion="others"] ul li')].map((x) => x.textContent)""")
+    if chips != ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'más pronto']: fallos.append(f'{clave}: portada: {chips}')
+    if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal (portada)')
+    await pg.locator('article[data-seccion="others"]').scroll_into_view_if_needed()
+    await asentar(pg)
+    await foto('portada', 'article[data-seccion="others"]')
     t0 = time.time()
     await ir(pg, BASE + '#/otros/clover-jumbling?caso=UF%2B%20BL%2B%20UL')
     await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'clover-jumbling'")
     await pg.wait_for_function(HERRAMIENTA_LISTA)
     datos['primerScramble_s'] = round(time.time() - t0, 1)
-    if not await pg.locator('#aviso-beta').is_visible(): fallos.append(f'{clave}: sin aviso de beta')
-    if await pg.evaluate("/jumbling/.test(document.getElementById('selector').textContent)"): fallos.append(f'{clave}: sale en el selector')
+    if not await pg.locator('#nota-puzzle').is_visible(): fallos.append(f'{clave}: sin su nota')
+    if await pg.evaluate(r"/\bbeta\b/i.test(document.body.innerText)"): fallos.append(f'{clave}: todavía dice «beta»')
+    sel = await pg.evaluate("[...document.querySelectorAll('#selector .chip')].map((x) => [x.textContent, x.getAttribute('aria-pressed')])")
+    if sel != [['Clover Cube', 'false'], ['Clover Cube con jumbling', 'true'], ['Kilominx', 'false']]: fallos.append(f'{clave}: selector: {sel}')
     if await pg.evaluate(MENSAJE_ERROR): fallos.append(f'{clave}: el caso del enlace da error')
     # girar a mano: una bloqueada dice por qué; una libre gira animada
     await pulsar('#giros-capas button[data-bloqueada="true"]')
@@ -102,10 +109,12 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     await pulsar('#r-fin')
     await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
     if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}: la solución no deja el puzzle resuelto')
-    # el Clover sin jumbling, al lado: sin aviso
+    # el Clover sin jumbling, al lado: sin nota
     await pulsar('#selector .chip')
     await pg.wait_for_function("() => window.cuboSolver.estado().puzzle === 'clover'")
-    if await pg.locator('#aviso-beta').is_visible(): fallos.append(f'{clave}: el Clover sin jumbling enseña el aviso de beta')
+    if await pg.locator('#nota-puzzle').is_visible(): fallos.append(f'{clave}: el Clover sin jumbling enseña la nota del otro')
+    await asentar(pg)
+    await foto('otros')
     resumen[clave] = datos
     print(clave, json.dumps(datos, ensure_ascii=False), flush=True)
     await ctx.close()

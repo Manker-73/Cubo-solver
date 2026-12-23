@@ -129,6 +129,8 @@ export const REGISTRO = conCategoria('wca', [
 ])).concat(conCategoria('others', [
   // Others (noche 19): el Clover Cube sin jumbling (cortes esféricos; docs/investigacion-clover.md)
   { id: 'clover', nombre: 'Clover Cube', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./clover.js')).default },
+  // el mismo cubo con giros parciales (cambia de forma); docs/decisiones/clover.md
+  { id: 'clover-jumbling', nombre: 'Clover Cube con jumbling', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./clover-jumbling.js')).default },
   // (sesión «Kilominx», 23/12/2026) el Megaminx con solo las esquinas; docs/decisiones/otros.md
   { id: 'kilominx', nombre: 'Kilominx', costeScramble: 1800, capacidades: TODAS, crear: async () => (await import('./kilominx.js')).default },
 ]));
@@ -173,18 +175,17 @@ function shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble) {
 export const PUZZLES_PRONTO = [
   // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están, y el Mastermorphix y el Pyramorphix; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
-  // Otros: el Clover Cube y el Kilominx ya están; el jumbling y los demás, pronto
+  // Otros: el Clover Cube (sin y con jumbling) y el Kilominx ya están; los demás, pronto
   { id: 'mas-others', nombre: 'Más puzzles', categoria: 'others' },
 ];
 
 /**
- * Puzzles en beta: con su enlace directo (#/otros/clover-jumbling) pero fuera de REGISTRO, así que no salen en la portada
- * ni en el selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO.
+ * Puzzles en beta: con su enlace directo (#/<sección>/<id>) pero fuera de REGISTRO, así que no salen en la portada ni en el
+ * selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO. Ahora no hay ninguno (el Clover con jumbling, el
+ * primero, se publicó el 23/12/2026); una entrada lleva su categoría: conCategoria('others', [{ id, nombre, … }]).
  * @type {EntradaRegistro[]}
  */
-export const OCULTOS = conCategoria('others', [
-  { id: 'clover-jumbling', nombre: 'Clover Cube con jumbling', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./clover-jumbling.js')).default },
-]);
+export const OCULTOS = [];
 
 /**
  * Bandaged Cubes (noche 13): los puzzles que se pueden vendar, con su nombre en la URL

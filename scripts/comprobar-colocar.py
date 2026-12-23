@@ -67,7 +67,7 @@ PUZZLES = {
     'clover': ('#/otros/clover', 'Clover Cube'),
     # (sesión «Kilominx») PUZZLES=kilominx, las 8 combinaciones
     'kilominx': ('#/otros/kilominx', 'Kilominx'),
-    # (beta oculta) PUZZLES=cloverj: solo con forma de cubo
+    # PUZZLES=cloverj: solo con forma de cubo
     'cloverj': ('#/otros/clover-jumbling', 'Clover Cube con jumbling'),
 }
 NOCHE19 = ['superfloppy', 'clover']

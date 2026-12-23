@@ -322,8 +322,8 @@ export interface DefinicionPuzzle<E> {
   avisoInicializacion?: string;
   /** (sesión «Siamese Cubes») `resolver` avisa de su progreso (opciones.alProgreso) y la interfaz ofrece «Cancelar». */
   progresoResolver?: boolean;
-  /** (Clover con jumbling) Puzzle en pruebas: aviso que la herramienta enseña mientras esté elegido. */
-  beta?: string;
+  /** (Clover con jumbling) Lo que hay que saber antes de usarlo: la herramienta lo enseña encima de los paneles. */
+  nota?: string;
   /** (Clover con jumbling) Giros que se pueden hacer a mano desde un estado: los botones de «Girar a mano». */
   girosManuales?(estado: E): GiroManual[];
   /** ms aproximados del primer scramble: ordena las precargas. */

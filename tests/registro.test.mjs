@@ -14,7 +14,7 @@ test('registro: importarlo no construye ningún puzzle (ni ejecuta sus módulos)
     console.log(JSON.stringify({ construidos: m.puzzlesConstruidos(), entradas: m.REGISTRO.length }));`;
   const r = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' }));
   assert.deepEqual(r.construidos, []);
-  assert.equal(r.entradas, 30); // (+ Mastermorphix y Pyramorphix; + Kilominx; + Super Floppy de imitación; sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover; + Siamese 3 y 6)
+  assert.equal(r.entradas, 31); // (+ Clover con jumbling; + Mastermorphix y Pyramorphix; + Kilominx; + Super Floppy de imitación; sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover; + Siamese 3 y 6)
 });
 
 // los demás tests de este fichero recorren todos los puzzles, construidos
@@ -55,7 +55,7 @@ test('registro: cada puzzle se construye una sola vez; un id desconocido se rech
 test('registro: ids únicos y todos los puzzles pedidos', () => {
   const ids = PUZZLES.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion', 'clover', 'kilominx', 'mastermorphix', 'pyramorphix']) assert.ok(ids.includes(id), id);
+  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion', 'clover', 'clover-jumbling', 'kilominx', 'mastermorphix', 'pyramorphix']) assert.ok(ids.includes(id), id);
 });
 
 // ---------- Campos de cada puzzle ----------
@@ -108,6 +108,8 @@ const EXTRAS = {
   siamese6: ['siames'],
   // (noche 19) Clover Cube: lo propio para los tests y las mediciones
   clover: ['clover'],
+  // Clover con jumbling: colores ↔ posturas, scramble con el estado, paseo y fases del solver, para los tests
+  'clover-jumbling': ['jumbling'],
   // Kilominx: piezas, estados al azar, orientación respecto a una esquina y solver, para los tests
   kilominx: ['geo', 'kilominx'],
 };

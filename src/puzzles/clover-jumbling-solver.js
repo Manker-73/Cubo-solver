@@ -1,5 +1,5 @@
 // @ts-check
-// Solver del Clover Cube con jumbling (beta; docs/decisiones/clover.md). Tres fases:
+// Solver del Clover Cube con jumbling (docs/decisiones/clover.md). Tres fases:
 //  1. Forma: volver a la forma de cubo. Búsqueda en haz sobre formas (cuántas piezas están fuera de los sitios del cubo
 //     y cuántas aristas hay bloqueadas), con presupuesto de formas visitadas: no conoce los giros que se hicieron.
 //  2. Órbitas: en forma de cubo, dejar en cada órbita de los giros de 180° un pétalo de cada color y su paridad bien,

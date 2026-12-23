@@ -1,5 +1,5 @@
 // @ts-check
-// Clover Cube con jumbling (BETA oculta: #/otros/clover-jumbling; docs/decisiones/clover.md). La misma geometría que
+// Clover Cube con jumbling (#/otros/clover-jumbling; docs/decisiones/clover.md). La misma geometría que
 // clover.js, con giros parciales: al girar una arista 70,53° (o 109,47°) las esferas de dos vecinas vuelven a coincidir con
 // un corte y quedan libres, y el puzzle cambia de forma.
 //
@@ -275,7 +275,7 @@ export default definirPuzzle({
   id: 'clover-jumbling',
   nombre: 'Clover Cube con jumbling',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  beta: 'El modelo sale de la geometría y no se ha comprobado con un Clover Cube físico. Puede que tu cubo bloquee giros que aquí se permiten, o al revés.',
+  nota: 'Jumbling: girar una arista solo en parte, hasta que otras quedan libres, y así el cubo cambia de forma. Este puzzle no se puede pintar: con forma de cubo, usa «Colocar piezas»; con el cubo deformado, introduce el estado repitiendo sus giros con «Girar a mano».',
   descripcion: 'Clover Cube con giros parciales por las aristas. Primero vuelve a la forma de cubo (con una búsqueda, sin saber qué giros se hicieron), luego lleva cada pétalo a su órbita con secuencias de jumbling y acaba como el Clover sin jumbling. La solución no es óptima.',
   tipoScramble: 'estado aleatorio con forma de cubo',
   costeScramble: 2500,

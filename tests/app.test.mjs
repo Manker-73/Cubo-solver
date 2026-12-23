@@ -1222,7 +1222,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Kilominx.*más pronto/);
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
@@ -2206,18 +2206,19 @@ test('app: enlaces con un % suelto y bloques estropeados en el navegador: la app
   assert.deepEqual(tut.errores, []);
 });
 
-test('app: Clover con jumbling (beta): solo por enlace directo, con su aviso, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
+test('app: Clover con jumbling: en la portada y en el selector, con su nota, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
   const caso = encodeURIComponent('UF+ BL+ UL');
   const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });
   const { w, doc, hasta, errores } = ctx;
   const ver = (id) => doc.getElementById(id);
   assert.equal(w.cuboSolver.estado().puzzle, 'clover-jumbling');
-  assert.equal(ver('aviso-beta').hidden, false);
-  assert.match(ver('aviso-beta').textContent, /BETA.*no se ha comprobado con un Clover Cube físico/);
-  // ni en el selector, ni en la portada, ni como puzzle recordado de la sección
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Kilominx']);
-  assert.doesNotMatch(ver('portada').textContent, /con jumbling/);
-  assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), null);
+  assert.equal(ver('nota-puzzle').hidden, false);
+  assert.match(ver('nota-puzzle').textContent, /^Jumbling: .*no se puede pintar.*Girar a mano/);
+  assert.doesNotMatch(ver('herramienta').textContent, /\bbeta\b/i);
+  // en el selector, en la portada y como puzzle recordado de la sección
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx']);
+  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'más pronto']);
+  assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), 'clover-jumbling');
   // el caso del enlace está en el editor
   assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);
   const capa = (n) => ver('giros-capas').querySelector(`[data-capa="${n}"]`);
@@ -2239,10 +2240,10 @@ test('app: Clover con jumbling (beta): solo por enlace directo, con su aviso, ca
   // un caso con un giro bloqueado dice cuál y por qué
   w.location.hash = `#/otros/clover-jumbling?caso=${encodeURIComponent('UF+ UR')}`;
   await hasta(() => /no se puede hacer: UR está bloqueada/.test(ver('mensajes').textContent));
-  // el Clover sin jumbling sigue igual: sin aviso ni giros a mano
+  // el Clover sin jumbling sigue igual: sin nota ni giros a mano
   [...doc.querySelectorAll('#selector .chip')][0].click();
   await hasta(() => w.cuboSolver.estado().puzzle === 'clover' && !ver('scramble').classList.contains('generando'));
-  assert.equal(ver('aviso-beta').hidden, true);
+  assert.equal(ver('nota-puzzle').hidden, true);
   assert.equal(ver('giros-manuales').hidden, true);
   assert.deepEqual(errores, []);
 });
