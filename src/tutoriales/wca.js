@@ -30,7 +30,10 @@ export const TUTORIAL_PYRAMINX = {
       { titulo: 'Primera capa', texto: ['Coloca las tres aristas de abajo entre las piezas centrales, de una en una. Con la arista arriba, un giro de U la pone encima de su hueco y se baja con tres giros: apartar el vértice de al lado, girar U y devolver el vértice.'] },
       {
         titulo: 'Última capa',
-        texto: ['Quedan las tres aristas de arriba: o están en ciclo (ninguna en su sitio) o hay dos volteadas. Mira cuál es el caso y usa su algoritmo; al final, ajusta U.'],
+        texto: [
+          'Quedan las tres aristas de arriba. Gira U para ver cuántas encajan: pueden estar en ciclo, en su sitio con dos volteadas o las dos cosas a la vez, que es lo más frecuente (la mitad de los casos).',
+          'Si solo es una de las dos cosas, basta su algoritmo. Si son las dos, haz primero el ciclo, ajusta U y voltea después las dos que queden al revés. Al final, ajusta U.',
+        ],
         algoritmos: [
           { nombre: 'Ciclo de tres aristas', alg: ULTIMA_CAPA_PYRAMINX[0].alg, texto: 'Mueve las tres aristas de arriba en ciclo sin tocar la capa de abajo.', efecto: { respeta: ['D'], cambia: { aristas: 3 } } },
           { nombre: 'Ciclo al revés', alg: ULTIMA_CAPA_PYRAMINX[1].alg, texto: 'El mismo ciclo en el otro sentido.', efecto: { respeta: ['D'], cambia: { aristas: 3 } } },

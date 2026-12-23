@@ -332,6 +332,21 @@ test('tutorial 3x3: la cruz con capas anchas y las esquinas amarillas acaban com
   assert.match(textosDe('3x3'), /con los faros a la derecha/);
 });
 
+test('tutorial Pyraminx: la última capa tiene los casos que dice (la mitad, ciclo y dos volteadas: ciclo y después voltear)', async () => {
+  const E = await crearEfecto('pyraminx'), U = ['', 'U', "U'"];
+  const [ciclo, reves, voltear] = etapaDe('pyraminx', 'Última capa').algoritmos.map((a) => a.alg);
+  const tras = (estados, algs) => estados.flatMap((e) => U.flatMap((u) => algs.flatMap((a) => U.map((v) => aplicar(E, aplicar(E, aplicar(E, e, u), a), v)))));
+  const claves = (l) => new Set(l.map((e) => e.join()));
+  const resueltos = U.map((u) => aplicar(E, E.s0.slice(), u));
+  const ciclos = tras(resueltos, [ciclo, reves]), volteos = tras(resueltos, [voltear]);
+  // (los casos que resuelven ciclo y después voltear, en ese orden: sus inversos, voltear y después ciclo)
+  const ambos = claves(tras(volteos, [ciclo, reves]));
+  for (const k of [...claves(resueltos), ...claves(ciclos), ...claves(volteos)]) ambos.delete(k);
+  // salvo el ajuste de U (3 posiciones): 1 resuelto, 2 ciclos, 3 volteos y 6 con las dos cosas
+  assert.deepEqual([claves(resueltos).size, claves(ciclos).size, claves(volteos).size, ambos.size].map((n) => n / 3), [1, 2, 3, 6]);
+  assert.match(textosDe('pyraminx'), /la mitad de los casos/);
+});
+
 test('tutorial Skewb: con una capa hecha las otras esquinas solo pueden estar giradas, y los casos de centros que dice', async () => {
   const E = await crearEfecto('skewb'), p = E.p;
   const abajo = E.piezas.filter((z) => z.pegatinas.length === 3 && !z.caras.includes('U'));
