@@ -2,6 +2,28 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «publicar el Clover con jumbling» (23/12/2026)
+
+Objetivo: publicar el Clover con jumbling y dejar de generar y publicar el artifact de claude.ai. Decisiones:
+[clover.md](../decisiones/clover.md) y [build-carga-y-tipos.md](../decisiones/build-carga-y-tipos.md).
+
+### Hecho
+- `clover-jumbling` pasa de `OCULTOS` (que queda vacío) a `REGISTRO`, tras el Clover Cube: selector de Otros, portada (3 puzzles y «más
+  pronto»), precarga y último puzzle recordado. La ruta y los `?caso=` no cambian. El Clover normal, tampoco.
+- Nota normal (`nota`, `#nota-puzzle`) en vez del aviso de beta. Textos de Otros y del consejo del Clover, puestos al día.
+- Los tests que recorren el registro ahora lo cubren (humo, registro, 3D, colocar); huellas nuevas, sin tocar las demás.
+- Artifact: fuera `dist/artifact.html`, el entorno de `comprobar-entornos.py` y las reglas que pedían publicarlo.
+
+### Verificación
+- `test:humo` y `test:solo` (clover, registro, app y las áreas tocadas), repartidos en procesos simultáneos ✔; tipos y build ✔.
+- Chromium a 360, 768 y 1280, oscuro y claro: portada, Otros y el Clover con jumbling ✔; `comprobar-entornos.py`, 12 combinaciones ✔.
+- `dist/index.html`: 845,2 → 845,5 KB. Quitar el artifact no lo cambia (idéntico byte a byte, igual que `dist/pages/`).
+- Suite completa sin lanzar: no se han tocado solvers, modelos ni bloqueos.
+
+### Pendiente
+- Las pruebas 3 y 5–8 con el físico y las preguntas de la lista de `clover.md`.
+- El artifact publicado en claude.ai lo borra Óscar.
+
 ## Sesión «Clover Cube con jumbling (beta)» (23/12/2026)
 
 Objetivo: el Clover con giros parciales, en beta oculta (`#/otros/clover-jumbling`). Decisiones y lista de comprobaciones para Óscar:
