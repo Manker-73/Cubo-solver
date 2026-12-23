@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { rngConSemilla } from '../src/core/rng.js';
+import { aplicarPerm } from '../src/core/perm.js';
 
 export const CASOS = parseInt(process.env.CASOS || '1000', 10);
 
@@ -75,7 +76,7 @@ export function probarScrambles(puzzle, semilla = 1, n = CASOS) {
  * resueltos al aplicar la solución. `transformar` permite, por ejemplo,
  * reorientar el puzzle entero antes de resolver.
  */
-export function probarSolver(puzzle, { semilla = 2, transformar = null, opciones = {}, n = CASOS } = {}) {
+export function probarSolver(puzzle, { semilla = 2, transformar = null, opciones = {}, n = CASOS, topes = null } = {}) {
   const rng = rngConSemilla(semilla);
   const msIni = puzzle.inicializar().ms;
   let suma = 0, max = 0, ok = 0, tiempo = 0, tmax = 0;
@@ -95,6 +96,7 @@ export function probarSolver(puzzle, { semilla = 2, transformar = null, opciones
     suma += r.movimientos.length; max = Math.max(max, r.movimientos.length);
     tiempo += dt; tmax = Math.max(tmax, dt);
   }
+  if (topes) comprobarLongitudes(puzzle.id, suma / n, max, topes);
   return {
     resueltos: `${ok}/${n} (${((100 * ok) / n).toFixed(1)}%)`,
     longitudMediaSolucion: +(suma / n).toFixed(2),
@@ -103,6 +105,54 @@ export function probarSolver(puzzle, { semilla = 2, transformar = null, opciones
     msMaxSolucion: +tmax.toFixed(1),
     msInicializacion: msIni,
   };
+}
+
+/**
+ * Las soluciones no se alargan: media y máximo, con margen sobre lo medido. Los topes tienen que valer también con
+ * `conRelojLento` (muchos solvers mejoran la solución mientras les queda tiempo); los ficheros de tests/resultados/
+ * solo guardan medidas, no los compara nadie.
+ * @param {string} que @param {number} media @param {number} max @param {{ media: number, max: number }} topes
+ */
+export function comprobarLongitudes(que, media, max, topes) {
+  assert.ok(media <= topes.media && max <= topes.max, `${que}: soluciones demasiado largas, media ${media.toFixed(2)} (tope ${topes.media}) y máxima ${max} (tope ${topes.max})`);
+}
+
+/**
+ * Solver óptimo: en todos los estados a `prof` giros o menos del resuelto (BFS sobre las pegatinas, sin contar la
+ * orientación), la solución tiene tantos giros como su distancia. Devuelve cuántos estados hay a cada distancia.
+ * @param {{ id: string, estadoResuelto(): any, aplicarMovimiento(e: any, m: string): any, resolver(e: any): any }} puzzle
+ * @param {string[]} giros @param {ArrayLike<number>[]} rotaciones @param {number} prof
+ */
+export function probarOptimas(puzzle, giros, rotaciones, prof) {
+  const clave = (e) => rotaciones.map((r) => aplicarPerm(e, r).join('')).sort()[0];
+  const vistos = new Set([clave(puzzle.estadoResuelto())]);
+  const cuentas = [1];
+  let capa = [puzzle.estadoResuelto()];
+  for (let d = 1; d <= prof; d++) {
+    const sig = [];
+    for (const e of capa) for (const g of giros) {
+      const f = puzzle.aplicarMovimiento(e, g), k = clave(f);
+      if (vistos.has(k)) continue;
+      vistos.add(k); sig.push(f);
+      const r = puzzle.resolver(f);
+      assert.ok(r.ok);
+      assert.equal(r.movimientos.length, d, `${puzzle.id}: un estado a ${d} giros se resuelve en ${r.movimientos.length}`);
+    }
+    cuentas.push(sig.length);
+    capa = sig;
+  }
+  return cuentas;
+}
+
+/**
+ * Ejecuta `fn` (síncrona) con un reloj que avanza 1 ms en cada lectura: los límites en milisegundos pasan a ser
+ * presupuestos de trabajo, iguales en cualquier máquina.
+ */
+export function conRelojDeTrabajo(fn) {
+  const pn = performance.now, dn = Date.now;
+  let t = 0;
+  performance.now = Date.now = () => (t += 1);
+  try { return fn(); } finally { performance.now = pn; Date.now = dn; }
 }
 
 /** Comprueba que el validador rechaza el estado y que el mensaje contiene `texto`. */

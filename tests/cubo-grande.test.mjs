@@ -7,7 +7,7 @@ import { geometriaNxN } from '../src/puzzles/nxn.js';
 import { modeloPiezasNxN } from '../src/puzzles/nxn-piezas.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
-import { CASOS, casosPor, probarScrambles, debeRechazar, guardarResultado } from './util.mjs';
+import { CASOS, casosPor, probarScrambles, debeRechazar, guardarResultado, comprobarLongitudes, conRelojLento } from './util.mjs';
 import { resolverEnParalelo } from './paralelo.mjs';
 
 const MODULO = new URL('../src/puzzles/cubo-grande.js', import.meta.url).href;
@@ -20,6 +20,8 @@ const casosDe = (N) => casosPor(N <= 5 ? 500 : 100, { 4: 6, 5: 4, 6: 2, 7: 2 }[N
 // el test de abajo) y cotas superiores / estimaciones de la tabla de ESTADO.md.
 export const COTA_INFERIOR = { 4: 35, 5: 52, 6: 75, 7: 99 };
 const COTA_SUPERIOR = { 4: '55 (demostrada; 54 propuesta en 2026)', 5: '130 (demostrada)', 6: '~90–120 (sin confirmar)', 7: '~120–160 (sin confirmar)' };
+// topes de longitud de las soluciones (media y máxima), con margen: valen también sin tiempo para los pasos opcionales
+const TOPES = { 4: { media: 62, max: 75 }, 5: { media: 150, max: 260 }, 6: { media: 310, max: 380 }, 7: { media: 460, max: 580 } };
 const TAMANOS = process.env.TAMANOS ? process.env.TAMANOS.split(',').map(Number) : [4, 5, 6, 7];
 const puzzles = Object.fromEntries(TAMANOS.map((N) => [N, crearCuboGrande(N)]));
 
@@ -113,6 +115,7 @@ for (const N of TAMANOS) {
       }])),
     };
     guardarResultado(`${N}x${N}`, res);
+    comprobarLongitudes(`${N}x${N}`, media, Math.max(...L), TOPES[N]);
   });
 
   test(`${N}x${N}: estados imposibles (según las restricciones demostradas) y posibles`, () => {
@@ -258,6 +261,27 @@ test('NxN: cota inferior del número de Dios (OBTM) por conteo de secuencias can
     let acc = 0n, cota = -1;
     for (let n = 0; n <= M; n++) { acc += tot[n]; if (acc >= P) { cota = n; break; } }
     assert.equal(cota, COTA_INFERIOR[N], `${N}x${N}: cota inferior`);
+  }
+});
+
+// Repaso general (WCA-3): el segundo intento de la reducción repetía la misma búsqueda, y ~2-4 % de los scrambles acababan
+// en el método de conmutadores (170-220 giros tras 9-12 s; más con una máquina lenta, porque los límites eran de reloj)
+if (TAMANOS.includes(4)) test('4x4: scrambles en los que la primera búsqueda de la reducción no llega: solución corta, también con una máquina lenta', () => {
+  const p = puzzles[4];
+  for (const s of [
+    "U F D2 B' U Dw2 F2 L2 Fw2 U2 D2 L2 Uw2 L' Rw2 Dw L B2 U Dw2 L2 Fw' L' F' L2 Rw2 Fw2 U2 B2 D B' Rw' B R D2 Rw U L2 Dw' F",
+    "Uw B' D' Uw2 B' Dw' U2 B Fw Dw' Fw D F2 Lw Fw' Lw D2 Fw' L F2 U D L Fw' U2 Bw2 L' Fw' U2 Fw' U' Fw R' Lw2 Uw2 B R' D' Fw U",
+    "F2 Uw Rw2 Uw B Fw2 Uw Bw2 Dw' Bw Dw' Rw2 D' Fw' Dw Rw2 Dw' Rw U F' L Dw' L2 D' F2 Bw2 Uw2 L2 Bw F2 D2 F2 Rw D L' U Dw Rw' B D'",
+  ]) {
+    const e = p.aplicarSecuencia(p.estadoResuelto(), p.parsear(s));
+    for (const r of [p.resolver(e), conRelojLento(() => p.resolver(e))]) {
+      assert.ok(r.ok);
+      let x = e;
+      for (const m of r.movimientos) x = p.aplicarMovimiento(x, m);
+      assert.ok(p.estaResuelto(x));
+      assert.equal(p.buscarRedundanciaSolucion(r.movimientos), null);
+      assert.ok(r.movimientos.length <= 70, `${r.movimientos.length} giros: ${s}`);
+    }
   }
 });
 

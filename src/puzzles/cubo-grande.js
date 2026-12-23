@@ -38,6 +38,9 @@ const PLURAL = { blanco: 'blancos', rojo: 'rojos', verde: 'verdes', amarillo: 'a
 const NOMBRE_CARA = ['arriba (U)', 'derecha (R)', 'delante (F)', 'abajo (D)', 'izquierda (L)', 'detrás (B)'];
 export const FASES = ['paridad', 'centros', 'aristas', '3x3'];
 
+/** 4x4: giros con los que empieza cada intento de la reducción ('': ninguno) */
+const GIROS_PREVIOS = ['', 'Fw', 'Uw', 'Rw', 'R', 'F', 'U', "Fw'", "Uw'", "Rw'"];
+
 export function crearCuboGrande(N) {
   const b = baseNxN(N);
   const n2 = N * N;
@@ -892,14 +895,20 @@ export function crearCuboGrande(N) {
     // 4x4: reducción por búsqueda en tres fases (tpr4.js); si fallara, el método general
     let reducido = false;
     if (N === 4 && opciones.metodo !== 'conmutadores') {
-      let r = null;
       const wp = (x, y) => wingPorColores[0].get(x + ',' + y);
-      try { r = tablas.tpr.reducir(a.norm, wp, { msMax: opciones.msReduccion ?? 1500, ...opciones.tpr }); } catch (err) { r = null; }
-      // segundo intento, con más margen, antes de pasar al método general (si no se ha
-      // ido ya más del 60 % del presupuesto)
-      if (!r && performance.now() - t0 < (opciones.tiempoMax ?? 10000) * 0.6) try { r = tablas.tpr.reducir(a.norm, wp, { msMax: 3000, nodos3b: 3e6, cand3b: 20, ...opciones.tpr }); } catch (err) { r = null; }
+      // Si una búsqueda se queda sin nodos, repetirla no sirve: se da antes un giro (que se antepone a la solución) y se
+      // reduce desde ahí, que es otra búsqueda. Con límites cortos y muchos intentos sale antes que insistiendo en uno;
+      // si no basta con una ronda, otra con más nodos. El método general queda para lo que no salga en ninguna.
+      let r = null, previo = [];
+      for (const escala of [1, 5]) for (const giro of GIROS_PREVIOS) {
+        if (r) break;
+        previo = giro ? [giro] : [];
+        const traza = {};
+        try { r = tablas.tpr.reducir(previo.reduce((e, m) => b.aplicarMovimiento(e, m), a.norm), wp, { escala, traza, ...opciones.tpr }); } catch { r = null; }
+        if (opciones.traza) (opciones.traza.intentos ||= []).push({ giro, escala, ...traza });
+      }
       if (r) {
-        fase = 'centros'; aplicar(r.fases[0]); aplicar(r.fases[1]);
+        fase = 'centros'; aplicar(previo); aplicar(r.fases[0]); aplicar(r.fases[1]);
         cambiarFase('aristas'); aplicar(r.fases[2]); aplicar(r.fases[3]);
         reducido = true;
       } else {

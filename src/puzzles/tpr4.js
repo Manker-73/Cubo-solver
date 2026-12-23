@@ -209,11 +209,16 @@ function crearTPR4() {
   /**
    * norm: estado (colores normalizados: un esquema válido). wingPieza: función
    * (colores de la pegatina primaria y secundaria) -> pieza (posición en el resuelto).
-   * Devuelve { fases: [[movs fase 1], [fase 2], [fase 3]] } o null si se agota el tiempo.
+   * Devuelve { fases: [[movs fase 1], [fase 2], [fase 3a], [fase 3b]] } o null si alguna
+   * fase agota sus nodos sin encontrar nada.
+   *
+   * Los límites son de nodos, no de tiempo: el resultado es el mismo en cualquier máquina.
+   *   nodos2, nodos3a   de toda la fase
+   *   nodos3b           de cada candidato de la fase 3b; nodos3bTotal, de todos
+   *   escala            multiplica los límites por defecto
    */
   function reducir(norm, wingPieza, opciones = {}) {
     const t0 = Date.now();
-    const msMax = opciones.msMax ?? 3000;
     const centros = posC.map((s) => norm[s]);
     const wings0 = OW.piezas.map((pz) => wingPieza(norm[pz[0]], norm[pz[1]])); // pieza en cada posición
     const gemela = (p) => { const s = slotW[p]; return posMitad[0][s] === p ? posMitad[1][s] : posMitad[0][s]; };
@@ -269,8 +274,11 @@ function crearTPR4() {
 
     // ---- fase 2 (con el filtro de mitades) ----
     const sols2 = [];
-    const MAX2 = opciones.sols2 ?? 30;
-    let probados2 = 0;
+    // bastantes finales, de varias longitudes: con pocos es fácil que ninguno tenga una fase 3 corta
+    const escala = opciones.escala ?? 1;
+    const MAX2 = opciones.sols2 ?? 40, MIN2 = opciones.min2 ?? 10;
+    const limite2 = opciones.nodos2 ?? 1e5 * escala;
+    let nodos2 = 0;
     const filtrar = (c1, movs2) => {
       let ws = wings0;
       for (const i of c1.movs) ws = aplicarW(ws, i);
@@ -290,7 +298,6 @@ function crearTPR4() {
       if (paridad(q)) return null;
       return { a, bq, ws };
     };
-    const tLimite2 = t0 + msMax * 0.5;
     let pararTodo = false;
     for (let L12 = cand[0].h; L12 <= cand[0].h + 6 && !pararTodo; L12++) {
       for (const c1 of cand) {
@@ -301,13 +308,12 @@ function crearTPR4() {
         const buscar = (s, prof, resto, ult) => {
           if (resto === 0) {
             if (T2[indice2(s)] !== 0) return false;
-            probados2++;
             const movs2 = Array.from(camino2.subarray(0, prof));
             const f = filtrar(c1, movs2);
             if (f) sols2.push({ c1, movs2, ...f, L12: c1.movs.length + prof });
-            return sols2.length >= MAX2 || (probados2 & 255) === 0 && Date.now() > tLimite2 && sols2.length > 0;
+            return sols2.length >= MAX2;
           }
-          if ((++probados2 & 4095) === 0 && Date.now() > tLimite2 + msMax * 1.5) { if (sols2.length) return true; throw new Error('TPR4: tiempo agotado'); }
+          if (++nodos2 > limite2) return true;
           for (const i of G2) {
             if (!permitido(ult, i)) continue;
             const t = mover2(MOVS[i], s);
@@ -320,13 +326,14 @@ function crearTPR4() {
         const ult = c1.movs.length ? c1.movs[c1.movs.length - 1] : -1;
         if (buscar(c1.s2, 0, L2, ult)) { pararTodo = true; break; }
       }
-      if (sols2.length >= (opciones.min2 ?? 3)) break;
+      if (sols2.length >= MIN2) break;
     }
+    if (opciones.traza) Object.assign(opciones.traza, { nodos2, sols2: sols2.length });
     if (!sols2.length) return null;
 
     // ---- fase 3a ----
-    const tLimite = t0 + msMax;
-    let nodos = 0;
+    const limite3a = opciones.nodos3a ?? 3e5 * escala;
+    let nodos3a = 0;
     const cand3 = [];
     for (const s of sols2) {
       let cs = s.c1.cs;
@@ -365,7 +372,7 @@ function crearTPR4() {
     const sols3a = [];
     const MAX3A = opciones.sols3a ?? 40;
     const camino3 = new Int8Array(40);
-    for (let L = cand3[0].h; L <= cand3[0].h + 4 && sols3a.length < (opciones.min3a ?? 4); L++) {
+    for (let L = cand3[0].h; L <= cand3[0].h + 4 && nodos3a <= limite3a && sols3a.length < (opciones.min3a ?? 4); L++) {
       for (const c of cand3) {
         if (c.h > L) break;
         if (L - c.h > 3) continue;
@@ -384,7 +391,7 @@ function crearTPR4() {
             sols3a.push({ c, movs3a: movs, s3: s, iE, iU, L: c.L12 + prof, h: c.L12 + prof + Math.max(he, T3b[indice3(s)]) });
             return sols3a.length >= MAX3A;
           }
-          if ((++nodos & 4095) === 0 && Date.now() > tLimite) { if (sols3a.length || Date.now() > tLimite + 2500) { if (sols3a.length) return true; throw new Error('TPR4: tiempo agotado'); } }
+          if (++nodos3a > limite3a) return true;
           for (const i of G3) {
             if (!permitido(ult, i)) continue;
             const m = MOVS[i];
@@ -401,17 +408,19 @@ function crearTPR4() {
         if (buscar(c.s3, c.ea, c.eb, 0, L3, prev.length ? prev[prev.length - 1] : -1)) break;
       }
     }
+    if (opciones.traza) Object.assign(opciones.traza, { nodos3a, sols3a: sols3a.length });
     if (!sols3a.length) return null;
     // ---- fase 3b ----
     sols3a.sort((x, y) => x.h - y.h);
     let mejor = null;
     const camino4 = new Int8Array(40);
+    const limiteC = opciones.nodos3b ?? 1e6, limite3b = opciones.nodos3bTotal ?? 6e5 * escala;
+    let nodos3b = 0;
     // cada candidato por separado (IDA* con límite de nodos), del más prometedor al menos;
     // se para cuando ningún candidato restante puede mejorar lo encontrado
     for (const c of sols3a.slice(0, opciones.cand3b ?? 12)) {
-      if (mejor && c.h >= mejor.total) break;
+      if (mejor && c.h >= mejor.total || nodos3b > limite3b) break;
       let nodosC = 0;
-      const limiteC = opciones.nodos3b ?? 1e6;
       for (let L4 = c.h - c.L; (!mejor || c.L + L4 < mejor.total) && L4 <= c.h - c.L + 8; L4++) {
         const buscar = (s, iE, iU, prof, resto, ult) => {
           if (resto === 0) return T3b[indice3(s)] === 0 && iE === 0 && iU === 0;
@@ -433,16 +442,16 @@ function crearTPR4() {
         try { ok = buscar(c.s3, c.iE, c.iU, 0, L4, prev.length ? prev[prev.length - 1] : -1); } catch (err) { if (err.message !== 'límite') throw err; break; }
         if (ok) { mejor = { c, movs3b: Array.from(camino4.subarray(0, L4)), total: c.L + L4 }; break; }
       }
-      nodos += nodosC;
-      if (Date.now() > tLimite + 1500 && mejor || Date.now() > tLimite + 4000) break;
+      nodos3b += nodosC;
     }
+    if (opciones.traza) Object.assign(opciones.traza, { nodos3b, total: mejor ? mejor.total : null });
     if (!mejor) return null;
     const nombres = (l) => l.map((i) => MOVS[i].nombre);
     const c3 = mejor.c.c;
     return {
       fases: [nombres(c3.c1.movs), nombres(c3.movs2), nombres(mejor.c.movs3a), nombres(mejor.movs3b)],
       esquema: c3.esq,
-      nodos,
+      nodos: nodos2 + nodos3a + nodos3b,
       ms: Date.now() - t0,
     };
   }
