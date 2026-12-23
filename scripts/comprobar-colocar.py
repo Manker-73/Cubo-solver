@@ -31,6 +31,7 @@ DISPOSITIVOS = [
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
 VARIOS_4X4 = None  # se lee de la app (ejemplo «varios» del 4x4)
+SOLO = os.environ.get('SOLO')  # una sola combinación, p. ej. SOLO=movil/light/2d (sin las listas), para repartir la pasada
 PUZZLES = {
     'wca3': ('#/wca/3x3', 'WCA 3x3'),
     'band3': ('#/bandaged?bloqueos=UFR.UF', 'Bandaged 3x3 (pareja)'),
@@ -66,6 +67,8 @@ PUZZLES = {
     'clover': ('#/otros/clover', 'Clover Cube'),
     # (sesión «Kilominx») PUZZLES=kilominx, las 8 combinaciones
     'kilominx': ('#/otros/kilominx', 'Kilominx'),
+    # (beta oculta) PUZZLES=cloverj: solo con forma de cubo
+    'cloverj': ('#/otros/clover-jumbling', 'Clover Cube con jumbling'),
 }
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']
@@ -320,8 +323,9 @@ async def main():
                 for tema in ('dark', 'light'):
                     for modo in ('2d', '3d'):
                         # los 4x4: una combinación por dispositivo (tardan más) salvo que se pidan todas
-                        if puzzle not in ('wca3', 'band3', 'kilominx', *CUBOIDS, *NOCHE19) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
+                        if puzzle not in ('wca3', 'band3', 'kilominx', 'cloverj', *CUBOIDS, *NOCHE19) and not os.environ.get('TODAS') and (tema, modo) not in (('dark', '3d'), ('light', '2d')):
                             continue
+                        if SOLO and f'{dispositivo}/{tema}/{modo}' != SOLO: continue
                         if rapido and (tema, modo) != ('dark', '2d'): continue
                         todas = (dispositivo, tema, modo) in (('escritorio', 'dark', '3d'), ('movil', 'light', '2d'))
                         try:
@@ -329,7 +333,7 @@ async def main():
                         except Exception as e:
                             fallos.append(f'{puzzle}/{dispositivo}/{tema}/{modo}: excepción {e}')
                             print('EXCEPCIÓN', puzzle, dispositivo, tema, modo, e, flush=True)
-        await listas(b, errores, fallos, resumen)
+        if not SOLO: await listas(b, errores, fallos, resumen)
         await b.close()
     print(json.dumps(resumen, indent=1, ensure_ascii=False))
     print('errores de consola:', errores or 'ninguno')

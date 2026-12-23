@@ -1790,6 +1790,7 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
     // estado del editor tal como lo da «Colocar piezas» (shape mods: marcas, con el Ghost alineado; noche 16)
     estadoColocar: () => {
       const p = st.p, e = p.clonar(estadoMostrado());
+      if (p.jumbling) return p.jumbling.aColores(e); // (Clover con jumbling: los 48 colores, con forma de cubo)
       if (!p.shapeMod) return e;
       const m = p.shapeMod.aMarcas(e);
       if (p.shapeMod.posForma >= 0) m[p.shapeMod.posForma] = -1;
