@@ -61,11 +61,13 @@ export function abrirColores(doc, op) {
     op.alCambiar();
   }
 
+  /** «Blanco» o «Blanco (estándar: blanco)», si se ha cambiado. @param {number} i */
+  const textoEtiqueta = (i) => `${esc(unColor ? 'Material' : mayus(base[i].nombre))}${ajustes[i] ? ` <span class="tenue font-normal text-tenue">(estándar: ${esc(base[i].nombre)})</span>` : ''}`;
+
   function pintar() {
     const pal = efectiva();
     const filas = base.map((b, i) => {
       const c = pal[i];
-      const cambiado = !!ajustes[i];
       const aviso = avisos.get(i);
       const etiqueta = unColor ? 'Material' : mayus(b.nombre);
       return `<li class="${abierto === i ? FILA.abierta : FILA.cerrada}" data-i="${i}">
@@ -73,7 +75,7 @@ export function abrirColores(doc, op) {
           <button type="button" class="${abierto === i ? MUESTRA.abierta : MUESTRA.cerrada}" data-accion="abrir" aria-expanded="${abierto === i}" aria-controls="colores-opciones-${i}"
             style="background:${c.hex}" aria-label="${esc(`${etiqueta}: ${c.nombre}. Cambiar el color`)}"></button>
           <div class="flex min-w-0 flex-auto flex-col gap-1">
-            <span class="text-sm font-semibold">${esc(etiqueta)}${cambiado ? ` <span class="tenue font-normal text-tenue">(estándar: ${esc(b.nombre)})</span>` : ''}</span>
+            <span class="color-etiqueta text-sm font-semibold">${textoEtiqueta(i)}</span>
             <input type="text" class="color-nombre min-h-11 w-full min-w-0 rounded-xl border border-borde bg-fondo px-3 text-base font-medium text-tinta" data-accion="nombre" value="${esc(c.nombre)}" maxlength="24" autocomplete="off" spellcheck="false"
               aria-label="${esc(`Nombre del color ${b.nombre} en los textos`)}">
           </div>
@@ -101,6 +103,21 @@ export function abrirColores(doc, op) {
         <button type="button" class="${BOTON} flex-auto" data-accion="restablecer" ${ajustes.some(Boolean) ? '' : 'disabled'}>Restablecer colores estándar</button>
         <button type="button" class="${BOTON_PRINCIPAL} flex-auto" data-accion="cerrar">Listo</button>
       </div>`;
+  }
+
+  /**
+   * Tras cambiar un nombre solo se retoca su fila: rehacer el panel entero quitaba de debajo el botón o el campo que se
+   * estaba pulsando (el `change` llega con el `mousedown`) y ese clic se perdía.
+   * @param {number} i
+   */
+  function pintarNombre(i) {
+    const li = raiz.querySelector(`li[data-i="${i}"]`);
+    if (!li) return;
+    const c = efectiva()[i], etiqueta = unColor ? 'Material' : mayus(base[i].nombre);
+    /** @type {HTMLInputElement} */ (li.querySelector('.color-nombre')).value = c.nombre;
+    /** @type {HTMLElement} */ (li.querySelector('.color-etiqueta')).innerHTML = textoEtiqueta(i);
+    /** @type {HTMLElement} */ (li.querySelector('.color-muestra')).setAttribute('aria-label', `${etiqueta}: ${c.nombre}. Cambiar el color`);
+    /** @type {HTMLButtonElement} */ (raiz.querySelector('[data-accion="restablecer"]')).disabled = !ajustes.some(Boolean);
   }
 
   /** Cambia el color (y, si el nombre no era propio, también el nombre). @param {number} i @param {string} hex @param {string | null} nombre */
@@ -134,8 +151,9 @@ export function abrirColores(doc, op) {
     const a = ajustes[i] ? { ...ajustes[i] } : {};
     if (!t || !NOMBRE_VALIDO.test(t)) delete a.nombre; else a.nombre = t;
     ajustes[i] = a.hex || a.nombre ? a : null;
+    const antes = sinGuardar;
     guardar();
-    pintar();
+    if (sinGuardar !== antes) pintar(); else pintarNombre(i);
   }
   function restablecer() {
     borrarAjustes(op.id);
@@ -153,7 +171,14 @@ export function abrirColores(doc, op) {
     if (anterior && anterior.isConnected) anterior.focus();
   }
   /** @param {KeyboardEvent} e */
-  function teclas(e) { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } }
+  function teclas(e) {
+    if (e.key === 'Escape') { e.preventDefault(); cerrar(); return; }
+    if (e.key !== 'Tab') return;
+    // el foco no sale del panel (como en «Colocar piezas»)
+    const focos = /** @type {HTMLElement[]} */ ([...raiz.querySelectorAll('button:not([disabled]), input')]).filter((x) => !x.closest('[hidden]'));
+    const k = focos.indexOf(/** @type {HTMLElement} */ (doc.activeElement));
+    if (e.shiftKey && k <= 0) { e.preventDefault(); focos[focos.length - 1].focus(); } else if (!e.shiftKey && k === focos.length - 1) { e.preventDefault(); focos[0].focus(); }
+  }
 
   raiz.addEventListener('click', (e) => {
     const t = /** @type {HTMLElement} */ (e.target).closest('[data-accion]');

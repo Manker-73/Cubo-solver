@@ -185,6 +185,33 @@ async function resolver(ctx) {
   return [...doc.querySelectorAll('#movs li')].map((li) => li.textContent).join(' ');
 }
 
+test('app: colores — cambiar un nombre no rehace el panel (el clic siguiente no se pierde) y el tabulador no sale de él', async (t) => {
+  const { w, doc } = await abrir(t);
+  doc.getElementById('colores').click();
+  const hoja = doc.getElementById('hoja-colores');
+  const listo = hoja.querySelector('.hoja-pie .principal'), campo = hoja.querySelector('li[data-i="0"] .color-nombre'), otro = hoja.querySelector('li[data-i="1"] .color-nombre');
+  // como al escribir y pulsar «Listo»: el change llega antes que el click, y el botón tiene que seguir siendo el mismo
+  campo.value = 'Oro';
+  otro.focus();
+  campo.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.ok(listo.isConnected && campo.isConnected, 'los mismos botones y campos');
+  assert.equal(doc.activeElement, otro, 'el foco no se pierde');
+  assert.equal(campo.value, 'oro');
+  assert.match(hoja.querySelector('li[data-i="0"] .color-etiqueta').textContent, /Blanco \(estándar: blanco\)/);
+  assert.match(hoja.querySelector('li[data-i="0"] .color-muestra').getAttribute('aria-label'), /^Blanco: oro\./);
+  assert.equal(hoja.querySelector('[data-accion="restablecer"]').disabled, false);
+  assert.equal(w.cuboSolver.paleta()[0].nombre, 'oro');
+  // el foco da la vuelta dentro del panel
+  const tab = (shiftKey) => doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }));
+  listo.focus();
+  tab(false);
+  assert.equal(doc.activeElement, hoja.querySelector('button'), 'del último al primero');
+  tab(true);
+  assert.equal(doc.activeElement, listo, 'del primero al último');
+  listo.click();
+  assert.equal(doc.getElementById('hoja-colores'), null);
+});
+
 test('app: colores — elegir en el panel, recargar, restablecer; mismo scramble y solución', async (t) => {
   const ctx = await abrir(t);
   if (!ctx) return;
