@@ -7,7 +7,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { raiz, ficherosDeTests, sePuedePartir, leerTiempos, repartir, crearTrozos, comprobarInformes } from '../scripts/reparto.mjs';
-import { AREAS, COMUN, areasDeFichero, deducirAreas } from '../scripts/areas.mjs';
+import { AREAS, COMUN, COMPARTIDOS, areasDeFichero, deducirAreas } from '../scripts/areas.mjs';
+import { REGISTRO } from '../src/puzzles/index.js';
 
 const enDisco = fs.readdirSync(path.join(raiz, 'tests')).filter((f) => f.endsWith('.test.mjs')).sort();
 const partibles = enDisco.filter((f) => sePuedePartir(f));
@@ -137,4 +138,21 @@ test('areas: deducción a partir de los ficheros cambiados', () => {
   assert.deepEqual(deducirAreas(['src/puzzles/skewb.js', 'README.md', 'docs/carga/final.json']), { areas: ['skewb'], ficheros: [], comunes: [] });
   assert.deepEqual(deducirAreas(['src/core/perm.js', 'src/puzzles/index.js', 'package.json']), { areas: [], ficheros: [], comunes: ['src/core/perm.js', 'src/puzzles/index.js', 'package.json'] });
   assert.deepEqual(deducirAreas(['tests/fto.test.mjs', 'src/app/vista3d.js']), { areas: ['3d', 'app'], ficheros: ['fto'], comunes: [] });
+});
+
+// Repaso general (TST-6): con la página de tutoriales rota, o `colocarPiezas` roto en un puzzle, `test:solo` decía «todo pasa»
+test('areas: al cambiar un tutorial se prueba su página, y al cambiar un puzzle, su «Colocar piezas»', () => {
+  assert.ok(['app', 'colocar'].every((f) => COMPARTIDOS.includes(f)));
+  const casa = (area, nombre) => new RegExp(AREAS[area].patron).test(nombre);
+  const app = [...fs.readFileSync(path.join(raiz, 'tests/app.test.mjs'), 'utf8').matchAll(/^test\('(app: [^']+)'/gm)].map((m) => m[1]);
+  for (const inicio of ['app: Tutorials', 'app: consejos de vendados', 'app: Con tu cubo']) {
+    const suyos = app.filter((n) => n.startsWith(inicio));
+    assert.ok(suyos.length && suyos.every((n) => casa('tutoriales', n)), inicio);
+  }
+  const deId = { fto: 'fto', clover: 'clover' };
+  for (const { id, nombre, categoria } of REGISTRO) {
+    const area = AREAS[id] ? id : deId[id] ?? { shapemods: 'shapemods', siamese: 'siamese', cuboids: 'cuboides', cuboides: 'cuboides' }[categoria];
+    assert.ok(area, `${id} (${categoria}): sin área`);
+    assert.ok(casa(area, `colocar: modelo de cada puzzle, ${nombre} (tipos y piezas fijas colocadas solas)`), `${id}: test:solo ${area} no prueba «Colocar piezas»`);
+  }
 });

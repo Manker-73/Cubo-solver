@@ -227,56 +227,56 @@ for (const cfg of VENDADOS) {
   });
 }
 
-test('colocar: modelo de cada puzzle (tipos, piezas fijas colocadas solas, Square-1 fuera)', () => {
-  const esperado = {
-    '2x2': { piezas: 8, solas: 1 }, '3x3': { piezas: 26, solas: 6 }, '4x4': { piezas: 56, solas: 0 }, '5x5': { piezas: 98, solas: 6 },
-    '6x6': { piezas: 152, solas: 0 }, '7x7': { piezas: 218, solas: 6 }, pyraminx: { piezas: 14, solas: 0 }, skewb: { piezas: 14, solas: 1 },
-    megaminx: { piezas: 62, solas: 12 }, fto: { piezas: 42, solas: 0 },
-    // cuboides (noche 15): con las rotaciones como generadores (orientación libre) nada queda solo
-    '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
-    '2x2x4': { piezas: 16, solas: 0 }, '3x3x4': { piezas: 34, solas: 0 }, '3x3x5': { piezas: 42, solas: 0 },
-    // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
-    mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
-    // (sesión «shape mods con colores») con colores
-    fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
-    // (noche 19) Super Floppy: sobre su adaptador (17 sitios para 9 piezas); solo el centro se pone solo
-    superfloppy: { piezas: 9, solas: 1 }, 'superfloppy-imitacion': { piezas: 9, solas: 1 },
-    // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija
-    clover: { piezas: 36, solas: 0 },
-    // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se
-    // ven del bloque (Siamese 3: las 2 puntas de la barra; Siamese 6: 4) y, en el Siamese 6, los centros L de A y R de B
-    siamese3: { piezas: 48, solas: 2 }, siamese6: { piezas: 44, solas: 6 },
-  };
-  for (let p of PUZZLES) {
-    if (!esperado[p.id]) { assert.equal(p.colocarPiezas, undefined, `${p.id} no debería ofrecer colocar piezas`); continue; }
-    const id = p.id;
-    p = p.colocarPiezas.adaptador || p;
-    const M = crearModeloColocar(p);
-    const S = crearSesionColocar(M);
-    assert.equal(M.piezas.length, esperado[id].piezas, id);
-    assert.equal(S.autoRellenar().length, esperado[id].solas, `${id}: piezas fijas`);
-    // toda pegatina es de un hueco y todo hueco tiene al menos su propia pieza
-    // (salvo, en el Ghost Cube, la posición de la forma —capas alineadas o en forma de cubo—, que no es una pieza)
-    const forma = wca(id).shapeMod ? wca(id).shapeMod.posForma : -1;
-    // (Super Floppy: las caras de una casilla que nunca llevan pegatina no son de ningún hueco)
-    const sitios = p.colocarPiezas.sitios;
-    assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || i === forma || (sitios && sitios[i] < 0)), id);
-    M.piezas.forEach((pz, k) => assert.ok(M.opciones(k, k).length >= 1, `${id}: la pieza ${k} no cabe en su casa`));
-    // la sesión vacía da un estado vacío y la llena (con la casa de cada pieza) el resuelto
-    const S2 = crearSesionColocar(M);
-    for (let h = 0; h < M.piezas.length; h++) if (!S2.colocada(h)) {
-      const g = M.piezas[h].grupo;
-      S2.colocar(h, g);
-      let v = 0;
-      while (S2.colores().filter((c, i) => M.huecoDePegatina[i] === h && c >= 0).join() !== M.piezas[h].colores.slice().join() && v++ < 6) {
-        const peg = M.pegatinasHueco(h), cc = S2.colores();
-        if (peg.every((i, j) => cc[i] === M.piezas[h].colores[j])) break;
-        S2.girar(h);
-      }
+// Un test por puzzle, con su nombre: `npm run test:solo` lo encuentra al cambiar solo ese puzzle (scripts/areas.mjs)
+const MODELOS_ESPERADOS = {
+  '2x2': { piezas: 8, solas: 1 }, '3x3': { piezas: 26, solas: 6 }, '4x4': { piezas: 56, solas: 0 }, '5x5': { piezas: 98, solas: 6 },
+  '6x6': { piezas: 152, solas: 0 }, '7x7': { piezas: 218, solas: 6 }, pyraminx: { piezas: 14, solas: 0 }, skewb: { piezas: 14, solas: 1 },
+  megaminx: { piezas: 62, solas: 12 }, fto: { piezas: 42, solas: 0 },
+  // cuboides (noche 15): con las rotaciones como generadores (orientación libre) nada queda solo
+  '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
+  '2x2x4': { piezas: 16, solas: 0 }, '3x3x4': { piezas: 34, solas: 0 }, '3x3x5': { piezas: 42, solas: 0 },
+  // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
+  mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
+  // (sesión «shape mods con colores») con colores
+  fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
+  // (noche 19) Super Floppy: sobre su adaptador (17 sitios para 9 piezas); solo el centro se pone solo
+  superfloppy: { piezas: 9, solas: 1 }, 'superfloppy-imitacion': { piezas: 9, solas: 1 },
+  // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija
+  clover: { piezas: 36, solas: 0 },
+  // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se
+  // ven del bloque (Siamese 3: las 2 puntas de la barra; Siamese 6: 4) y, en el Siamese 6, los centros L de A y R de B
+  siamese3: { piezas: 48, solas: 2 }, siamese6: { piezas: 44, solas: 6 },
+};
+for (const original of PUZZLES) test(`colocar: modelo de cada puzzle, ${original.nombre} (tipos y piezas fijas colocadas solas)`, () => {
+  let p = original;
+  if (!MODELOS_ESPERADOS[p.id]) { assert.equal(p.colocarPiezas, undefined, `${p.id} no debería ofrecer colocar piezas`); return; }
+  const id = p.id;
+  p = p.colocarPiezas.adaptador || p;
+  const M = crearModeloColocar(p);
+  const S = crearSesionColocar(M);
+  assert.equal(M.piezas.length, MODELOS_ESPERADOS[id].piezas, id);
+  assert.equal(S.autoRellenar().length, MODELOS_ESPERADOS[id].solas, `${id}: piezas fijas`);
+  // toda pegatina es de un hueco y todo hueco tiene al menos su propia pieza
+  // (salvo, en el Ghost Cube, la posición de la forma —capas alineadas o en forma de cubo—, que no es una pieza)
+  const forma = wca(id).shapeMod ? wca(id).shapeMod.posForma : -1;
+  // (Super Floppy: las caras de una casilla que nunca llevan pegatina no son de ningún hueco)
+  const sitios = p.colocarPiezas.sitios;
+  assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || i === forma || (sitios && sitios[i] < 0)), id);
+  M.piezas.forEach((pz, k) => assert.ok(M.opciones(k, k).length >= 1, `${id}: la pieza ${k} no cabe en su casa`));
+  // la sesión vacía da un estado vacío y la llena (con la casa de cada pieza) el resuelto
+  const S2 = crearSesionColocar(M);
+  for (let h = 0; h < M.piezas.length; h++) if (!S2.colocada(h)) {
+    const g = M.piezas[h].grupo;
+    S2.colocar(h, g);
+    let v = 0;
+    while (S2.colores().filter((c, i) => M.huecoDePegatina[i] === h && c >= 0).join() !== M.piezas[h].colores.slice().join() && v++ < 6) {
+      const peg = M.pegatinasHueco(h), cc = S2.colores();
+      if (peg.every((i, j) => cc[i] === M.piezas[h].colores[j])) break;
+      S2.girar(h);
     }
-    assert.ok(S2.completo(), id);
-    assert.ok(p.estaResuelto(S2.estado()), `${p.id}: colocar cada pieza en su casa no da el resuelto`);
   }
+  assert.ok(S2.completo(), id);
+  assert.ok(p.estaResuelto(S2.estado()), `${p.id}: colocar cada pieza en su casa no da el resuelto`);
 });
 
 // ---------------------------------------------------------------------------

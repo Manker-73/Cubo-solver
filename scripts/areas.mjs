@@ -1,7 +1,7 @@
 // Áreas de `npm run test:solo` y qué áreas tocan los ficheros cambiados.
 
 // ficheros: se ejecutan enteros; patron: nombres de tests de los ficheros compartidos (humo, vista 3D,
-// registro) que también son de esa área.
+// registro, app, colocar) que también son de esa área.
 export const AREAS = {
   '2x2': { ficheros: ['cubo2'], patron: '2x2' },
   '3x3': { ficheros: ['cubo3', 'oll-numeros', 'ultima-capa'], patron: '3x3' },
@@ -26,12 +26,13 @@ export const AREAS = {
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
   comprobaciones: { ficheros: ['comprobaciones', 'build'], patron: null },
-  tutoriales: { ficheros: ['tutoriales', 'diagramas'], patron: 'tutorial|Tutorials|diagrama' },
+  tutoriales: { ficheros: ['tutoriales', 'diagramas'], patron: 'tutorial|Tutorials|diagrama|consejos de vendados|Con tu cubo' },
 };
 export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
-export const COMPARTIDOS = ['humo', 'vista3d', 'registro'];
+// (app y colocar: lo que monta la página de tutoriales y los `colocarPiezas` de cada puzzle solo se prueba ahí)
+export const COMPARTIDOS = ['humo', 'vista3d', 'registro', 'app', 'colocar'];
 
 // Qué áreas toca cada fichero (la primera regla que casa). COMUN: lo usa casi todo, no se deduce un área. []: ningún
 // test. '=fichero': ese fichero de tests entero. tests/reparto.test.mjs comprueba que todo src/ tiene regla.
