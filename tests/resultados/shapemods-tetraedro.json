@@ -1,0 +1,55 @@
+{
+  "mastermorphix": {
+    "grupoMecanismo": "88580102706155225088000",
+    "seVenResueltos": "17496",
+    "distinguibles": "5062877383753728000"
+  },
+  "casos": 1000,
+  "fecha": "2026-12-23T07:13:35.416Z",
+  "pyramorphix": {
+    "distinguibles": 136080,
+    "porGiros": [
+      1,
+      9,
+      54,
+      321,
+      1835,
+      9716,
+      39536,
+      68424,
+      16120,
+      64
+    ],
+    "media": 6.6337
+  },
+  "mastermorphixSolver": {
+    "scrambles": 1000,
+    "longitudMedia": 33.26,
+    "longitudMin": 19,
+    "longitudMax": 53,
+    "msPorScramble": 79.19,
+    "resueltos": "1000/1000 (100.0%)",
+    "longitudMediaSolucion": 33.24,
+    "longitudMaxSolucion": 54,
+    "msMedioSolucion": 87.43,
+    "msMaxSolucion": 537,
+    "msInicializacion": 878,
+    "scramblesExactos": 200,
+    "msTablas": 0
+  },
+  "pyramorphixSolver": {
+    "scrambles": 3000,
+    "longitudMedia": 6.65,
+    "longitudMin": 4,
+    "longitudMax": 8,
+    "msPorScramble": 0.93,
+    "resueltos": "3000/3000 (100.0%)",
+    "longitudMediaSolucion": 6.61,
+    "longitudMaxSolucion": 9,
+    "msMedioSolucion": 0.23,
+    "msMaxSolucion": 0.5,
+    "msInicializacion": 85.3784,
+    "scramblesExactos": 200,
+    "msTablas": 0
+  }
+}

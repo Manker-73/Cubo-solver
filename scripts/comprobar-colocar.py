@@ -58,6 +58,8 @@ PUZZLES = {
     'fisher': ('#/shapemods/fisher', 'Fisher Cube'),
     'windmill': ('#/shapemods/windmill', 'Windmill Cube'),
     'axis': ('#/shapemods/axis', 'Axis Cube'),
+    'mastermorphix': ('#/shapemods/mastermorphix', 'Mastermorphix'),
+    'pyramorphix': ('#/shapemods/pyramorphix', 'Pyramorphix'),
     # (noche 19) PUZZLES=noche19: Super Floppy (esquinas por sus 12 sitios; los demás, vacíos) y Clover Cube
     'superfloppy': ('#/cuboides/superfloppy', 'Super Floppy'),
     'superfloppy-imitacion': ('#/cuboides/superfloppy-imitacion', 'Super Floppy (imitación)'),
@@ -66,7 +68,7 @@ PUZZLES = {
     'kilominx': ('#/otros/kilominx', 'Kilominx'),
 }
 NOCHE19 = ['superfloppy', 'clover']
-SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis']
+SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']
 REPETIDOS = [0]  # toques 2D que cayeron en otro hueco y se repitieron (ver tocar_pegatina)
 CUBOIDS = ['cub331', 'cub332', 'cub223', 'cub224', 'cub334', 'cub335']
 RESTO = ['wca2', 'wca5', 'pyraminx', 'skewb', 'megaminx', 'fto', 'band5']

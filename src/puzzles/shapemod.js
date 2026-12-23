@@ -19,6 +19,12 @@
 //    fase de centros con algoritmos puros (no mueven ninguna otra pieza) encontrados por búsqueda y
 //    comprobados al inicializar (shapemod-centros.js). Ver DECISIONES.md («Noche 16»).
 
+//
+// Sesión «más shape mods» (Mastermorphix, Pyramorphix): cuerpo tetraedro, piezas que se ven iguales (canonico las
+// reparte siempre igual) y un 2x2 por dentro (`cortes.mecanismo: 2`): mismo estado con ep, eo y ct siempre resueltos;
+// sin centros no hay marco, así que normalizar() gira el puzzle entero hasta dejar la pieza DBL en su sitio y el solver es
+// una tabla con todas las posiciones (shapemod2-solver.js).
+
 import { definirPuzzle } from '../core/puzzle.js';
 import { rngSeguro, entero } from '../core/rng.js';
 import {
@@ -29,6 +35,7 @@ import {
   crearGeoShapeMod, CARAS, DIR, CARAS_HUECO, NOMBRE_HUECO, TIPO_HUECO, matRot, mv, mm, ID3, transformar, volumen, mismoPoliedro,
 } from './shapemod-geo.js';
 import { crearTablaCentros } from './shapemod-centros.js';
+import { crearSolver2 } from './shapemod2-solver.js';
 import { PALETA_CUBO } from './nxn.js';
 
 const OPUESTA = { U: 'D', D: 'U', R: 'L', L: 'R', F: 'B', B: 'F' };
@@ -53,7 +60,7 @@ const ROTACIONES = rotacionesCubo();
 
 /**
  * @param {{ id: string, nombre: string, descripcion?: string, material?: { nombre: string, hex: string },
- *   cortes: Parameters<typeof crearGeoShapeMod>[0], fuente?: string, costeScramble?: number }} def
+ *   paleta?: { nombre: string, hex: string }[], cortes: Parameters<typeof crearGeoShapeMod>[0], fuente?: string, costeScramble?: number }} def
  */
 export function crearShapeMod(def) {
   const G = crearGeoShapeMod(def.cortes);
@@ -66,12 +73,19 @@ export function crearShapeMod(def) {
   // (sesión «shape mods con colores») con colores (Fisher, Windmill, Axis): cada cara del cuerpo con el color de su cara del 3x3; las
   // caras de corte que queden a la vista son plástico negro. Sin colores (Mirror, Ghost): todo como en la noche 16.
   const conColores = !!def.cortes.colores;
-  const PALETA = conColores ? PALETA_CUBO : [material];
+  const PALETA = conColores ? def.paleta || PALETA_CUBO : [material];
+  const N_COL = PALETA.length;
   const PLASTICO = '#1b1c20';
   // esquinas / aristas cuya orientación no se ve (su forma y sus colores son iguales giradas en su casa)
   const invisible = G.oriInvisible;
   const esqInvisible = invisible.slice(0, 8).some(Boolean);
   const ariInvisible = invisible.slice(8, 20).some(Boolean);
+  // un 2x2 por dentro: solo esquinas
+  const dos = def.cortes.mecanismo === 2;
+  const rep = G.representante;
+  /** clases de piezas que se ven iguales (esquinas y aristas), con más de una pieza */
+  const clases = rep.map((_, r) => rep.map((x, k) => (x.pieza === r ? k : -1)).filter((k) => k >= 0)).filter((l) => l.length > 1);
+  const ariIguales = clases.some((l) => l[0] >= 8);
 
   // ---------- estado por piezas ----------
   const resueltoPiezas = () => ({ ...cuboResuelto(), ct: [0, 0, 0, 0, 0, 0], ...(desfasado ? { cubo: true } : {}) });
@@ -116,7 +130,7 @@ export function crearShapeMod(def) {
   let nMarcas = 54;
   CARAS.forEach((f, i) => { offMarca[i] = PM > 1 ? nMarcas : -1; if (PM > 1) nMarcas += PM; });
   const POS_FORMA = desfasado ? nMarcas : -1;
-  const N_POS = nMarcas + (desfasado ? 1 : 0);
+  const N_POS = dos ? 24 : nMarcas + (desfasado ? 1 : 0);
   /** vector de la marca k del centro de la cara f */
   const vecMarca = (fi, k) => mv(matRot(DIR[CARAS[fi]], (-Math.PI / 2) * k), REF[CARAS[fi]]);
   /** marca k' del centro fi cuyo vector es v (con periodo 2, v y −v son la misma) */
@@ -146,8 +160,8 @@ export function crearShapeMod(def) {
     }
     return destino;
   }
-  const capaDe = (f) => G.posHueco.map((p, s) => (p[0] * DIR[f][0] + p[1] * DIR[f][1] + p[2] * DIR[f][2] > 0 ? s : -1)).filter((s) => s >= 0);
-  const TODOS = G.posHueco.map((_, s) => s);
+  const capaDe = (f) => G.posHueco.slice(0, G.nHuecos).map((p, s) => (p[0] * DIR[f][0] + p[1] * DIR[f][1] + p[2] * DIR[f][2] > 0 ? s : -1)).filter((s) => s >= 0);
+  const TODOS = G.posHueco.slice(0, G.nHuecos).map((_, s) => s);
   /** permutaciones de los movimientos sobre las marcas: giros de cara y rotaciones x, y, z */
   const PERM_MARCAS = new Map();
   for (const f of CARAS) for (const q of [1, 2, 3]) PERM_MARCAS.set(f + ['', '2', "'"][q - 1], permRigida(matRot(DIR[f], (-Math.PI / 2) * q), capaDe(f)));
@@ -201,7 +215,7 @@ export function crearShapeMod(def) {
     // huecos vacíos y piezas repetidas
     const vacios = [];
     const vista = new Map();
-    for (let s = 0; s < 26; s++) {
+    for (const s of TODOS) {
       const vals = CARAS_HUECO[s].map((_, j) => arr[offHueco[s] + j]);
       if (vals.some((v) => v == null || v < 0)) { vacios.push(s); continue; }
       const k = piezaDePos[vals[0]];
@@ -214,6 +228,15 @@ export function crearShapeMod(def) {
     }
     if (vacios.length) errores.unshift(`Faltan ${vacios.length} pieza${vacios.length === 1 ? '' : 's'} por colocar (${vacios.map((s) => NOMBRE_HUECO[s]).join(', ')}).`);
     if (errores.length) return { errores };
+    if (dos) {
+      const e = resueltoPiezas();
+      for (const i of TODOS) {
+        const vals = [0, 1, 2].map((j) => arr[offHueco[i] + j]);
+        e.cp[i] = piezaDePos[vals[0]];
+        e.co[i] = vals.findIndex((v) => pegDePos[v] === 0);
+      }
+      return { estado: e, Q: 0 };
+    }
     // rotación del usuario: la que lleva cada centro a su hueco
     const Q = ROTACIONES.findIndex((R) => CARAS.every((f, i) => {
       const g = caraDeDir(mv(R, DIR[f]));
@@ -257,6 +280,8 @@ export function crearShapeMod(def) {
     }
     if (!ariInvisible && e.eo.reduce((a, x) => a + x, 0) % 2) errores.push('Hay una arista volteada: el número de aristas volteadas es impar.');
     const pc = paridad8(e.cp), pa = paridad8(e.ep);
+    // (en un 2x2 no hay aristas: la permutación de las esquinas es libre)
+    if (dos) return errores;
     if (pc !== pa) errores.push('Hay dos piezas intercambiadas: la paridad de la permutación de las esquinas no coincide con la de las aristas.');
     else if (restriccionCentros) {
       const s = e.ct.reduce((a, x) => a + x, 0) % 2;
@@ -269,10 +294,30 @@ export function crearShapeMod(def) {
    * Representante canónico (sesión «shape mods con colores»): las piezas cuya orientación no se ve, sin girar; si eso rompe la suma de
    * giros de las esquinas o de volteos de las aristas, la arregla la primera de ellas (así el estado es uno
    * del mecanismo); el giro de cada centro, módulo su periodo. En Mirror y Ghost, una copia.
+   * Las piezas que se ven iguales, siempre repartidas igual: en orden, por sus huecos; si con eso la paridad de las
+   * aristas no es la de las esquinas, se cambian las dos primeras (no se ve). Su suma de volteos no cambia.
    */
   function canonico(e) {
     // (los centros, módulo su periodo: un giro que no se ve no cuenta)
     const r = { ...e, co: e.co.slice(), eo: e.eo.slice(), ct: e.ct.map((x, i) => ((x % periodos[i]) + periodos[i]) % periodos[i]) };
+    if (clases.length) {
+      r.cp = e.cp.slice(); r.ep = e.ep.slice();
+      const repartir = (clase, cambiadas) => {
+        const esq = clase[0] < 8, base = esq ? 0 : 8, n = esq ? 3 : 2;
+        const p = esq ? r.cp : r.ep, o = esq ? r.co : r.eo;
+        const huecos = p.map((k, i) => (clase.includes(k + base) ? i : -1)).filter((i) => i >= 0);
+        const orden = cambiadas ? [clase[1], clase[0], ...clase.slice(2)] : clase;
+        const vista = huecos.map((i) => o[i] + n - rep[p[i] + base].d);
+        huecos.forEach((i, j) => { p[i] = orden[j] - base; o[i] = (vista[j] + rep[orden[j]].d) % n; });
+      };
+      for (const c of clases) repartir(c, false);
+      if (ariIguales && paridad8(r.cp) !== paridad8(r.ep)) repartir(clases.find((c) => c[0] >= 8), true);
+    }
+    if (dos) {
+      // (la suma de los giros no dice nada: siempre hay una pieza que la arregla sin que se vea)
+      r.cp.forEach((k, i) => { if (invisible[k]) r.co[i] = 0; });
+      return r;
+    }
     if (esqInvisible) {
       e.cp.forEach((k, i) => { if (invisible[k]) r.co[i] = 0; });
       const s = r.co.reduce((a, x) => a + x, 0) % 3;
@@ -287,6 +332,23 @@ export function crearShapeMod(def) {
     return r;
   }
 
+  /** (2x2) el puzzle entero girado: rotación q de las 24 */
+  const rotar2 = (e, q) => canonico(/** @type {any} */ (desdeMarcas(permutar(aMarcas(e), PERM_ROT[q]))).estado);
+  const clave2 = (e) => e.cp.join('') + e.co.join('');
+  /**
+   * (2x2) Marco de referencia: la pieza DBL en su sitio. Quedan tres formas de sujetarlo (su orientación no se ve): la
+   * de clave menor, para que un mismo aspecto dé siempre el mismo estado. Q: la rotación que lo lleva al del usuario.
+   */
+  function enMarco(c) {
+    let mejor = null;
+    ROTACIONES.forEach((R, Q) => {
+      const inv = ROTACIONES.findIndex((X) => iguales(mv(mm(X, R), [1, 2, 3]), [1, 2, 3]));
+      const estado = rotar2(c, inv);
+      if (estado.cp[6] === 6 && (!mejor || clave2(estado) < clave2(mejor.estado))) mejor = { estado, Q };
+    });
+    return mejor;
+  }
+
   /** estado (por piezas, pintado o marcas) -> { estado (referencia), Q } o { errores } */
   function normalizar(entrada) {
     if (Array.isArray(entrada)) {
@@ -294,7 +356,7 @@ export function crearShapeMod(def) {
       if (r.errores) return r;
       const c = canonico(r.estado);
       const err = comprobarPiezas(c);
-      return err.length ? { errores: err } : { estado: c, Q: r.Q };
+      return err.length ? { errores: err } : dos ? enMarco(c) : { estado: c, Q: r.Q };
     }
     if (entrada && entrada.pintura && Object.keys(entrada.pintura).length) {
       const r = reconocer(entrada);
@@ -306,6 +368,7 @@ export function crearShapeMod(def) {
     const ent = canonico(entrada);
     const err = comprobarPiezas(ent);
     if (err.length) return { errores: err };
+    if (dos) return enMarco(ent);
     const e = { cp: ent.cp.slice(), co: ent.co.slice(), ep: ent.ep.slice(), eo: ent.eo.slice(), ct: ent.ct.map((x, i) => ((x % periodos[i]) + periodos[i]) % periodos[i]) };
     if (desfasado) e.cubo = !!entrada.cubo;
     return { estado: e, Q: 0 };
@@ -343,7 +406,7 @@ export function crearShapeMod(def) {
     const errF = comprobarForma(e);
     if (errF.length) return { errores: errF };
     const cand = obtenerCandidatas();
-    const r = { cp: [], co: [], ep: [], eo: [], ct: [0, 0, 0, 0, 0, 0] };
+    const r = { cp: [], co: [], ep: dos ? e.ep.slice() : [], eo: dos ? e.eo.slice() : [], ct: [0, 0, 0, 0, 0, 0] };
     const errores = [];
     const dondeEsta = new Map();
     G.colocacion(e).forEach(({ pieza: k, R }, s) => {
@@ -359,7 +422,8 @@ export function crearShapeMod(def) {
         errores.push(`En el hueco ${NOMBRE_HUECO[s]} no hay ninguna pieza con esa forma y esos colores (${pintadas.map((x) => PALETA[x.color].nombre).filter((x, i, a) => a.indexOf(x) === i).join(', ')}).`);
         return;
       }
-      const x = encaja[0];
+      // (de las que se ven iguales, una que no esté ya puesta)
+      const x = encaja.find((y) => !dondeEsta.has(y.pieza)) || encaja[0];
       if (dondeEsta.has(x.pieza)) errores.push(`${nombrePieza(x.pieza)[0].toUpperCase()}${nombrePieza(x.pieza).slice(1)} está dos veces (en ${NOMBRE_HUECO[dondeEsta.get(x.pieza)]} y en ${NOMBRE_HUECO[s]}).`);
       dondeEsta.set(x.pieza, s);
       if (s < 8) { r.cp[s] = x.pieza; r.co[s] = x.o; } else if (s < 20) { r.ep[s - 8] = x.pieza - 8; r.eo[s - 8] = x.o; } else r.ct[s - 20] = x.o;
@@ -408,10 +472,42 @@ export function crearShapeMod(def) {
     const r = normalizar(entrada);
     if (r.errores) return false;
     const e = r.estado;
+    if (dos) return clave2(e) === clave2(enMarco(resueltoPiezas()).estado);
     return piezasResueltas(e) && e.ct.every((x) => x === 0) && (!desfasado || e.cubo);
   }
 
   // ---------- solver ----------
+  /** (2x2) tabla con todas las posiciones @type {ReturnType<typeof crearSolver2> | null} */
+  let solver2 = null;
+  function obtenerSolver2() {
+    if (solver2) return solver2;
+    const r = resueltoPiezas();
+    // resuelto y sujetado de otra forma, con la pieza DBL en su sitio
+    const resueltos = ROTACIONES.map((_, q) => rotar2(r, q)).filter((e) => e.cp[6] === 6);
+    return (solver2 = crearSolver2(TODOS.filter((k) => !invisible[k]), resueltos));
+  }
+  /**
+   * (piezas iguales) Solución de hasta `max` giros, o null. El reparto canónico de las piezas iguales puede dejar un
+   * estado a un giro del resuelto lejos de él para Kociemba: esto mira el aspecto, no qué pieza igual es cada una.
+   */
+  function resolverCorto(e, max) {
+    const camino = [];
+    const buscar = (x, quedan) => {
+      const c = canonico(x);
+      if (piezasResueltas(c) && c.ct.every((t) => t === 0)) return true;
+      if (!quedan) return false;
+      const ult = camino.length ? camino[camino.length - 1][0] : '';
+      for (const m of NOMBRES_MOV) {
+        if (m[0] === ult || (OPUESTA[m[0]] === ult && CARAS.indexOf(m[0]) < 3)) continue;
+        camino.push(m);
+        if (buscar(aplicarPiezas(x, m), quedan - 1)) return true;
+        camino.pop();
+      }
+      return false;
+    };
+    for (let n = 0; n <= max; n++) if (buscar(e, n)) return camino;
+    return null;
+  }
   let centros = null;
   const obtenerCentros = () => (centros ||= crearTablaCentros(periodos));
 
@@ -537,13 +633,15 @@ export function crearShapeMod(def) {
     const t0 = performance.now();
     const n = normalizar(entrada);
     if (n.errores) return { ok: false, errores: n.errores };
-    const movs = resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
+    const movs = dos ? obtenerSolver2().resolver(n.estado) : (clases.length && resolverCorto(n.estado, 3)) || resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
     if (!movs) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
     return { ok: true, movimientos: traducir(movs, n.Q), ms: performance.now() - t0 };
   }
 
   /** Estado al azar uniforme (entre los distinguibles): 3x3 al azar + centros que se ven al azar. */
   function estadoAleatorio(rng) {
+    // (2x2) cualquier permutación y cualquier giro de las piezas que se ven giradas: todas son posibles
+    if (dos) { const cp = barajar(rng, TODOS.slice()); return { ...resueltoPiezas(), cp, co: cp.map((k) => (invisible[k] ? 0 : entero(rng, 3))) }; }
     const cp = barajar(rng, [0, 1, 2, 3, 4, 5, 6, 7]);
     const ep = barajar(rng, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     if (paridad8(cp) !== paridad8(ep)) [ep[0], ep[1]] = [ep[1], ep[0]];
@@ -564,7 +662,24 @@ export function crearShapeMod(def) {
 
   /** Nodos de la fase 1 para el scramble (determinista en cualquier máquina; como el 3x3). */
   const NODOS_SCRAMBLE = 500_000;
+  /** (2x2) como en el 2x2: se descartan los estados que se resuelven en menos de 4 giros */
+  const MIN_SCRAMBLE_2 = 4;
+  function scrambleDetallado2(rng) {
+    for (;;) {
+      const estado = estadoAleatorio(rng);
+      const n = /** @type {any} */ (normalizar(estado)).estado;
+      const movs = /** @type {string[]} */ (obtenerSolver2().resolver(n));
+      if (movs.length < MIN_SCRAMBLE_2) continue;
+      // la solución deja el puzzle resuelto, pero quizá sujetado de otra forma (q): el scramble sale del resuelto de
+      // siempre, así que sus giros se nombran en ese marco
+      const fin = clave2(canonico(movs.reduce(aplicarPiezas, n)));
+      const q = ROTACIONES.findIndex((_, i) => clave2(rotar2(resueltoPiezas(), i)) === fin);
+      const inv = ROTACIONES.findIndex((X) => iguales(mv(mm(X, ROTACIONES[q]), [1, 2, 3]), [1, 2, 3]));
+      return { movimientos: traducir(movs, inv).slice().reverse().map(invertirMovimiento), estado };
+    }
+  }
   function scrambleDetallado(rng) {
+    if (dos) return scrambleDetallado2(rng);
     for (;;) {
       const e = estadoAleatorio(rng);
       if (estaResuelto(e)) continue;
@@ -706,7 +821,11 @@ export function crearShapeMod(def) {
     if (v == null || v < 0) return v;
     const k = piezaDePos[v];
     if (k === undefined) return v;
-    if (k < 20) return invisible[k] ? offHueco[k] : v;
+    if (k < 20) {
+      // (de las piezas que se ven iguales, la primera: la bandeja las junta)
+      const { pieza, d } = rep[k];
+      return offHueco[pieza] + (invisible[k] ? 0 : (pegDePos[v] + d) % CARAS_HUECO[k].length);
+    }
     const fi = k - 20;
     if (pegDePos[v] !== -1 || offMarca[fi] < 0) return v;
     return offMarca[fi] + ((v - offMarca[fi]) % periodos[fi]);
@@ -723,8 +842,8 @@ export function crearShapeMod(def) {
       const caras = G.formas[c.pieza].caras;
       for (let i = 0; i < caras.length; i++) {
         colores.push(c.vacio ? -1 : arr[v.geometria.pegatinas[k + i].indice] ?? 0);
-        // con colores: el de la cara (en la paleta del adaptador: N_POS + color; las de corte, N_POS + 6)
-        reales.push(c.vacio ? -1 : N_POS + (caras[i].color ?? 6));
+        // con colores: el de la cara (en la paleta del adaptador: N_POS + color; las de corte, detrás)
+        reales.push(c.vacio ? -1 : N_POS + (caras[i].color ?? N_COL));
       }
       k += caras.length;
     });
@@ -808,10 +927,10 @@ export function crearShapeMod(def) {
 
   // ---------- «Colocar piezas»: puzzle adaptador sobre las marcas ----------
   const PALETA_MARCAS = Array.from({ length: N_POS }, (_, i) => ({ nombre: i < 54 ? NOMBRE_HUECO[piezaDePos[i]] : 'marca', hex: conColores ? '#8a8f9c' : material.hex }));
-  // con colores: detrás de las marcas, los seis colores (N_POS + color) y el plástico (N_POS + 6)
+  // con colores: detrás de las marcas, los colores (N_POS + color) y el plástico (N_POS + N_COL)
   const PALETA_ADAPTADOR = conColores ? [...PALETA_MARCAS, ...PALETA, { nombre: 'plástico', hex: PLASTICO }] : PALETA_MARCAS;
   /** paleta de los colores de las caras dentro de la del adaptador (traducida con los colores del usuario) */
-  const coloresDeAdaptador = (pal) => (pal && pal.length >= N_POS + 6 ? pal.slice(N_POS, N_POS + 6) : PALETA);
+  const coloresDeAdaptador = (pal) => (pal && pal.length >= N_POS + N_COL ? pal.slice(N_POS, N_POS + N_COL) : PALETA);
   const adaptador = definirPuzzle({
     id: def.id + '-marcas',
     nombre: def.nombre,
@@ -825,7 +944,7 @@ export function crearShapeMod(def) {
       return permutar(arr, P);
     },
     // (con las capas alineadas: en «Colocar piezas» el Ghost Cube se coloca alineado)
-    estaResuelto: (arr) => { const r = normalizar(arr); return !r.errores && piezasResueltas(r.estado) && r.estado.ct.every((x) => x === 0); },
+    estaResuelto: (arr) => { if (dos) return estaResuelto(arr); const r = normalizar(arr); return !r.errores && piezasResueltas(r.estado) && r.estado.ct.every((x) => x === 0); },
     generarScramble: () => [],
     invertirMovimiento,
     infoMovimiento: (m) => ({ eje: m[0], clave: m[0] }),
@@ -882,7 +1001,7 @@ export function crearShapeMod(def) {
     id: def.id,
     nombre: def.nombre,
     capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-    descripcion: def.descripcion || `Kociemba para las piezas${conCentros ? ' y una fase de centros con algoritmos puros' : ''}.${notaA}${conColores ? ' Se pinta sobre la forma que ves (cada pieza se reconoce por su forma y sus colores); para cambiar la forma, gira o usa «Colocar piezas».' : ''}`,
+    descripcion: def.descripcion || `${dos ? 'Solución óptima en movimientos U, R, F (una pieza queda fija)' : `Kociemba para las piezas${conCentros ? ' y una fase de centros con algoritmos puros' : ''}`}.${notaA}${conColores ? ' Se pinta sobre la forma que ves (cada pieza se reconoce por su forma y sus colores); para cambiar la forma, gira o usa «Colocar piezas».' : ''}`,
     tipoScramble: 'estado aleatorio',
     costeScramble: def.costeScramble ?? 900,
     paleta: PALETA,
@@ -900,9 +1019,9 @@ export function crearShapeMod(def) {
     pegatinasEditables: () => EDITABLES,
     pintar,
     ...(conColores ? {} : { avisoPintar: `El ${def.nombre} es de un solo color: sus piezas se distinguen por la forma, no por pegatinas, así que pintar no tiene sentido. Para introducir el estado de tu puzzle, usa «Colocar piezas» (cada pieza, con su forma, en su hueco); o mezcla con «Nuevo scramble» o «Cargar scramble».` }),
-    inicializar: () => { inicializarKociemba(); if (conCentros) obtenerCentros(); return { ms: msTablasKociemba() }; },
-    estaInicializado: () => kociembaListo() && (!conCentros || !!centros),
-    avisoInicializacion: 'Generando las tablas de Kociemba en el navegador…',
+    inicializar: () => { if (dos) return { ms: obtenerSolver2().ms }; inicializarKociemba(); if (conCentros) obtenerCentros(); return { ms: msTablasKociemba() }; },
+    estaInicializado: () => (dos ? !!solver2 : kociembaListo()) && (!conCentros || !!centros),
+    avisoInicializacion: dos ? 'Generando la tabla de posiciones en el navegador…' : 'Generando las tablas de Kociemba en el navegador…',
     validar,
     resolver,
     generarScramble: (rng = rngSeguro()) => scrambleDetallado(rng).movimientos,
@@ -919,6 +1038,7 @@ export function crearShapeMod(def) {
       G, periodos, restriccionCentros, aMarcas, desdeMarcas, normalizar, movimientosLegales, scrambleDetallado,
       estadoAleatorio, rotaciones: ROTACIONES, permRotacion: (q) => PERM_ROT[q], permutar, N_POS, centros: obtenerCentros,
       simplificar, volumen, fuente: def.fuente || '', permMov: (m) => PERM_MARCAS.get(m), posForma: POS_FORMA, adaptador,
+      dos, clases, solver2: obtenerSolver2,
       conColores, canonico, reconocer, idCara, invisible, nombrePieza, valorVisible, pintarComo,
       carasColocadas: (e) => carasColocadas(G.colocacion(e), !!e.cubo),
     },

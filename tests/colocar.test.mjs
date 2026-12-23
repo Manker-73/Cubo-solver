@@ -159,7 +159,7 @@ for (const id of ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5']) {
 
 // Shape Mods (noche 16): se colocan piezas sobre el adaptador (estado = marcas); estados al azar (también los
 // centros que se ven) y sujetados de cualquier forma (una de las 24 rotaciones). Ghost Cube: con las capas alineadas.
-for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) {
+for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) {
   test(`colocar: ida y vuelta, Shape Mods ${id} (también sujetado de cualquier forma)`, { timeout: 600000 }, () => {
     const p = wca(id);
     const ad = p.colocarPiezas.adaptador;
@@ -239,6 +239,8 @@ const MODELOS_ESPERADOS = {
   mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
   // (sesión «shape mods con colores») con colores
   fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
+  // (sesión «más shape mods») tetraedros: un 3x3 y un 2x2 por dentro
+  mastermorphix: { piezas: 26, solas: 0 }, pyramorphix: { piezas: 8, solas: 0 },
   // (noche 19) Super Floppy: sobre su adaptador (17 sitios para 9 piezas); solo el centro se pone solo
   superfloppy: { piezas: 9, solas: 1 }, 'superfloppy-imitacion': { piezas: 9, solas: 1 },
   // (noche 19) Clover: 24 pétalos + 12 hojas, ninguna fija

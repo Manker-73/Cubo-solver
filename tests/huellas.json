@@ -166,5 +166,17 @@
   "total": "585f482248c6b1a7",
   "giros": { "B": "635a63ad91d00312", "B'": "bfc0f7df4208b8e9", "B2": "73c0203a50a1a400", "B2'": "18dd8561634926a2", "BL": "c5e5f4b57c0dd7ab", "BL'": "5bcff74e84362d1c", "BL2": "797ede796ba8b0cf", "BL2'": "5f899c55bc7ca196", "BR": "97c48387d97dcb06", "BR'": "811f020ad595a60d", "BR2": "f0b27617bd5f9b93", "BR2'": "d0708243a85502b6", "D": "ca0519c8b3ce9504", "D'": "5fb0ed14b4e0759b", "D2": "6f10be3b46dfaf4c", "D2'": "33acb58d34b12be8", "DBL": "83be503b04af7718", "DBL'": "7d18b0cb1ed65bc5", "DBL2": "8b5f2e1280232fd8", "DBL2'": "7682aeb1bdb2bdc3", "DBR": "b85b89bf2f66ca35", "DBR'": "f9a50b28468d851f", "DBR2": "33ece961c3f52c1d", "DBR2'": "4ca90be7393ae0e1", "DL": "a1ea93a5dca37ad4", "DL'": "cb7fb8487d9712b4", "DL2": "1c344831dc348be7", "DL2'": "5613bfee37861c21", "DR": "008d786375d527e9", "DR'": "70ccea0ceaad9402", "DR2": "f8a7beea01178d56", "DR2'": "cd438685add6dae7", "F": "90b9084113c205c2", "F'": "ba760772c01a2924", "F2": "46103053700bcd2b", "F2'": "7a498046a3a9e405", "L": "c0a7ae06be8f271e", "L'": "3cffff7a896c3bac", "L2": "141650913c12e861", "L2'": "6ab3b99945c5ec44", "R": "6d4810d61ab1abc4", "R'": "7027e9b4d35ba51a", "R2": "a4154368a981897c", "R2'": "790bf83e59b39047", "U": "6ea74c4147419562", "U'": "012ea9b30d866781", "U2": "0c2d60fb172fdeef", "U2'": "ac558b3d4e2f1276"
   }
+ },
+ "mastermorphix": {
+  "secuencia": [ "L2", "B2", "L2", "B2", "D'", "R2", "U'", "L2", "B2", "U", "L'", "F", "L2", "B'", "R'", "D'", "U", "B'", "D", "R2", "U2", "L2", "F'", "B", "D2", "L2", "U2", "B'", "L2" ],
+  "total": "292b37fcfbdb614a",
+  "giros": { "B": "e5429e2fd7ff8c9c", "B'": "2e485768344e4f1c", "B2": "7ed14ece628a7363", "D": "a584eacb5145bf73", "D'": "7b430e6b685010fc", "D2": "ffa1075f013663a0", "F": "59b17a7c3d367d65", "F'": "a5d3b84e444a4049", "F2": "ac6f518c46177d72", "L": "27a01d3685342df8", "L'": "43450e2341359e33", "L2": "4d3a0cc66687983b", "R": "8dbced07e6d80b2f", "R'": "ce9ca6376140990c", "R2": "a63925790558a1bd", "U": "57d0fbcf81f1866e", "U'": "63a4d2f321df255c", "U2": "0c4e0548a4cb89e7"
+  }
+ },
+ "pyramorphix": {
+  "secuencia": [ "F'", "R2", "F", "U2", "F", "U", "F'" ],
+  "total": "373a53e0e825dac2",
+  "giros": { "B": "45fef729826479aa", "B'": "e60bbe99ab067a1f", "B2": "51853e3136017f95", "D": "7d87c5cbd138e6f8", "D'": "3478f89525b1cd1f", "D2": "62c5d079b2f2b2fd", "F": "8bc482ae318a1bff", "F'": "d08e526a4819f215", "F2": "76646e6a61052a66", "L": "8240626adb5d672a", "L'": "2c31b36f1599bf28", "L2": "fb7b9153439f944b", "R": "828d033ee7f4a8f4", "R'": "eeb61729bdc9df3b", "R2": "f060c8c8b40cef6c", "U": "6acfd9387227a238", "U'": "814b97eedfb58fea", "U2": "48036884da04e775"
+  }
  }
 }

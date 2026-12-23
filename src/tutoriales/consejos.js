@@ -261,7 +261,7 @@ export const CONSEJOS_SHAPEMODS = {
       {
         titulo: 'En qué se diferencia',
         texto: [
-          'El mecanismo es el de un 3x3, así que todo lo del 3x3 vale. Lo que cambia es cómo se ven las piezas: en el Mirror Blocks y el Ghost Cube (de un color) solo se distinguen por su forma; en Fisher, Windmill y Axis, la forma de las caras deja de ser un cuadrado y las piezas no están donde esperas.',
+          'El mecanismo es el de un 3x3, así que todo lo del 3x3 vale. Lo que cambia es cómo se ven las piezas: en el Mirror Blocks y el Ghost Cube (de un color) solo se distinguen por su forma; en Fisher, Windmill y Axis, la forma de las caras deja de ser un cuadrado y las piezas no están donde esperas. El Mastermorphix es un 3x3 con forma de tetraedro y cuatro colores; el Pyramorphix, un 2x2 con esa misma forma.',
           'Algunos centros dejan ver su orientación (como en un «supercubo»): un cubo puede tener todas las piezas bien y un centro girado.',
         ],
       },
@@ -293,6 +293,7 @@ export const CONSEJOS_SHAPEMODS = {
         titulo: 'Paridades',
         texto: [
           'No hay paridades nuevas: si quedan dos aristas cambiadas solas, es que dos piezas que parecían iguales no lo eran (en los de un color pasa a menudo). Los centros girados un cuarto de vuelta no son un error: van de dos en dos (la suma de los giros de los seis siempre es un número par de cuartos), aunque en el Fisher y el Windmill puede verse uno solo, porque los de arriba y abajo no enseñan su giro.',
+          'Los tetraedros sí tienen sorpresas, porque hay cosas que no se ven: el giro de las piezas del centro de cada cara y, en el Mastermorphix, cuál es cuál de las tres aristas de un mismo color. Por eso puede quedar una sola punta girada o, en el Mastermorphix, dos aristas de distinto color cambiadas solas; en el Pyramorphix, también dos piezas cualesquiera cambiadas.',
         ],
       },
       {

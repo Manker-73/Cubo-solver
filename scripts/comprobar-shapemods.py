@@ -25,8 +25,10 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
-PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube')]
-CON_COLORES = {'fisher', 'windmill', 'axis'}  # (sesión «shape mods con colores») se pintan
+PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube'), ('mastermorphix', 'Mastermorphix'), ('pyramorphix', 'Pyramorphix')]
+if os.environ.get('PUZZLES'): PUZZLES = [x for x in PUZZLES if x[0] in os.environ['PUZZLES'].split(',')]  # p. ej. PUZZLES=mastermorphix,pyramorphix
+TETRAEDROS = {'mastermorphix', 'pyramorphix'}  # cuatro colores; el Pyramorphix, solo 8 piezas
+CON_COLORES = {'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix'}  # (sesión «shape mods con colores») se pintan
 LISTO = HERRAMIENTA_LISTA
 
 
@@ -84,9 +86,9 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         # (sesión «shape mods con colores») con colores: pintar una cara con otro color, Resolver lo rechaza, Deshacer
         if pid in CON_COLORES:
             ncol = await pg.evaluate("document.querySelectorAll('#paleta button.color').length")
-            if ncol != 6: fallos.append(f'{clave}/{pid}: paleta de {ncol} colores')
+            if ncol != (4 if pid in TETRAEDROS else 6): fallos.append(f'{clave}/{pid}: paleta de {ncol} colores')
             pintado = False
-            for k in range(6):
+            for k in range(ncol):
                 await pulsar(pg, f'#paleta button.color >> nth={k}', tactil)
                 if modo == '2d':
                     loc = pg.locator('#vista-editor .pegatina').last
@@ -146,7 +148,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
         await pulsar(pg, '#colocar-piezas', tactil)
         await pg.wait_for_selector('#colocar')
         formas = await pg.evaluate("document.querySelectorAll('#colocar-bandeja .muestra-pieza.forma svg').length")
-        if formas < 20: fallos.append(f'{clave}/{pid}: la bandeja no enseña las formas ({formas})')
+        if formas < (8 if pid in TETRAEDROS else 20): fallos.append(f'{clave}/{pid}: la bandeja no enseña las formas ({formas})')
         if pid in CON_COLORES:
             # las miniaturas, con los colores de cada pieza (más de 3 colores distintos en la bandeja)
             nfill = await pg.evaluate(r"new Set([...document.querySelectorAll('#colocar-bandeja .muestra-pieza.forma svg polygon')].map((x) => x.getAttribute('fill'))).size")

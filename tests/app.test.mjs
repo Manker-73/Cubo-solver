@@ -1220,7 +1220,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
   assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
   // Shape Mods (noche 16): los disponibles y «más pronto»
-  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*más pronto/);
+  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Kilominx.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
@@ -1635,7 +1635,7 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3 / 2x2x4 / 3x3x4 / 3x3x
 // ---------------------------------------------------------------------------
 import { cargarPuzzle } from '../src/puzzles/index.js';
 const SHAPE_MODS = {};
-for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) SHAPE_MODS[id] = await cargarPuzzle(id);
+for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) SHAPE_MODS[id] = await cargarPuzzle(id);
 const puzzleDelRegistro = (id) => SHAPE_MODS[id];
 
 test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
@@ -1646,7 +1646,7 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   await herramientaLista(ctx, 'shapemods', 'mirror');
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube', 'Fisher Cube', 'Windmill Cube', 'Axis Cube']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix']);
   // (sesión «shape mods con colores») Fisher, Windmill y Axis ya están: queda un anuncio genérico
   assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
   assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
@@ -1711,22 +1711,23 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
 
 // Shape Mods con colores (sesión «shape mods con colores»): Fisher, Windmill y Axis. Pintar sí tiene sentido: se pinta sobre la forma
 // que se ve y cada pieza se reconoce por su forma y sus colores.
-test('app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
+test('app: Shape Mods con colores (Fisher, Windmill, Axis, Mastermorphix, Pyramorphix: scramble, pintar, deshacer, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/fisher', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta, errores } = ctx;
   const MOVS = /^[URFDLB]['2]?$/;
-  for (const [id, nombre] of [['fisher', 'Fisher Cube'], ['windmill', 'Windmill Cube'], ['axis', 'Axis Cube']]) {
+  for (const [id, nombre] of [['fisher', 'Fisher Cube'], ['windmill', 'Windmill Cube'], ['axis', 'Axis Cube'], ['mastermorphix', 'Mastermorphix'], ['pyramorphix', 'Pyramorphix']]) {
     const p = puzzleDelRegistro(id);
     if (id !== 'fisher') chipDe(doc, nombre).click();
     await herramientaLista(ctx, 'shapemods', id);
     assert.equal(w.location.hash, `#/shapemods/${id}`);
-    // paleta de pintar: los seis colores (no el aviso de «un solo color»)
-    assert.equal(doc.querySelectorAll('#paleta button.color').length, 6, `${id}: paleta`);
+    // paleta de pintar: los seis colores, o los cuatro de los tetraedros (no el aviso de «un solo color»)
+    assert.equal(doc.querySelectorAll('#paleta button.color').length, p.paleta.length, `${id}: paleta`);
     assert.equal(doc.querySelector('#paleta .aviso-pintar'), null);
     await hasta(() => !doc.getElementById('cargar').disabled, 120000);
     const scr = doc.getElementById('scramble').textContent.trim().split(/\s+/);
-    assert.ok(scr.length >= 10 && scr.every((m) => MOVS.test(m)), `${id}: ${scr.join(' ')}`);
+    // (Pyramorphix: óptimo, 9 giros como mucho)
+    assert.ok(scr.length >= (id === 'pyramorphix' ? 4 : 10) && scr.every((m) => MOVS.test(m)), `${id}: ${scr.join(' ')}`);
     const e = await estadoDelScramble(ctx);
     doc.getElementById('cargar').click();
     // pintar una cara con otro color: el estado deja de ser válido (ninguna pieza con esa forma y esos colores)
@@ -1735,7 +1736,7 @@ test('app: Shape Mods con colores (Fisher, Windmill, Axis: scramble, pintar, des
     const i = +peg.getAttribute('data-i');
     const vista = p.vista3D(w.cuboSolver.editor());
     const actual = vista.colores[vista.geometria.pegatinas.findIndex((q) => q.indice === i)];
-    doc.querySelectorAll('#paleta button.color')[(actual + 1) % 6].click();
+    doc.querySelectorAll('#paleta button.color')[(actual + 1) % p.paleta.length].click();
     peg.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
     assert.ok(w.cuboSolver.editor().pintura, `${id}: pintar no cambió el estado`);
     doc.getElementById('resolver').click();

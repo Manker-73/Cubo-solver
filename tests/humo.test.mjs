@@ -63,7 +63,14 @@ for (const p of enHumo ? PUZZLES : []) {
   test(`humo: ${p.nombre}: scrambles, validador y solver`, () => {
     const s = probarScrambles(p, 1, 2);
     assert.equal(s.scrambles, 2);
-    if (p.capacidades.validar && p.shapeMod) {
+    if (p.capacidades.validar && p.shapeMod && p.shapeMod.invisible.slice(0, 8).some(Boolean)) {
+      // Mastermorphix y Pyramorphix: una esquina girada sí vale (hay otras cuyo giro no se ve); un color cambiado, no
+      const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(3)));
+      assert.ok(p.validar(e).valido);
+      const v = p.vista3D(e), k = v.geometria.pegatinas.findIndex((q) => q.indice != null);
+      const g = p.pintar(e, v.geometria.pegatinas[k].indice, (v.colores[k] + 1) % p.paleta.length);
+      assert.equal(p.validar(g).valido, false, `${p.nombre}: el validador acepta una pegatina de otro color`);
+    } else if (p.capacidades.validar && p.shapeMod) {
       // shape mods (noche 16): de un solo color, no se pinta; una esquina girada en su sitio no vale
       const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(3)));
       assert.ok(p.validar(e).valido);

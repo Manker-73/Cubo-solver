@@ -24,6 +24,9 @@
 /** @type {Capacidades} */
 const TODAS = { scramble: true, validar: true, resolver: true, editar: true };
 
+/** Colores de los shape mods con forma de tetraedro: los del Pyraminx. */
+const PALETA_TETRAEDRO = [{ nombre: 'verde', hex: '#2a9d4b' }, { nombre: 'rojo', hex: '#d62828' }, { nombre: 'azul', hex: '#1d5ad8' }, { nombre: 'amarillo', hex: '#ffd60a' }];
+
 /**
  * Entradas de una categoría.
  * @param {Categoria} categoria
@@ -114,6 +117,10 @@ export const REGISTRO = conCategoria('wca', [
   shapeModGirado('fisher', 'Fisher Cube', [0, 1, 0], 45, 1 / 3, 1),
   shapeModGirado('windmill', 'Windmill Cube', [0, 1, 0], (Math.atan(1 / 2) * 180) / Math.PI, 1 / Math.sqrt(5), 1),
   shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
+  // Sesión «más shape mods»: cuerpo tetraedro. Mastermorphix: un 3x3 por dentro, cortes a 1/5 del semilado (supuesto; con 1/3
+  // o más, los centros de las caras desaparecerían); Pyramorphix: un 2x2 (un solo corte por eje, por el centro).
+  shapeModTetraedro('mastermorphix', 'Mastermorphix', 1 / 5, 3, 900),
+  shapeModTetraedro('pyramorphix', 'Pyramorphix', 0, 2, 200),
 ])).concat(conCategoria('siamese', [
   // Siamese Cubes (sesión «Siamese Cubes», 20/12/2026): dos 3x3 que comparten un bloque fijo (siames.js). El cubo B es
   // el A desplazado en la rejilla (x de L a R, y de D a U, z de F a B).
@@ -145,10 +152,26 @@ function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
   };
 }
 
+/**
+ * Shape mod con forma de tetraedro y cuatro colores (los del Pyraminx, en el mismo orden: verde delante, rojo a la
+ * izquierda, azul a la derecha y amarillo en la cara opuesta a la punta URF).
+ * @param {string} id @param {string} nombre @param {number} corte @param {2 | 3} mecanismo @param {number} costeScramble
+ */
+function shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble) {
+  return {
+    id, nombre, costeScramble, capacidades: TODAS,
+    crear: async () => (await import('./shapemod.js')).crearShapeMod({
+      id, nombre, costeScramble,
+      cortes: { corte, semilado: 1, centro: [0, 0, 0], colores: true, cuerpo: 'tetraedro', mecanismo },
+      paleta: PALETA_TETRAEDRO.map((c) => ({ ...c })),
+    }),
+  };
+}
+
 /** Puzzles anunciados que aún no existen: el selector los muestra bloqueados ("pronto"). */
 /** @type {PuzzlePronto[]} */
 export const PUZZLES_PRONTO = [
-  // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están; queda un anuncio genérico para los que vengan)
+  // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están, y el Mastermorphix y el Pyramorphix; queda un anuncio genérico para los que vengan)
   { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
   // Otros: el Clover Cube y el Kilominx ya están; el jumbling y los demás, pronto
   { id: 'mas-others', nombre: 'Más puzzles', categoria: 'others' },
