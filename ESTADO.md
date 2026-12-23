@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages: ver abajo · HTML 845,2 → 845,5 KB.
+> Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · HTML 845,2 → 845,5 KB.
 
 > Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa ✔ · HTML 819,2 → 845,2 KB.
 
 > Sesión «más shape mods» (23/12/2026): Mastermorphix (3x3 por dentro) y Pyramorphix (2x2) en Shape Mods ✔ · posiciones = Wikipedia y Jaap, y el reparto por giros del Pyramorphix = Jaap ✔ · soluciones de ~33 giros y óptimas (~6,6) ✔ · shape mods anteriores sin cambios (mismas huellas) ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 813,4 → 819,2 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Action rápida y Pages de «publicar el Clover con jumbling»: PENDIENTE.
+- Action rápida (51343402148) y Pages (51343402012) de «publicar el Clover con jumbling», commit `13c9f1e`: terminaron bien ✔.
 - Nada en marcha: la completa del Clover con jumbling (51282764459, commit `b3da65a`) y la de «más shape mods» (51276243777) terminaron bien ✔.
 
 ## Situación por áreas
