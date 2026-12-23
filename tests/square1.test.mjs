@@ -42,7 +42,8 @@ test('Square-1: modelo (estado resuelto según la Regulación 12c1)', () => {
   assert.ok(p.sePuedeCortar(e));
   assert.ok(p.estaResuelto(p.aplicarSecuencia(e, ['/', '/'])));
   assert.ok(p.estaResuelto(p.aplicarSecuencia(e, ['(3,3)', '(-3,-3)'])));
-  assert.ok(p.estaResuelto(p.aplicarSecuencia(e, ['(6,6)'])), 'girar el puzzle entero 180° sigue estando resuelto');
+  // giran las capas de arriba y abajo a la vez, pero no la del medio: sus colores ya no casan
+  for (const m of ['(6,6)', '(3,-3)', '(-3,3)']) assert.ok(!p.estaResuelto(p.aplicarMovimiento(e, m)), m);
   assert.ok(!p.estaResuelto(p.aplicarSecuencia(e, ['(3,0)'])));
   const tras = M.cortar(resuelto());
   assert.notEqual(M.mascara(tras.arriba), M.MASCARA_RESUELTO, '"/" desde resuelto cambia la forma');

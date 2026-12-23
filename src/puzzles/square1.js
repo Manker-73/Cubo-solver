@@ -149,23 +149,18 @@ function invertirMovimiento(mov) {
   return `(${normalizarGiro(-m.x)},${normalizarGiro(-m.y)})`;
 }
 
-/** Resuelto si tiene la forma del cubo alineada, la capa del medio sin voltear y cada cara de un solo color. */
+/**
+ * Resuelto si tiene la forma del cubo alineada, la capa del medio sin voltear y cada cara de un solo color. La capa del
+ * medio no se gira nunca (los giros se dan respecto a ella), así que las de arriba y abajo tienen que casar con sus
+ * colores: (3,-3) o (6,6) las giran a la vez y dejan el puzzle a un giro del resuelto.
+ */
 function estaResuelto(e) {
   if (e.medio !== 0) return false;
   let a, b;
   try { a = expandir(e.arriba, 'arriba'); b = expandir(e.abajo, 'abajo'); } catch { return false; }
   const masc = (s) => { let m = 0; for (let k = 0; k < 12; k++) if (s[k].pieza !== s[mod12(k - 1)].pieza) m |= 1 << k; return m; };
   if (masc(a) !== MASCARA_RESUELTO || masc(b) !== MASCARA_RESUELTO) return false;
-  const caraA = a[0].c, caraB = b[0].c;
-  if (!a.every((x) => x.c === caraA) || !b.every((x) => x.c === caraB)) return false;
-  const lado = [null, null, null, null];
-  for (const s of [a, b]) {
-    for (let k = 0; k < 12; k++) {
-      const f = ladoCasilla(k);
-      if (lado[f] === null) lado[f] = s[k].l; else if (lado[f] !== s[k].l) return false;
-    }
-  }
-  return new Set([caraA, caraB, ...lado]).size === 6;
+  return a.every((x, k) => x.c === 0 && x.l === colorLateral(k)) && b.every((x, k) => x.c === 1 && x.l === colorLateral(k));
 }
 
 // ---------- Validador ----------
