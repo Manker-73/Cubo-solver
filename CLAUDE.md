@@ -63,6 +63,12 @@ Nadie los aprobará después: ANTES de trabajar pide todos los que puedas necesi
 - Restricciones de grupos (paridades, orientaciones, tamaño): se demuestran con `src/core/grupo.js` / `schreier.js` y se comprueban empíricamente, nunca se suponen. Las cifras se contrastan con las publicadas cuando existan.
 - Tests nuevos: los de solver aplican cada solución movimiento a movimiento. Para cada arreglo, un test que falle antes y pase después. Para puzzles o giros nuevos, huellas en `tests/huellas.json` y prueba de sabotaje (skill `puzzle-nuevo`).
 - Mide el tamaño de `dist/index.html` y el tiempo de las tablas nuevas (móvil, CPU ×4); avisa si el HTML crece mucho o una tabla pasa de ~20 MB o ~10 s.
+- **Resumen en fichero**: crea `.noches/resumen-<tema>.md` al empezar (carpeta fuera de git: no se sube) y actualízalo en cada hito con lo hecho, lo que falta y el último commit; al acabar, deja ahí el resumen final completo. El usuario puede no ver la pantalla.
+- **Hora límite**, si el prompt da una: mira `date` antes de cada punto y de cada espera larga, y no empieces lo que no quepa. Lo que quede a medias va a una rama, nunca a `main`.
+
+### Agentes
+- Buscar y leer, con un modelo barato (parámetro `model`): `sonnet` para investigar en la web o entender una parte del código; `haiku` para localizar ficheros o usos y resumir logs. Decisiones, modelos matemáticos, solvers, tests y revisión, en la sesión principal.
+- Como mucho 2 a la vez, solo de lectura salvo que el prompt diga otra cosa, y nunca para lo que resuelven uno o dos `grep`. No ven la conversación: dales todo lo necesario y pide una respuesta corta, con fuentes o fichero y línea. Comprueba lo que traigan antes de darlo por bueno.
 
 ### Si la sesión se corta (límite de uso, reinicio)
 `git status` y `git log` (local y `origin/main`), push de lo que falte, comprobar lo que esté a medias (`tipos`, `test:solo`), relanzar lo necesario y seguir.
