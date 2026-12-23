@@ -1,0 +1,26 @@
+{
+  "scrambles": {
+    "scrambles": 200,
+    "longitudMedia": 54.91,
+    "longitudMin": 36,
+    "longitudMax": 75,
+    "msPorScramble": 253.09
+  },
+  "casos": 1000,
+  "fecha": "2026-12-23T07:53:27.240Z",
+  "solverCubo": {
+    "resueltos": "200/200 (100.0%)",
+    "longitudMediaSolucion": 55.02,
+    "longitudMaxSolucion": 75,
+    "msMedioSolucion": 248.16,
+    "msMaxSolucion": 432.7,
+    "msInicializacion": 0.013600000005681068
+  },
+  "solverFormas": {
+    "casos": 200,
+    "longitudMedia": 51.24,
+    "longitudMax": 83,
+    "volverAlCuboMedia": 10.03,
+    "volverAlCuboMax": 19
+  }
+}

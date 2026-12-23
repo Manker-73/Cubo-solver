@@ -2205,3 +2205,44 @@ test('app: enlaces con un % suelto y bloques estropeados en el navegador: la app
   await tut.hasta(() => tut.doc.getElementById('ctc-config'), 5000);
   assert.deepEqual(tut.errores, []);
 });
+
+test('app: Clover con jumbling (beta): solo por enlace directo, con su aviso, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
+  const caso = encodeURIComponent('UF+ BL+ UL');
+  const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  assert.equal(w.cuboSolver.estado().puzzle, 'clover-jumbling');
+  assert.equal(ver('aviso-beta').hidden, false);
+  assert.match(ver('aviso-beta').textContent, /BETA.*no se ha comprobado con un Clover Cube físico/);
+  // ni en el selector, ni en la portada, ni como puzzle recordado de la sección
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Kilominx']);
+  assert.doesNotMatch(ver('portada').textContent, /con jumbling/);
+  assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), null);
+  // el caso del enlace está en el editor
+  assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);
+  const capa = (n) => ver('giros-capas').querySelector(`[data-capa="${n}"]`);
+  assert.equal(capa('UF').dataset.bloqueada, 'false');
+  assert.equal(ver('giros-capas').children.length, 12);
+  // una arista bloqueada dice por qué y no ofrece ningún giro; una libre gira y se puede deshacer
+  const antes = JSON.stringify(w.cuboSolver.editor());
+  [...ver('giros-capas').children].find((b) => b.dataset.bloqueada === 'true').click();
+  assert.match(ver('giros-texto').textContent, /está bloqueada: su corte atraviesa/);
+  assert.equal(ver('giros-angulos').children.length, 0);
+  capa('DR').click();
+  [...ver('giros-angulos').children].find((b) => b.dataset.giro === 'DR').click();
+  assert.notEqual(JSON.stringify(w.cuboSolver.editor()), antes);
+  ver('deshacer').click();
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), antes);
+  // desde esa forma (no es un cubo), la solución lo resuelve
+  await resolverYReproducir(ctx, 'Clover con jumbling');
+  assert.ok([...doc.querySelectorAll('#fases button')].some((b) => b.dataset.fase === 'Volver al cubo'));
+  // un caso con un giro bloqueado dice cuál y por qué
+  w.location.hash = `#/otros/clover-jumbling?caso=${encodeURIComponent('UF+ UR')}`;
+  await hasta(() => /no se puede hacer: UR está bloqueada/.test(ver('mensajes').textContent));
+  // el Clover sin jumbling sigue igual: sin aviso ni giros a mano
+  [...doc.querySelectorAll('#selector .chip')][0].click();
+  await hasta(() => w.cuboSolver.estado().puzzle === 'clover' && !ver('scramble').classList.contains('generando'));
+  assert.equal(ver('aviso-beta').hidden, true);
+  assert.equal(ver('giros-manuales').hidden, true);
+  assert.deepEqual(errores, []);
+});

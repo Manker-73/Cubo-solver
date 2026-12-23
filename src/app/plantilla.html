@@ -226,6 +226,7 @@
     <!-- Orden de los paneles por sección (main.js, ordenarPaneles): WCA Puzzles, Scramble → Resolver (en
          .paneles-par, que ahí es display: contents) y Tus bloques (oculto); Bandaged Cubes, Tus bloques →
          Resolver (en .paneles-par: lado a lado en escritorio) y Scramble debajo. -->
+    <div class="aviso-beta mt-4 rounded-xl border-l-4 border-aviso bg-acento-suave px-3.5 py-2.5 text-sm text-tinta" id="aviso-beta" role="note" hidden><strong class="mr-1.5 font-mono">BETA</strong><span id="aviso-beta-texto"></span></div>
     <div class="paneles" id="paneles">
     <div class="paneles-par" id="paneles-par">
     <section class="panel flex min-w-0 flex-col gap-4 rounded-3xl border border-linea bg-superficie p-5 sm:p-6" aria-labelledby="t-scramble" id="panel-scramble">
@@ -290,6 +291,12 @@
         </div>
         <div class="vista editable flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-editor"></div>
         <div class="vista vista-3d editable relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-editor" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca para pintar</span></div>
+        <div class="giros-manuales flex flex-col gap-2.5 rounded-2xl border border-linea p-3.5" id="giros-manuales" role="group" aria-labelledby="t-giros" hidden>
+          <h3 class="m-0 font-display text-base font-bold" id="t-giros">Girar a mano</h3>
+          <div class="grid grid-cols-4 gap-2 sm:grid-cols-6" id="giros-capas"></div>
+          <p class="m-0 text-sm text-tenue" id="giros-texto" aria-live="polite"></p>
+          <div class="flex flex-wrap gap-2 empty:hidden" id="giros-angulos"></div>
+        </div>
         <div class="acciones acciones-editor -mt-1.5 flex flex-wrap gap-2" id="acciones-editor" hidden></div>
         <div class="acciones flex flex-wrap gap-2">
           <button type="button" class="boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="deshacer" title="Deshacer el último cambio del editor (Ctrl+Z)" disabled>Deshacer</button>

@@ -3,7 +3,7 @@
 // (tablas, scrambles de estado aleatorio, validación y búsquedas) va a un Web
 // Worker a través de motor.js, con el hilo principal como alternativa.
 
-import { REGISTRO, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
+import { REGISTRO, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, entradaDe, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
 import { crearMotor } from './motor.js';
 import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
@@ -89,6 +89,7 @@ const st = {
   color: 0,       // índice en paleta + herramientas
   ultimoColor: 0, // último color de la paleta elegido (lo usan las herramientas con usaColor)
   vista: null,    // vista del editor (vistasEditor), p. ej. una cara ampliada
+  capaManual: null, // capa elegida en «Girar a mano» (puzzles con girosManuales)
   velocidad: 1,   // multiplicador de la reproducción
   seleccion: null, // primer toque de una herramienta de dos toques
   sol: null,       // { movimientos, base, ms }
@@ -108,7 +109,7 @@ const st = {
   webglComprobado: /** @type {boolean | null} */ (null),
   get webgl() { if (this.webglComprobado === null) this.webglComprobado = hayWebGL(document); return this.webglComprobado; },
   set webgl(v) { this.webglComprobado = v; },
-  modo: { previa: '3d', edicion: '2d', solucion: '3d' }, // 2D o 3D en cada sitio (se recuerda)
+  modo: { previa: '3d', edicion: '2d', manual: '3d', solucion: '3d' }, // 2D o 3D en cada sitio (se recuerda)
   v3d: { previa: null, editor: null },
   pasoScramble: 0,   // paso del reproductor del scramble (n = scramble aplicado)
   prefijos: [],      // estados del scramble tras 0..n movimientos (orientación real)
@@ -154,10 +155,12 @@ function soltarBusqueda() {
 }
 
 // ---------- Vista 3D ----------
+/** Qué modo (st.modo) manda ahora en el editor: al girar a mano, uno propio (3D si no se cambia: sin forma de cubo no hay 2D). */
+const modoEditor = () => (st.sol ? 'solucion' : st.p && st.p.girosManuales ? 'manual' : 'edicion');
 function usar3D(cual) {
   if (!st.p || !st.p.vista3D || !st.webgl) return false;
   if (cual === 'previa') return st.modo.previa === '3d';
-  return (st.sol ? st.modo.solucion : st.modo.edicion) === '3d';
+  return st.modo[modoEditor()] === '3d';
 }
 function vista3D(cual) {
   if (!usar3D(cual)) return null;
@@ -193,7 +196,7 @@ function pintarModos() {
 function cambiarModo(cual, modo) {
   if (cual === 'previa') { repScr.cancelar(); st.modo.previa = modo; } else {
     repSol.cancelar();
-    if (st.sol) st.modo.solucion = modo; else st.modo.edicion = modo;
+    st.modo[modoEditor()] = modo;
   }
   guardarModos();
   pintarModos();
@@ -333,6 +336,7 @@ function pintarBotonesEditor() {
   const no = !st.p || !puedeResolver(st.p) || ocupado() || panelBloqueos.editando();
   for (const b of ['resetear', 'cargar', 'resolver']) $(b).disabled = no;
   for (const b of $('acciones-editor').querySelectorAll('button')) b.disabled = no;
+  pintarGirosManuales(no);
   pintarBotonColocar();
 }
 function abrirEditorColocar() {
@@ -432,7 +436,7 @@ let turnoSeleccion = 0;
 async function seleccionar(id) {
   const turno = ++turnoSeleccion;
   // «WCA · 3x3» encima del título (al momento, sin esperar a que el puzzle se construya)
-  const entrada = REGISTRO.find((x) => x.id === id);
+  const entrada = entradaDe(id);
   $('etiqueta-seccion').textContent = etiquetaHerramienta(st.seccion, st.seccion === 'bandaged' ? st.vendado : entrada && entrada.nombre);
   if (!puzzleCargado(id)) {
     if (!existePuzzle(id)) return;
@@ -470,6 +474,7 @@ async function seleccionar(id) {
   st.color = 0;
   st.ultimoColor = 0;
   st.vista = p.vistasEditor ? p.vistasEditor[0].id : null;
+  st.capaManual = null;
   if (p.herramientaInicial && p.herramientas) {
     const k = p.herramientas.findIndex((h) => h.id === p.herramientaInicial);
     if (k >= 0) st.color = p.paleta.length + k;
@@ -478,7 +483,7 @@ async function seleccionar(id) {
   st.editor = p.estadoResuelto();
   st.sol = null;
   st.historial = [];
-  if (CATALOGOS.includes(st.seccion)) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
+  if (CATALOGOS.includes(st.seccion) && !p.beta) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
   pintarSelector();
   actualizarColores();
   pintarBotonColores();
@@ -489,6 +494,8 @@ async function seleccionar(id) {
   // la pista de la vista 3D del editor: en el 4x4 y el 5x5 vendados no se pinta
   const pista = document.querySelector('#vista3d-editor .pista-3d');
   if (pista) pista.textContent = p.avisoPintar ? 'Arrastra para girarlo' : 'Arrastra para girarlo · toca para pintar';
+  $('aviso-beta').hidden = !p.beta;
+  $('aviso-beta-texto').textContent = p.beta || '';
   $('tipo-scramble').textContent = p.tipoScramble || '';
   $('nuevo').disabled = false;
   pintarLeyenda();
@@ -959,6 +966,72 @@ function pintarAccionesEditor() {
     });
     cont.appendChild(b);
   }
+}
+
+/**
+ * «Girar a mano» (puzzles con girosManuales: el Clover con jumbling): un botón por capa (apagadas las bloqueadas) y, para la
+ * elegida, uno por cada ángulo en el que puede parar.
+ */
+function pintarGirosManuales(apagado) {
+  const caja = $('giros-manuales');
+  const p = st.p;
+  caja.hidden = !p || !p.girosManuales || !puedeResolver(p);
+  if (caja.hidden) return;
+  const capas = p.girosManuales(estadoMostrado());
+  const foco = document.activeElement instanceof HTMLElement && caja.contains(document.activeElement) ? document.activeElement.dataset.capa || document.activeElement.dataset.giro : null;
+  const elegida = capas.find((c) => c.nombre === st.capaManual) || null;
+  const nav = $('giros-capas');
+  nav.innerHTML = '';
+  for (const c of capas) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = C.CAPA_MANUAL;
+    b.dataset.capa = c.nombre;
+    b.textContent = c.nombre;
+    // (una bloqueada se puede tocar: dice qué pieza la bloquea)
+    b.dataset.bloqueada = String(!!c.motivo);
+    if (c.motivo) { b.title = c.motivo; b.setAttribute('aria-label', `${c.nombre} (bloqueada)`); }
+    b.setAttribute('aria-pressed', String(c === elegida));
+    b.disabled = apagado;
+    b.addEventListener('click', () => { st.capaManual = c.nombre; pintarGirosManuales(false); });
+    nav.appendChild(b);
+  }
+  const giros = $('giros-angulos');
+  giros.innerHTML = '';
+  $('giros-texto').textContent = !elegida ? `${capas.filter((c) => !c.motivo).length} de ${capas.length} aristas libres. Elige una para ver en qué ángulos puede parar.` : elegida.motivo || `${elegida.nombre}: elige el ángulo.`;
+  for (const g of elegida ? elegida.giros : []) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = C.BOTON_PEQUENO;
+    b.dataset.giro = g.mov;
+    b.textContent = g.etiqueta;
+    b.title = g.mov;
+    b.setAttribute('aria-label', `Girar ${g.mov}`);
+    b.disabled = apagado;
+    b.addEventListener('click', () => girarAMano(g.mov));
+    giros.appendChild(b);
+  }
+  if (foco) {
+    const el = [...caja.querySelectorAll('button')].find((b) => b.dataset.capa === foco || b.dataset.giro === foco) || nav.querySelector('[aria-pressed="true"]');
+    if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+  }
+}
+/** Hace un giro en el editor (en 3D, animado). */
+function girarAMano(mov) {
+  const p = st.p;
+  if (ocupado()) return;
+  const antes = estadoMostrado();
+  recordar();
+  quitarSolucion();
+  limpiarMensajes();
+  st.editor = p.aplicarMovimiento(antes, mov);
+  const v = vista3D('editor');
+  if (v) {
+    v.mostrar(p.vista3D(antes));
+    // al acabar (o si otro giro la corta) se pinta el estado de entonces, que puede ser ya otro
+    v.animar(p.giro3D(antes, mov), { ms: ms3D() }).then(() => { if (st.p === p && !v.animando) pintarEditor(); });
+  }
+  pintarEditor();
 }
 
 function pintarVistas() {
@@ -1460,8 +1533,8 @@ function aplicarPendienteRuta() {
       st.secuenciaEditor = null;
       if (st.sol) quitarSolucion();
       pintarEditor();
-      mensaje('info', 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución.');
-    } catch { mensaje('error', 'El caso del enlace no es válido para este puzzle.'); }
+      mensaje('info', p.beta ? `Caso del enlace cargado en el editor: ${p.formatear(p.parsear(pr.caso))}` : 'Caso del tutorial cargado en el editor: pulsa «Resolver» para ver una solución.');
+    } catch (err) { mensaje('error', p.beta ? `El caso del enlace no se puede hacer: ${err.message}` : 'El caso del enlace no es válido para este puzzle.'); }
   }
 }
 
@@ -1605,7 +1678,9 @@ function aplicarRuta({ navegacion = false } = {}) {
   $('intro-seccion').textContent = INTRO_SECCION[r.seccion] || '';
   document.title = `${datos.nombre} · Cubo-solver`;
   if (CATALOGOS.includes(r.seccion)) {
-    const valido = r.puzzle && REGISTRO.some((p) => p.id === r.puzzle && p.categoria === r.seccion);
+    // (entradaDe: también los que están en beta, que no salen en el selector)
+    const entrada = r.puzzle ? entradaDe(r.puzzle) : undefined;
+    const valido = !!entrada && entrada.categoria === r.seccion;
     const id = valido ? r.puzzle : (st.p && !entra ? st.p.id : puzzleInicial(r.seccion));
     // ?caso=… (enlaces de los tutoriales): se aplica cuando el puzzle esté elegido
     leerPendienteRuta(r.consulta || '', id);

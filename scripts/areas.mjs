@@ -16,7 +16,7 @@ export const AREAS = {
   siamese: { ficheros: ['siameses'], patron: 'Siamese' },
   vendado: { ficheros: ['bloqueos', 'algoritmos-bandaged'], patron: 'vendado|bloqueos' },
   algoritmos: { ficheros: ['algoritmos-bandaged'], patron: 'algoritmos de|Con tu cubo' },
-  clover: { ficheros: ['clover'], patron: 'Clover' },
+  clover: { ficheros: ['clover', 'clover-jumbling'], patron: 'Clover' },
   kilominx: { ficheros: ['kilominx'], patron: 'Kilominx' },
   colocar: { ficheros: ['colocar'], patron: 'colocar|Colocar' },
   '3d': { ficheros: ['vista3d'], patron: '3D' },

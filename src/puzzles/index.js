@@ -178,6 +178,15 @@ export const PUZZLES_PRONTO = [
 ];
 
 /**
+ * Puzzles en beta: con su enlace directo (#/otros/clover-jumbling) pero fuera de REGISTRO, así que no salen en la portada
+ * ni en el selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO.
+ * @type {EntradaRegistro[]}
+ */
+export const OCULTOS = conCategoria('others', [
+  { id: 'clover-jumbling', nombre: 'Clover Cube con jumbling', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./clover-jumbling.js')).default },
+]);
+
+/**
  * Bandaged Cubes (noche 13): los puzzles que se pueden vendar, con su nombre en la URL
  * (#/bandaged?puzzle=4x4) y el id del puzzle base. El 3x3 es el del registro (estado de colores: sus
  * piezas se distinguen); el 4x4 y el 5x5 llevan la identidad de los centros iguales en el estado y
@@ -196,7 +205,7 @@ const CREAR_BASE_VENDADA = {
 };
 
 /** @param {string} id @returns {EntradaRegistro | undefined} */
-export const entradaDe = (id) => REGISTRO.find((e) => e.id === id);
+export const entradaDe = (id) => REGISTRO.find((e) => e.id === id) || OCULTOS.find((e) => e.id === id);
 
 /** Puzzles ya construidos (por id) y los que se están construyendo. */
 /** @type {Map<string, Puzzle<unknown>>} */
