@@ -84,11 +84,10 @@ function cryptoConSemilla(win) {
 // Noche 11: la app abre en la portada (#/); las herramientas de siempre están en WCA Puzzles (#/wca),
 // así que por defecto los tests abren #/wca. Los de bloqueos abren Bandaged Cubes (#/bandaged).
 async function abrir(t, { beforeParse, url = 'https://localhost/#/wca', esperarHerramienta = true } = {}) {
-  let JSDOM;
-  try { ({ JSDOM } = await import('jsdom')); } catch { t.skip('jsdom no instalado'); return null; }
+  // (sin capturar: si jsdom no se puede cargar, el test falla; saltarlo dejaba la app sin probar y todo en verde)
+  const { JSDOM, VirtualConsole } = await import('jsdom');
   const errores = [];
   // jsdom no tiene WebGL: la app usa la vista 2D (y el aviso de getContext no es un error)
-  const { VirtualConsole } = await import('jsdom');
   const vc = new VirtualConsole();
   vc.sendTo(console, { omitJSDOMErrors: true });
   vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) console.error(e); });
@@ -753,9 +752,7 @@ test('app: una respuesta tardía de un puzzle anterior no cambia la vista (y que
 // estaban activos y un clic en "Resolver" llamaba a resolver() con st.p = null: TypeError en
 // una promesa, nada en pantalla. El segundo clic (ya con el puzzle elegido) sí funcionaba.
 async function abrirSinEsperar(t, ctl) {
-  let JSDOM;
-  try { ({ JSDOM } = await import('jsdom')); } catch { t.skip('jsdom no instalado'); return null; }
-  const { VirtualConsole } = await import('jsdom');
+  const { JSDOM, VirtualConsole } = await import('jsdom');
   const vc = new VirtualConsole();
   const errores = [];
   vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) errores.push(e.message); });

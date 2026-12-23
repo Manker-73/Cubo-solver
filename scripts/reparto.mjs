@@ -67,7 +67,7 @@ export const nombreUnidad = (u) => (u.de > 1 ? `${u.fichero} (trozo ${u.trozo}/$
 
 /**
  * Comprueba los informes de todas las partes: que entre todas hayan ejecutado cada fichero exactamente una vez (los
- * partidos, todos sus trozos y todos sus tests) y que todo pase. Devuelve la lista de problemas (vacía si todo bien).
+ * partidos, todos sus trozos y todos sus tests) y que todo pase, sin tests omitidos (Node los cuenta como buenos). Devuelve la lista de problemas (vacía si todo bien).
  */
 export function comprobarInformes(informes, ficheros) {
   const errores = [];
@@ -92,6 +92,7 @@ export function comprobarInformes(informes, ficheros) {
       if (!total || suyas.some((u) => u.enFichero !== total) || propios !== total) errores.push(`${f}: entre los trozos se han lanzado ${propios} tests de ${total}`);
     }
     for (const u of suyas) if (u.estado !== 0) errores.push(`${nombreUnidad(u)}: HAY FALLOS`);
+    for (const t of suyas.flatMap((u) => u.tests ?? [])) if (t.omitido) errores.push(`${f}: test omitido, «${t.nombre}»`);
   }
   return errores;
 }

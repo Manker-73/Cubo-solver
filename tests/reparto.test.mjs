@@ -93,6 +93,7 @@ test('reparto: el resumen final falla si falta una parte, un fichero, un trozo o
     'un trozo lanza un test de menos': (is) => { partido(is).propios--; return is; },
     'un trozo sin recuento': (is) => { delete partido(is).propios; return is; },
     'algo falla': (is) => { is[3].unidades[0].estado = 1; return is; },
+    'un test omitido': (is) => { is[2].unidades[0].tests.push({ nombre: 'x', nivel: 0, ms: 1, ok: true, omitido: true }); return is; },
   };
   for (const [que, sabotear] of Object.entries(sabotajes)) assert.ok(comprobarInformes(sabotear(informes()), enDisco).length > 0, que);
   assert.ok(comprobarInformes(informes(), [...enDisco, 'zz-nuevo.test.mjs']).some((e) => e.includes('zz-nuevo')), 'un fichero de tests/ que nadie ha ejecutado');

@@ -148,8 +148,7 @@ function cryptoConSemilla(win, semilla) {
 }
 /** Abre la app; `guardado` se copia en su localStorage antes de arrancar (= recargar con lo guardado). */
 async function abrir(t, { url = 'https://localhost/#/wca/3x3', guardado = null, bloquear = false, semilla = 20261209 } = {}) {
-  let JSDOM, VirtualConsole;
-  try { ({ JSDOM, VirtualConsole } = await import('jsdom')); } catch { t.skip('jsdom no instalado'); return null; }
+  const { JSDOM, VirtualConsole } = await import('jsdom');
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => { if (!AVISO_JSDOM.test(e.message)) console.error(e); });
   const errores = [];
