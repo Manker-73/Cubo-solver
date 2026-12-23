@@ -31,6 +31,7 @@ import { modeloPiezasNxN } from './nxn-piezas.js';
 import { paridad, aplicarPerm } from '../core/perm.js';
 import { cierreGrupo } from '../core/simetria.js';
 import { NOMBRES_ARISTAS } from './cubo-comun.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 const popcount = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
 
@@ -314,6 +315,7 @@ function crearTPR4() {
             return sols2.length >= MAX2;
           }
           if (++nodos2 > limite2) return true;
+          if ((nodos2 & 4095) === 0) siCancelada();
           for (const i of G2) {
             if (!permitido(ult, i)) continue;
             const t = mover2(MOVS[i], s);
@@ -392,6 +394,7 @@ function crearTPR4() {
             return sols3a.length >= MAX3A;
           }
           if (++nodos3a > limite3a) return true;
+          if ((nodos3a & 4095) === 0) siCancelada();
           for (const i of G3) {
             if (!permitido(ult, i)) continue;
             const m = MOVS[i];
@@ -425,6 +428,7 @@ function crearTPR4() {
         const buscar = (s, iE, iU, prof, resto, ult) => {
           if (resto === 0) return T3b[indice3(s)] === 0 && iE === 0 && iU === 0;
           if (++nodosC > limiteC) throw new Error('límite');
+          if ((nodosC & 4095) === 0) siCancelada();
           for (const i of G3b) {
             if (!permitido(ult, i)) continue;
             const m = MOVS[i];

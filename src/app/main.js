@@ -149,8 +149,9 @@ function cambiarVendado(url) {
 }
 const ms3D = () => 420 / st.velocidad;
 const ocupado = () => !!st.ocupado;
-/** El estado que se estaba resolviendo ya no es el que se ve: la búsqueda sigue en el Worker, pero su respuesta no se mostrará. */
+/** El estado que se estaba resolviendo ya no es el que se ve: su respuesta no se mostrará, y el Worker la corta en cuanto puede (sin perder las tablas) para no hacer esperar a lo siguiente. */
 function soltarBusqueda() {
+  if (st.ocupado) motor.abandonar((m) => m.op === 'resolver');
   st.ocupado = null;
   oyenteResolver = null;
 }

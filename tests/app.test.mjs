@@ -458,7 +458,11 @@ function instalarWorker(window, registro) {
   const blobs = new Map();
   let n = 0;
   window.Blob = class { constructor(partes) { this.texto = partes.join(''); } };
-  window.URL.createObjectURL = (b) => { const u = `blob:prueba/${++n}`; blobs.set(u, b.texto); return u; };
+  // registro.senales (opcional, Int32Array compartido): el Worker puede preguntar si una URL de blob sigue viva, como con
+  // http. [0]: cuántas veces ha preguntado; [1]: a 1, la pregunta espera; [10 + n]: 1 si blob:prueba/n sigue viva.
+  const senales = registro.senales || null;
+  window.URL.createObjectURL = (b) => { const u = `blob:prueba/${++n}`; blobs.set(u, b.texto); if (senales) Atomics.store(senales, 10 + n, 1); return u; };
+  window.URL.revokeObjectURL = (u) => { blobs.delete(u); if (senales) Atomics.store(senales, 10 + Number(u.split('/')[1]), 0); };
   const vivos = new Set();
   // para crearHasta: mientras un Worker calcula, la espera no gasta presupuesto
   window.__peticionesPendientes = () => { let n = 0; for (const x of vivos) n += x.pendientes.size; return n; };
@@ -469,12 +473,22 @@ function instalarWorker(window, registro) {
       const shim = `const { parentPort, workerData } = require('node:worker_threads');
         globalThis.self = globalThis;
         self.postMessage = (m) => parentPort.postMessage(m);
+        const senales = workerData.senales;
+        if (senales) globalThis.XMLHttpRequest = class {
+          open(metodo, url) { this.n = Number(url.split('/')[1]); }
+          send() {
+            Atomics.add(senales, 0, 1);
+            Atomics.wait(senales, 1, 1);
+            if (!Atomics.load(senales, 10 + this.n)) throw new Error('NetworkError');
+            this.status = 200;
+          }
+        };
         parentPort.on('message', (m) => self.onmessage && self.onmessage({ data: m }));\n`;
       // Al terminar de evaluar el código del Worker, avisa al hilo principal (ver abajo).
-      const fin = '\n;{ const a = new Int32Array(workerData); Atomics.store(a, 0, 1); Atomics.notify(a, 0); }\n';
+      const fin = '\n;{ const a = new Int32Array(workerData.listo); Atomics.store(a, 0, 1); Atomics.notify(a, 0); }\n';
       const listo = new Int32Array(new SharedArrayBuffer(4));
       this.pendientes = new Set();
-      this.w = new NodeWorker(shim + codigo + fin, { eval: true, workerData: listo.buffer });
+      this.w = new NodeWorker(shim + codigo + fin, { eval: true, workerData: { listo: listo.buffer, senales } });
       this.w.on('message', (m) => { if (m && m.progreso) { if (registro.alProgreso) registro.alProgreso(m); if (this.onmessage) this.onmessage({ data: m }); return; } registro.respuestas++; if (m && m.id != null) this.pendientes.delete(m.id); if (this.onmessage) this.onmessage({ data: m }); });
       this.w.on('error', (e) => { this.pendientes.clear(); if (this.onerror) this.onerror({ message: e.message }); });
       // En un navegador el Worker arranca en paralelo y el ping de la app (PING_MS = 4 s) solo mide
@@ -2418,6 +2432,54 @@ test('app: Siamese Cubes con los Workers reales (scramble, cargar, avance, resol
     await resolverYReproducir(ctx, 'siamese3 tras cancelar');
     assert.deepEqual(errores, []);
   } finally {
+    reg.workers.forEach((x) => x.terminate());
+    w.close();
+  }
+});
+
+// INT-4: al dejar un puzzle mientras se resuelve, el Worker corta esa búsqueda (si el navegador le deja ver la señal), no
+// se mata y conserva sus tablas; el puzzle siguiente no espera a que acabe.
+test('app: al dejar un puzzle mientras se resuelve, su búsqueda se corta sin perder el Worker ni las tablas', { timeout: 900000 }, async (t) => {
+  const reg = { workers: [], peticiones: [], respuestas: 0, mensajes: [], senales: new Int32Array(new SharedArrayBuffer(4 * 1000)) };
+  const ctx = await abrir(t, { url: 'https://localhost/#/siameses/siamese3', beforeParse: (win) => instalarWorker(win, reg) });
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  try {
+    await hasta(() => /Tablas de Siamese 3 generadas/.test(ver('aviso-tablas').textContent), 300000);
+    const respuestas = new Map();
+    const principal = reg.workers[0], recibir = principal.onmessage;
+    principal.onmessage = (ev) => { if (!ev.data.progreso) respuestas.set(ev.data.id, ev.data); recibir(ev); };
+    ver('cargar').click();
+    // la primera consulta del Worker se queda esperando a que la página haya dejado el puzzle (así no depende de la
+    // velocidad de la máquina)
+    Atomics.store(reg.senales, 1, 1);
+    ver('resolver').click();
+    await hasta(() => Atomics.load(reg.senales, 0) > 0, 120000);
+    const vieja = reg.mensajes.find((m) => m.op === 'resolver');
+    assert.equal(vieja.a, principal);
+    w.location.hash = '#/siameses/siamese6';
+    await hasta(() => w.cuboSolver.estado().puzzle === 'siamese6', 120000);
+    Atomics.store(reg.senales, 1, 0);
+    Atomics.notify(reg.senales, 1);
+    await hasta(() => respuestas.has(vieja.id), 120000);
+    assert.equal(respuestas.get(vieja.id).ok, false, 'la búsqueda se ha cortado, no ha acabado');
+    assert.match(respuestas.get(vieja.id).error, /cancelada/);
+    await hasta(() => !generando(doc), 300000);
+    ver('cargar').click();
+    await resolverYReproducir(ctx, 'siamese6');
+    // al volver, las tablas siguen ahí: ni otro Worker ni otro «inicializar»
+    const iniciar = () => reg.mensajes.filter((m) => m.op === 'inicializar' && m.puzzle === 'siamese3').length;
+    const antes = iniciar();
+    w.location.hash = '#/siameses/siamese3';
+    await hasta(() => w.cuboSolver.estado().puzzle === 'siamese3' && !generando(doc), 300000);
+    ver('cargar').click();
+    await resolverYReproducir(ctx, 'siamese3');
+    assert.equal(iniciar(), antes);
+    assert.equal(reg.workers.length, 2);
+    assert.deepEqual(errores, []);
+  } finally {
+    Atomics.store(reg.senales, 1, 0);
+    Atomics.notify(reg.senales, 1);
     reg.workers.forEach((x) => x.terminate());
     w.close();
   }

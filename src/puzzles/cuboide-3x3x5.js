@@ -20,6 +20,7 @@
 
 import { crearCuboide } from './cuboide.js';
 import { crearCoordenada } from './cuboide-fases.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 /**
  * @typedef {{ clase: string, piezas: number[], huecos: number[], local: Map<number, number>, mov: Uint8Array[], donde: number[][] }} Orbita
@@ -215,6 +216,7 @@ export function crearSolver335(G, Gr, conf = {}) {
     const vigilar = () => {
       if (nodos < aviso) return;
       aviso = nodos + tope / 50;
+      siCancelada();
       if (op.alProgreso) op.alProgreso(Math.min(1, nodos / tope));
       if (nodos >= tope && mejor) parar = true;
     };

@@ -8,6 +8,7 @@
 // Todos los presupuestos son de trabajo (formas, nodos), nunca de tiempo.
 
 import clover from './clover.js';
+import { siCancelada } from '../core/cancelacion.js';
 import {
   ARISTAS, PIEZAS, CENTROS, IDENTIDAD, bloqueadas, girar, paradas, sitio, fueraDeForma, tieneFormaDeCubo, posturasResueltas,
   posturaInversa, componer, sumarGiros, leerGiro, nombreGiro,
@@ -93,6 +94,7 @@ export function volverAlCubo(P0, { alProgreso, anchos = HAZ.anchos } = {}) {
       /** @type {Nodo[]} */
       const sig = [];
       for (const n of haz) {
+        siCancelada();
         const b = bloqueadas(n.P);
         for (let e = 0; e < 12; e++) {
           if ((b >> e) & 1) continue;
@@ -235,6 +237,7 @@ export function ordenarOrbitas(col, f) {
     /** @type {Map<string, NodoOrbitas>} */
     const sig = new Map();
     for (const n of haz) {
+      siCancelada();
       const antes = faltan(n.col);
       for (const { a, b, bucles: l } of porPar) {
         // el cambio de órbitas de los dos pétalos no puede empeorar los colores

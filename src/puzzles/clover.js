@@ -24,6 +24,7 @@ import { rngSeguro } from '../core/rng.js';
 import { crearCortesEsfericos, CARAS_CUBO } from '../core/cortes-esfericos.js';
 import { PALETA_CUBO } from './nxn.js';
 import { PALABRAS_ARISTAS } from './clover-datos.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 /** @import { EstadoPegatinas, Movimiento, Rng, Pegatina3D, OpcionesRender } from '../core/tipos.js' */
 /** @typedef {[number, number, number]} V3 */
@@ -362,6 +363,7 @@ function buscar(c0, f0, peso, presupuesto, mejora) {
   /** @param {number} g @param {number} lim @param {number} f @param {number} prev */
   const dfs = (g, lim, f, prev) => {
     if (++nodos > limiteNodos) return true;
+    if ((nodos & 4095) === 0) siCancelada();
     const h = cota(c);
     if (h === 0 && !c[0] && !c[1] && !c[2] && !c[3]) {
       const w2 = F2.get(f);

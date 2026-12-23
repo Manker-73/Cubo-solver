@@ -15,6 +15,7 @@
 
 import { modelo, ESQUINAS, ARISTAS, ORB_ESQ, ORB_ARI } from './megaminx-piezas.js';
 import { MOVS_CARA, VECINAS } from './megaminx-geo.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 export const NS = 60;
 const NM = MOVS_CARA.length; // 48: cara·4 + (quintos − 1)
@@ -150,7 +151,7 @@ export function resolverEtapa(et, huecos, { maxNodos = 2e6, maxProf = 30, varias
     for (let i = 0; i < nMov; i++) {
       const f = caraMov[i];
       if (ultima >= 0 && (f === ultima || (f < ultima && !ADY[f][ultima]))) continue;
-      nodos++;
+      if ((++nodos & 4095) === 0) siCancelada();
       for (let j = 0; j < n; j++) { const o = orbs[j]; pila[sig + j] = movOrb[o][i * nLoc[o] + pila[base + j]]; }
       camino[prof] = i;
       if (dfs(prof + 1, f)) return true;

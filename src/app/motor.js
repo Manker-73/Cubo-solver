@@ -39,6 +39,12 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
   let localOcupado = false;
   let urlWorker = null;      // para crear el de los vendados (o rehacer uno cancelado)
   let vendadoFallido = false; // falló al arrancar o en marcha: sus tareas van al principal
+  // Señal para cortar una búsqueda sin matar el Worker (INT-4): una URL de blob por cada 'resolver', que el Worker
+  // consulta de vez en cuando y que se revoca al abandonarla (worker.js, src/core/cancelacion.js)
+  const conSenal = typeof Blob !== 'undefined' && typeof URL !== 'undefined' && !!URL.createObjectURL && !!URL.revokeObjectURL;
+  const nuevaUrl = () => URL.createObjectURL(new Blob(['1'], { type: 'text/plain' }));
+  let testigo = null;
+  const revocar = (tarea) => { if (tarea.senal) { URL.revokeObjectURL(tarea.senal.viva); tarea.senal = null; } };
   const registro = { enviadas: [] }; // para los tests: { id, op, puzzle, prioridad, a }
 
   const local = async (msg) => {
@@ -55,6 +61,7 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
       if (!tarea || tarea.id !== id || !t.vivo) return;
       if (progreso) { alProgreso(tarea.msg, progreso); return; }
       t.tarea = null;
+      revocar(tarea);
       if (ok) tarea.resolver(resultado); else tarea.rechazar(new Error(error));
       despachar();
     };
@@ -72,7 +79,8 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
     try { t.w.terminate(); } catch { /* nada */ }
     const pendiente = t.tarea;
     t.tarea = null;
-    if (pendiente) cola.unshift(pendiente); // se rehace en otro sitio
+    if (pendiente) revocar(pendiente);
+    if (pendiente && !pendiente.abandonada) cola.unshift(pendiente); // se rehace en otro sitio
     if (!trabajadores.some((x) => x.vivo)) {
       modo = 'local';
       alCambiarModo(modo, motivo);
@@ -100,6 +108,7 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
     const perdidas = [];
     for (const t of trabajadores.slice()) {
       if (!t.vivo || !t.tarea || !filtro(t.tarea.msg)) continue;
+      revocar(t.tarea);
       fuera.push(t.tarea);
       t.tarea = null; t.vivo = false;
       try { t.w.terminate(); } catch { /* nada */ }
@@ -107,10 +116,34 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
       perdidas.push(t.nombre);
       if (t.nombre !== 'vendado') { try { trabajadores.push(crearTrabajador(t.nombre, urlWorker)); } catch { /* sin él */ } }
     }
-    for (const x of fuera) { const e = new Error('Cancelado.'); e.cancelado = true; e.op = x.msg && x.msg.op; x.rechazar(e); }
+    for (const x of fuera) x.rechazar(errorCancelado(x));
     if (perdidas.length && !trabajadores.some((x) => x.vivo)) { modo = 'local'; alCambiarModo(modo, 'no se pudo volver a crear el Worker'); }
     despachar();
     return { canceladas: fuera.length, perdidas };
+  }
+
+  function errorCancelado(tarea) {
+    const e = new Error('Cancelado.');
+    e.cancelado = true;
+    e.op = tarea.msg && tarea.msg.op;
+    return e;
+  }
+  /**
+   * Las peticiones que cumplen el filtro ya no interesan, pero sin matar ningún Worker ni perder sus tablas: las que
+   * esperan se quitan de la cola, y a la que está en marcha se le da la señal de cortar (si el Worker no la ve, por
+   * file://, acaba cuando acabe). Sus promesas se rechazan al momento, como en `cancelar`. Devuelve cuántas eran.
+   */
+  function abandonar(filtro) {
+    const fuera = cola.filter((x) => filtro(x.msg));
+    for (const x of fuera) cola.splice(cola.indexOf(x), 1);
+    for (const t of trabajadores) {
+      if (!t.vivo || !t.tarea || t.tarea.abandonada || !filtro(t.tarea.msg)) continue;
+      t.tarea.abandonada = true; // el Worker sigue ocupado hasta que responda
+      revocar(t.tarea);
+      fuera.push(t.tarea);
+    }
+    for (const x of fuera) x.rechazar(errorCancelado(x));
+    return fuera.length;
   }
 
   let listo = Promise.resolve();
@@ -170,7 +203,8 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
       t.tarea = tarea;
       registro.enviadas.push({ id: tarea.id, op: tarea.msg.op, puzzle: tarea.msg.puzzle, prioridad: tarea.prioridad, a: t.nombre });
       try {
-        t.w.postMessage({ id: tarea.id, ...tarea.msg });
+        if (conSenal && tarea.msg.op === 'resolver') tarea.senal = { viva: nuevaUrl(), testigo: (testigo ??= nuevaUrl()) };
+        t.w.postMessage({ id: tarea.id, ...tarea.msg, ...(tarea.senal ? { senal: tarea.senal } : {}) });
       } catch {
         caido(t, 'no se pudo enviar al Worker');
         return;
@@ -202,13 +236,14 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
     modo: () => modo,
     listo,
     cancelar,
+    abandonar,
     /** Sube la prioridad de una petición que aún espera (p. ej. una precarga que ahora pide el usuario). */
     subirPrioridad(id, prioridad) {
       const t = cola.find((x) => x.id === id);
       if (t && PRIORIDAD[prioridad] < PRIORIDAD[t.prioridad]) { t.prioridad = prioridad; despachar(); }
     },
     /** true si hay algo en marcha o esperando con prioridad alta o media. */
-    ocupado: () => cola.some((x) => x.prioridad !== 'baja') || trabajadores.some((t) => t.vivo && t.tarea && t.tarea.prioridad !== 'baja') || localOcupado,
+    ocupado: () => cola.some((x) => x.prioridad !== 'baja') || trabajadores.some((t) => t.vivo && t.tarea && !t.tarea.abandonada && t.tarea.prioridad !== 'baja') || localOcupado,
     /** Peticiones enviadas (para los tests). */
     registro,
     workers: () => trabajadores.filter((t) => t.vivo).map((t) => t.nombre),

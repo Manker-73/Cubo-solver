@@ -38,6 +38,7 @@
 
 import { indicePerm, permDeIndice } from '../core/perm.js';
 import { entero, barajar } from '../core/rng.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 export const RESUELTO_ARRIBA = Object.freeze([8, 0, 0, 9, 1, 1, 10, 2, 2, 11, 3, 3]);
 export const RESUELTO_ABAJO = Object.freeze([12, 4, 4, 13, 5, 5, 14, 6, 6, 15, 7, 7]);
@@ -470,7 +471,7 @@ function fase2(c0, med0, maxProf, permitirCero, limite) {
       }
       return null;
     }
-    if ((++nodos & 2047) === 0 && ahora() > limite) throw FIN_TIEMPO;
+    if ((++nodos & 2047) === 0) { siCancelada(); if (ahora() > limite) throw FIN_TIEMPO; }
     let e1 = ce, a1 = ca, s1 = se, t1 = sa;
     for (let x = 0; x < 4; x++) {
       let e2 = e1, a2 = a1, s2 = s1, t2 = t1;

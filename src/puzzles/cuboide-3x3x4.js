@@ -17,6 +17,7 @@
 import { crearCuboide } from './cuboide.js';
 import { orbitasFases, disposicionDe, crearCoordenada } from './cuboide-fases.js';
 import { permInversa } from '../core/schreier.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 /** @import { Coordenada, OrbitaFases } from './cuboide-fases.js' */
 
@@ -401,6 +402,7 @@ export function crearSolver3x3x4(G, Gr, conf = {}) {
         const m = lista[i];
         if (++nodos >= aviso) {
           aviso = nodos + Math.ceil(tope / 50);
+          siCancelada();
           if (avisar) avisar(Math.min(1, nodos / tope));
           if (nodos >= tope && mejor) parar = true;
         }

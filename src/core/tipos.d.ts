@@ -801,7 +801,8 @@ export type RespuestaResolver = Omit<ResolverOk, 'ok' | 'movimientos' | 'errores
 export type PuzzleServicio = Puzzle<unknown> & { analisis?(): InfoBloqueos; datosAnalisis?(): DatosAnalisis | null; cargarAnalisis?(datos: DatosAnalisis): void };
 
 /** Mensaje de la app al Worker: la petición con su identificador. */
-export type MensajeAlWorker = Peticion & { id: number };
+/** (senal: solo con 'resolver'; URLs de blob para cortar la búsqueda, src/app/worker.js) */
+export type MensajeAlWorker = Peticion & { id: number; senal?: { viva: string; testigo: string } };
 
 /** Mensaje del Worker a la app. */
 export type MensajeDelWorker =

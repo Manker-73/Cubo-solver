@@ -34,6 +34,7 @@ import cubo3 from './cubo3.js';
 import { tpr4 } from './tpr4.js';
 import { crearCentrosNxN } from './nxn-centros.js';
 import { crearBusquedaCorta } from '../core/busqueda-corta.js';
+import { siCancelada, BusquedaCancelada } from '../core/cancelacion.js';
 
 const PLURAL = { blanco: 'blancos', rojo: 'rojos', verde: 'verdes', amarillo: 'amarillos', naranja: 'naranjas', azul: 'azules' };
 const NOMBRE_CARA = ['arriba (U)', 'derecha (R)', 'delante (F)', 'abajo (D)', 'izquierda (L)', 'detrás (B)'];
@@ -591,6 +592,7 @@ export function crearCuboGrande(N) {
     const aplicarSrc = (x, src) => { const y = new Int8Array(nA); for (let k = 0; k < nA; k++) y[k] = x[src[k]]; return y; };
     // los mejores pasos (giro de cara opcional + macro) desde x0, por wings colocadas por movimiento
     const pasos = (x0, base, n, sinPrep = false) => {
+      siCancelada();
       const res = [];
       const pre = [{ movs: [], x: x0 }].concat(sinPrep ? [] : caras.map((c) => ({ movs: c.movs, x: aplicarSrc(x0, c.src) })));
       const ok = new Uint8Array(nC);
@@ -781,6 +783,7 @@ export function crearCuboGrande(N) {
     const obj = objs;
     // candidatos (ganancia, coste estimado) desde el estado e
     function candidatos(e) {
+      siCancelada();
       const cur = {};
       let quedan = 0;
       for (const oi of ois) { cur[oi] = leer(e, oi); for (let j = 0; j < 24; j++) if (cur[oi][j] !== obj[oi][j]) quedan++; }
@@ -903,6 +906,7 @@ export function crearCuboGrande(N) {
     let fase = 'paridad';
     let tf = performance.now();
     const aplicar = (sec) => {
+      siCancelada();
       for (const m of sec) { ref.e = b.aplicarMovimiento(ref.e, m); movs.push(m); etq.push(fase); }
     };
     // movimientos que añade de verdad una secuencia, contando lo que se simplifica con el final de la solución
@@ -923,7 +927,7 @@ export function crearCuboGrande(N) {
         if (r) break;
         previo = giro ? [giro] : [];
         const traza = {};
-        try { r = tablas.tpr.reducir(previo.reduce((e, m) => b.aplicarMovimiento(e, m), a.norm), wp, { escala, traza, ...opciones.tpr }); } catch { r = null; }
+        try { r = tablas.tpr.reducir(previo.reduce((e, m) => b.aplicarMovimiento(e, m), a.norm), wp, { escala, traza, ...opciones.tpr }); } catch (err) { if (err instanceof BusquedaCancelada) throw err; r = null; }
         if (opciones.traza) (opciones.traza.intentos ||= []).push({ giro, escala, ...traza });
       }
       if (r) {

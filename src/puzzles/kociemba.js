@@ -6,6 +6,7 @@
 // Las tablas de movimientos y de poda se generan en tiempo de ejecución.
 
 import { indicePerm, permDeIndice, binom } from '../core/perm.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 // Esquinas: URF UFL ULB UBR DFR DLF DBL DRB · Aristas: UR UF UL UB DR DF DL DB FR FL BL BR
 // Movimientos básicos en notación "reemplazado por" (cp[i] = pieza que va a la posición i).
@@ -241,7 +242,7 @@ export function resolverKociemba(entrada, opciones = {}) {
   }
   function dfs2(cp, ud, sp, togo, k, ultima) {
     if (togo === 0) return cp === 0 && ud === 0 && sp === 0;
-    if (esLegal && (++nodos & 1023) === 0 && Date.now() - t0 > msMax) abortar = true;
+    if (esLegal && (++nodos & 1023) === 0) { siCancelada(); if (Date.now() - t0 > msMax) abortar = true; }
     if (abortar) return false;
     for (let i = 0; i < MOV_F2.length; i++) {
       const m = MOV_F2[i];
@@ -288,7 +289,8 @@ export function resolverKociemba(entrada, opciones = {}) {
       }
       return false;
     }
-    if ((++nodos & 1023) === 0 && (nodos > nodosMax || Date.now() - t0 > msMax) && (mejor || esLegal)) { tiempoAgotado = true; return true; }
+    if ((++nodos & 1023) === 0) siCancelada();
+    if ((nodos & 1023) === 0 && (nodos > nodosMax || Date.now() - t0 > msMax) && (mejor || esLegal)) { tiempoAgotado = true; return true; }
     if (nodos > nodosSinSolucion && !mejor) return true;
     if (abortar) return true;
     for (let m = 0; m < N_MOV; m++) {
@@ -377,7 +379,8 @@ function optimaHasta(cubos, { msMax = Infinity, maxProf = 20, nodosMax = Infinit
   function dfs(c, tw, fl, sl, togo, ultima) {
     if (togo === 0) return esResuelto(c) && (!aceptar || aceptar(cam));
     if (togo <= 2 && !cabenEn(c, togo)) return false;
-    if (++nodos > nodosMax || ((nodos & 1023) === 0 && Date.now() - t0 > msMax)) { agotado = true; return false; }
+    if ((++nodos & 1023) === 0) siCancelada();
+    if (nodos > nodosMax || ((nodos & 1023) === 0 && Date.now() - t0 > msMax)) { agotado = true; return false; }
     for (let m = 0; m < N_MOV; m++) {
       const f = (m / 3) | 0;
       if (ultima >= 0 && (f === ultima || (f % 3 === ultima % 3 && f < ultima))) continue;

@@ -23,6 +23,7 @@
 
 import { nombreMovimiento, CARAS } from './nxn.js';
 import { aplicarPerm } from '../core/perm.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 const popcount = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
 const EJE = [0, 1, 2, 0, 1, 2];
@@ -344,6 +345,7 @@ export function crearCentrosNxN(N, b, orbitas, paridad = null) {
     let largo = 0;
     const buscar = (a, c, resto, fila, prof, par) => {
       if (++nodos > limite) throw new Error('límite');
+      if ((nodos & 4095) === 0) siCancelada();
       const base = fila * M;
       for (let j = 0; j < M; j++) {
         if (!permit[base + j] || coste[j] > resto) continue;

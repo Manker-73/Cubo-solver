@@ -19,6 +19,7 @@
 import { invertir } from '../core/perm.js';
 import { CARAS, MOVS_CARA, VECINAS } from './megaminx-geo.js';
 import { ESQUINAS, IDX, geo, permDe } from './kilominx-geo.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 const NM = MOVS_CARA.length; // 48: cara·4 + (quintos − 1)
 export const NOMBRES_FASE = ['Primera cara', 'Cinco esquinas más', 'Últimas diez'];
@@ -301,6 +302,7 @@ function buscar({ v0, movs, mov, n, cota, lim, ultima, nodosMax, cuenta, alEncon
       const o = i * n;
       for (let j = 0; j < np; j++) pila[s + j] = mov[o + pila[b + j]];
       if (++cuenta.n > tope) return true;
+      if ((cuenta.n & 4095) === 0) siCancelada();
       if (cuenta.avisar && cuenta.n >= cuenta.siguiente) cuenta.avisar();
       const resto = lim - g - 1;
       const h = cota(pila, s, resto);

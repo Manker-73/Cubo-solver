@@ -4,6 +4,7 @@
 // (motor.js). Solo usa la interfaz común de los puzzles.
 
 import { cargarPuzzle, existePuzzle, puzzlesConstruidos } from '../puzzles/index.js';
+import { conCancelacion } from '../core/cancelacion.js';
 import { rngSeguro } from '../core/rng.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { leerAnalisis, guardarAnalisis } from './analisis-guardado.js';
@@ -62,9 +63,11 @@ export async function puzzleDePeticion(msg) {
  * alProgreso: avisos del análisis de un vendado (fase y fracción), sea cual sea la petición que lo provoca.
  * @param {Peticion} msg
  * @param {(fase: FaseAnalisis, fraccion: number) => void} [alProgreso]
+ * @param {() => boolean} [sigueInteresando] se consulta de vez en cuando mientras se resuelve: si es false, se corta con
+ *   BusquedaCancelada (src/core/cancelacion.js)
  * @returns {Promise<Respuesta>}
  */
-export async function atender(msg, alProgreso) {
+export async function atender(msg, alProgreso, sigueInteresando) {
   if (msg.op === 'ping') return 'ok';
   if (msg.op === 'construidos') return puzzlesConstruidos();
   const p = await puzzleDePeticion(msg);
@@ -110,7 +113,7 @@ export async function atender(msg, alProgreso) {
       // (sesión «Siamese Cubes») los puzzles con progresoResolver avisan de cómo va la búsqueda (fase 'resolver')
       const op = msg.opciones || {};
       const opciones = p.progresoResolver && alProgreso ? { ...op, alProgreso: (/** @type {number} */ f) => alProgreso('resolver', f) } : op;
-      const r = /** @type {Required<Puzzle<unknown>>['resolver']} */ (p.resolver)(msg.estado, opciones);
+      const r = conCancelacion(sigueInteresando, () => /** @type {Required<Puzzle<unknown>>['resolver']} */ (p.resolver)(msg.estado, opciones));
       return { ...r, ok: r.ok, movimientos: r.movimientos || [], errores: r.errores || [], ms: r.ms, fases: r.fases || null };
     }
     case 'algoritmos': case 'conjugado': {

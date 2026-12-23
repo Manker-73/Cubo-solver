@@ -24,6 +24,7 @@
 import { crearModeloPiezas } from '../core/piezas.js';
 import { crearCadena } from '../core/schreier.js';
 import { invertir as invertirPerm } from '../core/perm.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 /**
  * @typedef {{ perm: number[], ori: number[] }} EstOrbita
@@ -394,6 +395,7 @@ export function crearSolverMitad({ giros, orbitas, coloresResuelto, ejeCuartos, 
         for (let m = 0; m < nH; m++) {
           if (ult >= 0 ? !permitido2[ult][m] : g === 0 && ultimo >= 0 && !permitido[ultimo][idxH1[m]]) continue;
           if (++nodos > nodosMax) { agotado = true; return false; }
+          if ((nodos & 4095) === 0) siCancelada();
           const w = new Int32Array(nC);
           for (let k = 0; k < nC; k++) w[k] = lista2[k].tabla[v[k] * nH + m];
           camino.push(m);
@@ -433,6 +435,7 @@ export function crearSolverMitad({ giros, orbitas, coloresResuelto, ejeCuartos, 
       for (let m = 0; m < nM; m++) {
         if (ult >= 0 && !permitido[ult][m]) continue;
         if (++nodos > nodosMax) { agotado = true; return; }
+        if ((nodos & 4095) === 0) siCancelada();
         avisar();
         const w = new Int32Array(v.length);
         for (let k = 0; k < v.length; k++) w[k] = c1[k].tabla[v[k] * nM + m];

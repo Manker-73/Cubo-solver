@@ -25,6 +25,7 @@ import { crearBuscador } from '../core/piezas.js';
 import { binom } from '../core/perm.js';
 import { entero } from '../core/rng.js';
 import { modelo, ARISTAS, ESQUINAS, TRI_A, TRI_B, IDX, CARAS, OPUESTA, TETRADA_A, ORB_ESQ, ORB_ARI, ORB_TA, ORB_TB, geo } from './fto-geo.js';
+import { siCancelada } from '../core/cancelacion.js';
 
 /**
  * @import { EstadoOrbita, Coordenada, Buscador } from '../core/piezas.js'
@@ -314,7 +315,7 @@ function buscar(F, v0, lim, ultima, alLlegar, cuenta) {
     }
     if (g === lim) return h === 0 && alLlegar(camino);
     if (h === 0 && g > 0) return false; // ya en el objetivo: no alargar
-    if ((++cuenta.nodos & 4095) === 0 && performance.now() > cuenta.hasta) return true;
+    if ((++cuenta.nodos & 4095) === 0) { siCancelada(); if (performance.now() > cuenta.hasta) return true; }
     const sig = base + nC;
     for (let m = 0; m < nM; m++) {
       const c = F.caras[m];
