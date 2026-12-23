@@ -170,8 +170,6 @@ export function matrizRotacion(eje, ang) {
 }
 /** @type {(A: Matriz3, B: Matriz3) => Matriz3} */
 export const mulMat = (A, B) => A.map((f) => [0, 1, 2].map((j) => f[0] * B[0][j] + f[1] * B[1][j] + f[2] * B[2][j]));
-/** @type {(A: Matriz3, v: Vec3) => Vec3} */
-export const mulMatVec = (A, v) => A.map((f) => f[0] * v[0] + f[1] * v[1] + f[2] * v[2]);
 
 /** Eje y ángulo (en (−π, π]) de una matriz de rotación. @param {Matriz3} M @returns {{ eje: Vec3, angulo: number }} */
 export function ejeAngulo(M) {

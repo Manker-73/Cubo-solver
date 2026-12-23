@@ -462,7 +462,6 @@ export function piezasAleatorias(rng) {
     { perm: barajar(rng, RESUELTO[ORB_TB].perm), ori: new Array(12).fill(0) },
   ];
 }
-export { RESUELTO as RESUELTO_PIEZAS, aplicarMovs as aplicarMovsPiezas };
 /** Nombres de las fases (para la barra de fases). */
 export const NOMBRES_FASES = ['Cara D (aristas y triángulos)', 'Reducción a R, L, B, D', 'Esquinas y aristas'];
 /** @param {string[][]} partes @returns {{ movimientos: Movimiento[], fases: Fase[] }} */

@@ -51,10 +51,6 @@ for (const c of CARAS_K) {
   }
 }
 
-export function aplicarMovCubo(cubo, m) {
-  return multiplicar(cubo, MOV_CUBO[m]);
-}
-
 // ---------- Coordenadas ----------
 export function getTwist(c) { let r = 0; for (let i = 0; i < 7; i++) r = r * 3 + c.co[i]; return r; }
 function setTwist(c, t) {

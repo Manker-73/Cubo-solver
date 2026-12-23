@@ -167,4 +167,3 @@ export function completarAleatorio(cadena, gens, rng, { seguidas = 50, maxElemen
 
 export const permProducto = producto;
 export const permInversa = inversa;
-export const permEsIdentidad = esId;

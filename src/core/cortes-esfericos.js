@@ -351,6 +351,3 @@ export function crearCortesEsfericos({ cortes, mitad = 1 }) {
 
   return { cortes, mitad, firma, regionesCaras, trozosCortes };
 }
-
-/** Número de triángulos de una malla. @param {MallaTeselada} m */
-export const triangulosMalla = (m) => m.posiciones.length / 9;

@@ -10,7 +10,7 @@
 #   al pulsar el chip del mismo puzzle; «Cancelar» (3x3x5) lo dice y deja resolver otra vez; sin errores de consola ni
 #   scroll horizontal;
 # - al dejar el 7x7 mientras se resuelve, cuánto espera la solución del 2x2: por http (dist/pages) la búsqueda se corta con
-#   la señal, y al volver el 7x7 no regenera sus tablas; por file:// el navegador no deja verla y espera a que acabe.
+#   la señal y el 7x7 se resuelve bien al volver; por file:// el navegador no deja verla y espera a que acabe.
 import asyncio, functools, http.server, json, os, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
 from esperas import HERRAMIENTA_LISTA, asentar, esperar, fotogramas, ir, ir_hash, solucion
@@ -51,57 +51,55 @@ ANCHOS = [
 ]
 
 
-async def editor_y_cancelar(b, errores, fallos):
-    for ancho, opts in ANCHOS:
-        for tema in ['dark', 'light']:
-            donde = f'{ancho} {tema}'
-            ctx = await b.new_context(**opts)
-            await ctx.add_init_script(f"localStorage.setItem('cubo-solver:tema', '{'oscuro' if tema == 'dark' else 'claro'}'); localStorage.setItem('cubo-solver:modo3d', JSON.stringify({{ previa: '2d', edicion: '2d', solucion: '2d' }}))")
-            pg = await ctx.new_page()
-            pg.on('pageerror', lambda e, d=donde: errores.append(f'{d}: {e}'))
-            pg.on('console', lambda m, d=donde: errores.append(f'{d}: {m.text}') if m.type == 'error' else None)
-            async def ancha(que):
-                if await pg.evaluate("document.documentElement.scrollWidth > innerWidth"): fallos.append(f'{donde}: scroll horizontal ({que})')
-            async def igual(que):
-                if await pg.evaluate(EDITOR) != pintado: fallos.append(f'{donde}: lo pintado se ha perdido ({que})')
-                if await pg.locator('#deshacer').is_disabled(): fallos.append(f'{donde}: no se puede deshacer ({que})')
-            await ir(pg, URL + '/3x3')
-            await pg.wait_for_function(HERRAMIENTA_LISTA)
-            await pg.locator('#paleta .color').nth(1).click()
-            await pg.locator('#vista-editor .pegatina').first.click()
-            pintado = await pg.evaluate(EDITOR)
-            if await pg.evaluate("cuboSolver.resuelto()"): fallos.append(f'{donde}: no se ha pintado')
-            await ir_hash(pg, '#/tutoriales/3x3')
-            await ir_hash(pg, '#/wca/3x3')
-            await pg.wait_for_function(HERRAMIENTA_LISTA)
-            await igual('tutorial')
-            await pg.locator('#selector .chip', has_text='Skewb').first.click()
-            await pg.wait_for_function("cuboSolver.estado().puzzle === 'skewb'")
-            await pg.locator('#selector .chip', has_text='3x3').first.click()
-            await pg.wait_for_function("cuboSolver.estado().puzzle === '3x3'")
-            await igual('otro puzzle')
-            await pg.locator('#selector .chip', has_text='3x3').first.click()
-            await fotogramas(pg, 3)
-            await igual('el mismo chip')
-            await ancha('3x3')
-            await asentar(pg)
-            await pg.screenshot(path=f'{OUT}/editor-{ancho}-{tema}.jpg', quality=70, type='jpeg')
-            # «Cancelar», pulsado en cuanto aparece
-            await ir_hash(pg, '#/cuboides/3x3x5')
-            await pg.wait_for_function(HERRAMIENTA_LISTA)
-            await pg.click('#cargar')
-            await pg.evaluate("""() => { const o = new MutationObserver(() => { const c = document.querySelector('.cancelar-resolver'); if (c) { o.disconnect(); c.click(); } });
-              o.observe(document.getElementById('mensajes'), { childList: true, subtree: true }); }""")
-            await pg.click('#resolver')
-            await pg.wait_for_function("/Búsqueda cancelada: no hay solución/.test(document.getElementById('mensajes').textContent)")
-            await ancha('cancelada')
-            await asentar(pg)
-            await pg.screenshot(path=f'{OUT}/cancelar-{ancho}-{tema}.jpg', quality=70, type='jpeg')
-            await pg.click('#resolver')
-            await solucion(pg)
-            if await pg.locator('#solucion').is_hidden(): fallos.append(f'{donde}: tras cancelar no se resuelve')
-            await ctx.close()
-            print('editor y cancelar', donde, flush=True)
+async def editor_y_cancelar(b, errores, fallos, ancho, opts, tema):
+    donde = f'{ancho} {tema}'
+    ctx = await b.new_context(**opts)
+    await ctx.add_init_script(f"localStorage.setItem('cubo-solver:tema', '{'oscuro' if tema == 'dark' else 'claro'}'); localStorage.setItem('cubo-solver:modo3d', JSON.stringify({{ previa: '2d', edicion: '2d', solucion: '2d' }}))")
+    pg = await ctx.new_page()
+    pg.on('pageerror', lambda e, d=donde: errores.append(f'{d}: {e}'))
+    pg.on('console', lambda m, d=donde: errores.append(f'{d}: {m.text}') if m.type == 'error' else None)
+    async def ancha(que):
+        if await pg.evaluate("document.documentElement.scrollWidth > innerWidth"): fallos.append(f'{donde}: scroll horizontal ({que})')
+    async def igual(que):
+        if await pg.evaluate(EDITOR) != pintado: fallos.append(f'{donde}: lo pintado se ha perdido ({que})')
+        if await pg.locator('#deshacer').is_disabled(): fallos.append(f'{donde}: no se puede deshacer ({que})')
+    await ir(pg, URL + '/3x3')
+    await pg.wait_for_function(HERRAMIENTA_LISTA)
+    await pg.locator('#paleta .color').nth(1).click()
+    await pg.locator('#vista-editor .pegatina').first.click()
+    pintado = await pg.evaluate(EDITOR)
+    if await pg.evaluate("cuboSolver.resuelto()"): fallos.append(f'{donde}: no se ha pintado')
+    await ir_hash(pg, '#/tutoriales/3x3')
+    await ir_hash(pg, '#/wca/3x3')
+    await pg.wait_for_function(HERRAMIENTA_LISTA)
+    await igual('tutorial')
+    await pg.locator('#selector .chip', has_text='Skewb').first.click()
+    await pg.wait_for_function("cuboSolver.estado().puzzle === 'skewb'")
+    await pg.locator('#selector .chip', has_text='3x3').first.click()
+    await pg.wait_for_function("cuboSolver.estado().puzzle === '3x3'")
+    await igual('otro puzzle')
+    await pg.locator('#selector .chip', has_text='3x3').first.click()
+    await fotogramas(pg, 3)
+    await igual('el mismo chip')
+    await ancha('3x3')
+    await asentar(pg)
+    await pg.screenshot(path=f'{OUT}/editor-{ancho}-{tema}.jpg', quality=70, type='jpeg')
+    # «Cancelar», pulsado en cuanto aparece
+    await ir_hash(pg, '#/cuboides/3x3x5')
+    await pg.wait_for_function(HERRAMIENTA_LISTA)
+    await pg.click('#cargar')
+    await pg.evaluate("""() => { const o = new MutationObserver(() => { const c = document.querySelector('.cancelar-resolver'); if (c) { o.disconnect(); c.click(); } });
+      o.observe(document.getElementById('mensajes'), { childList: true, subtree: true }); }""")
+    await pg.click('#resolver')
+    await pg.wait_for_function("/Búsqueda cancelada: no hay solución/.test(document.getElementById('mensajes').textContent)")
+    await ancha('cancelada')
+    await asentar(pg)
+    await pg.screenshot(path=f'{OUT}/cancelar-{ancho}-{tema}.jpg', quality=70, type='jpeg')
+    await pg.click('#resolver')
+    await solucion(pg)
+    if await pg.locator('#solucion').is_hidden(): fallos.append(f'{donde}: tras cancelar no se resuelve')
+    await ctx.close()
+    print('editor y cancelar', donde, flush=True)
 
 
 class Callado(http.server.SimpleHTTPRequestHandler):
@@ -127,11 +125,10 @@ async def dejar_resolviendo(b, errores, fallos):
             await pg.click('#cargar')
             medidas.append(await pg.evaluate("""async () => {
               const $ = (id) => document.getElementById(id), chip = (n) => [...document.querySelectorAll('#selector .chip')].find((c) => c.textContent === n);
-              const hasta = async (f) => { while (!f()) await new Promise((r) => setTimeout(r, 5)); };
+              const hasta = async (f) => { while (!f()) await new Promise((r) => setTimeout(r, 0)); };
               $('resolver').click();
               await hasta(() => /Buscando/.test($('mensajes').textContent));
-              const t = performance.now();
-              await hasta(() => performance.now() - t > 100); // (que el Worker esté ya buscando)
+              for (let k = 0; k < 10; k++) await new Promise(requestAnimationFrame); // (que el Worker esté ya buscando)
               const t0 = performance.now();
               chip('2x2').click();
               await hasta(() => cuboSolver.estado().puzzle === '2x2' && !$('cargar').disabled && !$('scramble').classList.contains('generando'));
@@ -159,7 +156,7 @@ async def segunda_parte():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS_CHROME)
         esperas = await dejar_resolviendo(b, errores, fallos)
-        await editor_y_cancelar(b, errores, fallos)
+        await asyncio.gather(*(editor_y_cancelar(b, errores, fallos, a, o, t) for a, o in ANCHOS for t in ['dark', 'light']))
         await b.close()
     with open(os.path.join(OUT, 'cambios-editor.json'), 'w', encoding='utf-8') as f:
         json.dump({'ms_2x2_tras_dejar_7x7': esperas, 'fallos': fallos, 'errores': errores}, f, indent=1, ensure_ascii=False)

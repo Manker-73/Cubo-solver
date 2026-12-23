@@ -122,7 +122,6 @@ function inicializar() {
 const nombreColor = (c) => (PALETA_CUBO[c] ? PALETA_CUBO[c].nombre : 'sin color');
 /** @param {number[]} cs */
 const lista = (cs) => cs.map(nombreColor).join('-');
-const NOMBRES_ESQ = [TETRADA_A, TETRADA_B];
 
 /**
  * @param {EstadoPegatinas} estado

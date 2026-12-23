@@ -33,7 +33,7 @@ export const ARI_CARAS = [['U', 'R'], ['U', 'F'], ['U', 'L'], ['U', 'B'], ['D', 
 export const CARAS_HUECO = [...ESQ_CARAS, ...ARI_CARAS, ...CARAS.map((f) => [f])];
 export const NOMBRE_HUECO = CARAS_HUECO.map((c) => c.join(''));
 export const TIPO_HUECO = CARAS_HUECO.map((c) => (c.length === 3 ? 'esquina' : c.length === 2 ? 'arista' : 'centro'));
-export const N_HUECOS = 26;
+const N_HUECOS = 26;
 
 // ---------- álgebra mínima ----------
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

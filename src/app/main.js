@@ -774,7 +774,6 @@ function eleccionEfectiva(p) {
   if (!o) return a ? a.girosPractico : null;
   return 'modo' in o ? 'mezclado' : o.giros;
 }
-const mezcladoPedido = (p) => eleccionEfectiva(p) === 'mezclado';
 /** Cambia la elección (y la guarda en el navegador si se pide). */
 function fijarEleccionScramble(valor, { guardar = true } = {}) {
   st.eleccionScramble = valor;

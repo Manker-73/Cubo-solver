@@ -16,9 +16,6 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const CAPAS_CENTRALES = { M: 'L', E: 'D', S: 'F' };
 const RE_SLICE = /^([MES])(2'|2|')?$/;
 
-/** true si el movimiento es una capa central (M, E, S). */
-export const esCapaCentral = (m) => RE_SLICE.test(m);
-
 /** Nombre de una pieza a partir de las caras que toca (orden U/D, F/B, R/L). */
 function nombrePieza(caras) {
   const orden = ['U', 'D', 'F', 'B', 'R', 'L'];

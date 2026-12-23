@@ -51,10 +51,6 @@ export function estadoResueltoIds() {
   return { arriba: RESUELTO_ARRIBA.slice(), abajo: RESUELTO_ABAJO.slice(), medio: 0 };
 }
 
-export function clonarIds(e) {
-  return { arriba: e.arriba.slice(), abajo: e.abajo.slice(), medio: e.medio };
-}
-
 /** (x,y): siempre legal. */
 export function girarCapas(e, x, y) {
   const a = new Array(12), b = new Array(12);
@@ -107,7 +103,6 @@ export function mascara(capa) {
 }
 
 const pop = (m) => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
-export const piezasDeMascara = pop;
 export const esquinasDeMascara = (m) => 12 - pop(m);
 
 /** Giro de la capa de arriba x (0..11): nuevo bit k = viejo bit k+x. */
@@ -209,20 +204,6 @@ for (const [capa, arr] of [['arriba', ESTADO_MARCO.arriba], ['abajo', ESTADO_MAR
     if (!(m & (1 << k))) continue;
     if (esEsquina(arr[k])) POS_E.push([capa, k]); else POS_A.push([capa, k]);
   }
-}
-
-function coordsMarco(e) {
-  const ce = POS_E.map(([c, k]) => e[c][k]);
-  const ca = POS_A.map(([c, k]) => e[c][k] - 8);
-  return [indicePerm(ce), indicePerm(ca)];
-}
-function estadoDeCoordsMarco(ie, ia, medio) {
-  const ce = permDeIndice(ie, 8), ca = permDeIndice(ia, 8);
-  const e = clonarIds(ESTADO_MARCO);
-  e.medio = medio;
-  POS_E.forEach(([c, k], i) => { e[c][k] = ce[i]; e[c][(k + 1) % 12] = ce[i]; });
-  POS_A.forEach(([c, k], i) => { e[c][k] = ca[i] + 8; });
-  return e;
 }
 
 // ---------------------------------------------------------------------------
@@ -522,8 +503,6 @@ export function simplificar(movs) {
 }
 
 export const contarBarras = (movs) => movs.filter((m) => m === '/').length;
-/** Métrica WCA (Regulación 12c4): cada (x,y) cuenta 1 y cada "/" cuenta 1. */
-export const contarWCA = (movs) => movs.length;
 /** Métrica de giros: cada "/" cuenta 1 y cada capa girada cuenta 1. */
 export function contarGiros(movs) {
   let n = 0;
