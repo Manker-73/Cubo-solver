@@ -10,7 +10,7 @@ export const AREAS = {
   skewb: { ficheros: ['skewb'], patron: 'Skewb' },
   square1: { ficheros: ['square1'], patron: 'Square-1' },
   megaminx: { ficheros: ['megaminx', 'megaminx-pochmann'], patron: 'Megaminx' },
-  fto: { ficheros: ['fto'], patron: 'FTO' },
+  fto: { ficheros: ['fto', 'tutorial-fto'], patron: 'FTO' },
   cuboides: { ficheros: ['cuboides', 'cuboides-base', 'cuboide-2x2x4', 'cuboide-3x3x4', 'cuboide-3x3x5', 'super-floppy'], patron: 'Cuboids|cuboides|3x3x1|3x3x2|2x2x3|2x2x4|3x3x4|3x3x5|Super Floppy' },
   shapemods: { ficheros: ['shapemods', 'shapemods-colores', 'shapemods-tetraedro'], patron: 'Shape Mods|shape mods|Mirror|Ghost|Fisher|Windmill|Axis|Mastermorphix|Pyramorphix' },
   siamese: { ficheros: ['siameses'], patron: 'Siamese' },
@@ -31,7 +31,7 @@ export const AREAS = {
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
   comprobaciones: { ficheros: ['comprobaciones', 'build'], patron: null },
-  tutoriales: { ficheros: ['tutoriales', 'diagramas'], patron: 'tutorial|Tutorials|diagrama|consejos de vendados|Con tu cubo' },
+  tutoriales: { ficheros: ['tutoriales', 'diagramas', 'tutorial-fto'], patron: 'tutorial|Tutorials|diagrama|consejos de vendados|Con tu cubo' },
 };
 export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', ghost: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', mastermorphix: 'shapemods', pyramorphix: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };

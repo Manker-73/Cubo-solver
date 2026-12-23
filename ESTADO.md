@@ -7,15 +7,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling acaba siempre deformado (5 giros más; 59,4 de media, solución 58,1) ✔ · reglamento de 2027 (texto final previsto, aún sin publicar en la web): la app ya coincide ✔ · tutorial del FTO, con un robot que lo sigue y llega siempre al resuelto (~205 giros) ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages: ver abajo · completa lanzada · HTML 851,8 → 862,0 KB.
+
 > Sesión «no perder lo pintado, y tests que faltan» (23/12/2026): el editor se conserva al ir al tutorial, a otro puzzle o a la portada y volver ✔ · al dejar un puzzle mientras se resuelve, la búsqueda se corta sin perder las tablas (2x2 tras dejar un 7x7: ~6 s → menos de 1 s; con `file://`, como antes) ✔ · tests nuevos de `estaResuelto` (encontró un fallo en el Square-1, arreglado), del reparto de los scrambles, de «Cancelar», de los siameses y de la cancelación ✔ · 14 nombres sin uso fuera ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 849,6 → 851,8 KB.
 
 > Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (un 0–2 % más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
 
-> Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · HTML 845,2 → 845,5 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa de «no perder lo pintado»: 51385797615, sobre el commit `18f8c08`. Comprobar su resultado.
-- La de «cubos casi resueltos» (51361931151) terminó bien ✔.
+- Completa de «scramble deformado y tutorial del FTO»: NUMERO. Comprobar su resultado.
+- La de «no perder lo pintado» (51385797615) terminó bien ✔.
 
 ## Situación por áreas
 
@@ -25,9 +25,9 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   Skewb, reducción en NxN, dos fases en Square-1 y FTO), vista 2D/3D, pintar y «Colocar piezas» (todos salvo Square-1).
 - **Limitaciones**: soluciones NxN largas (53 / 109 / 256 / 356 de media en 4x4–7x7); Square-1 no óptimo (~11,4 barras);
   Megaminx ~2,5–3 s al resolver; tablas del FTO ~8,5 s en móvil lento; el editor del Square-1 no reorienta colores.
-- **Pendiente**: scramble de estado aleatorio del 4x4; NxN y Megaminx más cortos (oblicuos del 6x6/7x7); revisar la
-  notación del FTO con el reglamento oficial de 2027 (sale el 1/1/2027); comprobar colores y sentido de giro del FTO
-  con un puzzle físico.
+- **Pendiente**: scramble de estado aleatorio del 4x4; NxN y Megaminx más cortos (oblicuos del 6x6/7x7); comprobar, cuando
+  se publique en la web, que el reglamento de 2027 (fecha: 2/1/2027) no cambia respecto al borrador ya comparado; el FTO,
+  con un puzzle físico (lista en `docs/decisiones/wca-otros.md`).
 
 ### Bandaged Cubes (3x3, 4x4, 5x5)
 - **Hay**: bloqueos definidos por el usuario (firma del Bandaged Cube Explorer, enlaces), validación con tres resultados,
@@ -76,15 +76,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   otros pares de 3x3 siameses con otro `desplazamiento`.
 
 ### Tutoriales
-- **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) con 166+ algoritmos comprobados sobre el modelo, consejos de bandaged,
+- **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) (básicos de los 11 puzzles de la WCA) con 174+ algoritmos comprobados sobre el modelo, consejos de bandaged,
   cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis).
-- **Pendiente**: tutorial del FTO; consejos de bandaged
+- **Pendiente**: consejos de bandaged
   con un ejemplo de 4x4/5x5; comprobar con puzzles físicos que los textos se entienden.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~852 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~862 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

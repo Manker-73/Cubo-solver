@@ -345,7 +345,7 @@ export function mostrarTutoriales(contenedor, id, api) {
       if (!D || !contenedor.isConnected) { quitar(); return; }
       const bloques = d.a.efecto.bloques;
       const vista = d.puzzle === t.puzzle ? t.vista || '' : '';
-      const datos = D.calcular(d.a.alg, { base: base(p, vista), inicio: d.a.inicio, forzarRed: !!bloques });
+      const datos = D.calcular(d.a.alg, { base: base(p, vista), inicio: d.a.inicio, forzarRed: !!bloques, solo: d.a.diagrama });
       if (!datos.afectadas.length) { quitar(); return; }
       const dibujo = bloques && api.conBloqueos ? api.conBloqueos(p, bloques) : p;
       const paleta = api.paleta ? api.paleta(p) : p.paleta;

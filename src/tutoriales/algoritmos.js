@@ -200,6 +200,22 @@ export const MEGAMINX = {
   girarEsquina: "R' DR' R DR",
 };
 
+/**
+ * FTO (aristas, esquinas y triángulos). Los de esquinas son conmutadores de dos caras que solo comparten un vértice: no
+ * mueven aristas. Los de triángulos (un espejo del otro) mueven tres y nada más; no hay ninguno de menos de 10 giros con
+ * U, R, F y L, y estos, de 11, tienen las dos caras a la vista (docs/decisiones/wca-otros.md).
+ */
+export const FTO = {
+  aristaDerecha: "R U R'",
+  aristaIzquierda: "L' U' L",
+  esquinasCruzadas: "U F U' F'",
+  esquinasDeCara: "U F' U' F",
+  esquinasDeCaraReves: "F' U F U'",
+  girarEsquinas: "U F U' F' L' R' L R",
+  trianguloIzquierda: "L U' R U R' L F R' F' R L",
+  trianguloDerecha: "R' U L' U' L R' F' L F L' R'",
+};
+
 /** Square-1 (buscados con el solver de la app: los de menos barras para cada caso; scripts/tutoriales-square1.mjs). */
 export const SQUARE1 = {
   esquinasEntreCapas: '(3,-4) / (0,-3) / (4,4) / (5,2) / (3,-2)',

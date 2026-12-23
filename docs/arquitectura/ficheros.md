@@ -81,7 +81,7 @@ src/
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
     shapemod2-solver.js shape mods con un 2x2 por dentro (Pyramorphix): distancia de todas las posiciones (BFS) y solución óptima
-  tutoriales/     sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
+  tutoriales/     (fto.js: el del FTO; su método, probado en tests/tutorial-fto.test.mjs) sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
     algoritmos.js     OLL, PLL, principiantes, 2x2, Pyraminx, cubos grandes, Skewb, Megaminx y Square-1 (única fuente)
   app/            interfaz
     plantilla.html, estilos.css   (cabecera, portada, herramienta; estilos.css: base, maqueta, dibujos y estados)

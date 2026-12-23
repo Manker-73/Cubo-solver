@@ -21,7 +21,7 @@ BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lst
 OUT = os.path.join(RAIZ, 'docs/capturas')
 ANCHOS = [360, 768, 1280]
 TEMAS = ['oscuro', 'claro']
-IDS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'bandaged', 'cuboids', 'shapemods', 'clover']
+IDS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto', 'bandaged', 'cuboids', 'shapemods', 'clover']
 
 ESTADO = """() => {
   const raiz = document.getElementById('tutoriales');

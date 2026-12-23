@@ -48,6 +48,8 @@ function sentidoPorColores(D, E, k, despues) {
   // arista del Floppy), es un volteo, sin sentido
   const cambian = pz.pegatinas.filter((i) => despues[i] !== E.s0[i]);
   if (cambian.length === 2 && despues[cambian[0]] === E.s0[cambian[1]] && despues[cambian[1]] === E.s0[cambian[0]]) return 'volteo';
+  // esquina del FTO: media vuelta, si cada pegatina se cambia por otra y esa por ella
+  if (D.p.id === 'fto' && pz.pegatinas.every((i) => { const j = pz.pegatinas.find((x) => E.s0[x] === despues[i]); return j !== i && despues[j] === E.s0[i]; })) return 'media';
   const c = (i) => D.geo[i].centro;
   const eje = (() => { const s = pz.pegatinas.reduce((a, i) => a.map((x, j) => x + c(i)[j]), [0, 0, 0]); const l = Math.hypot(...s); return s.map((x) => x / l); })();
   const q = pz.pegatinas.find((i) => despues[i] !== E.s0[i]);
@@ -62,12 +64,31 @@ function sentidoPorColores(D, E, k, despues) {
 }
 
 /**
+ * Triángulos del FTO: se siguen uno a uno (una pegatina marcada cada vez), porque dos de los tres son iguales y por los
+ * colores no se distinguen. @param {any} D @param {any} E @param {any} datos @param {string} alg
+ */
+function comprobarTriangulos(D, E, datos, alg) {
+  const va = new Map();
+  for (const [k, x] of D.piezas.entries()) {
+    if (x.pegatinas.length !== 1) continue;
+    const fin = E.p.aplicarSecuencia(E.s0.map((_, i) => (i === x.pegatinas[0] ? 1 : 0)), E.p.parsear(alg)).indexOf(1);
+    if (fin !== x.pegatinas[0]) va.set(k, D.piezas.findIndex((y) => y.pegatinas.includes(fin)));
+  }
+  const dice = datos.flechas.map((f) => `${f.de}>${f.a}`).sort().join(), es = [...va].map(([a, b]) => `${a}>${b}`).sort().join();
+  const fallos = dice === es ? [] : [`flechas ${dice}, son ${es}`];
+  if (datos.marcas.length || datos.flechas.some((f) => f.doble) || datos.afectadas.slice().sort((a, b) => a - b).join() !== [...va.keys()].sort((a, b) => a - b).join()) fallos.push('marcas o piezas de más');
+  return fallos;
+}
+
+/**
  * Comprueba los datos del diagrama de un algoritmo con lo que hace `alg` según los colores. Devuelve los fallos.
+ * `solo`: el diagrama enseña solo ese tipo de pieza (FTO).
  * @param {any} D @param {any} E @param {any} datos @param {string} alg
  */
-function comprobarDatos(D, E, datos, alg) {
+function comprobarDatos(D, E, datos, alg, solo) {
   const fallos = [];
-  const { cambios } = E.efecto(alg);
+  if (solo === 'triángulos') return comprobarTriangulos(D, E, datos, alg);
+  const cambios = E.efecto(alg).cambios.filter((x) => !solo || x.tipo === solo);
   const despues = E.colores(alg);
   const esperadas = new Set(cambios.map((x) => clave(x.pegatinas)));
   const dibujadas = new Set(datos.afectadas.map((k) => clave(D.piezas[k].pegatinas)));
@@ -100,13 +121,15 @@ function comprobarDatos(D, E, datos, alg) {
  * Lo que dibuja el diagrama frente a lo que el tutorial dice del algoritmo (su `efecto`, escrito aparte): si alguien
  * cambia un algoritmo y ya no hace lo mismo, falla también aquí.
  */
-function comprobarDeclarado(D, E, datos, ef) {
+function comprobarDeclarado(D, E, datos, ef, solo) {
   const fallos = [];
   const tipo = new Map(E.piezas.map((x) => [clave(x.pegatinas), x.tipo]));
   const caras = new Map(E.piezas.map((x) => [clave(x.pegatinas), x.caras]));
   const porTipo = {};
   for (const k of datos.afectadas) { const t = tipo.get(clave(D.piezas[k].pegatinas)); porTipo[t] = (porTipo[t] || 0) + 1; }
-  if (ef.cambia) for (const t of new Set([...Object.keys(ef.cambia), ...Object.keys(porTipo)])) if ((porTipo[t] || 0) !== (ef.cambia[t] || 0)) fallos.push(`dibuja ${porTipo[t] || 0} ${t}, el tutorial dice ${ef.cambia[t] || 0}`);
+  if (ef.mueveExacto && !solo) fallos.push('mueveExacto sin diagrama de un tipo');
+  if (ef.mueveExacto && (porTipo[solo] || 0) !== ef.mueveExacto[solo]) fallos.push(`dibuja ${porTipo[solo] || 0} ${solo}, el tutorial dice ${ef.mueveExacto[solo]}`);
+  if (ef.cambia) for (const t of new Set([...Object.keys(ef.cambia), ...Object.keys(porTipo)])) if ((!solo || t === solo) && (porTipo[t] || 0) !== (ef.cambia[t] || 0)) fallos.push(`dibuja ${porTipo[t] || 0} ${t}, el tutorial dice ${ef.cambia[t] || 0}`);
   if (ef.piezas) {
     const ord = (n) => [...n].sort().join('');
     const dib = datos.afectadas.map((k) => ord(D.piezas[k].nombre || '?')).sort().join(' ');
@@ -159,12 +182,12 @@ test('diagramas: flechas, marcas y pegatinas a color de cada algoritmo de los tu
       const p = D.p;
       const vista = id === t.puzzle ? t.vista || '' : '';
       const base = vista ? p.aplicarSecuencia(p.estadoResuelto(), p.parsear(vista)) : p.estadoResuelto();
-      const datos = D.calcular(a.alg, { base, inicio: a.inicio, forzarRed: !!a.efecto.bloques });
+      const datos = D.calcular(a.alg, { base, inicio: a.inicio, forzarRed: !!a.efecto.bloques, solo: a.diagrama });
       porVista[datos.vista]++;
       n++;
       const nombre = `${t.id} · ${a.nombre}`;
-      for (const f of comprobarDatos(D, E, datos, a.alg)) fallos.push(`${nombre}: ${f}`);
-      for (const f of comprobarDeclarado(D, E, datos, a.efecto)) fallos.push(`${nombre}: ${f}`);
+      for (const f of comprobarDatos(D, E, datos, a.alg, a.diagrama)) fallos.push(`${nombre}: ${f}`);
+      for (const f of comprobarDeclarado(D, E, datos, a.efecto, a.diagrama)) fallos.push(`${nombre}: ${f}`);
       // vista: cenital solo en cubos y Megaminx sin bloques, y solo si todo lo que cambia está arriba
       const arriba = datos.afectadas.every((k) => D.piezas[k].pegatinas.some((i) => D.enArriba[i]));
       const debe = /^(\d+x\d+|megaminx)$/.test(id) && !a.efecto.bloques && arriba;
@@ -218,6 +241,18 @@ test('diagramas: casos conocidos (T-perm, Ua, giro de esquina, colores personali
   // centros de una red con caminos (Clover): uno por pegatina
   const clover = await cargarPuzzle('clover');
   assert.equal(centrosDeSvg(clover.renderizar(clover.estadoResuelto())).size, clover.estadoResuelto().length);
+});
+
+test('diagramas: FTO, casos conocidos y sabotaje', async () => {
+  const { D, E } = await preparar('fto');
+  const girar = "U F U' F' L' R' L R", subir = "L U' R U R' L F R' F' R L";
+  assert.match(D.calcular(girar, { solo: 'esquinas' }).descripcion, /Giran en su sitio: U·F·R·L \(media vuelta\), U·B·R·BR \(media vuelta\)\./);
+  assert.match(D.calcular("R U R'", { solo: 'aristas' }).descripcion, /Cambian de sitio: [^;]*U·B → F·R/);
+  const datos = D.calcular(subir, { solo: 'triángulos' });
+  assert.equal(datos.flechas.length, 3);
+  assert.deepEqual(comprobarDatos(D, E, datos, subir, 'triángulos'), []);
+  assert.ok(comprobarDatos(D, E, { ...datos, flechas: datos.flechas.map((f) => ({ ...f, de: f.a, a: f.de })) }, subir, 'triángulos').length > 0, 'flechas al revés');
+  assert.ok(comprobarDatos(D, E, D.calcular(girar, { solo: 'esquinas' }), "U F U' F'", 'esquinas').length > 0, 'otro algoritmo');
 });
 
 test('diagramas: sabotaje (otro algoritmo, flecha al revés, giro cambiado, pieza de menos, pegatina a color)', async () => {

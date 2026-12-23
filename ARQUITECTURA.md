@@ -232,7 +232,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   `consejos.js` (vendados, cuboides, shape mods, Clover) e `indice.js` (`TUTORIALES`, `tutorial(id)`). Tipos en
   `tipos.d.ts`: `Tutorial { id, nombre, tipo: 'basico'|'consejos', puzzle, herramienta, resumen, vista?, notacion?,
   partes: [{ titulo, texto?, etapas: [{ titulo, texto, algoritmos?, tabla? }] }], fuentes }` y
-  `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle? }` (`efecto.piezas`: las piezas que cambian, exactas;
+  `AlgoritmoTutorial { nombre, alg, texto, efecto, inicio?, puzzle?, diagrama? }` (`diagrama`: en el FTO, el único tipo de pieza a color) (`efecto.piezas`: las piezas que cambian, exactas;
   `efecto.bloqueAlReves`: los bloques acaban en su sitio, al revés). Los algoritmos salen de
   `src/tutoriales/algoritmos.js` (única fuente; `tests/oll-numeros.test.mjs`: el número de cada OLL contra dos referencias de
   la comunidad; `tests/ultima-capa.test.mjs`: las OLL y PLL cubren todos los casos).

@@ -20,7 +20,10 @@ const CARAS = {
   cubo: ['U', 'R', 'F', 'D', 'L', 'B'],
   pyraminx: ['F', 'L', 'R', 'D'],
   megaminx: ['U', 'F', 'R', 'BR', 'BL', 'L', 'D', 'DR', 'DBR', 'B', 'DBL', 'DL'],
+  fto: ['U', 'F', 'R', 'L', 'B', 'D', 'BR', 'BL'],
 };
+/** Pegatinas de cada tipo de pieza del FTO (`diagrama` de un algoritmo: solo ese tipo a color). */
+const PEGATINAS_TIPO = { 'triángulos': 1, aristas: 2, esquinas: 4 };
 /** Orden de las letras en el nombre de una pieza (UFR, UF, DB…). */
 const ORDEN_LETRAS = ['U', 'D', 'F', 'B', 'R', 'L', 'BR', 'BL', 'DR', 'DBR', 'DBL', 'DL'];
 /** Las 24 formas de sujetar un cubo (si el algoritmo gira el cubo entero, se vuelve a sujetar como al principio). */
@@ -61,7 +64,7 @@ const r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 /**
  * @typedef {{ pegatinas: number[], nombre: string | null, tipo: number }} PiezaDiagrama
  * @typedef {{ de: number, a: number, doble: boolean }} FlechaDiagrama  de / a: índices de pieza
- * @typedef {{ pieza: number, giro: 'horario' | 'antihorario' | 'volteo' }} MarcaDiagrama
+ * @typedef {{ pieza: number, giro: 'horario' | 'antihorario' | 'volteo' | 'media' }} MarcaDiagrama
  * @typedef {{
  *   vista: 'cenital' | 'red',
  *   colores: number[],
@@ -82,7 +85,7 @@ export function crearDiagramas(p) {
   if (!Array.isArray(s0) || !p.vista3D) return null;
   const n = s0.length;
   const ident = Array.from({ length: n }, (_, i) => i);
-  const caras = p.id === 'pyraminx' ? CARAS.pyraminx : p.id === 'megaminx' ? CARAS.megaminx : CARAS.cubo;
+  const caras = p.id === 'pyraminx' ? CARAS.pyraminx : p.id === 'megaminx' ? CARAS.megaminx : p.id === 'fto' ? CARAS.fto : CARAS.cubo;
   const esCubo = /^\d+x\d+$/.test(p.id);
   /** @type {Array<{ centro: V3, normal: V3, puntos: V3[] } | null>} */
   const geo = Array(n).fill(null);
@@ -105,17 +108,18 @@ export function crearDiagramas(p) {
   /** @type {PiezaDiagrama[]} */
   const piezas = [...porPieza.values()].map((pegatinas) => {
     const letras = pegatinas.map((i) => caras[s0[i]]).sort((a, b) => ORDEN_LETRAS.indexOf(a) - ORDEN_LETRAS.indexOf(b));
-    return { pegatinas, nombre: p.id === 'megaminx' ? letras.join('·') : letras.join(''), tipo: pegatinas.length };
+    return { pegatinas, nombre: p.id === 'megaminx' || p.id === 'fto' ? letras.join('·') : letras.join(''), tipo: pegatinas.length };
   });
   // nombres solo si no se repiten (en los cubos grandes hay varias «UF»: se describe por número)
   const repetidos = new Set(piezas.map((x) => x.nombre).filter((x, k, l) => l.indexOf(x) !== k));
-  if (p.id === 'clover' || repetidos.size) for (const x of piezas) x.nombre = null;
+  // (en el FTO, aristas y esquinas tienen nombre; los triángulos, tres por cara, no)
+  if (p.id === 'clover' || repetidos.size) for (const x of piezas) if (p.id !== 'fto' || x.tipo === 1) x.nombre = null;
   const piezaDe = new Int32Array(n).fill(-1);
   piezas.forEach((x, k) => { for (const i of x.pegatinas) piezaDe[i] = k; });
   /** @param {number} c */
   const normalDeColor = (c) => unit(/** @type {V3} */ ([0, 1, 2].map((k) => ident.filter((i) => s0[i] === c && geo[i]).reduce((a, i) => a + /** @type {any} */ (geo[i]).normal[k], 0))));
   const arriba = normalDeColor(0);
-  const frente = (() => { const f = normalDeColor(p.id === 'megaminx' ? 1 : 2); return unit(resta(f, por(arriba, punto(f, arriba)))); })();
+  const frente = (() => { const f = normalDeColor(p.id === 'megaminx' || p.id === 'fto' ? 1 : 2); return unit(resta(f, por(arriba, punto(f, arriba)))); })();
   const derecha = cruz(arriba, frente);
   /** Pegatinas en la cara de arriba (posición). */
   const enArriba = ident.map((i) => !!geo[i] && punto(/** @type {any} */ (geo[i]).normal, arriba) > 0.99);
@@ -146,14 +150,14 @@ export function crearDiagramas(p) {
   /**
    * Sentido del giro de una pieza que se queda en su sitio, visto desde fuera de ella: la pegatina r[q] pasa a q.
    * @param {number} k pieza @param {number[]} r
-   * @returns {'horario' | 'antihorario' | 'volteo'}
+   * @returns {'horario' | 'antihorario' | 'volteo' | 'media'}
    */
   function sentido(k, r) {
     const pz = piezas[k];
     if (pz.tipo === 2) return 'volteo';
     // media vuelta (la arista del Floppy: arriba y abajo se cambian y la del lado se queda): también es un volteo
     const de = (/** @type {number | undefined} */ i) => pz.pegatinas.find((j) => i != null && s0[j] === s0[r[i]]);
-    if (pz.pegatinas.every((i) => de(de(i)) === i)) return 'volteo';
+    if (pz.pegatinas.every((i) => de(de(i)) === i)) return p.id === 'fto' ? 'media' : 'volteo'; // (FTO: una esquina girada media vuelta)
     const eje = unit(pz.pegatinas.reduce((a, i) => suma(a, /** @type {any} */ (geo[i]).centro), /** @type {V3} */ ([0, 0, 0])));
     // la pegatina de la pieza que tenía el color que ahora tiene q (la misma que r[q] si la pieza no se mueve; si llega
     // otra igual, la que se ve igual)
@@ -168,7 +172,8 @@ export function crearDiagramas(p) {
   /**
    * Lo que hace el algoritmo y cómo se dibuja.
    * @param {string} alg
-   * @param {{ base?: number[], inicio?: 'caso' | 'resuelto', forzarRed?: boolean }} [opciones] base: colores antes del
+   * @param {{ base?: number[], inicio?: 'caso' | 'resuelto', forzarRed?: boolean, solo?: 'aristas' | 'esquinas' | 'triángulos' }} [opciones] solo: a color, solo
+   *   ese tipo de pieza (FTO: lo que importa en esa etapa); base: colores antes del
    *   caso (el resuelto con la `vista` del tutorial); forzarRed: la red aunque solo toque la capa de arriba (bandaged)
    * @returns {DatosDiagrama}
    */
@@ -176,7 +181,10 @@ export function crearDiagramas(p) {
     const base = opciones.base || s0;
     const r = permutacion(alg);
     // piezas que cambian: alguna pegatina con otro color (lo que se ve; dos centros iguales que se cambian no cuentan)
-    const afectadas = piezas.map((x, k) => (x.pegatinas.some((i) => s0[r[i]] !== s0[i]) ? k : -1)).filter((k) => k >= 0);
+    // (los triángulos del FTO, todos los que se mueven: dos de los tres del ciclo son iguales)
+    const cambia = (/** @type {number} */ i) => (opciones.solo === 'triángulos' ? r[i] !== i : s0[r[i]] !== s0[i]);
+    const afectadas = piezas.map((x, k) => (x.pegatinas.some(cambia) ? k : -1))
+      .filter((k) => k >= 0 && (!opciones.solo || piezas[k].tipo === PEGATINAS_TIPO[opciones.solo]));
     /** @type {Map<number, number>} origen → destino */
     const siguiente = new Map();
     /** @type {MarcaDiagrama[]} */
@@ -188,7 +196,7 @@ export function crearDiagramas(p) {
       const de = piezaDe[r[piezas[k].pegatinas[0]]];
       // en su sitio, o una igual (dos aristas iguales de un cubo grande que se cambian: se ve la arista volteada)
       const mismos = piezas[k].pegatinas.map((i) => s0[r[i]]).sort((x, y) => x - y).join() === piezas[k].pegatinas.map((i) => s0[i]).sort((x, y) => x - y).join();
-      if (de === k || mismos) marcas.push({ pieza: k, giro: sentido(k, r) });
+      if (de === k || (mismos && opciones.solo !== 'triángulos')) marcas.push({ pieza: k, giro: sentido(k, r) });
       else if (esAfectada.has(de)) siguiente.set(de, k);
       else sinOrigen.push(k);
     }
@@ -243,7 +251,7 @@ export function crearDiagramas(p) {
       }
     }
     if (marcas.length) {
-      const sentidos = { horario: 'en sentido horario', antihorario: 'en sentido antihorario', volteo: 'volteada' };
+      const sentidos = { horario: 'en sentido horario', antihorario: 'en sentido antihorario', volteo: 'volteada', media: 'media vuelta' };
       if (marcas.every((m) => nombre(m.pieza))) partes.push(`Giran en su sitio: ${marcas.map((m) => `${nombre(m.pieza)} (${sentidos[m.giro]})`).join(', ')}.`);
       else partes.push(`Giran en su sitio ${marcas.length} ${marcas.length === 1 ? 'pieza' : 'piezas'} (${marcas.map((m) => sentidos[m.giro]).join(', ')}).`);
     }

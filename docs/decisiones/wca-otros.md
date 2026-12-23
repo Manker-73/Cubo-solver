@@ -236,3 +236,44 @@ Ningún cambio en `main.js`: el FTO entra por el registro (sale de `PUZZLES_PRON
 # Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
 - **`estaResuelto` del Square-1 mira también la capa del medio**: antes daba por resueltos `(6,6)`, `(3,-3)` y `(-3,3)` desde el resuelto,
   con las dos capas giradas respecto a la del medio. El solver ya daba el giro que falta; era el juez (y el texto «Resuelto») el que fallaba.
+
+# Sesión «scramble deformado y tutorial del FTO» (23/12/2026): reglamento de 2027 y tutorial
+
+## Reglamento de 2027 frente a la app
+- **Fuente**: rama `draft` de github.com/thewca/wca-regulations, commit `878551e7` (14/12/2026; PR #1302 «Regulation Changes for 2027»,
+  fusionado). Su cabecera dice «Version: January 2, 2027»: esa es la fecha en que entra el FTO. La web oficial y la rama `official`
+  siguen con la versión del 1/4/2026, sin FTO. Es, por tanto, el texto final previsto, **aún no publicado en la web** el 23/12/2026.
+- La rama `drafts2027` y el PR #31 de la noche 12 ya no están en ese repositorio.
+
+| Regla | Dice | La app |
+|---|---|---|
+| 12f1 | Cuatro caras a la vista y su vértice común hacia quien lo sujeta | Igual |
+| 12f2, 12f3 | U F R L B D BR BL, 120° horario; con ', antihorario | Igual |
+| 4d6 | Blanco arriba y verde delante | Igual |
+| 4b3 | Estado aleatorio, a 2 giros o más del resuelto (sin excepción para el FTO) | Igual |
+| 3a3 | Un color distinto por cara, sin esquema obligatorio | El de TNoodle |
+| 10f3 | Desalineación máxima de 60° | No se usa |
+
+- **No ha habido nada que corregir**: scrambles, enlaces y colores siguen igual. El reglamento no fija un texto para el scramble aparte de la notación.
+
+## Tutorial: aristas, esquinas y triángulos
+- **Por qué este método**: es el orden de Jaap y del curso de principiantes de StrefaKostek. Ocho secuencias, casi todas de 3 a 8 giros, y ninguna
+  etapa estropea la anterior. El **Bencisco** (Ben Streeter) es mucho más corto, pero sus pasos intuitivos (tríos y centros) son lo
+  difícil para quien empieza: se cita para después.
+- **Aristas**: dos disparadores en espejo. Al acabar los seis huecos quedan tres aristas en ciclo (la permutación es par): un giro de U.
+- **Esquinas**: U y F solo comparten un vértice y ninguna arista, así que `U F U' F'` no mueve aristas. Con «Cruzadas», «De una cara» y su
+  inversa salen los 40 ciclos de tres (24 + 8 + 8).
+- **Triángulos**: por encuentro en el medio, con U R F L no hay ciclos puros de menos de 10 giros (ni de 8 o menos con las ocho caras). Se
+  enseña uno de 11 y su espejo: tienen dos de los tres triángulos en una misma cara, así que cada vez **entra uno bueno y no se
+  estropea ninguno**, y las dos caras se ven a la vez. Los de 10 llevan una de las caras detrás.
+- **Prueba de que está completo** (`tests/tutorial-fto.test.mjs`): un robot sigue las etapas con los algoritmos leídos del tutorial.
+  Media de **205 giros** (6,8 + 21,3 + 9,8 + 12,9 + 154,5) y 257 como mucho en 150 scrambles; 13 secuencias de triángulos. Sabotajes: 4 de 4.
+- **Diagramas**: con `diagrama` solo va a color el tipo de pieza de esa etapa. En los de triángulos se sigue cada pieza, no su
+  color: dos de los tres son iguales y por colores parecería un intercambio.
+
+## Lo que Óscar puede comprobar con un FTO físico
+1. Los colores: blanco arriba y verde en F; rojo a la derecha, morado a la izquierda; detrás, azul (toca al blanco), gris (al rojo), naranja (al morado) y amarillo (al verde).
+2. `U` en sentido horario mirando la cara blanca: la arista de detrás pasa a la derecha.
+3. Desde el resuelto, `U F U' F'`: ninguna arista cambia. Con `L' R' L R` detrás, solo dos esquinas giran media vuelta (y triángulos).
+4. Desde el resuelto, `L U' R U R' L F R' F' R L`: solo se ven cambiados un triángulo blanco y uno verde.
+5. Resolverlo entero solo con el tutorial, y si algún texto no se entiende.

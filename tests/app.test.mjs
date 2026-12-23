@@ -1857,7 +1857,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
   const { w, doc, hasta } = ctx;
   try {
     await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
-    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 14, 'catorce tarjetas (10 básicos y 4 consejos)');
+    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 15, 'quince tarjetas (11 básicos y 4 consejos)');
     assert.deepEqual([...w.cuboSolver.construidos()], [], 'el índice no construye puzzles');
     assert.equal(doc.getElementById('herramienta').hidden, true);
     // tutorial del 3x3
@@ -1884,7 +1884,8 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
     assert.equal(doc.querySelectorAll('a[href*="aprender="], #sel-metodo, #explicacion').length, 0);
     for (const [vieja, nueva, tarjetas] of [
       ['#/wca/pyraminx?aprender=principiantes&etapa=Centros', '#/tutoriales/pyraminx', false],
-      ['#/wca/fto?aprender=principiantes', '#/tutoriales', true],
+      ['#/wca/fto?aprender=principiantes', '#/tutoriales/fto', false],
+      ['#/otros/kilominx?aprender=principiantes', '#/tutoriales', true],
       ['#/wca/3x3?aprender=cfop&etapa=OLL', '#/tutoriales/3x3', false],
     ]) {
       w.location.hash = vieja;
@@ -1894,11 +1895,11 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
       assert.equal(doc.getElementById('herramienta').hidden, true, vieja);
     }
     // los enlaces de cada herramienta
-    for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboides/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/otros/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx']]) {
+    for (const [hash, destino] of [['#/bandaged', 'bandaged'], ['#/cuboides/3x3x2', 'cuboids'], ['#/shapemods/axis', 'shapemods'], ['#/otros/clover', 'clover'], ['#/wca/pyraminx', 'pyraminx'], ['#/wca/fto', 'fto']]) {
       w.location.hash = hash;
       await hasta(() => !doc.getElementById('enlace-tutorial').hidden && doc.getElementById('enlace-tutorial').getAttribute('href') === `#/tutoriales/${destino}`);
     }
-    w.location.hash = '#/wca/fto';
+    w.location.hash = '#/otros/kilominx';
     await hasta(() => doc.getElementById('enlace-tutorial').hidden);
     // los consejos de los vendados enlazan la herramienta
     w.location.hash = '#/tutoriales/bandaged';

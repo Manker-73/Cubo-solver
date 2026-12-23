@@ -857,6 +857,8 @@ export interface EfectoAlgoritmo {
   piezas?: string[];
   /** (vendados) Cada bloque acaba en las posiciones de su sitio, pero al revés (las piezas sueltas pueden cambiar). */
   bloqueAlReves?: boolean;
+  /** (FTO) Piezas de cada tipo que cambian de sitio, también si a él llega otra igual; de los demás tipos, ninguna. */
+  mueveExacto?: Record<string, number>;
   /** (shape mods) Solo cambia la orientación de los centros: el resto queda resuelto y con `veces` repeticiones, todo. */
   centros?: { veces: number };
 }
@@ -869,6 +871,11 @@ export interface AlgoritmoTutorial {
   efecto: EfectoAlgoritmo;
   /** Desde dónde lo reproduce la vista: el caso que resuelve (por defecto) o el puzzle resuelto. */
   inicio?: 'caso' | 'resuelto';
+  /**
+   * (FTO) El diagrama solo enseña ese tipo de pieza: en esa etapa, lo demás aún no importa. Los triángulos, todos los
+   * que se mueven, aunque a su sitio llegue otro del mismo color.
+   */
+  diagrama?: 'aristas' | 'esquinas' | 'triángulos';
   /** Puzzle en el que se comprueba y se ve, si no es el del tutorial. */
   puzzle?: string;
 }

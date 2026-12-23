@@ -1,8 +1,8 @@
 // @ts-check
 // FTO (Face-Turning Octahedron): geometría, red 2D, giros, piezas y orientación libre.
 //
-// Notación WCA (Reglamento 2027, 12f; borrador en la rama drafts2027 de
-// github.com/thewca/wca-regulations, PR #31 «P002-FTO»):
+// Notación WCA (Reglamento 2027, 12f; texto con fecha del 2 de enero de 2027 en la rama draft de
+// github.com/thewca/wca-regulations, PR #1302):
 //   12f1) se sujeta con cuatro caras a la vista y el vértice que comparten hacia quien mezcla;
 //   12f2) U (arriba), F (delante, la de abajo de las cuatro), R (derecha), L (izquierda),
 //         B (detrás, vecina de U), D (abajo, vecina de F), BR (detrás a la derecha, vecina de R),

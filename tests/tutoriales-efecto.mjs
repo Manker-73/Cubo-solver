@@ -18,6 +18,7 @@ export const CARAS = {
   cubo: ['U', 'R', 'F', 'D', 'L', 'B'],
   pyraminx: ['F', 'L', 'R', 'D'],
   megaminx: ['U', 'F', 'R', 'BR', 'BL', 'L', 'D', 'DR', 'DBR', 'B', 'DBL', 'DL'],
+  fto: ['U', 'F', 'R', 'L', 'B', 'D', 'BR', 'BL'],
 };
 
 /** Las 24 formas de sujetar un cubo. */
@@ -31,6 +32,7 @@ const TIPO_PUZZLE = {
   '3x3x1': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
   superfloppy: { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
   'superfloppy-imitacion': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
+  fto: { 1: 'triángulos', 2: 'aristas', 4: 'esquinas' },
   clover: { 1: 'pétalos', 2: 'hojas' },
 };
 
@@ -42,7 +44,7 @@ export async function crearEfecto(id, opciones = {}) {
   const p = await cargarPuzzle(id);
   const s0 = /** @type {number[]} */ (p.estadoResuelto());
   const n = s0.length;
-  const caras = opciones.caras || (id === 'pyraminx' ? CARAS.pyraminx : id === 'megaminx' ? CARAS.megaminx : CARAS.cubo);
+  const caras = opciones.caras || (id === 'pyraminx' ? CARAS.pyraminx : id === 'megaminx' ? CARAS.megaminx : id === 'fto' ? CARAS.fto : CARAS.cubo);
   const esCubo = /^\d+x\d+$/.test(id);
   /** @type {Map<string, number[]>} */
   const porPieza = new Map();
@@ -111,5 +113,13 @@ export async function crearEfecto(id, opciones = {}) {
     }
     return Infinity;
   }
-  return { p, s0, piezas, caras, efecto, colores, pegatinasCara, orden, sinColorDeCara };
+  /** Piezas de cada tipo que cambian de sitio o giran, también si llega otra igual (siguiendo cada pegatina por separado). @param {string} alg */
+  function movidas(alg) {
+    const movs = p.parsear(alg);
+    /** @type {Record<string, number>} */
+    const r = {};
+    for (const pz of piezas) if (pz.pegatinas.some((i) => /** @type {number[]} */ (p.aplicarSecuencia(ident.map((x) => (x === i ? 1 : 0)), movs))[i] !== 1)) r[pz.tipo] = (r[pz.tipo] || 0) + 1;
+    return r;
+  }
+  return { p, s0, movidas, piezas, caras, efecto, colores, pegatinasCara, orden, sinColorDeCara };
 }

@@ -75,7 +75,8 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
   assert.deepEqual(leerRuta('#/wca/3x3?caso=R%20U', ''), { seccion: 'wca', puzzle: '3x3', consulta: 'caso=R%20U' });
   assert.deepEqual(leerRuta('#/wca/3x3', ''), { seccion: 'wca', puzzle: '3x3' });
   assert.equal(tutorialDe('wca', '3x3'), '3x3');
-  assert.equal(tutorialDe('wca', 'fto'), null);
+  assert.equal(tutorialDe('wca', 'fto'), 'fto');
+  assert.equal(tutorialDe('others', 'kilominx'), null);
   assert.equal(tutorialDe('bandaged', '3x3'), 'bandaged');
   assert.equal(tutorialDe('cuboids', 'superfloppy'), 'cuboids');
   assert.equal(tutorialDe('others', 'clover'), 'clover');
@@ -429,7 +430,8 @@ test('diseño: los enlaces antiguos del modo Aprender llevan a Tutoriales', () =
     ...['2x2', '3x3', '4x4', '5x5', 'pyraminx', 'skewb', 'square1'].map((p) => [`#/wca/${p}?aprender=principiantes&etapa=Primera%20capa`, `#/tutoriales/${p}`]),
     ['#/wca/3x3?aprender=cfop', '#/tutoriales/3x3'],
     ['#/wca/3x3?caso=R&aprender=cfop', '#/tutoriales/3x3'],
-    ['#/wca/fto?aprender=x', '#/tutoriales'],
+    ['#/wca/fto?aprender=x', '#/tutoriales/fto'],
+    ['#/otros/kilominx?aprender=x', '#/tutoriales'],
     ['#/wca?aprender=cfop', '#/tutoriales'],
     ['#/others/clover?aprender=x&etapa=y', '#/tutoriales/clover'],
     ['#/cuboides/3x3x2?aprender=x', '#/tutoriales/cuboids'],

@@ -27,12 +27,12 @@ export const SECCIONES = [
 ];
 
 /**
- * Tutoriales (sesión «Tutorials»): los básicos (uno por puzzle de la WCA, salvo el FTO) y los consejos (por categoría).
+ * Tutoriales (sesión «Tutorials»): los básicos (uno por puzzle de la WCA) y los consejos (por categoría).
  * Solo ids y nombres: el contenido es el trozo de los tutoriales (src/tutoriales/), que se carga al entrar en la
  * sección. Lo usan la portada (su tarjeta) y las herramientas (el enlace a su tutorial); tests/tutoriales.test.mjs
  * comprueba que coincide con el contenido.
  */
-export const TUTORIALES_BASICOS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx'];
+export const TUTORIALES_BASICOS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto'];
 export const TUTORIALES_CONSEJOS = ['bandaged', 'cuboids', 'shapemods', 'clover'];
 
 /**

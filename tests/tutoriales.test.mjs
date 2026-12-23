@@ -64,6 +64,7 @@ export async function comprobarAlgoritmo(puzzle, a, cache = new Map()) {
     const tipos = new Set([...Object.keys(ef.cambia), ...Object.keys(porTipo)]);
     for (const t of tipos) if ((porTipo[t] || 0) !== (ef.cambia[t] || 0)) fallos.push(`${t} que cambian: ${porTipo[t] || 0}, dice ${ef.cambia[t] || 0}`);
   }
+  if (ef.mueveExacto) { const m = E.movidas(a.alg); for (const t of new Set([...Object.keys(m), ...Object.keys(ef.mueveExacto)])) if (m[t] !== ef.mueveExacto[t]) fallos.push(`${t} que se mueven: ${m[t] || 0}, dice ${ef.mueveExacto[t] || 0}`); }
   if (ef.sinCambiar) for (const t of ef.sinCambiar) if (porTipo[t]) fallos.push(`cambian ${porTipo[t]} ${t}`);
   if (ef.mueve) for (const t of ef.mueve) if (!porTipo[t]) fallos.push(`no cambia ningún ${t}`);
   if (ef.enCara) { const n = cambios.filter((x) => x.caras.includes(ef.enCara.cara)).length; if (n !== ef.enCara.n) fallos.push(`piezas de la cara ${ef.enCara.cara} que cambian: ${n}, dice ${ef.enCara.n}`); }

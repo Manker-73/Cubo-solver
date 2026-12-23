@@ -2,6 +2,26 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «scramble deformado y tutorial del FTO» (23/12/2026)
+
+Dos trabajos independientes. Decisiones y medidas: `clover.md` y `wca-otros.md`, en `docs/decisiones/`.
+
+### Hecho
+- **Clover con jumbling**: el scramble (estado aleatorio con forma de cubo) lleva detrás 5 giros con jumbling y acaba siempre deformado. Su
+  imagen es siempre la 3D, el texto del tipo lo dice y «Colocar piezas» explica por qué no se abre con el cubo deformado.
+- **Reglamento de 2027**: comparado con el texto ya fusionado en la rama `draft` de la WCA; la app coincide en todo.
+- **Tutorial del FTO** (`#/tutoriales/fto`): piezas, notación, cinco etapas y ocho secuencias con su diagrama.
+
+### Medidas
+- Clover (200 scrambles): 54,4 → 59,4 giros de scramble y 54,4 → 58,1 de solución; ~1800 formas distintas en 2000.
+- FTO siguiendo el tutorial: 205 giros de media, 257 como mucho (150 scrambles).
+- `dist/index.html`: 851,8 → 862,0 KB (el trozo de tutoriales, 104,0 → 113,3 KB).
+
+### Verificación
+- Las áreas tocadas y el humo, con los mismos ficheros, casos y niveles que `test:solo` y `test:humo` pero repartidos en procesos paralelos:
+  sin fallos (dos de `diseno` esperaban que el FTO no tuviera tutorial: corregidos). `tests/huellas.json`, sin cambios.
+- Chromium: `comprobar-clover-jumbling.py`, `comprobar-tutoriales.py` y `comprobar-diagramas.py`, sin fallos ni errores de consola.
+
 ## Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
 
 Objetivo: INT-8, TST-2, TST-1, TST-8, lo que faltaba de INT-4 y TST-10 del repaso general. Decisiones: `app-y-ui.md`,
