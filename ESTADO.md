@@ -14,8 +14,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «no perder lo pintado, y tests que faltan» (23/12/2026): el editor se conserva al ir al tutorial, a otro puzzle o a la portada y volver ✔ · al dejar un puzzle mientras se resuelve, la búsqueda se corta sin perder las tablas (2x2 tras dejar un 7x7: ~6 s → menos de 1 s; con `file://`, como antes) ✔ · tests nuevos de `estaResuelto` (encontró un fallo en el Square-1, arreglado), del reparto de los scrambles, de «Cancelar», de los siameses y de la cancelación ✔ · 14 nombres sin uso fuera ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 849,6 → 851,8 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa de «soluciones más cortas en 4x4–7x7»: 51407859464, sobre el commit `549ff3f`. Comprobar su resultado.
-- La de «scramble deformado y tutorial del FTO» (51396321520) terminó bien ✔.
+- La de «soluciones más cortas en 4x4–7x7» (51407859464) terminó bien ✔.
+- Sesión «Mixup Cube 3x3x3» (24/12/2026): en curso.
 
 ## Situación por áreas
 
