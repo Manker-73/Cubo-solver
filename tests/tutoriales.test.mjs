@@ -290,6 +290,12 @@ test('tutoriales 4x4 y 6x6: el orden de los centros que dice el texto es el del 
   }
 });
 
+test('tutorial 6x6: hay algoritmo para la paridad de una sola capa de aristas; en el 4x4 no se habla de ella', () => {
+  const algs = etapaDe('6x6', 'Paridades').algoritmos.map((a) => a.alg);
+  assert.ok(algs.includes(PARIDADES_GRANDES.arista7capa2) && algs.includes(PARIDADES_GRANDES.arista7capa3));
+  assert.doesNotMatch(textosDe('4x4'), /paridad de aristas/);
+});
+
 test('tutorial 2x2: cada PBL es el caso que dice su nombre, con las parejas donde dice', async () => {
   const E = await crearEfecto('2x2');
   const tipo = (f) => (f.length === 4 ? 'todas' : f);

@@ -9,7 +9,7 @@ import { EMPAREJAR_ARISTAS, PARIDAD_ARISTA_5, PARIDAD_OLL_4, PARIDAD_PLL_4, PARI
 const RESUMEN = {
   4: 'Sin centro fijo ni aristas de una pieza: se reduce a un 3x3 (centros, aristas emparejadas) y aparecen dos paridades que el 3x3 no tiene.',
   5: 'Como el 4x4, pero con centro fijo: los centros tienen X y cruz, cada arista tiene tres piezas y hay una sola paridad, al emparejar.',
-  6: 'Reducción con centros de 4x4 y aristas de cuatro piezas. Mismas paridades que el 4x4, con capas anchas de tres.',
+  6: 'Reducción con centros de 4x4 y aristas de cuatro piezas. Las paridades del 4x4, con capas anchas de tres, y las de una capa de aristas, como en el 7x7.',
   7: 'El más grande de la WCA: centros de 5x5 y aristas de cinco piezas, con la paridad de aristas del 5x5 en cada capa.',
 };
 
@@ -33,6 +33,8 @@ function tutorialGrande(N) {
   ] : N === 5 ? [
     { nombre: 'Paridad de aristas', alg: PARIDAD_ARISTA_5.alg, texto: 'Cambia entre sí las dos piezas de los lados de la arista de arriba delante (la del medio no se mueve). No toca nada más.', efecto: { capa: 'U', cambia: { aristas: 2 }, soloGiran: true } },
   ] : N === 6 ? [
+    { nombre: 'Paridad de aristas (capa 2)', alg: PARIDADES_GRANDES.arista7capa2, texto: 'Al emparejar: cambia entre sí las dos piezas de fuera (segunda capa) de la arista de arriba delante. No toca nada más.', efecto: { capa: 'U', cambia: { aristas: 2 }, soloGiran: true } },
+    { nombre: 'Paridad de aristas (capa 3)', alg: PARIDADES_GRANDES.arista7capa3, texto: 'La misma con la capa 3 (3Rw Rw\' en lugar de Rw R\'): las dos piezas de dentro.', efecto: { capa: 'U', cambia: { aristas: 2 }, soloGiran: true } },
     { nombre: 'Paridad OLL (6x6)', alg: PARIDADES_GRANDES.oll6, texto: 'La del 4x4 con 3Rw: voltea las cuatro piezas interiores de la arista de arriba delante. Solo cambia la capa de arriba.', efecto: { capa: 'U', sinColor: { cara: 'U', tipo: 'aristas', n: 4 } } },
     { nombre: 'Paridad PLL (6x6)', alg: PARIDADES_GRANDES.pll6, texto: 'La del 4x4 con 3Rw y 3Uw: intercambia las partes interiores de dos aristas de arriba. La cara de arriba sigue de su color.', efecto: { capa: 'U', caraIgual: ['U'] } },
   ] : [
@@ -57,7 +59,7 @@ function tutorialGrande(N) {
       titulo: 'Aristas',
       texto: [
         `Cada arista tiene ${N - 2} piezas, que hay que juntar. Se busca una pieza que encaje con otra, se alinean con un giro ancho (${N >= 6 ? 'Uw o 3Uw' : 'Uw'}), se cambia la arista del hueco por otra sin terminar y se deshace el giro ancho: los centros vuelven a estar como antes.`,
-        'Al final quedan dos aristas que se emparejan a la vez; si en la última sale una pieza al revés, es la paridad de aristas.',
+        N === 4 ? 'Al final quedan dos aristas que se emparejan a la vez.' : 'Al final quedan dos aristas que se emparejan a la vez; si en la última quedan dos piezas al revés, es la paridad de aristas.',
       ],
       algoritmos: emparejar,
     },
@@ -75,7 +77,7 @@ function tutorialGrande(N) {
           : 'Como en el 5x5, la paridad aparece al emparejar: dos piezas de una capa de la arista al revés. Hay una versión del algoritmo para cada capa de piezas de la arista.']
         : [
           'Pueden salir dos situaciones imposibles en un 3x3: una sola arista volteada al orientar la última capa (paridad OLL) o dos aristas intercambiadas solas al permutarla (paridad PLL). Se arreglan con su algoritmo y se sigue como un 3x3.',
-          ...(N === 6 ? ['En el 6x6, cada capa de piezas de las aristas puede tener su paridad; estas versiones mueven a la vez las dos capas interiores.'] : []),
+          ...(N === 6 ? ['En el 6x6, además, cada capa de piezas de las aristas puede tener su paridad. Si al emparejar la última arista dos de sus cuatro piezas quedan al revés, usa el algoritmo de su capa: el de la 2 para las de fuera y el de la 3 para las de dentro. La paridad OLL y la PLL, con las aristas ya emparejadas, mueven las cuatro a la vez.'] : []),
         ],
       algoritmos: paridades,
     },
