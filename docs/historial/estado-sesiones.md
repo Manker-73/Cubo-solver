@@ -2,6 +2,32 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026)
+
+Decisiones, y lo que no funcionó: `nxn-y-kociemba.md`, en `docs/decisiones/`.
+
+### Hecho
+- Centros del 5x5–7x7 con una búsqueda en haz y un remate con conmutadores (`nxn-haz.js`), en vez de IDA* por parejas de órbitas y 3-ciclos voraces.
+- Test nuevo: los centros salen siempre por el haz, son cortos y son los mismos con el reloj lento; topes de longitud más bajos en 5x5–7x7.
+
+### Medidas (24 scrambles por tamaño, los mismos antes y después; media / máximo)
+| | giros antes | giros después | centros antes → después |
+|---|---|---|---|
+| 4x4 | 53,3 / 57 | sin cambios | — |
+| 5x5 | 118,5 / 217 | 106,0 / 120 | 43,7 → 34,3 |
+| 6x6 | 261,1 / 287 | 229,7 / 251 | 151,5 → 115,3 |
+| 7x7 | 346,7 / 424 | 330,2 / 368 | 209,5 → 189,8 |
+
+- Medianas: 5x5 106,5 → 106; 6x6 260 → 229; 7x7 344,5 → 328,5. En el 5x5, casi toda la mejora de la media viene de que ya no hay casos malos (antes, hasta 217 giros).
+- Node en escritorio, un hilo por tamaño (6 casos; media): 5x5 3,5 → 2,6 s; 6x6 6,6 → 6,9 s; 7x7 9,4 → 9,0 s.
+- Chromium con CPU ×4 (4 casos; en el 7x7, los 2 medidos antes): 5x5 25,6 → 11,0 s; 6x6 30,4 → 34,4 s; 7x7 52,4 → 44,3 s. Tablas: 52 → 27, 64 → 58 y 73 → 72 s
+  (varias páginas a la vez: comparables entre sí, no como tiempo absoluto).
+- `dist/index.html`: 862,0 → 866,3 KB.
+
+### Verificación
+- Áreas nxn y vendado (nivel rápido) y humo, repartidos en procesos paralelos: sin fallos; tipos y build, limpios. 500 casos del 4x4, resueltos.
+- Action rápida 51407859629 ✔; Pages 51407859568 ✔; completa lanzada: 51407859464.
+
 ## Sesión «scramble deformado y tutorial del FTO» (23/12/2026)
 
 Dos trabajos independientes. Decisiones y medidas: `clover.md` y `wca-otros.md`, en `docs/decisiones/`.

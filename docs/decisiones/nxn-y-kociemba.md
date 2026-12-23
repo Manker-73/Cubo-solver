@@ -138,3 +138,28 @@ Sustituye a lo dicho antes sobre los límites en ms y el segundo intento del 4x4
   que no hay que normalizar la orientación (la causa del fallo en los pares). 2–9 ms por estado mezclado; la reducción no cambia. No se
   usa cuando se pide un `metodo` (los tests del respaldo).
 - Un radio mayor no se ha puesto: con 3 + 2 la tabla del 7x7 tendría ~100.000 estados para un caso que casi no se da.
+
+# Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026): centros por haz
+Sustituye a la búsqueda IDA* por parejas de órbitas y a los 3-ciclos voraces en los centros del 5x5–7x7 (noches 4 y 6). El código antiguo se ha quitado.
+- **Dónde se iban los giros** (24 casos, semilla fija; centros / aristas / 3x3 / paridad): 5x5 43,7 / 56,3 / 18,4 / 0,1; 6x6 151,5 / 86,3 / 19,8 / 3,5;
+  7x7 209,5 / 118,3 / 18,9 / 0. En el 6x6, la búsqueda resolvía los centros en X en ~31 giros y los oblicuos costaban ~120.
+- **Haz y remate** (`nxn-haz.js`): las tres etapas de siempre, con todas las órbitas a la vez en el 5x5 y el 6x6. Un haz de 2.000–3.000 estados,
+  ordenado por la suma de las distancias, deja unas pocas piezas fuera; otro haz pequeño de conmutadores termina desde los 20 mejores
+  estados de cualquier nivel. La nota de la noche 4 (el haz «se atasca a un giro») sigue siendo cierta: lo que lo arregla es el remate.
+- Lo que más ayudó en el remate, por orden: contar los giros **reales** (lo que se anula con lo anterior; 6x6, ~135 → ~119); **recortar** el final de
+  los conmutadores en las etapas 1 y 2 (lo que solo mueve piezas dentro de su clase sobra; 183 → 158); añadir [A, B] de dos capas (4 giros).
+- En N impar no se recortan los giros que mueven los centros fijos: el cubo quedaba sin resolver (2 de 14 casos en el 5x5, arreglado).
+- **7x7**: con las seis órbitas a la vez sale peor (220–270). Van por haz las exteriores y luego las interiores con la capa 3 suelta (~79 giros),
+  y los oblicuos, al final, con el remate (ancho 40).
+- **5x5**: se prueban las tres rotaciones del cubo y se queda la más corta (36,3 → 34,3), porque el haz es mucho más rápido que la búsqueda anterior.
+- El trabajo es fijo (anchos y niveles), no depende del reloj. Si una etapa no sale, los 3-ciclos de siempre.
+- **Limpieza final**: ya existía (`simplificarNxN` une los tramos del mismo eje de toda la solución, también entre etapas); no había nada que ganar.
+
+## Lo que no funcionó
+- Solo cambiar el voraz de los oblicuos por un haz de conmutadores, con los centros en X ya resueltos: 6x6 151 → 142.
+- En el 6x6, primero los centros en X y luego los oblicuos dentro de cada etapa: 159–176. Dar más peso a las piezas fuera de sitio en las etapas 2 y 3: peor.
+- Haz más ancho en las dos primeras etapas sin contar las piezas fuera: igual con 300 que con 1.000. Más estrecho (1.500) en todo: +8 giros en el 6x6 y el 7x7.
+- 6x6 con dos rotaciones y un haz de 1.000: +11 giros en los centros y más lento.
+- Sin probar: anchos mayores en el 7x7 (184 con el remate a 60, frente a 192 con 20, en 5 casos) y conmutadores de 10 giros (186; el doble de tiempo y de memoria).
+- Lo siguiente más caro son las aristas (6x6 ~90, 7x7 ~120), que no se han tocado. En móvil, el voraz de aristas del 6x6/7x7 va sin anticipar porque los centros
+  pasan de 5 s (`prisa`, por reloj): ahí hay ~6 giros en el 6x6.

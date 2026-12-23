@@ -34,7 +34,8 @@ src/
     nxn-grupo.js    NxN: demostración de las restricciones (Schreier–Sims + paridades por órbita)
     cubo-grande.js  4x4–7x7: validador y solver por reducción (búsqueda + "aristas libres" + conmutadores + Kociemba)
     tpr4.js         4x4: reducción por búsqueda en tres fases (centros y aristas, sin paridades)
-    nxn-centros.js  5x5–7x7: centros por búsqueda en tres etapas (IDA*, dos órbitas a la vez)
+    nxn-centros.js  5x5–7x7: giros, tablas y plan de la búsqueda de centros en tres etapas
+    nxn-haz.js      5x5–7x7: la búsqueda de los centros (haz y remate con conmutadores)
     cubo-comun.js   piezas y mensajes compartidos por 2x2/3x3
     cubo2.js        2x2 (validador, IDA* óptimo, estado aleatorio)
     cubo3.js        3x3 (validador, Kociemba, estado aleatorio)
