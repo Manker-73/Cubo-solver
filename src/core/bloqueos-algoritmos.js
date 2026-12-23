@@ -477,7 +477,7 @@ function motivo(tipo, estado, g, t, sueltas = { esquinas: 0, aristas: 0 }) {
 
 /**
  * @typedef {{ presupuesto?: number, porTipo?: number, alProgreso?: (fase: FaseAnalisis, fraccion: number) => void }} OpcionesAlgoritmos
- * @typedef {{ tipo: TipoAlgoritmo, pieza: string, algoritmos: Array<{ alg: string, forma: string }>, maxS?: number, presupuesto?: number }} PedidoConjugado
+ * @typedef {{ tipo: TipoAlgoritmo, pieza: string, algoritmos: Array<{ alg: string, forma: string, clase: ClaseAlgoritmo }>, maxS?: number, presupuesto?: number }} PedidoConjugado
  * @typedef {{ ok: true, algoritmo: AlgoritmoBandaged | null, yaLaMueve: boolean, pasos: number, maxS: number, agotado: boolean } | { ok: false, errores: string[] }} ResultadoConjugado
  */
 
@@ -853,7 +853,7 @@ export function conjugadoParaPieza(p, pedido) {
   const tocaObjetivo = (S) => { const i = mod.idxMovil[kObjetivo]; return i >= 0 && S[i] !== M.S0[i]; };
   /** @type {number[]} */
   const Sw = [];
-  /** @type {{ w: number[], S: number[], X: { alg: string, forma: string } } | null} */
+  /** @type {{ w: number[], S: number[], X: PedidoConjugado['algoritmos'][0] } | null} */
   let hallado = null;
   let agotado = false;
   /** @param {number} k @param {number} L @param {number} ultima @param {Int16Array} S */
@@ -885,7 +885,7 @@ export function conjugadoParaPieza(p, pedido) {
   }
   for (let L = 0; L <= maxS && !hallado && !agotado; L++) dfs(0, L, -1, M.S0);
   if (!hallado) return { ok: true, algoritmo: null, yaLaMueve: false, pasos: gasto.pasos, maxS, agotado };
-  const h = /** @type {{ w: number[], S: number[], X: { alg: string, forma: string } }} */ (hallado);
+  const h = /** @type {{ w: number[], S: number[], X: PedidoConjugado['algoritmos'][0] }} */ (hallado);
   const palabra = mod.reducirPalabra(h.w);
   const S = aplicarLegal(M.S0, palabra);
   const c = S && clasificar(mod, M, S);
@@ -897,6 +897,6 @@ export function conjugadoParaPieza(p, pedido) {
   const nombre = (/** @type {number[]} */ w) => w.map((m) => mod.movs[m]).join(' ');
   return {
     ok: true, yaLaMueve: !h.S.length, pasos: gasto.pasos, maxS, agotado,
-    algoritmo: { tipo: c.tipo, alg, largo: palabra.length, forma: h.S.length ? `[${nombre(h.S)}: ${h.X.forma}]` : h.X.forma, clase: h.S.length ? 'conjugado' : /** @type {ClaseAlgoritmo} */ (h.X.forma.startsWith('(') ? 'potencia' : h.X.forma.includes(':') ? 'conjugado' : 'conmutador'), efecto, descripcion: describir(efecto) },
+    algoritmo: { tipo: c.tipo, alg, largo: palabra.length, forma: h.S.length ? `[${nombre(h.S)}: ${h.X.forma || h.X.alg}]` : h.X.forma, clase: h.S.length ? 'conjugado' : h.X.clase, efecto, descripcion: describir(efecto) },
   };
 }

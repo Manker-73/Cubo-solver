@@ -253,7 +253,7 @@ export function montarConTuCubo(caja, api) {
     boton.disabled = true;
     lista.innerHTML = '<li class="text-sm text-tenue">Buscando…</li>';
     try {
-      const algoritmos = [...tipo.algoritmos, ...(tipo.mas || [])].map((/** @type {any} */ a) => ({ alg: a.alg, forma: a.forma }));
+      const algoritmos = [...tipo.algoritmos, ...(tipo.mas || [])].map((/** @type {any} */ a) => ({ alg: a.alg, forma: a.forma, clase: a.clase }));
       const r = await api.bandaged.conjugado(b, { tipo: tipo.id, pieza, algoritmos });
       if (!caja.isConnected) return;
       if (!r.ok) lista.innerHTML = `<li class="text-sm">${esc(r.errores.join(' '))}</li>`;

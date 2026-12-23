@@ -292,6 +292,23 @@ test('bloqueos: algoritmos: conjugado para una pieza, legal y que la mueve', { t
   comprobarIndependiente(p, c.algoritmo);
 });
 
+test('bloqueos: algoritmos: el conjugado de un algoritmo óptimo (sin forma) dice lo que es', { timeout: 300000 }, () => {
+  const { p, r } = buscar([['UR', 'U'], ['BR', 'B', 'DBR', 'DR'], ['UF', 'UFL'], ['R', 'FR', 'DFR'], ['UBL', 'UL'], ['F', 'DF']]);
+  const t = r.tipos.find((x) => x.id === 'aristas3');
+  const a = t.algoritmos[0];
+  assert.equal(a.clase, 'optimo');
+  // sin preparación: el mismo algoritmo, con su clase (antes salía «conmutador» y nada detrás)
+  const c = conjugadoParaPieza(p, { tipo: 'aristas3', pieza: a.efecto.ciclos[0][0], algoritmos: [a] });
+  assert.ok(c.yaLaMueve);
+  assert.deepEqual([c.algoritmo.alg, c.algoritmo.clase], [a.alg, 'optimo']);
+  // con preparación, la secuencia va escrita (antes, «[S: ]»): con la barra, un algoritmo al que se le quita la forma
+  const b = buscar(BARRA), algs = b.r.tipos.find((x) => x.id === 'aristas3').algoritmos;
+  const uno = { ...algs.find((x) => !x.efecto.ciclos.flat().includes('UF')), forma: '', clase: 'optimo' };
+  const d = conjugadoParaPieza(b.p, { tipo: 'aristas3', pieza: 'UF', algoritmos: [uno] });
+  assert.equal(d.algoritmo.clase, 'conjugado');
+  assert.ok(d.algoritmo.forma.endsWith(`: ${uno.alg}]`), d.algoritmo.forma);
+});
+
 test('bloqueos: algoritmos: el motivo de un 3-ciclo imposible no niega los que además mueven otras piezas', { timeout: 300000 }, () => {
   const { p, r } = buscar([['DBR', 'DR'], ['BL', 'B', 'L'], ['UB', 'UBR', 'UR', 'BR'], ['UFR', 'UF', 'F']]);
   const t = r.tipos.find((x) => x.id === 'aristas3');
