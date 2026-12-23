@@ -145,6 +145,42 @@ export function probarOptimas(puzzle, giros, rotaciones, prof) {
 }
 
 /**
+ * Estados casi resueltos (los que salen girando el puzzle a mano, pintando o colocando piezas, y que un scramble nunca
+ * da): todos los que están a 1 giro del resuelto y `casos` a 2 y a 3 giros al azar (semilla fija). Cada uno se
+ * resuelve, la solución se aplica giro a giro y no pasa del máximo para su distancia.
+ * @param {any} puzzle
+ * @param {{ giros: string[], maximos?: number[], casos?: number, semilla?: number, opciones?: any }} op
+ *   maximos: [a 1 giro, a 2, a 3]; por defecto, los mismos giros de la mezcla
+ * @returns {number[]} la solución más larga a cada distancia
+ */
+export function probarCercanos(puzzle, { giros, maximos = [1, 2, 3], casos = 12, semilla = 1, opciones = {} }) {
+  const rng = rngConSemilla(semilla);
+  const inicio = puzzle.estadoResuelto();
+  /** estado tras una secuencia, o null si algún giro está bloqueado en su sitio */
+  const tras = (sec) => { try { return puzzle.aplicarSecuencia(inicio, sec); } catch { return null; } };
+  const mezclas = [giros.map((g) => [g]).filter(tras), [], []];
+  for (const largo of [2, 3]) {
+    for (let intento = 0; mezclas[largo - 1].length < casos; intento++) {
+      assert.ok(intento < 10000, `${puzzle.id}: no hay mezclas legales de ${largo} giros`);
+      const sec = Array.from({ length: largo }, () => giros[Math.floor(rng() * giros.length)]);
+      if (tras(sec) && !puzzle.buscarRedundancia(sec)) mezclas[largo - 1].push(sec);
+    }
+  }
+  const largas = [];
+  const max = mezclas.map((lista, i) => Math.max(...lista.map((sec) => {
+    const e = tras(sec);
+    const r = puzzle.resolver(e, opciones);
+    const que = `${puzzle.id}: tras ${puzzle.formatear(sec)}`;
+    assert.ok(r.ok, `${que}, el solver no lo resuelve: ${(r.errores || []).join(' | ')}`);
+    assert.ok(puzzle.estaResuelto(puzzle.aplicarSecuencia(e, r.movimientos)), `${que}, la solución no lo resuelve: ${puzzle.formatear(r.movimientos)}`);
+    if (r.movimientos.length > maximos[i]) largas.push(`${que}, ${r.movimientos.length} giros (máximo ${maximos[i]}): ${puzzle.formatear(r.movimientos)}`);
+    return r.movimientos.length;
+  })));
+  assert.equal(largas.length, 0, `${largas.length} soluciones demasiado largas cerca del resuelto (máximos ${max.join(', ')}):\n${largas.slice(0, 12).join('\n')}`);
+  return max;
+}
+
+/**
  * Ejecuta `fn` (síncrona) con un reloj que avanza 1 ms en cada lectura: los límites en milisegundos pasan a ser
  * presupuestos de trabajo, iguales en cualquier máquina.
  */

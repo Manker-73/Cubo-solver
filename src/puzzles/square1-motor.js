@@ -648,8 +648,11 @@ function hashEstado(e) {
   return (a >>> 0) * 2097152 + ((b >>> 0) >>> 11);
 }
 
-/** Recorre todas las secuencias legales de como mucho `max` movimientos (sin dos giros ni dos "/" seguidos). */
-function recorrer(e0, max, visitar, poda) {
+/**
+ * Recorre todas las secuencias legales de como mucho `max` movimientos (sin dos giros ni dos "/" seguidos) hasta que
+ * `visitar` devuelva true. `camino` (opcional): lista en la que quedan los movimientos de esa secuencia.
+ */
+function recorrer(e0, max, visitar, poda, camino = null) {
   function rec(e, p, ultimoCorte) {
     if (visitar(e, p) === true) return true;
     if (p === 0 || (poda && poda(e, p))) return false;
@@ -657,11 +660,15 @@ function recorrer(e0, max, visitar, poda) {
       // un giro (no nulo)
       for (let x = -5; x <= 6; x++) for (let y = -5; y <= 6; y++) {
         if (x === 0 && y === 0) continue;
+        if (camino) camino.push(`(${x},${y})`);
         if (rec(girarCapas(e, x, y), p - 1, false)) return true;
+        if (camino) camino.pop();
       }
     }
     if (ultimoCorte !== true && sePuedeCortar(e)) {
+      if (camino) camino.push('/');
       if (rec(cortar(e), p - 1, true)) return true;
+      if (camino) camino.pop();
     }
     return false;
   }
@@ -691,6 +698,12 @@ function enCercano(e) {
   return false;
 }
 
+/** Movimientos que hacen falta como poco: con h barras (distancia exacta de la forma, la paridad y el medio), 2h − 1. */
+function cotaMovimientos(e) {
+  const h = T.alc.barras[indiceForma(mascara(e.arriba), mascara(e.abajo)) * 4 + paridadEstado(e) * 2 + e.medio];
+  return h <= 0 ? 0 : 2 * h - 1;
+}
+
 /**
  * ¿Hay una solución de como mucho `presupuesto` movimientos (métrica WCA 12c4)?
  * Para presupuesto > 6: encuentro a mitad de camino. Si existe una solución
@@ -702,16 +715,62 @@ function enCercano(e) {
  */
 export function haySolucionCorta(estado, presupuesto) {
   inicializarMotor();
-  const dist = T.alc.barras;
-  const cota = (e) => {
-    const h = dist[indiceForma(mascara(e.arriba), mascara(e.abajo)) * 4 + paridadEstado(e) * 2 + e.medio];
-    return h <= 0 ? 0 : 2 * h - 1;
-  };
   if (presupuesto <= RADIO_CERCA) {
-    return recorrer(estado, presupuesto, esResueltoExacto, (e, p) => cota(e) > p);
+    return recorrer(estado, presupuesto, esResueltoExacto, (e, p) => cotaMovimientos(e) > p);
   }
   const prof = presupuesto - RADIO_CERCA;
-  return recorrer(estado, prof, (e) => enCercano(e), (e, p) => cota(e) > p + RADIO_CERCA);
+  return recorrer(estado, prof, (e) => enCercano(e), (e, p) => cotaMovimientos(e) > p + RADIO_CERCA);
+}
+
+/**
+ * Solución con el menor número de movimientos (métrica 12c4) si hay una de `max` o menos; si no, null (sesión «cubos casi
+ * resueltos»: las dos fases dan 24 movimientos para una mezcla de 8). Trabajo acotado por la profundidad, sin reloj.
+ * @returns {string[] | null}
+ */
+export function solucionCorta(estado, max = 10) {
+  inicializarMotor();
+  // (primero la cota: descarta la mayoría de los estados mezclados sin crear el conjunto de los cercanos)
+  if (cotaMovimientos(estado) > max || !haySolucionCorta(estado, max)) return null;
+  for (let n = 0; n <= Math.min(max, RADIO_CERCA); n++) { const r = finalDirecto(estado, n); if (r) return r; }
+  for (let n = RADIO_CERCA + 1; n <= max; n++) {
+    /** @type {string[]} */
+    const camino = [];
+    /** @type {string[] | null} */
+    let final = null;
+    // el conjunto de cercanos dice dónde acabar; el final (≤ 6 movimientos), con la búsqueda directa
+    const llega = (e) => enCercano(e) && (final = finalDirecto(e, RADIO_CERCA)) !== null;
+    if (recorrer(estado, n - RADIO_CERCA, llega, (e, p) => cotaMovimientos(e) > p + RADIO_CERCA, camino)) return simplificar([...camino, .../** @type {string[]} */ (/** @type {unknown} */ (final))]);
+  }
+  return null;
+}
+
+/** Solución de `max` movimientos o menos, o null: solo prueba giros tras los que se puede hacer "/" (y el que acaba). */
+function finalDirecto(e0, max) {
+  /** @type {string[]} */
+  const camino = [];
+  function rec(e, p, ultimoCorte) {
+    const g = giroHastaResuelto(e);
+    if (g) {
+      const nada = g[0] === 0 && g[1] === 0;
+      if (nada) return true;
+      if (p >= 1 && ultimoCorte !== false) { camino.push(`(${normalizarGiro(g[0])},${normalizarGiro(g[1])})`); return true; }
+    }
+    if (p === 0 || cotaMovimientos(e) > p) return false;
+    if (ultimoCorte !== true && sePuedeCortar(e)) {
+      camino.push('/');
+      if (rec(cortar(e), p - 1, true)) return true;
+      camino.pop();
+    }
+    if (ultimoCorte === false || p < 2) return false;
+    for (const x of T.girosArriba[IDX_MASCARA[mascara(e.arriba)]]) for (const y of T.girosAbajo[IDX_MASCARA[mascara(e.abajo)]]) {
+      if (x === 0 && y === 0) continue;
+      camino.push(`(${normalizarGiro(x)},${normalizarGiro(y)})`);
+      if (rec(girarCapas(e, x, y), p - 1, false)) return true;
+      camino.pop();
+    }
+    return false;
+  }
+  return rec(e0, max, null) ? camino : null;
 }
 // El recorrido ya prueba los giros finales: basta con mirar si el estado visitado está resuelto.
 function esResueltoExacto(e) { const g = giroHastaResuelto(e); return g !== null && g[0] === 0 && g[1] === 0; }

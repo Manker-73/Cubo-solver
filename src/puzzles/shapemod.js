@@ -29,7 +29,7 @@ import { definirPuzzle } from '../core/puzzle.js';
 import { rngSeguro, entero } from '../core/rng.js';
 import {
   MOV_CUBO, NOMBRES_MOV, multiplicar, cuboResuelto, inversaCubo, resolverKociemba, inicializarKociemba,
-  kociembaListo, msTablasKociemba, paridad8,
+  kociembaListo, msTablasKociemba, paridad8, resolverCortoKociemba,
 } from './kociemba.js';
 import {
   crearGeoShapeMod, CARAS, DIR, CARAS_HUECO, NOMBRE_HUECO, TIPO_HUECO, matRot, mv, mm, ID3, transformar, volumen, mismoPoliedro,
@@ -508,6 +508,33 @@ export function crearShapeMod(def) {
     for (let n = 0; n <= max; n++) if (buscar(e, n)) return camino;
     return null;
   }
+  /**
+   * (aristas cuya orientación no se ve: Fisher) Los estados del mecanismo que se ven como `e`: cualquier número par de
+   * esas aristas dadas la vuelta. `canonico` elige uno, que puede estar mucho más lejos del resuelto que otro. El
+   * primero, el propio `e`; en los demás puzzles es el único. Solo para la búsqueda corta: en un estado mezclado, probarlos
+   * todos con el mismo presupuesto acorta la media (28,8 → 28,0) pero alarga uno de cada cuatro.
+   */
+  function volteosQueNoSeVen(e) {
+    let r = [{ cp: e.cp, co: e.co, ep: e.ep, eo: e.eo }];
+    const [primera, ...otras] = e.ep.map((k, i) => (invisible[8 + k] ? i : -1)).filter((i) => i >= 0);
+    for (const i of otras) r = r.flatMap((c) => { const eo = c.eo.slice(); eo[primera] ^= 1; eo[i] ^= 1; return [c, { ...c, eo }]; });
+    return r;
+  }
+  /**
+   * Solución óptima (contando los centros) de un estado normalizado a pocos giros del resuelto, o null: ver
+   * resolverCortoKociemba. Con capas desfasadas, desde la forma de cubo U y D giran sin alinear.
+   */
+  function resolverCerca(e) {
+    const centrosBien = (idx) => {
+      const ct = e.ct.slice();
+      for (const i of idx) { const f = (i / 3) | 0; ct[f] = (ct[f] + (i % 3) + 1) % periodos[f]; }
+      return ct.every((x) => x === 0);
+    };
+    const movs = resolverCortoKociemba(volteosQueNoSeVen(e), { aceptar: conCentros ? centrosBien : undefined });
+    if (!movs || !desfasado) return movs;
+    if (e.cubo && movs.every((m) => m[0] === 'U' || m[0] === 'D')) return movs;
+    return [...(e.cubo ? ['A'] : []), ...movs, "A'"];
+  }
   let centros = null;
   const obtenerCentros = () => (centros ||= crearTablaCentros(periodos));
 
@@ -633,7 +660,8 @@ export function crearShapeMod(def) {
     const t0 = performance.now();
     const n = normalizar(entrada);
     if (n.errores) return { ok: false, errores: n.errores };
-    const movs = dos ? obtenerSolver2().resolver(n.estado) : (clases.length && resolverCorto(n.estado, 3)) || resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
+    const movs = dos ? obtenerSolver2().resolver(n.estado)
+      : (clases.length ? resolverCorto(n.estado, 3) : resolverCerca(n.estado)) || resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
     if (!movs) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
     return { ok: true, movimientos: traducir(movs, n.Q), ms: performance.now() - t0 };
   }

@@ -228,6 +228,17 @@ test('FTO: en una máquina muchísimo más lenta (reloj que salta 1 s) resuelve 
   assert.ok(r.longitudMaxSolucion <= 40, `solución demasiado larga: ${r.longitudMaxSolucion}`);
 });
 
+test('FTO: a dos y tres giros del resuelto, solución de dos y tres (en cualquier orientación)', () => {
+  for (const s of ["R' BL'", "L' BR BL'", 'U D', "F R' U"]) {
+    const e = p.aplicarSecuencia(p.estadoResuelto(), s.split(' '));
+    for (const R of [0, 7, 15].map((i) => p.geo.rotaciones[i])) {
+      const x = aplicarPerm(e, R), r = p.resolver(x);
+      assert.equal(r.movimientos.length, s.split(' ').length, `${s}: ${r.movimientos.join(' ')}`);
+      assert.ok(p.estaResuelto(p.aplicarSecuencia(x, r.movimientos)));
+    }
+  }
+});
+
 test('FTO: estados imposibles rechazados con mensajes claros (uno por restricción)', () => {
   const base = p.aplicarSecuencia(res0, p.parsear("R U' BL F D' L B' BR U"));
   assert.ok(p.validar(base).valido);

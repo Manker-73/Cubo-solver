@@ -379,6 +379,17 @@ for (const p of TODOS) {
   });
 }
 
+test('Fisher Cube: un giro de F o B se deshace con uno (volteos de las aristas del medio que no se ven)', () => {
+  const p = P.fisher;
+  p.inicializar();
+  for (const [mezcla, solucion] of [['F', "F'"], ['B', "B'"], ["F' B'", 'F B'], ["R' F2 B", "B' F2 R"]]) {
+    const e = p.aplicarSecuencia(p.estadoResuelto(), mezcla.split(' '));
+    const r = p.resolver(e);
+    assert.equal(r.movimientos.length, solucion.split(' ').length, `${mezcla}: ${r.movimientos.join(' ')}`);
+    assert.ok(p.estaResuelto(p.aplicarSecuencia(e, r.movimientos)));
+  }
+});
+
 test('shape mods con colores: casos límite del solver', () => {
   for (const p of TODOS) {
     p.inicializar();

@@ -285,6 +285,21 @@ if (TAMANOS.includes(4)) test('4x4: scrambles en los que la primera búsqueda de
   }
 });
 
+test('NxN: a uno, dos y tres giros del resuelto (también anchos), esos mismos giros', () => {
+  for (const [N, ...casos] of [[4, "L'", 'L', "Rw' Uw2 B"], [5, "Lw' Bw", 'Dw Bw Uw2'], [6, "D'", 'Lw', 'Rw2 3Uw', "Bw' 3Rw L2"], [7, '3Bw 3Rw', 'Fw 3Rw 3Fw2']]) {
+    const p = puzzles[N];
+    if (!p) continue; // (TAMANOS)
+    for (const s of casos) {
+      const e = p.aplicarSecuencia(p.estadoResuelto(), s.split(' '));
+      for (const x of [e, aplicarPerm(e, geometriaNxN(N).rot.x)]) { // también sujetado de otra forma
+        const r = p.resolver(x);
+        assert.equal(r.movimientos.length, s.split(' ').length, `${N}x${N} ${s}: ${r.movimientos.join(' ')}`);
+        assert.ok(p.estaResuelto(p.aplicarSecuencia(x, r.movimientos)));
+      }
+    }
+  }
+});
+
 test('NxN: método de respaldo (3-ciclos) cuando la búsqueda no llega', () => {
   // límites de búsqueda ridículos: todas las etapas fallan y se resuelve con 3-ciclos
   const rng = rngConSemilla(77);

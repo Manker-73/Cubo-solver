@@ -71,6 +71,37 @@ test('3x3: el solver sigue mejorando la primera solución (con el mismo trabajo 
   assert.equal(r.resueltos, '40/40 (100.0%)');
 });
 
+test('3x3: cerca del resuelto, la solución óptima (todos los estados a 1 y 2 giros)', () => {
+  const G = ['U', 'R', 'F', 'D', 'L', 'B'].flatMap((c) => [c, c + '2', c + "'"]);
+  const vistos = new Set([p.estadoResuelto().join('')]);
+  let capa = [p.estadoResuelto()];
+  for (const [d, cuantos] of [[1, 18], [2, 243]]) {
+    const sig = [];
+    for (const e of capa) for (const g of G) {
+      const f = p.aplicarMovimiento(e, g), k = f.join('');
+      if (vistos.has(k)) continue;
+      vistos.add(k); sig.push(f);
+      const r = p.resolver(f);
+      assert.equal(r.movimientos.length, d, `a ${d} giros: ${r.movimientos.join(' ')}`);
+      assert.ok(p.estaResuelto(p.aplicarSecuencia(f, r.movimientos)));
+    }
+    assert.equal(sig.length, cuantos); // (cifras publicadas: 18 y 243)
+    capa = sig;
+  }
+});
+
+test('3x3: la búsqueda corta tiene un tope de nodos (en G1 las tablas no podan) y no toca los estados mezclados', () => {
+  p.inicializar();
+  const { cuboResuelto, multiplicar, MOV_CUBO, NOMBRES_MOV, resolverCortoKociemba } = K;
+  const resuelto = cuboResuelto(), rng = rngConSemilla(5);
+  const G1 = ['U', 'D', 'U2', 'D2', 'R2', 'L2', 'F2', 'B2'].map((m) => MOV_CUBO[NOMBRES_MOV.indexOf(m)]);
+  let c = resuelto;
+  for (let i = 0; i < 60; i++) c = multiplicar(c, G1[Math.floor(rng() * G1.length)]);
+  assert.equal(resolverCortoKociemba([c]), null);
+  assert.equal(resolverCortoKociemba([multiplicar(resuelto, MOV_CUBO[0])], { nodosMax: 0 }), null, 'sin presupuesto, nada');
+  assert.deepEqual(resolverCortoKociemba([resuelto]), []);
+});
+
 test('3x3: estados imposibles', () => {
   const base = p.aplicarSecuencia(p.estadoResuelto(), p.parsear("R U2 F' L D B2 R' U"));
   const intercambiar = (e, pares) => { const r = e.slice(); for (const [a, b] of pares) [r[a], r[b]] = [e[b], e[a]]; return r; };

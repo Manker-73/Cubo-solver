@@ -364,6 +364,30 @@ test('Square-1: longitud mínima exacta (4b3d)', () => {
   assert.ok(M.requiereAlMenos(e, 11));
 });
 
+test('Square-1: mezclas de 1 a 5 barras, solución de no más movimientos que la mezcla', () => {
+  const casos = ['(3,0)/(-3,-3)/(0,3)/(-4,0)/', '(1,-1)/(3,3)/(6,5)/(2,-4)/(-2,2)/'].map((s) => p.parsear(s));
+  const rng = rngConSemilla(7);
+  for (const largo of [2, 4, 6, 8, 10]) {
+    for (let hechas = 0; hechas < 12;) {
+      let e = p.estadoResuelto();
+      const s = [];
+      for (let i = 0; i < largo; i++) {
+        const giros = i % 2 ? ['/'] : [`(${entero(rng, 12) - 5},${1 + entero(rng, 5)})`];
+        try { e = p.aplicarMovimiento(e, giros[0]); } catch { break; }
+        s.push(giros[0]);
+      }
+      if (s.length === largo) { casos.push(s); hechas++; }
+    }
+  }
+  for (const s of casos) {
+    const e = p.aplicarSecuencia(p.estadoResuelto(), s);
+    const r = p.resolver(e);
+    assert.ok(p.estaResuelto(p.aplicarSecuencia(e, r.movimientos)), p.formatear(s));
+    assert.ok(r.movimientos.length <= s.length, `${p.formatear(s)} (${s.length}) → ${p.formatear(r.movimientos)} (${r.movimientos.length})`);
+    assert.equal(p.buscarRedundancia(r.movimientos), null);
+  }
+});
+
 test('Square-1: editor (mover piezas, pintar, girar capas, capa del medio)', () => {
   const rng = rngConSemilla(77);
   let e = p.estadoResuelto();

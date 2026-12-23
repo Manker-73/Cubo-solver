@@ -24,6 +24,7 @@ export const AREAS = {
   colores: { ficheros: ['colores'], patron: null },
   diseno: { ficheros: ['diseno'], patron: 'diseño' },
   humo: { ficheros: ['humo'], patron: null },
+  cercanos: { ficheros: ['cercanos'], patron: 'cerca del resuelto' },
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
   comprobaciones: { ficheros: ['comprobaciones', 'build'], patron: null },
@@ -33,7 +34,7 @@ export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutor
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
 // (app y colocar: lo que monta la página de tutoriales y los `colocarPiezas` de cada puzzle solo se prueba ahí)
-export const COMPARTIDOS = ['humo', 'vista3d', 'registro', 'app', 'colocar'];
+export const COMPARTIDOS = ['humo', 'vista3d', 'registro', 'app', 'colocar', 'cercanos'];
 
 // Qué áreas toca cada fichero (la primera regla que casa). COMUN: lo usa casi todo, no se deduce un área. []: ningún
 // test. '=fichero': ese fichero de tests entero. tests/reparto.test.mjs comprueba que todo src/ tiene regla.
@@ -52,6 +53,7 @@ const REGLAS = [
   [/^src\/core\/(bloqueos|calidad-practico|tabla-estados|minkwitz)/, ['vendado']],
   [/^src\/core\/colocar\.js$/, ['colocar']],
   [/^src\/core\/cortes-esfericos/, ['clover']],
+  [/^src\/core\/busqueda-corta/, ['nxn', 'fto']],
   [/^src\/core\/|^src\/puzzles\/(index|nxn|cubo-comun)\.js$/, COMUN],
   [/^src\/puzzles\/cubo2/, ['2x2']],
   [/^src\/puzzles\/(cubo3-bloqueos|nxn-bloqueos|nxn-identidad|vendado)/, ['vendado']],

@@ -16,6 +16,7 @@ import { svgDePegatinas } from '../core/render.js';
 import { reetiquetar } from '../core/simetria.js';
 import { paridad, aplicarPerm } from '../core/perm.js';
 import { rngSeguro } from '../core/rng.js';
+import { crearBusquedaCorta } from '../core/busqueda-corta.js';
 import {
   geo, modelo, CARAS, IDX, OPUESTA, PALETA_FTO, ESQUINAS, ARISTAS, TRI_A, TRI_B, SIGMAS, sigmaPar,
   enA, nombrePos, vista3DGeo, ORB_ESQ, ORB_ARI, ORB_TA, ORB_TB,
@@ -172,12 +173,21 @@ function resolverOrientaciones(orientaciones, { tiempoMax = 1000, primera = fals
   }
 }
 
+/** @type {ReturnType<typeof crearBusquedaCorta> | null} */
+let corta = null;
+/** Solución más corta si hay una de 6 giros o menos, o null (las fases dan 10 o más a dos giros del resuelto). @param {EstadoPegatinas} estado */
+function resolverCerca(estado) {
+  corta ||= crearBusquedaCorta({ resuelto: RESUELTO, radio: 3, alcance: 3, giros: MOVS.map((m) => ({ nombre: m, perm: PERMS[m], eje: EJE[m.replace("'", '')], inverso: invertirMovimiento(m) })) });
+  return corta.resolver(estado);
+}
+
 /** @param {EstadoPegatinas} estado @param {{ tiempoMax?: number }} [opciones] @returns {ResultadoResolver} */
 function resolver(estado, opciones = {}) {
   const t0 = performance.now();
   const a = analizar(estado);
   if (!a.valido) return { ok: false, errores: a.errores };
-  if (estaResuelto(estado)) return { ok: true, movimientos: [], fases: [], ms: performance.now() - t0 };
+  const cerca = resolverCerca(estado);
+  if (cerca) return { ok: true, movimientos: cerca, fases: [], ms: performance.now() - t0 };
   const r = resolverOrientaciones(a.orientaciones, { tiempoMax: opciones.tiempoMax ?? 1000 });
   return { ok: true, movimientos: r.movimientos, fases: r.fases, ms: performance.now() - t0 };
 }

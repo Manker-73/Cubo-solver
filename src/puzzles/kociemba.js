@@ -341,14 +341,43 @@ export function paridad8(p) {
  * La usan los cubos vendados para comparar con el mismo estado sin bloqueos.
  */
 export function resolverOptimoKociemba(cubo, { msMax = 300, maxProf = 20 } = {}) {
+  return optimaHasta([cubo], { msMax, maxProf });
+}
+
+/** Tope de la búsqueda corta: giros y nodos (más allá, la solución de dos fases ya no desentona). */
+const PROF_CORTA = 8, NODOS_CORTA = 10_000;
+/**
+ * Solución óptima si el estado está a pocos giros del resuelto; si no, null, y casi gratis (sesión «cubos casi
+ * resueltos»): Kociemba para en la primera solución de 20 giros o menos, y a 2 giros del resuelto puede dar una de 10.
+ * El presupuesto es de nodos, igual en cualquier máquina: un estado al azar gasta unos pocos, y solo los que
+ * ya están en G1 (p. ej. los de la última capa), donde las tablas de la fase 1 no podan, llegan al tope.
+ * @param {any[]} cubos estados que valen lo mismo (shape mods: los que se ven igual)
+ * @param {{ maxProf?: number, nodosMax?: number, aceptar?: (movs: number[]) => boolean }} [opciones]
+ *   aceptar: descarta soluciones de las piezas (shape mods: las que dejan un centro girado)
+ */
+export function resolverCortoKociemba(cubos, { maxProf = PROF_CORTA, nodosMax = NODOS_CORTA, aceptar } = {}) {
+  return optimaHasta(cubos, { maxProf, nodosMax, aceptar });
+}
+
+/** Un giro mueve 4 esquinas y 4 aristas: ¿caben en `giros` las que están fuera de su sitio o giradas? */
+function cabenEn(c, giros) {
+  let e = 0, a = 0;
+  for (let i = 0; i < 8; i++) if (c.cp[i] !== i || c.co[i]) e++;
+  if (e > 4 * giros) return false;
+  for (let i = 0; i < 12; i++) if (c.ep[i] !== i || c.eo[i]) a++;
+  return a <= 4 * giros;
+}
+
+function optimaHasta(cubos, { msMax = Infinity, maxProf = 20, nodosMax = Infinity, aceptar = null }) {
   inicializarKociemba();
   const t0 = Date.now();
   let nodos = 0, agotado = false;
   const cam = [];
   const esResuelto = (c) => c.cp.every((x, i) => x === i) && c.ep.every((x, i) => x === i) && c.co.every((x) => x === 0) && c.eo.every((x) => x === 0);
   function dfs(c, tw, fl, sl, togo, ultima) {
-    if (togo === 0) return esResuelto(c);
-    if ((++nodos & 1023) === 0 && Date.now() - t0 > msMax) { agotado = true; return false; }
+    if (togo === 0) return esResuelto(c) && (!aceptar || aceptar(cam));
+    if (togo <= 2 && !cabenEn(c, togo)) return false;
+    if (++nodos > nodosMax || ((nodos & 1023) === 0 && Date.now() - t0 > msMax)) { agotado = true; return false; }
     for (let m = 0; m < N_MOV; m++) {
       const f = (m / 3) | 0;
       if (ultima >= 0 && (f === ultima || (f % 3 === ultima % 3 && f < ultima))) continue;
@@ -362,11 +391,16 @@ export function resolverOptimoKociemba(cubo, { msMax = 300, maxProf = 20 } = {})
     }
     return false;
   }
-  const tw = getTwist(cubo), fl = getFlip(cubo), sl = getSlice(cubo);
-  const h0 = Math.max(T.podaST[sl * N_TWIST + tw], T.podaSF[sl * N_FLIP + fl], T.podaTF[tw * N_FLIP + fl]);
-  for (let lim = h0; lim <= maxProf; lim++) {
-    if (dfs(cubo, tw, fl, sl, lim, -1)) return cam.map((m) => NOMBRES_MOV[m]);
-    if (agotado) return null;
+  const inicios = cubos.map((cubo) => {
+    const tw = getTwist(cubo), fl = getFlip(cubo), sl = getSlice(cubo);
+    return { cubo, tw, fl, sl, h0: Math.max(T.podaST[sl * N_TWIST + tw], T.podaSF[sl * N_FLIP + fl], T.podaTF[tw * N_FLIP + fl]) };
+  });
+  for (let lim = 0; lim <= maxProf; lim++) {
+    for (const v of inicios) {
+      if (v.h0 > lim) continue;
+      if (dfs(v.cubo, v.tw, v.fl, v.sl, lim, -1)) return cam.map((m) => NOMBRES_MOV[m]);
+      if (agotado) return null;
+    }
   }
   return null;
 }

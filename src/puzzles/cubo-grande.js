@@ -33,6 +33,7 @@ import {
 import cubo3 from './cubo3.js';
 import { tpr4 } from './tpr4.js';
 import { crearCentrosNxN } from './nxn-centros.js';
+import { crearBusquedaCorta } from '../core/busqueda-corta.js';
 
 const PLURAL = { blanco: 'blancos', rojo: 'rojos', verde: 'verdes', amarillo: 'amarillos', naranja: 'naranjas', azul: 'azules' };
 const NOMBRE_CARA = ['arriba (U)', 'derecha (R)', 'delante (F)', 'abajo (D)', 'izquierda (L)', 'detrás (B)'];
@@ -74,6 +75,21 @@ export function crearCuboGrande(N) {
   oiWings.forEach((oi, w) => orbitas[oi].piezas.forEach((pz, j) => posWing.set(aristaDeWing[w][j] + ':' + tDeWing[w][j], pz)));
   // N par: la posición de referencia de cada una (hacia el centro; las dos del medio, entre sí)
   const refT = (t) => { const m = (N - 2) / 2; return t === m ? m + 1 : t === m + 1 ? m : t < m ? t + 1 : t - 1; };
+
+  // ---------- Cerca del resuelto ----------
+  /** @type {ReturnType<typeof crearBusquedaCorta> | null} */
+  let corta = null;
+  /** Solución más corta si hay una de 4 giros o menos (todos los anchos cuentan 1), o null. */
+  function resolverCerca(estado) {
+    if (!corta) {
+      const profs = Array.from({ length: Math.floor(N / 2) }, (_, i) => i + 1);
+      const giros = CARAS.flatMap((c, f) => profs.flatMap((prof) => [1, 2, 3].map((v) => ({
+        nombre: nombreMovimiento(c, prof, v), perm: b.permDe(nombreMovimiento(c, prof, v)), eje: f % 3, inverso: nombreMovimiento(c, prof, 4 - v),
+      }))));
+      corta = crearBusquedaCorta({ resuelto: RES, giros, radio: 2, alcance: 2 });
+    }
+    return corta.resolver(estado);
+  }
 
   // ---------- Validador ----------
   function analizarCentrosFijos(estado) {
@@ -878,6 +894,9 @@ export function crearCuboGrande(N) {
     const msI = inicializar().yaEstaba ? 0 : tablas.ms;
     const a = analizar(estado);
     if (!a.valido) return { ok: false, errores: a.errores };
+    // a uno o dos giros del resuelto, la reducción daría una solución de decenas o de más de cien
+    const cerca = opciones.metodo ? null : resolverCerca(estado);
+    if (cerca) return { ok: true, movimientos: cerca, fases: [], msFases: {}, ms: performance.now() - t0 - msI };
     const ref = { e: a.norm };
     const movs = [], etq = [];
     const tiempos = {};

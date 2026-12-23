@@ -17,7 +17,7 @@ import { definirPuzzle } from '../core/puzzle.js';
 import { rngSeguro } from '../core/rng.js';
 import {
   RESUELTO_ARRIBA, RESUELTO_ABAJO, esEsquina, mod12, normalizarGiro, mascara, MASCARA_RESUELTO,
-  inicializarMotor, motorInicializado, tablas, resolverIds, estadoAleatorioIds, requiereAlMenos,
+  inicializarMotor, motorInicializado, tablas, resolverIds, solucionCorta, estadoAleatorioIds, requiereAlMenos,
   leerMovimiento, contarBarras, contarGiros, paridadEstado, alcanzable,
 } from './square1-motor.js';
 
@@ -294,6 +294,9 @@ function resolver(e, opciones = {}) {
   const a = analizar(e);
   if (!a.valido) return { ok: false, errores: a.errores };
   inicializarMotor();
+  // cerca del resuelto (10 movimientos o menos), la más corta: las dos fases darían una de más de 20
+  const corta = solucionCorta(a.ids);
+  if (corta) return { ok: true, movimientos: corta, ms: (globalThis.performance || Date).now() - t0 };
   const r = resolverIds(a.ids, { msMax: opciones.msMax ?? MS_SOLVER });
   return { ok: true, movimientos: r.movimientos, ms: (globalThis.performance || Date).now() - t0 };
 }
