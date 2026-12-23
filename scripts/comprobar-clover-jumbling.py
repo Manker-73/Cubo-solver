@@ -2,6 +2,7 @@
 #   npm run build && python scripts/comprobar-clover-jumbling.py
 # 360, 768 y 1280 px × oscuro / claro (a 360, táctil y CPU ×4):
 #   - está en la portada (tarjeta de Otros) y en el selector, justo después del Clover Cube; su nota se ve, sin «beta»;
+#   - su scramble acaba deformado: imagen en 3D (sin botón 2D), «Cargar» y «Colocar piezas», que explica por qué no;
 #   - un caso del enlace, girar a mano (animado) una arista libre y tocar una bloqueada (dice por qué);
 #   - 20 giros al azar, resolver, reproducir en 3D (capturas a mitad de giro y fps) y hasta «Resuelto»; vista 2D;
 #   - sin errores de consola, sin scroll horizontal, botones de 44 px o más.
@@ -26,7 +27,7 @@ MENSAJE_ERROR = "() => { const e = document.querySelector('#mensajes .mensaje.er
 async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     clave = f'{ancho}/{tema}'
     ctx = await b.new_context(**opts)
-    await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
+    await ctx.add_init_script("try { localStorage.setItem('cubo-solver:tema', '" + tema + "'); if (!localStorage.getItem('cubo-solver:modo3d')) localStorage.setItem('cubo-solver:modo3d', JSON.stringify({ previa: '2d', edicion: '2d', manual: '3d', solucion: '3d' })); } catch (e) {}")
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: errores.append(f'{clave}: {e}'))
     pg.on('console', lambda m: errores.append(f'{clave}: {m.text}') if m.type == 'error' else None)
@@ -68,6 +69,20 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     sel = await pg.evaluate("[...document.querySelectorAll('#selector .chip')].map((x) => [x.textContent, x.getAttribute('aria-pressed')])")
     if sel != [['Clover Cube', 'false'], ['Clover Cube con jumbling', 'true'], ['Kilominx', 'false']]: fallos.append(f'{clave}: selector: {sel}')
     if await pg.evaluate(MENSAJE_ERROR): fallos.append(f'{clave}: el caso del enlace da error')
+    # el scramble: acaba deformado, con la imagen en 3D (también si se había elegido la 2D en otro puzzle)
+    if 'deformado' not in await pg.text_content('#tipo-scramble'): fallos.append(f'{clave}: el tipo de scramble no dice que acaba deformado')
+    if not await pg.locator('#vista3d-scramble').is_visible() or await pg.locator('#vista-scramble').is_visible(): fallos.append(f'{clave}: la imagen del scramble no está en 3D')
+    if await pg.locator('#modo-previa').is_visible(): fallos.append(f'{clave}: el scramble ofrece una vista 2D que no existe')
+    await pg.locator('#vista3d-scramble').scroll_into_view_if_needed()
+    await asentar(pg)
+    await foto('scramble', '#vista3d-scramble')
+    caso = await pg.evaluate('JSON.stringify(cuboSolver.editor())')
+    await pulsar('#cargar')
+    if await pg.evaluate('JSON.stringify(cuboSolver.editor())') == caso: fallos.append(f'{clave}: «Cargar» no cambia el editor')
+    await pulsar('#colocar-piezas')
+    if 'solo vale con forma de cubo' not in await pg.text_content('#mensajes') or await pg.evaluate('!!cuboSolver.colocar()'): fallos.append(f'{clave}: «Colocar piezas» no explica por qué no con el cubo deformado')
+    await asentar(pg)
+    await foto('cargado')
     # girar a mano: una bloqueada dice por qué; una libre gira animada
     await pulsar('#giros-capas button[data-bloqueada="true"]')
     if 'atraviesa' not in await pg.text_content('#giros-texto'): fallos.append(f'{clave}: la arista bloqueada no dice por qué')

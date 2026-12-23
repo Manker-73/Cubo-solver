@@ -161,7 +161,7 @@ function soltarBusqueda() {
 const modoEditor = () => (st.sol ? 'solucion' : st.p && st.p.girosManuales ? 'manual' : 'edicion');
 function usar3D(cual) {
   if (!st.p || !st.p.vista3D || !st.webgl) return false;
-  if (cual === 'previa') return st.modo.previa === '3d';
+  if (cual === 'previa') return !!st.p.scrambleSolo3D || st.modo.previa === '3d';
   return st.modo[modoEditor()] === '3d';
 }
 function vista3D(cual) {
@@ -187,7 +187,7 @@ function pintarModos() {
   const tiene = !!st.p && !!st.p.vista3D && st.webgl;
   for (const [id, cual] of [['modo-previa', 'previa'], ['modo-editor', 'editor']]) {
     const g = $(id);
-    g.hidden = !tiene;
+    g.hidden = !tiene || (cual === 'previa' && !!st.p.scrambleSolo3D); // (Clover con jumbling: nada que elegir)
     const activo = usar3D(cual) ? '3d' : '2d';
     for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.modo === activo));
   }
@@ -365,6 +365,8 @@ function abrirEditorColocar() {
   const adaptador = p.colocarPiezas && p.colocarPiezas.adaptador;
   const base = adaptador || baseDe(p) || p;
   if (!puedeColocar(base) || editorColocar) return;
+  const motivo = p.colocarPiezas && p.colocarPiezas.noDisponible ? p.colocarPiezas.noDisponible(estadoMostrado()) : '';
+  if (motivo) { limpiarMensajes(); mensaje('info', motivo); return; }
   repSol.cancelar();
   const bloques = p.bloqueos && p.piezasDeBloques ? p.piezasDeBloques().map((b) => ({ nombre: b.piezas.join('+'), pegatinas: b.pegatinas })) : [];
   const rotaciones = bloques.length && base.soporteBloqueos ? base.soporteBloqueos.rotaciones : [];

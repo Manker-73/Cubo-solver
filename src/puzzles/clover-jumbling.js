@@ -13,7 +13,7 @@ import { rngSeguro } from '../core/rng.js';
 import clover from './clover.js';
 import {
   ANGULOS, ARISTAS, CENTROS, IDENTIDAD, PIEZAS, anguloGiro, bloqueadas, componer, cuaternionDe, esPostura, girar, leerGiro,
-  matriz, nombreGiro, paradas, piezasDentro, piezasPartidas, porMatriz, posturasResueltas, sitio, tieneFormaDeCubo,
+  fueraDeForma, matriz, nombreGiro, paradas, piezasDentro, piezasPartidas, porMatriz, posturasResueltas, sitio, tieneFormaDeCubo,
 } from './clover-jumbling-geo.js';
 import { aColores, bucles, hojasEnCasa, orbitaDePetalo, resolverCubo, resolverPosturas, simplificar, volverAlCubo } from './clover-jumbling-solver.js';
 
@@ -142,15 +142,36 @@ function coloresAlAzar(rng) {
   for (const [a, b] of C.hojas) if (rng() < 0.5) [e[a], e[b]] = [e[b], e[a]];
   return e;
 }
-/** @param {Rng} [rng] */
-function scrambleDetallado(rng = rngSeguro()) {
-  for (;;) {
-    const colores = coloresAlAzar(rng);
-    if (colores.every((c, i) => c === COLORES_RESUELTO[i])) continue;
-    const { orbitas, final } = resolverCubo(colores);
-    const movs = simplificar([...orbitas, ...final]);
-    return { colores, movimientos: movs.reverse().map((m) => nombreGiro({ e: m.e, g: m.g ? -m.g : 0 })) };
+/**
+ * Tramo que deforma: giros, piezas que como poco quedan fuera de los sitios del cubo (de 44) e intentos. Con 5 giros salen
+ * ~1800 formas distintas en 2000 scrambles y a la primera más del 90 % de las veces; más giros casi no varían más (docs/decisiones/clover.md).
+ */
+const TRAMO = { giros: 5, minFuera: 12, intentos: 60 };
+/**
+ * Giros al azar, todos legales, que dejan sin forma de cubo un estado que la tiene. El primero es siempre a medias (con
+ * jumbling) y de una arista que no se puede juntar con el último giro de lo anterior; ninguno se junta con otro.
+ * @param {Posturas} P con forma de cubo @param {Giro[]} previos giros que han llevado a P @param {Rng} rng @param {number} [intentos]
+ * @returns {Giro[]}
+ */
+function tramoDeformado(P, previos, rng, intentos = TRAMO.intentos) {
+  const largo = simplificar(previos).length;
+  const seJunta = (/** @type {Giro[]} */ movs) => simplificar([...previos, ...movs]).length !== largo + movs.length;
+  // un solo giro a medias ya no deja un cubo: es lo que queda si ningún intento llega (no se ha visto nunca)
+  let mejor = ARISTAS.map((_, e) => [paradas(P, e).filter((m) => m.g)[0]]).filter((movs) => !seJunta(movs))[0];
+  let fuera = fueraDeForma(girar(P, mejor[0]));
+  for (let i = 0; i < intentos && fuera < TRAMO.minFuera; i++) {
+    const { P: Q, movs } = paseo(P, TRAMO.giros, rng), n = fueraDeForma(Q);
+    if (n > fuera && movs[0].g && !seJunta(movs)) { mejor = movs; fuera = n; }
   }
+  return mejor;
+}
+/** Estado al azar con forma de cubo (los colores, bien mezclados) y un tramo corto que lo deforma. @param {Rng} [rng] */
+function scrambleDetallado(rng = rngSeguro()) {
+  const colores = coloresAlAzar(rng);
+  const { orbitas, final } = resolverCubo(colores);
+  const base = simplificar([...orbitas, ...final]).reverse().map((m) => ({ e: m.e, g: m.g ? -m.g : 0 }));
+  const tramo = tramoDeformado(base.reduce(girar, posturasResueltas()), base, rng);
+  return { colores, base: base.map(nombreGiro), tramo: tramo.map(nombreGiro), movimientos: [...base, ...tramo].map(nombreGiro) };
 }
 
 // ---------- «Colocar piezas»: sobre los 48 colores (solo con forma de cubo) ----------
@@ -277,7 +298,8 @@ export default definirPuzzle({
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
   nota: 'Jumbling: girar una arista solo en parte, hasta que otras quedan libres, y así el cubo cambia de forma. Este puzzle no se puede pintar: con forma de cubo, usa «Colocar piezas»; con el cubo deformado, introduce el estado repitiendo sus giros con «Girar a mano».',
   descripcion: 'Clover Cube con giros parciales por las aristas. Primero vuelve a la forma de cubo (con una búsqueda, sin saber qué giros se hicieron), luego lleva cada pétalo a su órbita con secuencias de jumbling y acaba como el Clover sin jumbling. La solución no es óptima.',
-  tipoScramble: 'estado aleatorio con forma de cubo',
+  tipoScramble: 'estado aleatorio y giros con jumbling: acaba deformado',
+  scrambleSolo3D: true,
   costeScramble: 2500,
   avisoInicializacion: 'Preparando las tablas del Clover Cube…',
   avisoPintar: 'Aquí no se pinta: gira las aristas con los botones de «Girar a mano» o, si tu puzzle tiene forma de cubo, usa «Colocar piezas».',
@@ -309,6 +331,8 @@ export default definirPuzzle({
     generadores: ARISTAS.slice(),
     get adaptador() { return crearAdaptador(); },
     desdeColocar: desdeColores,
+    /** @param {Posturas} P */
+    noDisponible: (P) => (tieneFormaDeCubo(P) ? '' : '«Colocar piezas» solo vale con forma de cubo, y el del editor está deformado. Si el tuyo está deformado, repite sus giros con «Girar a mano»; si tiene forma de cubo, pulsa antes «Resetear».'),
   },
   inicializar() { const t0 = performance.now(); const ya = clover.estaInicializado(); clover.inicializar(); bucles(); return { ms: performance.now() - t0, yaEstaba: ya }; },
   estaInicializado: () => clover.estaInicializado(),
@@ -316,5 +340,5 @@ export default definirPuzzle({
   resolver,
   generarScramble: (/** @type {Rng} */ rng = rngSeguro()) => scrambleDetallado(rng).movimientos,
   // propio: para los tests y las mediciones
-  jumbling: { aColores, desdeColores, coloresAlAzar, scrambleDetallado, paseo, volverAlCubo, bucles, orbitaDePetalo, tieneFormaDeCubo, nombrePieza: NOMBRE_PIEZA },
+  jumbling: { aColores, desdeColores, coloresAlAzar, scrambleDetallado, tramoDeformado, paseo, volverAlCubo, bucles, orbitaDePetalo, tieneFormaDeCubo, nombrePieza: NOMBRE_PIEZA },
 });

@@ -318,6 +318,8 @@ export interface DefinicionPuzzle<E> {
   leyendaNotacion?(opciones?: { paleta?: ColorPaleta[] }): { svg: string; texto: string };
   describirLongitud?(movs: Movimiento[]): string;
   tipoScramble?: string;
+  /** (Clover con jumbling) El scramble acaba en una forma sin vista 2D: su imagen es siempre la 3D (si hay WebGL), sin nada que elegir. */
+  scrambleSolo3D?: boolean;
   descripcion?: string;
   avisoInicializacion?: string;
   /** (sesión «Siamese Cubes») `resolver` avisa de su progreso (opciones.alProgreso) y la interfaz ofrece «Cancelar». */
@@ -383,6 +385,8 @@ export interface ColocarPiezas {
    */
   adaptador?: Puzzle<EstadoPegatinas>;
   desdeColocar?(estado: EstadoPegatinas): unknown;
+  /** (Clover con jumbling) Por qué no se puede abrir con el estado del editor ('' si se puede). */
+  noDisponible?(estado: any): string; // (any: el estado es el del puzzle, distinto en cada uno)
   /**
    * (noche 19, Super Floppy) Estado con TODOS los sitios ocupados (los valores dan igual; solo cuenta dónde hay
    * pegatina): los sitios que no son la casa de ninguna pieza son huecos extra, que pueden quedarse vacíos.

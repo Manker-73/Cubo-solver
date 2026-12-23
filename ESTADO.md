@@ -60,7 +60,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Otros (Clover Cube sin y con jumbling, Kilominx)
 - **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
   notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. Clover con jumbling (`#/otros/clover-jumbling`): giros parciales, bloqueos
-  con su motivo, «Girar a mano», solver en tres fases y «Colocar piezas» (con forma de cubo).
+  con su motivo, «Girar a mano», solver en tres fases, scramble que acaba siempre deformado (~59 giros) y «Colocar piezas» (con forma de cubo).
 - **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
   introduce repitiendo los giros.
 - **Pendiente**: las cinco pruebas del jumbling que faltan con el físico (3 y 5–8 de `docs/decisiones/clover.md`; la 1, la 2 y la 4 coinciden); medir fps con GPU real; comprobar los dos con el

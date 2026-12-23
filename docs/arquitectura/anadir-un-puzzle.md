@@ -99,6 +99,7 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
 ### Clover Cube con jumbling (cómo está hecho, 23/12/2026)
 - **Estado = 44 posturas** (cuaterniones enteros en 16 bits; `clover-jumbling-geo.js`): 12 hojas, 24 pétalos y 8 esquinas escondidas.
   `bloqueadas(P)` da las aristas cuya esfera parte alguna pieza; `paradas(P, e)`, los ángulos en los que puede parar una arista.
+- **Scramble**: estado aleatorio con forma de cubo y 5 giros que lo deforman (`tramoDeformado`).
 - **Solver** (`clover-jumbling-solver.js`): haz de formas hasta el cubo, bucles de 5 giros para las órbitas y `clover.js`.
 - **3D**: las mallas de `clover.js` giradas por la postura de su pieza; `giro3D` con cualquier ángulo. 2D, solo con forma de cubo.
 - **Piezas reutilizables**: `OCULTOS` (puzzle en beta, solo por enlace; ahora vacío), `nota` (lo que hay que saber, encima de los paneles) y `girosManuales(estado)` (botones «Girar a

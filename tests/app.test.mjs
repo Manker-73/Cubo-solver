@@ -2322,6 +2322,23 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   // desde esa forma (no es un cubo), la solución lo resuelve
   await resolverYReproducir(ctx, 'Clover con jumbling');
   assert.ok([...doc.querySelectorAll('#fases button')].some((b) => b.dataset.fase === 'Volver al cubo'));
+  // el scramble acaba deformado: lo dice, su imagen es la 3D (sin WebGL, un texto) y «Cargar» lo pasa al editor
+  assert.match(ver('tipo-scramble').textContent, /acaba deformado/);
+  const p = await cargarPuzzle('clover-jumbling');
+  assert.match(ver('vista-scramble').textContent, /no tiene forma de cubo/);
+  ver('cargar').click();
+  const cargado = [...w.cuboSolver.editor()];
+  assert.equal(p.jumbling.tieneFormaDeCubo(cargado), false);
+  assert.deepEqual(cargado, [...p.aplicarSecuencia(p.estadoResuelto(), p.parsear(ver('scramble').textContent))]);
+  // con el cubo deformado, «Colocar piezas» explica por qué no; con forma de cubo, se abre
+  ver('colocar-piezas').click();
+  assert.equal(w.cuboSolver.colocar(), null);
+  assert.match(ver('mensajes').textContent, /solo vale con forma de cubo/);
+  await resolverYReproducir(ctx, 'Clover con jumbling, su scramble');
+  ver('resetear').click();
+  ver('colocar-piezas').click();
+  assert.ok(w.cuboSolver.colocar());
+  w.cuboSolver.colocar().cerrar();
   // un caso con un giro bloqueado dice cuál y por qué
   w.location.hash = `#/otros/clover-jumbling?caso=${encodeURIComponent('UF+ UR')}`;
   await hasta(() => /no se puede hacer: UR está bloqueada/.test(ver('mensajes').textContent));

@@ -209,3 +209,29 @@ Si falla el 1, el 2 o el 4, están mal los bloqueos y hay que revisar la geometr
 - **Los mensajes de `?caso=`** dependen de `girosManuales`: son los puzzles en los que un caso puede tener giros bloqueados.
 - **Huellas**: se añaden las suyas a `tests/huellas.json` a mano. `HUELLAS=actualizar` regenera también las secuencias de los demás
   (salen de scrambles nuevos), y así se perdería la referencia.
+
+# Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling
+
+- **El scramble acaba siempre deformado** (decisión de Óscar: el jumbling es la seña de identidad de este puzzle). Sin selector: para
+  acabar en cubo ya está el Clover normal, que no cambia.
+- **Cómo**: el estado aleatorio con forma de cubo de antes (mezcla los colores) y un **tramo de 5 giros** al azar, legales, el primero
+  siempre a medias. Se rechaza el tramo si algún giro se junta con otro o con lo anterior, o si deja menos de 12 de las 44 piezas fuera
+  de los sitios del cubo. Tope de 60 intentos (sale en 1,1 de media); si no llega, vale el mejor y, en el peor caso, un solo giro
+  a medias, que ya nunca es un cubo.
+- **Por qué 5** (2000 tramos por fila, mínimo de 12 piezas fuera):
+
+  | Giros | Formas distintas | Piezas fuera, media | Giros para volver al cubo |
+  |---|---|---|---|
+  | 4 | 1634 | 18,7 | 2,9 |
+  | **5** | **1814** | **20,0** | **4,1** |
+  | 6 | 1901 | 20,7 | 4,3 |
+
+  Con 2 o 3 salen pocas formas (309 y 710 de 1000) y desde 6 casi no mejora.
+- **Medidas** (200 scrambles): scramble 54,4 → **59,4** giros de media (máximo 71 → 76); solución 54,4 → **58,1** (71 → 79), todas
+  aplicadas giro a giro. El test completo (otras semillas), 59,1 de media y 80 de máximo.
+- **El reparto de las formas no es uniforme**: los colores sí salen de un estado uniforme; la forma, de un paseo corto.
+- **Imagen**: la red 2D solo existe con forma de cubo, así que la imagen del scramble es siempre la 3D (`scrambleSolo3D`), sin el
+  conmutador 2D/3D. Sin WebGL queda el texto que lo explica.
+- **«Colocar piezas»** con el cubo deformado no se abre: dice por qué y qué hacer (`colocarPiezas.noDisponible`).
+- **Sabotaje**: sin tramo, sin mirar si los giros se juntan y sin el mínimo de deformación, los tests fallan los tres.
+- Ejemplo: <https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=DL%20DB%20BL%20DL%20DB%20BL%20DL%20DB%20BL%20UF%20FL%20DF%20UB%20UL%20BL%20DL%20DR%20FR%20UL%20UR%20UF%20UL%20FL%20BR%20FR%20UF%20FL-109.47%20DL-109.47%20BL%20DL%2B109.47%20FL%2B109.47%20DB%20FL%2B%20UF-109.47%20FR%20UF%2B109.47%20FL%2B109.47%20DR%2B%20DB-109.47%20DL%20DB%2B109.47%20DR%2B109.47%20BL-109.47%20FR%20UL%2B%20BR%2B%20DF%2B109.47>

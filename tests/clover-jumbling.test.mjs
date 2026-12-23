@@ -142,18 +142,66 @@ test('Clover con jumbling: simplificar y simetrías', () => {
   assert.equal(p.buscarRedundancia(['UF+', 'DB', 'UF-']) !== null, true);
 });
 
-test('Clover con jumbling: scrambles de estado aleatorio con forma de cubo', { timeout: 1200000 }, () => {
+const claveForma = (P) => P.map((x, k) => G.sitio(k, x)).sort((a, b) => a - b).join();
+/** Lo que tiene que cumplir el final de un scramble: una forma que no es un cubo y que se nota (12 piezas o más fuera de sitio). */
+const deformado = (e) => !J.tieneFormaDeCubo(e) && G.fueraDeForma(e) >= 12;
+/** Aplica los giros uno a uno (uno bloqueado lanza un error). */
+const unoAUno = (e, movs) => movs.reduce((x, m) => p.aplicarMovimiento(x, m), e);
+
+test('Clover con jumbling: el tramo que deforma acaba siempre sin forma de cubo, legal, sin giros que se junten y con formas variadas', () => {
+  const rng = rngConSemilla(21), n = 3000, formas = new Set();
+  for (let i = 0; i < n; i++) {
+    // un estado con forma de cubo cualquiera y un final cualquiera de lo anterior (dos aristas opuestas incluidas)
+    const e = p.colocarPiezas.desdeColocar(J.coloresAlAzar(rng));
+    const previos = [0, 1].map(() => ({ e: Math.floor(rng() * 12), g: Math.floor(rng() * 3) - 1 }));
+    const tramo = J.tramoDeformado(e, previos, rng);
+    const nombres = tramo.map(G.nombreGiro);
+    assert.equal(tramo.length, 5);
+    assert.ok(tramo[0].g !== 0, 'el primero, a medias');
+    assert.equal(simplificar([...previos, ...tramo]).length, simplificar(previos).length + 5, `se juntan: ${previos.map(G.nombreGiro)} | ${nombres}`);
+    const f = unoAUno(e, nombres);
+    assert.ok(deformado(f), `caso ${i}: ${nombres}`);
+    formas.add(claveForma(f));
+  }
+  assert.ok(formas.size > 0.8 * n, `${formas.size} formas distintas de ${n}`);
+  guardarResultado('clover-jumbling', { tramo: { casos: n, formasDistintas: formas.size } });
+  // con el tope de intentos agotado (0) o un azar que siempre da lo mismo, acaba igual y tampoco es un cubo
+  for (const [intentos, azar] of [[0, rng], [60, () => 0], [60, () => 0.999999]]) {
+    const t = J.tramoDeformado(R, [{ e: 0, g: 0 }], azar, intentos);
+    assert.ok(t.length >= 1 && t[0].e !== 0 && !J.tieneFormaDeCubo(unoAUno(R, t.map(G.nombreGiro))));
+  }
+});
+
+test('Clover con jumbling: el scramble mezcla los colores con forma de cubo y acaba SIEMPRE deformado', { timeout: 1200000 }, () => {
+  const rng = rngConSemilla(5);
+  for (let i = 0; i < casosPor(200, 12); i++) {
+    const s = J.scrambleDetallado(rng);
+    assert.deepEqual(s.movimientos, [...s.base, ...s.tramo]);
+    assert.equal(p.buscarRedundancia(s.movimientos), null);
+    const cubo = unoAUno(R, s.base);
+    assert.ok(J.tieneFormaDeCubo(cubo));
+    assert.deepEqual(J.aColores(cubo), s.colores);
+    assert.ok(deformado(unoAUno(cubo, s.tramo)), p.formatear(s.movimientos));
+    assert.equal(deformado(cubo), false, 'sabotaje: sin el tramo, la comprobación falla');
+  }
+  // lo que sale por la interfaz común es ese scramble, y el texto dice lo que es
+  assert.deepEqual(p.generarScramble(rngConSemilla(9)), J.scrambleDetallado(rngConSemilla(9)).movimientos);
+  assert.match(p.tipoScramble, /estado aleatorio.*jumbling.*deformado/);
   guardarResultado('clover-jumbling', { scrambles: probarScrambles(p, 1, casosPor(200, 12)) });
-  const s = J.scrambleDetallado(rngConSemilla(5));
-  const e = p.aplicarSecuencia(R, s.movimientos);
-  assert.ok(J.tieneFormaDeCubo(e));
-  assert.deepEqual(J.aColores(e), s.colores);
+});
+
+test('Clover con jumbling: solver desde los scrambles (deformados)', { timeout: 1200000 }, () => {
+  const r = probarSolver(p, { n: casosPor(200, 10), topes: { media: 70, max: 90 } });
+  guardarResultado('clover-jumbling', { solver: r });
 });
 
 test('Clover con jumbling: solver desde la forma de cubo', { timeout: 1200000 }, () => {
-  const r = probarSolver(p, { n: casosPor(200, 10) });
-  assert.ok(r.longitudMediaSolucion < 70, `media ${r.longitudMediaSolucion}`);
-  guardarResultado('clover-jumbling', { solverCubo: r });
+  const rng = rngConSemilla(6);
+  for (let i = 0; i < casosPor(50, 4); i++) {
+    const e = p.colocarPiezas.desdeColocar(J.coloresAlAzar(rng)), r = p.resolver(e);
+    assert.ok(r.ok && r.movimientos.length <= 85, `caso ${i}: ${r.movimientos?.length}`);
+    assert.ok(p.estaResuelto(unoAUno(e, r.movimientos)), `caso ${i}`);
+  }
 });
 
 test('Clover con jumbling: solver desde cualquier forma (paseos al azar), giro a giro y sin pasar por giros bloqueados', { timeout: 1800000 }, () => {
@@ -207,6 +255,9 @@ test('Clover con jumbling: «Colocar piezas» (24 pétalos en una sola órbita) 
   assert.equal(p.validar(malo).valido, false);
   assert.match(p.renderizar(R, {}), /data-i|<path/);
   assert.match(p.renderizar(tras('UF+'), {}), /no tiene forma de cubo/);
+  // con el cubo deformado, «Colocar piezas» dice por qué no y qué hacer
+  assert.equal(p.colocarPiezas.noDisponible(tras('UF UR')), '');
+  assert.match(p.colocarPiezas.noDisponible(tras('UF+')), /solo vale con forma de cubo.*Girar a mano.*Resetear/);
 });
 
 test('Clover con jumbling: huellas de los giros (uno invertido o cambiado las cambia)', () => {

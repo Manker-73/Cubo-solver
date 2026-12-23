@@ -1,13 +1,13 @@
 {
   "scrambles": {
     "scrambles": 200,
-    "longitudMedia": 54.91,
-    "longitudMin": 36,
-    "longitudMax": 75,
-    "msPorScramble": 253.09
+    "longitudMedia": 59.42,
+    "longitudMin": 39,
+    "longitudMax": 82,
+    "msPorScramble": 539.3
   },
   "casos": 1000,
-  "fecha": "2026-12-23T07:53:27.240Z",
+  "fecha": "2026-12-23T17:11:51.449Z",
   "solverCubo": {
     "resueltos": "200/200 (100.0%)",
     "longitudMediaSolucion": 55.02,
@@ -22,5 +22,17 @@
     "longitudMax": 83,
     "volverAlCuboMedia": 10.03,
     "volverAlCuboMax": 19
+  },
+  "tramo": {
+    "casos": 3000,
+    "formasDistintas": 2667
+  },
+  "solver": {
+    "resueltos": "200/200 (100.0%)",
+    "longitudMediaSolucion": 59.07,
+    "longitudMaxSolucion": 80,
+    "msMedioSolucion": 556.07,
+    "msMaxSolucion": 1029.4,
+    "msInicializacion": 1918.4289999999999
   }
 }
