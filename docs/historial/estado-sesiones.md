@@ -20,6 +20,7 @@ Dos trabajos independientes. Decisiones y medidas: `clover.md` y `wca-otros.md`,
 ### Verificación
 - Las áreas tocadas y el humo, con los mismos ficheros, casos y niveles que `test:solo` y `test:humo` pero repartidos en procesos paralelos:
   sin fallos (dos de `diseno` esperaban que el FTO no tuviera tutorial: corregidos). `tests/huellas.json`, sin cambios.
+- Action rápida (51396323439) y Pages (51396323560) ✔; completa lanzada: 51396321520.
 - Chromium: `comprobar-clover-jumbling.py`, `comprobar-tutoriales.py` y `comprobar-diagramas.py`, sin fallos ni errores de consola.
 
 ## Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)

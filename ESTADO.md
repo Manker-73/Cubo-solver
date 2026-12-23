@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling acaba siempre deformado (5 giros más; 59,4 de media, solución 58,1) ✔ · reglamento de 2027 (texto final previsto, aún sin publicar en la web): la app ya coincide ✔ · tutorial del FTO, con un robot que lo sigue y llega siempre al resuelto (~205 giros) ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages: ver abajo · completa lanzada · HTML 851,8 → 862,0 KB.
+> Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling acaba siempre deformado (5 giros más; 59,4 de media, solución 58,1) ✔ · reglamento de 2027 (texto final previsto, aún sin publicar en la web): la app ya coincide ✔ · tutorial del FTO, con un robot que lo sigue y llega siempre al resuelto (~205 giros) ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 851,8 → 862,0 KB.
 
 > Sesión «no perder lo pintado, y tests que faltan» (23/12/2026): el editor se conserva al ir al tutorial, a otro puzzle o a la portada y volver ✔ · al dejar un puzzle mientras se resuelve, la búsqueda se corta sin perder las tablas (2x2 tras dejar un 7x7: ~6 s → menos de 1 s; con `file://`, como antes) ✔ · tests nuevos de `estaResuelto` (encontró un fallo en el Square-1, arreglado), del reparto de los scrambles, de «Cancelar», de los siameses y de la cancelación ✔ · 14 nombres sin uso fuera ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 849,6 → 851,8 KB.
 
 > Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (un 0–2 % más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa de «scramble deformado y tutorial del FTO»: NUMERO. Comprobar su resultado.
+- Completa de «scramble deformado y tutorial del FTO»: 51396321520, sobre el commit `7053330`. Comprobar su resultado.
 - La de «no perder lo pintado» (51385797615) terminó bien ✔.
 
 ## Situación por áreas
