@@ -129,14 +129,14 @@ export const OLL_2x2 = [
 
 /** 2x2 (Ortega): PBL, las dos capas a la vez. */
 export const PBL_2x2 = [
-  { nombre: 'T-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
-  { nombre: 'Y-perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
-  { nombre: 'Doble diagonal', alg: 'R2 F2 R2' },
-  { nombre: 'Doble contigua', alg: "R2 U' B2 U2 R2 U' R2" },
-  { nombre: 'Contigua arriba y diagonal abajo', alg: "R U' R F2 R' U R'" },
-  { nombre: 'Diagonal arriba y contigua abajo', alg: "R' U R' F2 R F' R" },
-  { nombre: 'Contigua abajo', alg: "x2 R U R' U' R' F R2 U' R' U' R U R' F' x2" },
-  { nombre: 'Diagonal abajo', alg: "x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2" },
+  { nombre: 'T-perm', parejas: { U: 'L', D: 'todas' }, alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+  { nombre: 'Y-perm', parejas: { U: '', D: 'todas' }, alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'" },
+  { nombre: 'Doble diagonal', parejas: { U: '', D: '' }, alg: 'R2 F2 R2' },
+  { nombre: 'Doble contigua', parejas: { U: 'F', D: 'F' }, alg: "R2 U' B2 U2 R2 U' R2" },
+  { nombre: 'Contigua arriba y diagonal abajo', parejas: { U: 'F', D: '' }, alg: "R U' R F2 R' U R'" },
+  { nombre: 'Diagonal arriba y contigua abajo', parejas: { U: '', D: 'B' }, alg: "x2 R U' R F2 R' U R' x2" },
+  { nombre: 'Contigua abajo', parejas: { U: 'todas', D: 'L' }, alg: "x2 R U R' U' R' F R2 U' R' U' R U R' F' x2" },
+  { nombre: 'Diagonal abajo', parejas: { U: 'todas', D: '' }, alg: "x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2" },
 ];
 
 /** Pyraminx: última capa (no tocan la primera capa). */

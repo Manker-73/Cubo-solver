@@ -157,6 +157,12 @@ export const TUTORIAL_3x3 = {
 };
 
 // ---------- 2x2 ----------
+/** Qué se ve en cada capa antes de un PBL y dónde va la pareja que encaja. @param {{ U: string, D: string }} parejas */
+const textoPBL = (parejas) => {
+  const LADO = /** @type {Record<string, string>} */ ({ F: 'delante', B: 'detrás', L: 'a la izquierda', R: 'a la derecha' });
+  const capa = (/** @type {string} */ c) => (c === 'todas' ? 'ya está bien' : c ? `la pareja que encaja, ${LADO[c]}` : 'ninguna pareja encaja');
+  return `Arriba: ${capa(parejas.U)}. Abajo: ${capa(parejas.D)}.`;
+};
 /** @type {Tutorial} */
 export const TUTORIAL_2x2 = {
   id: '2x2',
@@ -214,8 +220,8 @@ export const TUTORIAL_2x2 = {
         },
         {
           titulo: 'PBL',
-          texto: ['Las dos capas a la vez: mira si en cada una hay dos esquinas contiguas que encajan (o ninguna) y elige el algoritmo. Al final, ajusta U y D.'],
-          algoritmos: PBL_2x2.map((p) => ({ nombre: p.nombre, alg: p.alg, texto: 'Coloca esquinas de arriba, de abajo o de las dos capas, sin perder las caras amarilla y blanca.', efecto: { caraIgual: ['U', 'D'] } })),
+          texto: ['Las dos capas a la vez: mira si en cada una hay dos esquinas contiguas que encajan entre sí (contigua) o ninguna (diagonal), elige el algoritmo y gira U y D hasta poner cada pareja donde dice. Al final, ajusta U y D.'],
+          algoritmos: PBL_2x2.map((p) => ({ nombre: p.nombre, alg: p.alg, texto: textoPBL(p.parejas), efecto: { caraIgual: ['U', 'D'] } })),
         },
       ],
     },

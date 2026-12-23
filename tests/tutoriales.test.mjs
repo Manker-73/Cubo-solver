@@ -289,3 +289,16 @@ test('tutoriales 4x4 y 6x6: el orden de los centros que dice el texto es el del 
     assert.deepEqual(m.slice(1), [ver('D'), ver('F'), ver('R')], id);
   }
 });
+
+test('tutorial 2x2: cada PBL es el caso que dice su nombre, con las parejas donde dice', async () => {
+  const E = await crearEfecto('2x2');
+  const tipo = (f) => (f.length === 4 ? 'todas' : f);
+  for (const q of PBL_2x2) {
+    const e = casoDe(E, q.alg), U = tipo(faros(E, e, 'U')), D = tipo(faros(E, e, 'D'));
+    assert.deepEqual({ U, D }, q.parejas, q.nombre);
+    const dice = (x) => (x === 'todas' ? 'resuelta' : x ? 'contigua' : 'diagonal');
+    if (/ arriba y /.test(q.nombre)) assert.equal(q.nombre.toLowerCase(), `${dice(U)} arriba y ${dice(D)} abajo`);
+    else if (/^Doble/.test(q.nombre)) assert.deepEqual([dice(U), dice(D)], Array(2).fill(q.nombre.split(' ')[1]));
+    else if (/ abajo$/.test(q.nombre)) assert.deepEqual([dice(U), dice(D)], ['resuelta', q.nombre.split(' ')[0].toLowerCase()]);
+  }
+});
