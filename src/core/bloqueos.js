@@ -912,6 +912,9 @@ function tablasProyeccion(mod, msMax = 4000, tamanoMax = 12e6) {
   /** @type {Map<string, number[]>} */
   const porTipo = new Map();
   mod.moviles.forEach((k, i) => {
+    // Las piezas con iguales (centros del 4x4 y 5x5) no cuentan: vale cualquier casilla de su clase, así que la
+    // distancia a la suya no es una cota inferior (podaba las soluciones cortas, y «óptima» no lo sería)
+    if (mod.claseMovil[i] >= 0) return;
     const t = mod.piezas[k].tipo;
     if (!porTipo.has(t)) porTipo.set(t, []);
     /** @type {number[]} */ (porTipo.get(t)).push(i);

@@ -3,7 +3,7 @@ import test from './trozos.mjs';
 import assert from 'node:assert/strict';
 import { CASOS, COMPLETO, casosPor, guardarResultado } from './util.mjs';
 import { resolverEnParalelo } from './paralelo.mjs';
-import { rngConSemilla } from '../src/core/rng.js';
+import { rngConSemilla, barajar } from '../src/core/rng.js';
 import cubo3 from '../src/puzzles/cubo3.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
 import { crearAnalisisBloqueos, comprobarBloqueos, claveBloqueos, resolverBloqueos, puzzleConBloqueos } from '../src/core/bloqueos.js';
@@ -1045,6 +1045,33 @@ test('bloqueos: 3x3 con los cuartos de vuelta de U y D impedidos (Kociemba desde
         assert.notEqual(mod.caraDe[otra[0]], mod.caraDe[ultima], `${c}: repite la cara`);
         assert.ok(p.estaResuelto(aplicarComprobando(p, e, otra.map((m) => mod.movs[m]), `${c}: continuación`)));
       }
+    }
+  }
+});
+
+test('bloqueos NxN: la solución corta no depende de qué centro igual ocupa cada casilla («Colocar piezas»)', () => {
+  // antes la cota medía la distancia de cada centro a SU casilla: 4 giros o más de 100 según las identidades
+  for (const [N, def, giros] of [[4, [['UFR', 'UF2']], ['Fw', 'R', 'Rw', '3Rw']], [5, [['UFR', 'UF3']], ['Fw', 'R', 'Rw']]]) {
+    const p = crearNxNVendado(N, def, { rng: rngConSemilla(1) });
+    p.inicializar();
+    const mod = p.modeloBloqueos, sop = p.soporteBloqueos, rng = rngConSemilla(3);
+    // las tablas de poda se cortan a 1 s de reloj: se rehacen con el de nodos, enteras en cualquier máquina
+    p.analisisInterno().proy = null;
+    const e = aplicarComprobando(p, p.estadoResuelto(), giros, 'estado');
+    for (let k = 0; k < 6; k++) {
+      const cambio = new Map(); // baraja los centros sueltos de cada color: se ve igual
+      for (const cl of sop.iguales) {
+        const ks = cl.filter((x) => mod.enBloque[x] < 0).map((x) => sop.piezas[x].puntos[0]);
+        barajar(rng, ks).forEach((y, i) => cambio.set(ks[i], y));
+      }
+      const v = p.validar(e.map((x) => cambio.get(x) ?? x), { elegirIguales: true });
+      assert.ok(v.valido);
+      const ini = v.estado || e.map((x) => cambio.get(x) ?? x);
+      const r = conRelojDeNodos(() => p.resolver(ini, { compararSinBloqueos: false, solucionesFase1: 1 }), 5);
+      assert.ok(r.ok);
+      assert.ok(r.movimientos.length <= giros.length, `${N}x${N}, identidades ${k}: ${r.movimientos.length} giros`);
+      assert.equal(r.detalle.A.optima, true);
+      assert.ok(p.estaResuelto(aplicarComprobando(p, ini, r.movimientos, 'solución')));
     }
   }
 });
