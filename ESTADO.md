@@ -7,6 +7,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «no perder lo pintado, y tests que faltan» (23/12/2026): en marcha.
+
 > Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (un 0–2 % más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
 
 > Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · HTML 845,2 → 845,5 KB.
