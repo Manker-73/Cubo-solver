@@ -10,7 +10,7 @@ resumen (p. ej. `npm run test:humo > <scratchpad>/humo.log 2>&1; echo exit=$?; g
 
 ## 1. Verificación completa (el «Flujo de verificación» de CLAUDE.md)
 1. `npm run test:solo` (sin áreas: las deduce de lo cambiado; si avisa de que ha cambiado algo común, haz lo que propone) y
-   `npm run test:humo`, sin regresiones respecto a `tests/resultados/*.json` ni `tests/huellas.json`. **No** `test:rapido`
+   `npm run test:humo`, sin fallos ni cambios en `tests/huellas.json` (`tests/resultados/` son medidas guardadas, no las compara nadie). **No** `test:rapido`
    ni `npm test` en local.
 2. `npm run tipos` limpio.
 3. Si cambió la UI, WebGL, bloqueos o los tutoriales: skill `comprobacion-visual`.

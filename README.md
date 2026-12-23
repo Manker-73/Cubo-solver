@@ -6,7 +6,7 @@ Aplicación web en un único HTML, sin servidor.
 **Mezcla. Resuelve. Aprende.** La portada (`#/`, con sus partes en `#/puzzles`, `#/funciones` y `#/como-funciona`) lleva a las secciones (los nombres, en inglés, como en la comunidad):
 - **WCA Puzzles** (`#/wca`, y `#/wca/<puzzle>` para abrir uno: `#/wca/megaminx`): scramble, editor, solucionador, vista 3D de 2x2–7x7, Pyraminx, Skewb, Square-1, Megaminx y FTO (Face-Turning Octahedron, oficial de la WCA desde el 2 de enero de 2027).
 - **Bandaged Cubes** (`#/bandaged`): el 3x3, el 4x4 y el 5x5 vendados con tus bloques, y las firmas de la comunidad (3x3).
-- **Cuboides** (`#/cuboides`, y `#/cuboides/<puzzle>`: `#/cuboides/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; Super Floppy (giros de 90° que cambian la forma: scramble de estado aleatorio y solución óptima; pintar, aún no); 2x2x4 (solución óptima), 3x3x4 y 3x3x5 (solución corta en dos fases, ~20 y ~22 giros), con los laterales solo a 180°.
+- **Cuboides** (`#/cuboides`, y `#/cuboides/<puzzle>`: `#/cuboides/3x3x2`; noche 15): 3x3x1 (Floppy), 3x3x2 (Domino) y 2x2x3 (Tower) con scramble de estado aleatorio, validador (pintando o colocando piezas), solución óptima y vista 3D; Super Floppy (giros de 90° que cambian la forma: scramble de estado aleatorio, pintar o colocar piezas y solución óptima); 2x2x4 (solución óptima), 3x3x4 y 3x3x5 (solución corta en dos fases, ~20 y ~22 giros), con los laterales solo a 180°.
 - **Shape Mods** (`#/shapemods`, y `#/shapemods/<puzzle>`: `#/shapemods/ghost`; noche 16 y sesión «Shape Mods con colores»): Mirror Blocks y Ghost Cube (un 3x3 por dentro con otra forma por fuera, de un solo color) y Fisher, Windmill y Axis (con los seis colores), con scramble de estado aleatorio, validador (pintando —los de colores— o colocando piezas, con su forma), solución y vista 3D.
 - **Otros** (`#/otros/clover`; noche 19): Clover Cube sin jumbling.
 - **Siamese Cubes** (`#/siameses`, y `#/siameses/siamese3` o `#/siameses/siamese6`): dos 3x3 que comparten un bloque que no se mueve nunca (Siamese 3, una barra de 3 piezas; Siamese 6, un bloque de 3x2), con scramble de estado aleatorio, solución por cubos en el Worker (con su progreso y «Cancelar»), vista 3D, pintar sobre las dos redes y «Colocar piezas» con una bandeja por cubo. Los giros del cubo B llevan una «b» delante (`bR`, `bM'`).
@@ -141,11 +141,11 @@ Tres niveles (tiempos con 2 núcleos), más la comprobación de tipos:
 
 ```
 npm run tipos         # < 1 s: TypeScript (tsc --noEmit) comprueba los ficheros con // @ts-check contra src/core/tipos.d.ts
-npm run test:humo     # ~3 min: tipos, humo de cada puzzle, registro, diseño (rutas y contraste) y humo de la app (sin Worker, con Worker,
-                      # navegación entre secciones, tema, enlaces antiguos, recorrido completo en WCA y Bandaged, «Colocar piezas» y Cuboids)
-npm run test:rapido   # ~8 min 20 s: las mismas comprobaciones que npm test, con menos casos en los tests caros
+npm run test:humo     # ~5 min: tipos, humo de cada puzzle, registro, diseño (rutas y contraste) y humo de la app (sin Worker, con Worker,
+                      # navegación entre secciones, tema, enlaces antiguos, recorrido completo en WCA y Bandaged, «Colocar piezas», Cuboids y «Con tu cubo»)
+npm run test:rapido   # ~29 min en una máquina (~5 min en la Action, repartida entre 8): las mismas comprobaciones que npm test, con menos casos en los tests caros
 npm test              # suite completa (1000 casos por puzzle; 500 en 4x4, 5x5, Megaminx
-                      # y cada configuración vendada; 100 en 6x6 y 7x7); ~1 h
+                      # y cada configuración vendada; 100 en 6x6 y 7x7); ~2 h en una máquina (la Action la reparte entre 10)
 npm run bench         # benchmark de los solvers (N=200 npm run bench para más casos)
 node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x2 (406 M posiciones, unos minutos): número de Dios y distribución
 ```
@@ -158,7 +158,7 @@ node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x
   npm run test:solo -- 4x4          # el fichero de cubos grandes solo con el 4x4 (TAMANOS=4)
   ```
 
-  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `vendado` (o `bloqueos`), `colocar`, `tutoriales`, `3d`, `app`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, vista 3D, registro), los tests cuyo nombre la menciona.
+  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `vendado` (o `bloqueos`), `algoritmos`, `colocar`, `tutoriales`, `3d`, `app`, `colores`, `comprobaciones`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, vista 3D, registro, app, colocar), los tests cuyo nombre la menciona.
 
   Sin áreas (`npm run test:solo`), las deduce de los ficheros cambiados respecto a `origin/main` (commits sin subir, cambios sin commitear y ficheros nuevos; reglas en `scripts/areas.mjs`). Si ha cambiado algo común (`src/core`, el registro…), lo dice y propone qué lanzar.
 - Variables: `HILOS=n` (hilos de los tests largos), `CASOS_NXN`, `CASOS_MEGA`, `CASOS_BLOQUEOS` (casos de esos tests), `TAMANOS=4,5` (cubos grandes), `BLOQUEOS=pareja,cab` (configuraciones vendadas).

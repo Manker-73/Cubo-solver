@@ -373,9 +373,9 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 ### Niveles (`scripts/tests.mjs`)
 | Nivel | Qué ejecuta | Tiempo (2 núcleos) |
 |---|---|---|
-| `npm run test:humo` | `npm run tipos`, `humo.test.mjs`, `registro.test.mjs`, `diseno.test.mjs` y seis tests de `app.test.mjs` (sin Worker, con Worker, navegación, tema, enlaces antiguos y recorrido completo), con `--test-name-pattern` | ~3 min 15 s |
-| `npm run test:rapido` | todos los ficheros con `NIVEL=rapido CASOS=100` | ~8 min 20 s |
-| `npm test` | todos los ficheros con `CASOS=1000` (el comando de siempre) | ~1 h |
+| `npm run test:humo` | `npm run tipos`, `humo.test.mjs`, `registro.test.mjs`, `diseno.test.mjs` y nueve tests de `app.test.mjs` (sin Worker, con Worker, navegación, tema, enlaces antiguos, recorrido completo, «Colocar piezas», Cuboids y «Con tu cubo»), con `--test-name-pattern` | ~5 min |
+| `npm run test:rapido` | todos los ficheros con `NIVEL=rapido CASOS=100` | ~29 min (~5 min en la Action, entre 8 máquinas) |
+| `npm test` | todos los ficheros con `CASOS=1000` (el comando de siempre) | ~2 h (la Action la reparte entre 10) |
 | `npm run test:solo [-- <áreas>]` | los ficheros de esas áreas (sin áreas, las deducidas de lo cambiado con `scripts/areas.mjs`) y, en los compartidos, los tests que las nombran (nivel rápido) | según el área |
 
 `tests/util.mjs` exporta `NIVEL` (`humo`, `rapido` o `completo`; por defecto, `completo` si `CASOS >= 1000`) y `casosPor(completo, rapido, variable)`: cada test caro pide así su número de casos, de modo que la suite completa usa exactamente los de siempre y las demás menos. Todo test con datos al azar usa `rngConSemilla` (semilla fija).

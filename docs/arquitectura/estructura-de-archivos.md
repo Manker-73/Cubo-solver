@@ -40,7 +40,7 @@
 
 * **`scripts/`, `tests/` y `docs/` — Build, verificación y capturas**
   * `scripts/build.mjs`, `scripts/construir.mjs` (también compila Tailwind), `scripts/fuentes.sh`: Empaquetado autónomo en `dist/index.html` y `dist/artifact.html`.
-  * `scripts/tests.mjs`, `scripts/bench.mjs`, `tests/*.test.mjs`, `tests/resultados/*.json`: Tests unitarios, de integración y benchmarks en Node.js con resultados de referencia (*golden files*).
+  * `scripts/tests.mjs`, `scripts/bench.mjs`, `tests/*.test.mjs`, `tests/resultados/*.json`: Tests unitarios, de integración y benchmarks en Node.js. Los JSON son medidas guardadas de la suite completa, no una comprobación: los topes de longitud están en cada test (`comprobarLongitudes` de `tests/util.mjs`).
   * `scripts/medir-carga.py`, `scripts/medir-primer-uso.py`: tiempos de carga de la portada y del primer uso de un puzzle en Chromium real (red y CPU simuladas).
   * `scripts/comparar-secciones.py`: capturas antes/después del contenido de cada herramienta (con semilla fija, sin Worker) y comparación píxel a píxel; para cambios de la cabecera, el pie o la portada que no deben tocar las herramientas.
   * `scripts/comprobar-*.py`: Scripts de comprobación visual y funcional en Python / Playwright, con las esperas de `scripts/esperas.py` (a condiciones, nunca a un tiempo fijo: `tests/comprobaciones.test.mjs`) (generan capturas y reportes en `docs/capturas/`, que **no se sube a git**: está en `.gitignore`; las capturas de una versión salen como artifact de la Action manual «Capturas (Chromium)», `.github/workflows/capturas.yml`). No añadas capturas al repositorio salvo una concreta que la documentación necesite.

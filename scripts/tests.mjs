@@ -1,6 +1,6 @@
 // Lanza la suite de tests por niveles (ver README.md, "Tests"):
 //
-//   node scripts/tests.mjs humo                 # ~2,5 min: tipos (tsc), humo de los puzzles, registro y humo de la app
+//   node scripts/tests.mjs humo                 # ~5 min: tipos (tsc), humo de los puzzles, registro y humo de la app
 //   node scripts/tests.mjs rapido               # todo, con menos casos en los tests caros
 //   node scripts/tests.mjs completo             # los mismos tests y casos que npm test
 //   node scripts/tests.mjs rapido --parte 3/8   # solo la parte 3 de 8 (la Action las lanza a la vez); también completo

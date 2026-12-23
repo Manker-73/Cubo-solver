@@ -71,7 +71,7 @@ for (const p of enHumo ? PUZZLES : []) {
       g.co[0] = (g.co[0] + 1) % 3;
       assert.equal(p.validar(g).valido, false, `${p.nombre}: el validador acepta una esquina girada`);
     } else if (p.capacidades.validar && p.avisoPintar && Array.isArray(p.estadoResuelto()) && !p.pegatinasEditables(p.estadoResuelto()).length) {
-      // (Super Floppy: aún no se pinta) una pegatina de otro color, cambiada en el estado: no vale
+      // (un puzzle que no se pueda pintar; ahora, ninguno del registro) una pegatina de otro color, cambiada en el estado: no vale
       const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rngConSemilla(3)));
       assert.ok(p.validar(e).valido);
       const i = e.findIndex((c, k) => k >= 6 && c >= 0);

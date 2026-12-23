@@ -116,6 +116,7 @@ scripts/
   fuentes.sh      regenera los subconjuntos de src/app/fuentes/ (fonttools)
   comprobar-siameses.py Siamese Cubes en Chromium real: portada, Siamese 3 en 3D y Siamese 6 en 2D, «Cancelar», 360/768/1280, oscuro y claro (capturas siameses-*)
   comprobar-fto.py     FTO en Chromium real: tiempos (escritorio y CPU ×4) y recorrido desde la portada en 4 modos (capturas fto-*.jpg)
+  comprobar-anclas.py  anclas de la portada en Chromium real: su parte queda bajo la cabecera
   comprobar-diseno.py  rediseño en Chromium real: portada, WCA (3x3 en 3D) y Bandaged, escritorio/móvil, oscuro/claro, sin red
   construir.mjs   empaquetado con esbuild: un solo script (src/app/entrada.js) para la página y el Worker; el código de los solvers va una vez
   bench.mjs       benchmark de todos los solvers (npm run bench)
@@ -123,6 +124,11 @@ scripts/
   reparto.mjs     qué ficheros o trozos ejecuta cada máquina de la Action; comprobación de que no falta ninguno
   areas.mjs       áreas de test:solo y qué áreas toca cada fichero cambiado
   reporter-tiempos.mjs  reporter de node:test: una línea JSON por test
+  geometrias-bloqueos.mjs  estima cuántas geometrías tiene una configuración bandaged cuyo BFS de geometrías no cabe
+  medir-algoritmos.mjs  mide el buscador de algoritmos de los 3x3 bandaged (tiempo, pasos y algoritmos por tipo)
+  medir-con-tu-cubo.py  tiempo de «Con tu cubo» en Chromium, con la CPU a ×1 y ×4
+  servidor-pages.mjs  servidor estático que imita a GitHub Pages, para medir la carga
+  tutoriales-square1.mjs  busca los algoritmos del tutorial del Square-1 con el solver de la app
   esperas.py      esperas de los scripts comprobar-*.py: a condiciones, nunca a un tiempo fijo
   comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)

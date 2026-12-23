@@ -115,7 +115,7 @@ pasa las opciones y el resultado; `Validacion` y `OpcionesValidar` en `tipos.d.t
 
 ### Interfaz y Worker
 - `servicio.js`: las peticiones pueden llevar `bloqueos`; el Worker crea (y guarda, las 3 últimas) la
-  versión vendada de ese puzzle, con sus tablas. Los puzzles se buscan con `buscarPuzzle` (los del registro
+  versión vendada de ese puzzle, con sus tablas. Los puzzles se buscan con `cargarPuzzle` y `existePuzzle` (los del registro
   y las bases del modo vendado, `BANDAGED` en `src/puzzles/index.js`).
 - Bandaged Cubes (noche 13): selector 3x3 / 4x4 / 5x5 (`BANDAGED`), `#/bandaged?puzzle=4x4&bloqueos=…`
   (sin `puzzle`, el 3x3), bloques aplicados y guardados por puzzle, firmas solo en el 3x3. `inicializar` devuelve además el análisis. Los
