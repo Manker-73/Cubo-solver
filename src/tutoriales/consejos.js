@@ -276,22 +276,23 @@ export const CONSEJOS_SHAPEMODS = {
         titulo: 'Qué buscar',
         texto: [
           'Que la forma encaje con sus vecinas: en el Mirror Blocks, cada capa tiene un grosor distinto y una pieza bien colocada deja las caras planas.',
-          'Al final, mira los centros que tienen orientación: si alguno está girado media vuelta, usa el algoritmo de centros.',
+          'Al final, mira los centros que tienen orientación: si queda alguno girado con todo lo demás bien, usa los algoritmos de centros.',
         ],
       },
       {
         titulo: 'Herramientas',
         texto: [
-          'Los algoritmos del 3x3 hacen lo mismo en un shape mod. Para los centros, un algoritmo de supercubo: gira el centro de arriba media vuelta y lo deja todo lo demás igual.',
+          'Los algoritmos del 3x3 hacen lo mismo en un shape mod. Para los centros, algoritmos de supercubo: uno gira media vuelta el centro de arriba y el otro, un cuarto de vuelta dos centros a la vez; todo lo demás se queda igual. En el Fisher y el Windmill, el giro de los centros de arriba y abajo no se ve: para girar otro, ponlo arriba girando el cubo entero.',
         ],
         algoritmos: [
           { nombre: 'Girar el centro de arriba', alg: "U R L U2 R' L' U R L U2 R' L'", texto: 'Gira media vuelta el centro de arriba del Axis Cube; nada más cambia (dos veces seguidas, todo vuelve a su sitio).', efecto: { centros: { veces: 2 } }, inicio: 'resuelto' },
+          { nombre: 'Girar dos centros un cuarto de vuelta', alg: "R L' F B' U D' R D U' B F' L R' U'", texto: 'Gira un cuarto de vuelta el centro de arriba y el de la derecha, cada uno en un sentido; nada más cambia (cuatro veces seguidas, todo vuelve a su sitio).', efecto: { centros: { veces: 4 } }, inicio: 'resuelto' },
         ],
       },
       {
         titulo: 'Paridades',
         texto: [
-          'No hay paridades nuevas: si quedan dos aristas cambiadas solas, es que dos piezas que parecían iguales no lo eran (en los de un color pasa a menudo). Si un centro queda girado un cuarto de vuelta, hay algo mal en otro sitio: el giro de centros es de media vuelta.',
+          'No hay paridades nuevas: si quedan dos aristas cambiadas solas, es que dos piezas que parecían iguales no lo eran (en los de un color pasa a menudo). Los centros girados un cuarto de vuelta no son un error: van de dos en dos (la suma de los giros de los seis siempre es un número par de cuartos), aunque en el Fisher y el Windmill puede verse uno solo, porque los de arriba y abajo no enseñan su giro.',
         ],
       },
       {

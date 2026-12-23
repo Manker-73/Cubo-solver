@@ -410,8 +410,9 @@ test('diagramas: Axis, los centros que giran (marca y sentido) contra la geometr
     assert.ok(datos, `${a.nombre}: sin diagrama`);
     assert.deepEqual(comprobarShapeMod(p, datos, svgShapeMod(p, datos), a.alg), [], a.nombre);
   }
-  assert.equal(n, 1);
-  // el del tutorial: solo el centro de arriba, media vuelta
+  assert.equal(n, 2);
+  // los del tutorial: solo el centro de arriba, media vuelta; el de arriba y el de la derecha, un cuarto cada uno
+  assert.deepEqual(calcularShapeMod(p, "R L' F B' U D' R D U' B F' L R' U'").centros, [{ cara: 'U', giro: 'antihorario' }, { cara: 'R', giro: 'horario' }]);
   const U2 = "U R L U2 R' L' U R L U2 R' L'";
   assert.deepEqual(calcularShapeMod(p, U2).centros, [{ cara: 'U', giro: 'media' }]);
   // cuartos de vuelta con sentido, en los dos lados del puzzle: conmutadores de centros en varias direcciones

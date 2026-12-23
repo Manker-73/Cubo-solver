@@ -302,3 +302,17 @@ test('tutorial 2x2: cada PBL es el caso que dice su nombre, con las parejas dond
     else if (/ abajo$/.test(q.nombre)) assert.deepEqual([dice(U), dice(D)], ['resuelta', q.nombre.split(' ')[0].toLowerCase()]);
   }
 });
+
+test('consejos de shape mods: dos centros a un cuarto de vuelta con todo lo demás bien es un estado normal', async () => {
+  const alg = etapaDe('shapemods', 'Herramientas').algoritmos.find((a) => a.efecto.centros.veces === 4).alg;
+  const cuantos = {};
+  for (const id of ['axis', 'fisher', 'windmill']) {
+    const p = await cargarPuzzle(id), s0 = p.estadoResuelto(), e = p.aplicarSecuencia(s0, p.parsear(alg));
+    for (const k of ['cp', 'co', 'ep', 'eo']) assert.deepEqual([...e[k]], [...s0[k]]);
+    assert.equal(p.validar(e).valido, true);
+    assert.equal(p.estaResuelto(e), false);
+    cuantos[id] = e.ct.filter((x, i) => x !== s0.ct[i]).length;
+  }
+  assert.deepEqual(cuantos, { axis: 2, fisher: 1, windmill: 1 });
+  assert.doesNotMatch(textosDe('shapemods'), /hay algo mal en otro sitio/);
+});
