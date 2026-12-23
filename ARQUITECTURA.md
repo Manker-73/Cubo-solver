@@ -206,6 +206,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
 #/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube y Kilominx)
+#/others/clover-jumbling   beta oculta (OCULTOS en puzzles/index.js): solo por enlace directo, con aviso
 #/siameses[/<id>]     Siamese Cubes (sesión «Siamese Cubes»): igual, con la categoria 'siamese' (Siamese 3 y Siamese 6)
 #/bandaged[?puzzle=4x4|5x5][&bloqueos=…|&firma=…]   Bandaged Cubes: 3x3 (por defecto), 4x4 o 5x5 con «Tus bloques»
 #/tutorials[/<id>]    Tutorials (sesión «Tutorials»): índice o un tutorial (básicos de los WCA y consejos)

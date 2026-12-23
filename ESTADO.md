@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 819,2 → 845,2 KB.
+
 > Sesión «más shape mods» (23/12/2026): Mastermorphix (3x3 por dentro) y Pyramorphix (2x2) en Shape Mods ✔ · posiciones = Wikipedia y Jaap, y el reparto por giros del Pyramorphix = Jaap ✔ · soluciones de ~33 giros y óptimas (~6,6) ✔ · shape mods anteriores sin cambios (mismas huellas) ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 813,4 → 819,2 KB.
 
 > Sesión «Kilominx» (23/12/2026): Kilominx en Otros ✔ · grupo 20!/2·3¹⁹ y 19!·3¹⁸/2 posiciones (= Jaap) ✔ · solver en tres fases, ~20,8 giros en ~0,25 s, tablas de 16 MB ✔ · scramble de estado aleatorio exacto, validador, «Colocar piezas», 2D/3D ✔ · Megaminx sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 795,6 → 813,4 KB.
 
-> Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): 42 hallazgos: 31 fallos confirmados y arreglados (uno, en parte), cada uno con su test ✔ · 11 mejoras, como propuestas ([lista](docs/historial/repaso-general.md)) · bandaged `UF+F+DF`, Siamese 3 y shape mods casi resueltos ya tienen solución ✔ · 4x4: máximo 223 → 58 giros ✔ · `test:humo`, tests de lo tocado, tipos, build y Chromium ✔ · Action rápida, completa y Pages ✔ · HTML 788,1 → 795,5 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa de «más shape mods»: ejecución 51276243777: `gh run view 51276243777`. (La del Kilominx, 51270642077, terminó bien ✔.)
+- Suite completa del Clover con jumbling (commit `b3da65a`): `gh run view 51282764459`. (La de «más shape mods», 51276243777, terminó bien ✔.)
 - Artifact: sin republicar (esta sesión tampoco tenía la herramienta); subir `dist/artifact.html` del último commit.
 
 ## Situación por áreas
@@ -58,11 +58,13 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
   de forma; la imitación del Super Floppy, con el físico.
 
-### Otros (Clover Cube sin jumbling, Kilominx)
+### Otros (Clover Cube sin jumbling, Kilominx; en beta oculta, Clover con jumbling)
 - **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
-  notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D.
-- **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución.
-- **Pendiente**: jumbling (preparado, ver `docs/decisiones/clover.md`); medir fps con GPU real; comprobar los dos con el
+  notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. **Beta oculta** `#/otros/clover-jumbling`: giros parciales, bloqueos
+  con su motivo, «Girar a mano», solver en tres fases y «Colocar piezas» (con forma de cubo).
+- **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
+  introduce repitiendo los giros.
+- **Pendiente**: que Óscar compruebe el jumbling con su cubo (lista en `docs/decisiones/clover.md`) antes de publicarlo; medir fps con GPU real; comprobar los dos con el
   físico (Kilominx: colores, `docs/decisiones/otros.md`).
 
 ### Siamese Cubes (Siamese 3, Siamese 6)
@@ -84,7 +86,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~819 KB).
+  (~845 KB).
 - **Limitaciones**: primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

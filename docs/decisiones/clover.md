@@ -1,5 +1,5 @@
 <!-- índice: Decisiones: Clover Cube -->
-> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Investigación del jumbling y Clover sin jumbling. Texto movido sin cambios, en orden cronológico.
+> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Investigación del jumbling, Clover sin jumbling y Clover con jumbling (beta). Texto movido sin cambios, en orden cronológico.
 
 # Investigación: QiYi Clover Cube con jumbling (noche 18, 01–02/12/2026) — pendiente de decidir
 
@@ -128,3 +128,68 @@ Informe completo, con fuentes, cifras y el plan por noches: `docs/investigacion-
 - **Quadtree en las caras**: ver «Rejilla uniforme» arriba (grietas y cuñas oscuras, vistas en las capturas de Chromium).
 - **Centros de la malla**: la media de los vértices de los triángulos no es simétrica y la regla de giro3D fallaba por
   1e-4; el muestreo simétrico lo resuelve.
+
+# Sesión «Clover Cube con jumbling (beta)» (23/12/2026)
+
+Puzzle `clover-jumbling`, en beta y oculto: <https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling>. El Clover sin
+jumbling (`clover.js`) no se ha tocado y es la última fase del solver.
+
+## Geometría y estado
+- **Medidas**: las ya fijadas (medio lado 1, s = √2, r = 1). No se ha supuesto ninguna más.
+- **Piezas**: 12 hojas, 24 pétalos y 8 **esquinas escondidas** (lo que queda dentro de tres esferas; por fuera solo asoman como
+  un punto). En los estados mirados (tras un giro) bloquean lo mismo contándolas o sin contarlas.
+- **Estado = postura de cada pieza** (cuaternión entero exacto, en 16 bits), no colores: sin forma de cubo no hay sitios fijos.
+- **Regla**: una arista gira si su esfera no parte ninguna pieza; distancias exactas, holgura 1e-6. Los roces miden < 1e-6 y los
+  cortes de verdad ≥ 0,03, sin nada en medio en la muestra mirada.
+- **Ángulos**: en 6,8 M de giros al azar solo salen 696 posturas y nueve ángulos: 31,59 / 38,94 / 70,53 / 77,88 / 102,12 /
+  109,47 / 141,06 / 148,41 / 180°. Es una observación, no una demostración.
+- **Notación**: `UF`, media vuelta; `UF+` / `UF-`, 70,53° horario / antihorario mirando la arista desde fuera; los demás, con
+  sus grados (`UF+109.47`). Con ese sentido son legales los algoritmos de Jaap.
+- **Diferencia con la investigación** (calculada con s = 1): allí, a medio giro de UF, también se bloqueaban UB y DF; con la
+  geometría confirmada sus esferas son tangentes y quedan libres. Formas nuevas a 1–4 giros: 24, 408, 4432 y 33.510 (antes, 24, 264,
+  1880 y 10.224); las cuatro, iguales con un prototipo por vóxeles independiente.
+
+## Grupo (con forma de cubo)
+- Con Schreier–Sims: **24!·2¹¹ = 1.270.678.326.749.674.371.809.280.000**; distinguiendo solo lo que se ve,
+  13.298.362.520.002.560.000 (= investigación). Sin jumbling, 6!⁴·2⁸ = 68.797.071.360.000.
+- Es el grupo que generan los bucles encontrados: una **cota inferior**. En ~135.000 bucles de hasta 6 giros nunca sale una
+  permutación impar de pétalos ni una hoja cambiada de sitio, pero no está demostrado que no exista. El validador usa ese grupo.
+
+## Solver: tres fases
+1. **Volver al cubo**: búsqueda en haz por formas (anchos 120, 600 y 2400; 60 giros como mucho), sin saber qué giros se hicieron.
+   No tiene garantía teórica; no ha fallado en ningún caso probado y, si falla, lo dice.
+2. **Pétalos a su órbita**: 720 bucles de 5 giros (`UF+ UL+ UB`, `UF+ UL- UF`, `UF+ BL+ UL` y su cierre, con las simetrías).
+3. **Clover sin jumbling**, con su solver de siempre.
+- La solución no es óptima. No se pinta: se gira con «Girar a mano», se abre un enlace con `?caso=` o, con forma de cubo, se usa
+  «Colocar piezas». Un cubo físico sin forma de cubo solo se puede introducir repitiendo sus giros.
+
+## Beta oculta
+- `OCULTOS` en `src/puzzles/index.js`: `entradaDe` los encuentra, pero no están en `REGISTRO` (ni menú, ni portada, ni «último
+  puzzle»). El campo `beta` del puzzle es el texto del aviso. Para publicarlo: pasarlo a `REGISTRO` y quitar `beta`.
+
+## Lista de comprobaciones para Óscar (con el cubo físico)
+Sujeta el cubo con U arriba y F delante. «Horario» es mirando la arista desde fuera. Cada enlace carga el caso en el editor
+(«Resolver»), y los botones tachados de «Girar a mano» son las aristas que el modelo da por bloqueadas.
+
+| # | Haz esto desde el cubo resuelto | Según el modelo | Enlace |
+|---|---|---|---|
+| 1 | UF horario hasta el primer punto en que se suelte una vecina | Son 70,53° (algo menos de 1/4 de vuelta). Libres UL y FR; **bloqueadas UR y FL** | [UF+](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B) |
+| 2 | Lo mismo, antihorario | Al revés: libres UR y FL; **bloqueadas UL y FR** | [UF-](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF-) |
+| 3 | UF horario hasta el segundo punto | Son 109,47° (algo más de 1/4 de vuelta). Libres UR y FL; bloqueadas UL y FR | [UF+109.47](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B109.47) |
+| 4 | UF a medias, lejos de esos dos puntos (p. ej. 39°) | Bloqueadas UR, UL, FR y FL; **UB y DF siguen libres** | [UF+38.94](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B38.94) |
+| 5 | `UF+ UL+` | Bloqueadas UF, UR, BL y FL; las otras ocho, libres | [UF+ UL+](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20UL%2B) |
+| 6 | `UF+ BL+ UL` | Bloqueadas UR, UB, FL y DL; las otras ocho, libres | [UF+ BL+ UL](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20BL%2B%20UL) |
+| 7 | `UF+ DR+ FR DR- UF-` (de Jaap) | Todos los giros se pueden hacer; vuelve a la forma de cubo, sin resolver, con los colores de la app | [caso](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20DR%2B%20FR%20DR-%20UF-) |
+| 8 | `FR- UL- UF FR+ UL+ UF` (de Jaap) | Igual que el 7 | [caso](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=FR-%20UL-%20UF%20FR%2B%20UL%2B%20UF) |
+
+Preguntas que solo responde el físico:
+- ¿El mecanismo bloquea más de lo que dice el modelo (topes, clics, piezas internas)? El modelo solo mira si un corte parte una pieza.
+- ¿Existen los ángulos raros (31,59°, 38,94°, 77,88°…)? Salen con varias aristas a medio girar. Si no, hay que quitarlos.
+- ¿Hay de verdad una pieza escondida en cada esquina, y se mueve con el giro?
+- ¿Un scramble de la app deja en el cubo lo mismo que la imagen? ¿Y su solución lo resuelve?
+
+Si falla el 1, el 2 o el 4, están mal los bloqueos y hay que revisar la geometría antes de publicar nada.
+
+## Lo que no funcionó
+- **Cruzar más de dos pétalos de una vez**: no hay bucles de hasta 6 giros que lo hagan; la fase 2 encadena bucles cortos.
+- **`estadoColocar` (gancho de pruebas)** daba las posturas en vez de los colores y `comprobar-colocar.py` esperaba sin fin.

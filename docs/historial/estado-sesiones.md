@@ -2,6 +2,38 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Clover Cube con jumbling (beta)» (23/12/2026)
+
+Objetivo: el Clover con giros parciales, en beta oculta (`#/otros/clover-jumbling`). Decisiones y lista de comprobaciones para Óscar:
+[clover.md](../decisiones/clover.md).
+
+### Hecho
+- `clover-jumbling-geo.js` (posturas exactas y bloqueos), `clover-jumbling-solver.js` (tres fases) y `clover-jumbling.js` (puzzle).
+- App: `OCULTOS`, aviso de beta, «Girar a mano» con el motivo de cada arista bloqueada, 3D por postura, `?caso=` con ángulos.
+- `tests/clover-jumbling.test.mjs` (13 tests), un test de app y `scripts/comprobar-clover-jumbling.py`; `comprobar-colocar.py` admite
+  `PUZZLES=cloverj` y `SOLO=` (una combinación). `clover.js` y las huellas de los demás no cambian.
+
+### Medidas (Node; 600 casos, cada solución aplicada giro a giro)
+| | Giros, media | Tiempo, media |
+|---|---|---|
+| Scramble (200) | 54,91 (36–75) | 253 ms |
+| Solución con forma de cubo (200) | 55,02 (máx. 75) | 248 ms (máx. 433) |
+| Solución desde formas al azar (200) | 51,24 (máx. 83), de ellos 10,03 (máx. 19) para volver al cubo | — |
+
+- Grupo con forma de cubo: 24!·2¹¹ (cota inferior). Tablas: ~0,7 s en Node, ~1 s en Chromium.
+- Chromium a 360 px con CPU ×4: ~8–9 s hasta el primer scramble y ~3 s por solución. fps sin medir con GPU real.
+- `dist/index.html`: 819,2 → 845,2 KB (+26).
+
+### Verificación
+- Sabotaje: con el sentido de los giros parciales invertido fallan 4 tests (huellas, estados conocidos, paseo y solver). Deshecho.
+- `test:solo`, `test:humo`, tipos y build ✔. Chromium a 360, 768 y 1280, oscuro y claro, y «Colocar piezas» en 8 combinaciones, sin errores ✔.
+- Completa de «más shape mods» (51276243777) ✔. Completa de esta sesión, 51282764459, lanzada sobre `b3da65a`; después solo han
+  cambiado un gancho de pruebas de `main.js`, un script de Chromium y la documentación.
+
+### Pendiente
+- Las comprobaciones de Óscar con el físico; hasta entonces sigue en beta y oculto.
+- Republicar el artifact (sin herramienta en esta sesión).
+
 ## Sesión «más shape mods» (23/12/2026)
 
 Objetivo: Mastermorphix (3x3 con forma de tetraedro) y Pyramorphix (2x2). Decisiones y fuentes: [shapemods.md](../decisiones/shapemods.md).
