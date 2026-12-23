@@ -154,3 +154,17 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
   ya eran óptimos: no era un fallo.
 - Es compartido en `test:solo` (como `colocar`): cada área prueba también sus casos cercanos. El Megaminx es el más lento (~2 min).
 - Para repartir `test:solo` en procesos a la vez, los ficheros sueltos y **una sola** `app.test.mjs`: cada `test:solo -- <área>` incluye la app.
+
+# Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
+- **El juez tiene juez** (TST-2, `tests/esta-resuelto.test.mjs`): `estaResuelto` de cada puzzle frente a otro que solo mira el dibujo 3D
+  (planos exteriores, áreas y un color por cara), con el resuelto, sus rotaciones, estados a un giro, pegatinas cambiadas y piezas
+  cambiadas. Encontró un fallo real en el Square-1 (`wca-otros.md`). Hueco conocido: quitar `hojasEnCasa` en el Clover con jumbling no lo ve.
+- **Reparto de los scrambles de estado aleatorio** (TST-1, `tests/azar.test.mjs`): χ² por hueco y por parejas, semillas fijas y tope de 5
+  desviaciones (Wilson–Hilferty), y además que el scramble deje el estado sorteado. Sin sesgos reales; nueve sabotajes, los nueve detectados.
+  4000 scrambles en la rápida y 12000 en la completa. El Clover con jumbling no está.
+- **Cancelación** (`tests/cancelacion.test.mjs`): cada solver, cortado en varias consultas, da luego la misma solución. En la app, la señal
+  se simula con memoria compartida (`registro.senales` de `instalarWorker`): la primera consulta espera a que la página deje el puzzle.
+- **«Cancelar» y los siameses en la app** (TST-8): con Worker simulado (a mitad y antes de que salga la petición) y con los reales.
+- **Código sin uso** (TST-10): fuera 14 nombres; cada uno, buscado en `src`, `tests` y `scripts`. Se quedan `BOTON_ICONO_PRINCIPAL`,
+  `BOTON_VELOCIDAD` y `TITULO_PANEL` de `clases.js`: nadie los importa, pero la plantilla copia sus clases y `tests/diseno.test.mjs` las compara.
+- No midas tiempos quitando y poniendo un parche mientras corren tests en el mismo checkout: leen los ficheros a medio cambiar.

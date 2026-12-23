@@ -22,6 +22,8 @@ e «Interfaz común de un puzzle» en `ARQUITECTURA.md`. Decisiones de familias 
 ## 2. Validación y «Colocar piezas»
 - Todo puzle nuevo debe validar estados ingresados manualmente por el usuario (conteo de pegatinas, paridad de
   permutación/orientación y alcanzabilidad mediante el grupo generado o tablas de estados) antes de invocar su solver.
+- Si la búsqueda puede pasar de ~0,2 s: `siCancelada()` (`src/core/cancelacion.js`) donde cuenta nodos, y el id en `LARGOS` de
+  `tests/cancelacion.test.mjs`.
 - Si sus piezas tienen huecos fijos, debe dar `colocarPiezas.generadores` para ofrecer «Colocar piezas» (las piezas iguales
   las elige la app: `validar(estado, { elegirIguales: true })` en los vendados). Huecos extra que no son de ninguna pieza:
   `colocarPiezas.sitios` (Super Floppy).

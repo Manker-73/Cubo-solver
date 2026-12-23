@@ -10,6 +10,7 @@
   * `bloqueos-algoritmos.js` (sesión «conmutadores y conjugados»): conmutadores, conjugados, potencias y óptimos para un 3x3 bandaged, con presupuesto en pasos; lo que no existe se demuestra con el grupo de la fase 2. Todo algoritmo se comprueba con el puzzle antes de mostrarse.
   * `bloqueos-geo.js`, `bloqueos-dificil.js`: geometrías de los vendados como colocaciones de bloques (BFS, bases de patrones, buscadores) y lo que usan las difíciles de deshacer (lazos cortos, cota fina del grupo). Todo análisis debe tener topes de **trabajo real** (nodos, elementos), no solo de pasos, y decir si el resultado es parcial.
   * `puzzle.js`, `piezas.js`, `scramble.js`, `rng.js`, `tipos.d.ts`: Contratos base de puzles, generación de mezclas y definiciones de tipos.
+  * `cancelacion.js`: cortar una búsqueda sin matar el Worker. Los solvers que pueden tardar llaman a `siCancelada()` cada pocos miles de nodos (nunca al generar tablas).
   * `colocar.js`: «Colocar piezas» genérico (noche 14): huecos, órbitas de cada pieza, bandeja por grupos de piezas iguales, bloques rígidos y la sesión con las acciones del usuario. Con `colocarPiezas.sitios`, huecos extra que no son de ninguna pieza (Super Floppy, noche 19).
   * `cortes-esfericos.js` (noche 19): cubos cortados por esferas (firma de un punto = esferas que lo contienen; pegatinas y plástico teselados con recorte implícito, normales, distancia al borde y centros simétricos). Las pegatinas 3D con `malla` las dibuja la escena en lugar del polígono.
 

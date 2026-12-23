@@ -2,6 +2,45 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
+
+Objetivo: INT-8, TST-2, TST-1, TST-8, lo que faltaba de INT-4 y TST-10 del repaso general. Decisiones: `app-y-ui.md`,
+`tests-y-mantenimiento.md`, `wca-otros.md` y `cuboides.md`, en `docs/decisiones/`.
+
+### Hecho
+- **INT-8**: el editor (estado, deshacer, solución, paso y scramble) se conserva al ir al tutorial, a otro puzzle o a la portada y volver, y al
+  pulsar el chip del mismo puzzle. Solo en memoria; ni los datos guardados ni los enlaces cambian.
+- **TST-2**: `tests/esta-resuelto.test.mjs` (33 tests). **Encontró un fallo real**: el Square-1 daba por resueltos `(6,6)`, `(3,-3)` y
+  `(-3,3)`. Arreglado.
+- **TST-1**: `tests/azar.test.mjs` (20 tests): ningún scramble tiene sesgo real. Nueve sabotajes, los nueve detectados.
+- **TST-8**: «Cancelar» (a mitad y antes de que salga la petición) y los dos siameses con los Workers reales.
+- **INT-4**: al dejar un puzzle mientras se resuelve, el Worker corta la búsqueda con una señal, sin morir ni perder sus tablas
+  (`src/core/cancelacion.js`). Con `file://` el navegador no deja ver la señal y todo sigue como antes.
+- **TST-10**: fuera 14 nombres que no usaba nadie y un `export` que sobraba. Tres de la lista del repaso (`clases.js`) sí hacen falta.
+
+### Medidas de la cancelación
+Solvers en Node, los de antes y los de ahora (con la señal puesta) por parejas en el mismo proceso, alternando el orden; ms de media por
+solución. Las soluciones son idénticas en todos los casos. Las diferencias van en los dos sentidos: no hay ralentización medible.
+
+| | 3x3x4 (40) | 3x3x5 (40) | Siamese 3 (10) | Kilominx (20) | Clover (40) | 4x4 (12) | 5x5 (5) |
+|---|---|---|---|---|---|---|---|
+| Antes | 159,7 | 128,2 | 503,9 | 284,7 | 75,9 | 669,2 | 2673,7 |
+| Ahora | 153,5 | 123,3 | 488,7 | 291,2 | 75,5 | 678,8 | 2787,9 |
+| Mediana de ahora / antes | 0,99 | 0,95 | 1,00 | 1,01 | 0,98 | 1,02 | 0,99 |
+
+La consulta de verdad (petición síncrona a un blob) cuesta aparte ~1 ms cada 200 ms. En Chrome, resolver un 2x2 tras dejar un 7x7 a medias:
+5,8–6,6 s sin señal (`file://`) y 0,15–0,7 s con ella (http), en tres intentos de cada.
+
+### Verificación
+- `test:solo` de los solvers tocados, los tests de la app enteros y `test:humo` ✔; huellas sin cambios ✔; tipos y build ✔.
+- Chromium (`comprobar-cambios.py editor`: 360, 768 y 1280 px, oscuro y claro) ✔: el editor se conserva, «Cancelar» funciona y no hay errores de
+  consola ni scroll horizontal. HTML 849,6 → 851,8 KB. Sin tablas nuevas.
+- Action rápida ✔ (51385797997) y Pages ✔. La completa, lanzada (número en `ESTADO.md`).
+
+### Pendiente
+- La señal, sin probar en Firefox ni Safari (en el peor caso, como con `file://`: se espera a que acabe).
+- «Colocar piezas» a medias no se conserva al salir. El reparto del Clover con jumbling no se comprueba.
+
 ## Sesión «cubos casi resueltos» (23/12/2026)
 
 Objetivo: TST-4, WCA-1, OTR-3, OTR-2, WCA-2 y WCA-4 del repaso general: que a pocos giros del resuelto salga la solución corta. Decisiones:

@@ -391,3 +391,24 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
 - **«Colocar piezas» en pantallas pequeñas** (INT-2): con la lista de piezas de un hueco se desplaza la lista y se esconde la bandeja, que
   enseña las mismas. Matiza «la bandeja, la única parte que se desplaza». Móvil apaisado (600–899 px): dos columnas.
 - **Enlaces y datos guardados estropeados** (INT-6, INT-10): se ignora lo que no se entiende y la app arranca. El formato no cambia.
+
+# Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
+- **Lo que hay en el editor se conserva mientras la página está abierta** (INT-8), por sección y puzzle: al ir al tutorial, a otro puzzle o
+  a la portada y volver sigue el estado, con «Deshacer», la solución, el paso y el scramble. Solo en memoria: ni el navegador ni los
+  enlaces guardan nada nuevo. Pulsar el chip del puzzle que ya está puesto no hace nada. Un enlace `?caso=…` manda, y «Deshacer» devuelve
+  lo de antes. «Colocar piezas» a medias no se conserva.
+- **La búsqueda abandonada se corta sin matar el Worker** (INT-4; matiza la decisión de «repaso general, parte 2»). El Worker calcula sin
+  parar y no lee mensajes; lo único que puede mirar es una petición síncrona. La página crea una URL de blob por cada «Resolver» y la
+  revoca al dejar el puzzle (`abandonar` de `motor.js`); los solvers llaman a `siCancelada()` donde ya cuentan nodos y, cada 200 ms
+  como mucho, el Worker mira si la URL existe. Si no, lanza `BusquedaCancelada` y se queda con sus tablas.
+  - **Coste**: ~1 ms por consulta (Chrome y Edge). Los solvers, con la señal puesta y sin ella, tardan lo mismo dentro del ruido (tabla en el
+    historial) y dan las mismas soluciones.
+  - **Efecto** (Chrome, dejar un 7x7 resolviéndose y resolver un 2x2): ~6 s sin señal, 0,15–0,7 s con ella. El Worker es el mismo y
+    conserva sus tablas.
+  - **Con `file://` no hay señal**: el navegador no deja leer el blob desde el Worker (ni con `importScripts`). Se distingue con una URL
+    testigo que nunca se revoca; si tampoco se lee, la búsqueda acaba cuando acabe, como antes. Firefox y Safari, sin probar: en el
+    peor caso se quedan así.
+  - **Descartado**: `SharedArrayBuffer` (exige cabeceras COOP/COEP, que GitHub Pages no permite poner); solvers por trozos con `await` (habría
+    que reescribir todas las recursiones); otro Worker para lo siguiente (rehace allí las tablas).
+  - Solo se consulta en las búsquedas, nunca al generar tablas: una a medias quedaría para siempre.
+- **«Cancelar» sigue matando el Worker**: así funciona también con `file://` y es inmediato. Sus tablas se rehacen al volver a resolver.

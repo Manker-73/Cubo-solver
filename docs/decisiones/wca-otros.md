@@ -232,3 +232,7 @@ Ningún cambio en `main.js`: el FTO entra por el registro (sale de `PUZZLES_PRON
   hasta 1,2 s; ahora, 0,2 s como mucho.
 - Mínimos movimientos, no barras: el solver normal minimiza barras, pero a esta distancia lo que se compara es la mezcla.
 - El conjunto de estados cercanos (~0,18 s, una vez) lo crea el primer scramble; quien solo resuelve lo paga en su primera solución.
+
+# Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
+- **`estaResuelto` del Square-1 mira también la capa del medio**: antes daba por resueltos `(6,6)`, `(3,-3)` y `(-3,3)` desde el resuelto,
+  con las dos capas giradas respecto a la del medio. El solver ya daba el giro que falta; era el juez (y el texto «Resuelto») el que fallaba.

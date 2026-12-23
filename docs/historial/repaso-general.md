@@ -14,8 +14,8 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | INT-1 | Si se cambia el editor mientras se busca, sale una solución que no resuelve ese estado | alta | arreglado | 2db37c7 |
 | TUT-1 | 4x4 y 6x6: orden de colores de los centros equivocado (a la derecha va el naranja) | alta | arreglado | aaf5c31 |
 | TUT-2 | 2x2 Ortega: el PBL «Diagonal arriba y contigua abajo» es el otro caso | alta | arreglado | d3350c6 |
-| TST-1 | Un scramble muy sesgado de 2x2, Pyraminx, Skewb, shape mods o siameses pasa todos sus tests | alta | propuesta (no es un fallo) | — |
-| TST-2 | Ningún test comprueba `estaResuelto`, el juez de los tests de solver | alta | propuesta (no es un fallo) | — |
+| TST-1 | Un scramble muy sesgado de 2x2, Pyraminx, Skewb, shape mods o siameses pasa todos sus tests | alta | hecha (sesión «no perder lo pintado») | f0de9c9 |
+| TST-2 | Ningún test comprueba `estaResuelto`, el juez de los tests de solver | alta | hecha (sesión «no perder lo pintado») | 5ce2434 |
 | TST-4 | Casi ningún test resuelve estados a 1–3 giros del resuelto | alta | hecha (sesión «cubos casi resueltos») | — |
 | WCA-3 | 4x4: ~1,5 % de los scrambles dan 170–220 giros tras 9–12 s | media-alta | arreglado | 28eaabd |
 | NUC-4 | Bandaged 4x4 y 5x5: un cubo a 4 giros da 100–260 si entra con «Colocar piezas» | media | arreglado | 6d7c3db |
@@ -23,11 +23,11 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | OTR-2 | Fisher: un giro de F o B se resuelve con 16 o 22 | media | hecha (sesión «cubos casi resueltos») | — |
 | INT-2 | «Colocar piezas» en el móvil: la lista de piezas del hueco se corta y no se desplaza | media | arreglado | 874be2f |
 | INT-3 | Bandaged: al editar bloques tras cambiar de tamaño se dibuja el cubo anterior | media | arreglado | 8c4d71e |
-| INT-4 | Al dejar un puzzle mientras se resuelve, la búsqueda abandonada sigue y retrasa al siguiente | media | arreglado | 2db37c7 (en parte) |
+| INT-4 | Al dejar un puzzle mientras se resuelve, la búsqueda abandonada sigue y retrasa al siguiente | media | arreglado | 2db37c7 y sesión «no perder lo pintado» |
 | INT-5 | Reproductor: pausar y reproducir enseguida deja dos bucles a la vez | media | arreglado | 9ce71d1 |
 | INT-6 | Un enlace con un `%` suelto deja la página sin puzzle (también el tutorial bandaged) | media | arreglado | 29b4bd4 |
 | INT-7 | Bandaged: «Resolver» mientras se editan los bloques da una solución que no se ve en el cubo | media | arreglado | 2db37c7 |
-| INT-8 | El estado del editor se pierde sin aviso al ir al tutorial y volver, o al pulsar el chip del mismo puzzle | media | propuesta (no es un fallo) | — |
+| INT-8 | El estado del editor se pierde sin aviso al ir al tutorial y volver, o al pulsar el chip del mismo puzzle | media | hecha (sesión «no perder lo pintado») | 076ce6b |
 | TUT-3 | Shape mods: se llama error a un centro girado un cuarto de vuelta, y es normal | media | arreglado | 316927c |
 | TUT-4 | 6x6: falta la paridad de una sola capa de aristas | media | arreglado | f4991d1 |
 | TUT-5 | 3x3: `Fw R U R' U' Fw'` desde el punto da la línea, no la L | media | arreglado | 82a2135 |
@@ -38,7 +38,7 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | TST-5 | Ningún test ve soluciones más largas en muchos puzzles, y nadie compara `tests/resultados/*.json` | media | arreglado | c2c5624 |
 | TST-6 | `test:solo` dice «todo pasa» con Tutoriales o «Colocar piezas» rotos | media | arreglado | 5eaa65f |
 | TST-7 | `comprobar-primer-resolver.py` sale con código 0 aunque falle, y puede no acabar | media | arreglado | 3573072 |
-| TST-8 | La app no tiene tests de «Cancelar», de los siameses ni de tocar cosas mientras se resuelve | media | propuesta (no es un fallo) | — |
+| TST-8 | La app no tiene tests de «Cancelar», de los siameses ni de tocar cosas mientras se resuelve | media | hecha (sesión «no perder lo pintado») | — |
 | WCA-1 | 3x3: un tercio de los estados a 2–3 giros se resuelve con 7–10 | media-baja | hecha (sesión «cubos casi resueltos») | — |
 | OTR-3 | Mirror Blocks: un giro de R, F, L o B se resuelve con 8 | media-baja | hecha (sesión «cubos casi resueltos») | — |
 | NUC-2 | «Con tu cubo»: el motivo de un 3-ciclo imposible afirma algo falso | baja | arreglado | 673cfe8 |
@@ -49,15 +49,15 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | TUT-9 | Bandaged «Dos barras»: la explicación de dónde quedan las barras es falsa | baja | arreglado | e7707fa |
 | TUT-10 | Diagrama del Floppy: los volteos se dibujan como giros | baja | arreglado | 042a1b9 |
 | TST-9 | Documentación que ya no es cierta (juntas) | baja | arreglado | 0295767 |
-| TST-10 | Código que nadie usa (unos 15 nombres) | baja | propuesta (no es un fallo) | — |
+| TST-10 | Código que nadie usa (unos 15 nombres) | baja | hecha (sesión «no perder lo pintado») | — |
 
 ## Cómo se ha confirmado
 Cada fallo se ha reproducido con su script o con un test nuevo que falla con el código de antes y pasa con el de ahora. TST-9 es
 documentación: comprobada leyendo el código. Del bucle sin fin de TST-7 solo se vio el código, no se dejó colgado a propósito.
 
 ## Lo que no se cambia
-- **INT-4 (c)**: el puzzle siguiente espera a que acabe la búsqueda abandonada. Cortarla exige matar el Worker, que tira todas las tablas
-  ya generadas; lo demás del hallazgo (el puzzle se queda bloqueado al volver) sí está arreglado.
+- **INT-4 (c)**, solo con `file://`: el puzzle siguiente espera a que acabe la búsqueda abandonada. Por http se corta con una señal, sin matar
+  el Worker (sesión «no perder lo pintado», `docs/decisiones/app-y-ui.md`).
 
 ## Medidas de los arreglos
 

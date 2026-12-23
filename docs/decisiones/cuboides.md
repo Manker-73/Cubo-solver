@@ -264,3 +264,8 @@ Descartado: nada de lo que señaló.
 - **Cifras**: el BFS completo da exactamente la tabla de Jaap para la imitación (1, 12, 90, 584, 3301, 15536, 64935, 226464,
   602629, 1027956, 861916, 230224, 7600, 32): 3.041.280 posiciones, número de Dios 13, media 9,0040.
 - **Ojo con el físico**: un scramble de la imitación puede no poder hacerse en el oficial (lado bloqueado); al revés, siempre.
+
+# Sesión «no perder lo pintado, y tests que faltan» (23/12/2026)
+- **El 3x3x2 y el 2x2x4 parecen sesgados si se miran los colores por hueco** (15,8 y 19,9 desviaciones en χ²): es solo cómo queda sujeto el
+  puzzle, que el scramble deja con los colores de una de sus rotaciones. Con un giro entero al azar, 40.000 scrambles dan 3,0 y 2,2
+  desviaciones. `tests/azar.test.mjs` lo hace así.

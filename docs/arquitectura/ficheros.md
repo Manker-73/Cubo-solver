@@ -24,6 +24,7 @@ src/
     schreier.js     cadena de estabilizadores con arrays tipados (orden, pertenencia, elemento al azar)
     tabla-estados.js  tabla hash de estados empaquetados (BFS completo de los espacios pequeños)
     colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario (noche 19: `sitios`, huecos extra que no son de ninguna pieza)
+    cancelacion.js  cortar una búsqueda sin matar el Worker: los solvers llaman a siCancelada() donde cuentan nodos
     busqueda-corta.js  estados a muy pocos giros del resuelto: solución más corta por encuentro a mitad de camino (NxN y FTO)
     cortes-esfericos.js  CORTES ESFÉRICOS (noche 19): cubo cortado por esferas; firma de un punto, regiones de las caras (pegatinas) y trozos de las esferas (plástico) teselados con recorte implícito, normales, distancia al borde, centros simétricos
   puzzles/        un módulo por puzzle
@@ -102,6 +103,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
   humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
   cercanos.test.mjs todos los puzzles a 1, 2 y 3 giros del resuelto: solución de no más giros que la mezcla
+  cancelacion.test.mjs  cada solver, cortado a mitad, resuelve luego igual; `abandonar` del motor
   esta-resuelto.test.mjs  estaResuelto de todos los puzzles frente a un juez independiente (mira el dibujo 3D: forma y un color por cara)
   azar.test.mjs     reparto (χ²) de los scrambles de estado aleatorio, con semillas fijas y sabotajes
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
