@@ -7,14 +7,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 819,2 → 845,2 KB.
+> Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa ✔ · HTML 819,2 → 845,2 KB.
 
 > Sesión «más shape mods» (23/12/2026): Mastermorphix (3x3 por dentro) y Pyramorphix (2x2) en Shape Mods ✔ · posiciones = Wikipedia y Jaap, y el reparto por giros del Pyramorphix = Jaap ✔ · soluciones de ~33 giros y óptimas (~6,6) ✔ · shape mods anteriores sin cambios (mismas huellas) ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 813,4 → 819,2 KB.
 
 > Sesión «Kilominx» (23/12/2026): Kilominx en Otros ✔ · grupo 20!/2·3¹⁹ y 19!·3¹⁸/2 posiciones (= Jaap) ✔ · solver en tres fases, ~20,8 giros en ~0,25 s, tablas de 16 MB ✔ · scramble de estado aleatorio exacto, validador, «Colocar piezas», 2D/3D ✔ · Megaminx sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 795,6 → 813,4 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa del Clover con jumbling (commit `b3da65a`): `gh run view 51282764459`. (La de «más shape mods», 51276243777, terminó bien ✔.)
+- Nada en marcha: la completa del Clover con jumbling (51282764459, commit `b3da65a`) y la de «más shape mods» (51276243777) terminaron bien ✔.
 - Artifact: sin republicar (esta sesión tampoco tenía la herramienta); subir `dist/artifact.html` del último commit.
 
 ## Situación por áreas

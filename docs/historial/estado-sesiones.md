@@ -27,7 +27,7 @@ Objetivo: el Clover con giros parciales, en beta oculta (`#/otros/clover-jumblin
 ### Verificación
 - Sabotaje: con el sentido de los giros parciales invertido fallan 4 tests (huellas, estados conocidos, paseo y solver). Deshecho.
 - `test:solo`, `test:humo`, tipos y build ✔. Chromium a 360, 768 y 1280, oscuro y claro, y «Colocar piezas» en 8 combinaciones, sin errores ✔.
-- Completa de «más shape mods» (51276243777) ✔. Completa de esta sesión, 51282764459, lanzada sobre `b3da65a`; después solo han
+- Completa de «más shape mods» (51276243777) ✔. Completa de esta sesión, 51282764459, sobre `b3da65a` ✔; después solo han
   cambiado un gancho de pruebas de `main.js`, un script de Chromium y la documentación.
 
 ### Pendiente
