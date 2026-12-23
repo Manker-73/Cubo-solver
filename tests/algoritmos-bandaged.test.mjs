@@ -292,6 +292,21 @@ test('bloqueos: algoritmos: conjugado para una pieza, legal y que la mueve', { t
   comprobarIndependiente(p, c.algoritmo);
 });
 
+test('bloqueos: algoritmos: el motivo de un 3-ciclo imposible no niega los que además mueven otras piezas', { timeout: 300000 }, () => {
+  const { p, r } = buscar([['DBR', 'DR'], ['BL', 'B', 'L'], ['UB', 'UBR', 'UR', 'BR'], ['UFR', 'UF', 'F']]);
+  const t = r.tipos.find((x) => x.id === 'aristas3');
+  assert.equal(t.estado, 'imposible');
+  // en el grupo hay un elemento con las aristas en ciclo de tres (y las esquinas movidas)
+  const { mod, g2 } = p.analisisInterno(), rng = rngConSemilla(1), z = mod.piezas;
+  const mueve = (g, tipo) => z.filter((pz) => pz.tipo === tipo && z[mod.puntoAPieza[g[pz.puntos[0]]]] !== pz).length;
+  let hay = false;
+  for (let i = 0; i < 3000 && !hay; i++) { const g = g2.cadena.aleatorio(rng); hay = mueve(g, 'arista') === 3 && mueve(g, 'esquina') > 0; }
+  assert.ok(hay);
+  assert.match(t.motivo, /24 maneras \(de 720\)/);
+  assert.doesNotMatch(t.motivo, /ninguna es un ciclo de tres/);
+  assert.match(t.motivo, /sin mover además otras piezas/);
+});
+
 test('bloqueos: algoritmos: la comprobación rechaza lo que no hace lo que dice', () => {
   const p = crear3x3Vendado(BARRA);
   // ilegal (F con la barra en DL)

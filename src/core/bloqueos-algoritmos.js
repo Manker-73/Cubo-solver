@@ -464,8 +464,8 @@ function motivo(tipo, estado, g, t, sueltas = { esquinas: 0, aristas: 0 }) {
   const quietas = (/** @type {string} */ s) => s === '1';
   if (esq && quietas(g.estadosEsquinas)) return `Con estos bloques, las esquinas solo pueden moverse cambiando la forma: toda secuencia que deja la forma igual deja las esquinas en su sitio y sin girar. ${demo}`;
   if (ari && quietas(g.estadosAristas)) return `Con estos bloques, las aristas solo pueden moverse cambiando la forma: toda secuencia que deja la forma igual deja las aristas en su sitio y sin voltear. ${demo}`;
-  if (tipo === 'esquinas3') return `Con la forma resuelta, las ${g.esquinasSueltas} esquinas sueltas solo se pueden colocar de ${miles(g.colocacionesEsquinas)} maneras (de ${miles(String(factorial(g.esquinasSueltas)))}), y ninguna es un ciclo de tres. ${demo}`;
-  if (tipo === 'aristas3') return `Con la forma resuelta, las ${g.aristasSueltas} aristas sueltas solo se pueden colocar de ${miles(g.colocacionesAristas)} maneras (de ${miles(String(factorial(g.aristasSueltas)))}), y ninguna es un ciclo de tres. ${demo}`;
+  if (tipo === 'esquinas3') return `Con la forma resuelta, las ${g.esquinasSueltas} esquinas sueltas solo se pueden colocar de ${miles(g.colocacionesEsquinas)} maneras (de ${miles(String(factorial(g.esquinasSueltas)))}), y ningún ciclo de tres sale sin mover además otras piezas. ${demo}`;
+  if (tipo === 'aristas3') return `Con la forma resuelta, las ${g.aristasSueltas} aristas sueltas solo se pueden colocar de ${miles(g.colocacionesAristas)} maneras (de ${miles(String(factorial(g.aristasSueltas)))}), y ningún ciclo de tres sale sin mover además otras piezas. ${demo}`;
   if (tipo === 'giro2esquinas') return `Ninguna secuencia que deje la forma igual gira dos esquinas sin mover nada más. ${demo}`;
   if (tipo === 'volteo2aristas') return `Ninguna secuencia que deje la forma igual voltea dos aristas sin mover nada más. ${demo}`;
   return `Ninguna secuencia que deje la forma igual lo hace sin mover nada más. ${demo}`;
