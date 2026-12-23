@@ -6,8 +6,8 @@
 //
 // Solver:
 //   4x4      reducción por búsqueda en tres fases (tpr4.js)
-//   5x5-7x7  centros   búsqueda por parejas de órbitas (nxn-centros.js); lo que
-//                      falte (los oblicuos del 6x6/7x7), 3-ciclos simples y dobles
+//   5x5-7x7  centros   búsqueda en haz por etapas y remate con conmutadores (nxn-centros.js
+//                      y nxn-haz.js), también los oblicuos del 6x6/7x7
 //            aristas   1) "aristas libres": voraz con macros S·(A M A⁻¹)·S⁻¹ que no
 //                         mueven los centros (con un paso de anticipación);
 //                      2) lo que quede, con 3-ciclos de wings. En N impar cada wing
@@ -484,9 +484,7 @@ export function crearCuboGrande(N) {
         return acc | (paridad(cur.map((x) => obj.indexOf(x))) << w);
       }, 0),
       todas: (1 << oiWings.length) - 1,
-      exteriores: 1,
-      interiores: 2,
-    }) : null };
+    }, { dobles, porOrbita }) : null };
     if (tablas.centros) tablas.centros.inicializar();
     tablas.ms = Date.now() - t0 + msK;
     return { ms: tablas.ms };
@@ -952,9 +950,9 @@ export function crearCuboGrande(N) {
       // wings arreglada; los que no se resuelvan, con 3-ciclos
       fase = 'centros';
       const rc = tablas.centros.resolver(ref.e, opciones.centros);
-      aplicar(rc.movimientos);
-      if (opciones.traza) opciones.traza.busquedaCentros = (opciones.traza.busquedaCentros || 0) + rc.movimientos.length;
-      // si alguna etapa no se pudo hacer, la paridad puede seguir sin arreglar
+      if (rc) aplicar(rc);
+      if (opciones.traza) opciones.traza.busquedaCentros = (opciones.traza.busquedaCentros || 0) + (rc ? rc.length : 0);
+      // si no salió, la paridad sigue sin arreglar
       cambiarFase('paridad');
       paridadWings();
     } else {
@@ -1017,7 +1015,7 @@ export function crearCuboGrande(N) {
     capacidades: { scramble: true, validar: true, resolver: true, editar: true },
     descripcion: N === 4
       ? 'Reducción en tres fases de búsqueda (centros y aristas emparejadas, sin paridades OLL ni PLL) y después 3x3 con Kociemba: ~55 movimientos, en 1–2 s.'
-      : `Reducción: centros por búsqueda${N > 5 ? ' (los oblicuos, con conmutadores)' : ''}, aristas emparejadas con macros que no mueven los centros${N % 2 === 0 ? ', paridad PLL si hace falta' : ''} y 3x3 con Kociemba: ~${{ 5: 109, 6: 256, 7: 356 }[N]} movimientos, en ${{ 5: '2', 6: '3–4', 7: '6–7' }[N]} s de media.`,
+      : `Reducción: centros por búsqueda${N > 5 ? ' y conmutadores' : ''}, aristas emparejadas con macros que no mueven los centros${N % 2 === 0 ? ', paridad PLL si hace falta' : ''} y 3x3 con Kociemba: ~${{ 5: 106, 6: 230, 7: 330 }[N]} movimientos, en ${{ 5: '2', 6: '3–4', 7: '6–7' }[N]} s de media.`,
     pegatinasEditables: () => RES.map((_, i) => i),
     vistasEditor: b.vistasEditor,
     herramientas: b.herramientas,

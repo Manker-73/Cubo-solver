@@ -1,11 +1,11 @@
 {
-  "scrambles": 100,
+  "scrambles": 1000,
   "longitudMedia": 80,
   "longitudMin": 80,
   "longitudMax": 80,
-  "msPorScramble": 0.14,
-  "casos": 100,
-  "fecha": "2026-11-15T03:26:01.726Z",
+  "msPorScramble": 0.21,
+  "casos": 1000,
+  "fecha": "2026-12-23T18:16:39.966Z",
   "msTablas": 5779,
   "longitudConmutador": 10,
   "resueltos": "20/20 (100.0%)",
@@ -54,7 +54,7 @@
       "esquinas + centros en X exteriores"
     ],
     "relacionesVisibles": [],
-    "ms": 15736
+    "ms": 76684
   },
   "cotaInferior": 75,
   "cociente": 3.38,

@@ -21,7 +21,7 @@ const casosDe = (N) => casosPor(N <= 5 ? 500 : 100, { 4: 6, 5: 4, 6: 2, 7: 2 }[N
 export const COTA_INFERIOR = { 4: 35, 5: 52, 6: 75, 7: 99 };
 const COTA_SUPERIOR = { 4: '55 (demostrada; 54 propuesta en 2026)', 5: '130 (demostrada)', 6: '~90–120 (sin confirmar)', 7: '~120–160 (sin confirmar)' };
 // topes de longitud de las soluciones (media y máxima), con margen: valen también sin tiempo para los pasos opcionales
-const TOPES = { 4: { media: 62, max: 75 }, 5: { media: 150, max: 260 }, 6: { media: 310, max: 380 }, 7: { media: 460, max: 580 } };
+const TOPES = { 4: { media: 62, max: 75 }, 5: { media: 125, max: 160 }, 6: { media: 265, max: 310 }, 7: { media: 375, max: 430 } };
 const TAMANOS = process.env.TAMANOS ? process.env.TAMANOS.split(',').map(Number) : [4, 5, 6, 7];
 const puzzles = Object.fromEntries(TAMANOS.map((N) => [N, crearCuboGrande(N)]));
 
@@ -300,14 +300,39 @@ test('NxN: a uno, dos y tres giros del resuelto (también anchos), esos mismos g
   }
 });
 
+// Topes de los giros de los centros (antes del haz: 43,7 / 151,5 / 209,5 de media en 24 casos; ahora, 34 / 115 / 190)
+const TOPES_CENTROS = { 5: 41, 6: 140, 7: 208 };
+test('NxN: los centros por haz salen siempre, son cortos y no dependen del reloj', () => {
+  for (const N of TAMANOS.filter((n) => n >= 5)) {
+    const p = puzzles[N], rng = rngConSemilla(900 + N), n = casosPor(6, 2);
+    let suma = 0;
+    for (let i = 0; i < n; i++) {
+      const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rng));
+      const traza = {}, lento = {};
+      const r = p.resolver(e, { traza });
+      assert.ok(r.ok, (r.errores || []).join(' | '));
+      let x = e;
+      for (const m of r.movimientos) x = p.aplicarMovimiento(x, m);
+      assert.ok(p.estaResuelto(x), `${N}x${N}, caso ${i}: no queda resuelto`);
+      assert.ok(traza.busquedaCentros > 0, `${N}x${N}, caso ${i}: el haz no llegó`);
+      if (i === 0) {
+        assert.ok(conRelojLento(() => p.resolver(e, { traza: lento })).ok);
+        assert.equal(lento.busquedaCentros, traza.busquedaCentros, `${N}x${N}: mismos centros con el reloj lento`);
+      }
+      suma += traza.busquedaCentros;
+    }
+    assert.ok(suma / n <= TOPES_CENTROS[N], `${N}x${N}: ${(suma / n).toFixed(1)} giros de media en los centros (tope ${TOPES_CENTROS[N]})`);
+  }
+});
+
 test('NxN: método de respaldo (3-ciclos) cuando la búsqueda no llega', () => {
-  // límites de búsqueda ridículos: todas las etapas fallan y se resuelve con 3-ciclos
+  // sin niveles ni remate: la búsqueda de los centros falla y se resuelve con 3-ciclos
   const rng = rngConSemilla(77);
   for (const N of TAMANOS) {
     const p = puzzles[N];
     for (let i = 0; i < casosPor(3, 1); i++) {
       const e = p.aplicarSecuencia(p.estadoResuelto(), p.generarScramble(rng));
-      const op = N === 4 ? { metodo: 'conmutadores' } : { centros: { plan: [[[1, 5]], [[1, 5]], [[1, 5]]] } };
+      const op = N === 4 ? { metodo: 'conmutadores' } : { centros: { niveles: 0, anchoRemate: 0 } };
       const r = p.resolver(e, op);
       assert.ok(r.ok, (r.errores || []).join(' | '));
       assert.ok(p.estaResuelto(p.aplicarSecuencia(e, r.movimientos)), `${N}x${N}: respaldo resuelve`);

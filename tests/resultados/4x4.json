@@ -1,47 +1,47 @@
 {
-  "scrambles": 100,
+  "scrambles": 1000,
   "longitudMedia": 40,
   "longitudMin": 40,
   "longitudMax": 40,
   "msPorScramble": 0.09,
-  "casos": 100,
-  "fecha": "2026-11-15T03:26:01.698Z",
-  "msTablas": 4816,
+  "casos": 1000,
+  "fecha": "2026-12-23T18:20:14.049Z",
+  "msTablas": 9685,
   "longitudConmutador": 10,
-  "resueltos": "20/20 (100.0%)",
-  "casosSolver": 20,
-  "longitudMediaSolucion": 60.3,
-  "longitudMaxSolucion": 199,
-  "msMedioSolucion": 1802.8,
-  "msMaxSolucion": 9866.1,
+  "resueltos": "500/500 (100.0%)",
+  "casosSolver": 500,
+  "longitudMediaSolucion": 53.42,
+  "longitudMaxSolucion": 60,
+  "msMedioSolucion": 3213.94,
+  "msMaxSolucion": 33751.9,
   "fases": {
     "paridad": {
-      "longitudMedia": 0.1,
-      "longitudMax": 2,
-      "msMedio": 0.01,
-      "msMax": 0.3,
-      "casosConFase": 1
+      "longitudMedia": 0,
+      "longitudMax": 0,
+      "msMedio": 0,
+      "msMax": 0,
+      "casosConFase": 0
     },
     "centros": {
-      "longitudMedia": 16.95,
-      "longitudMax": 68,
-      "msMedio": 1755.01,
-      "msMax": 9855.1,
-      "casosConFase": 20
+      "longitudMedia": 14.26,
+      "longitudMax": 17,
+      "msMedio": 3033.58,
+      "msMax": 33597.7,
+      "casosConFase": 500
     },
     "aristas": {
-      "longitudMedia": 24,
-      "longitudMax": 110,
-      "msMedio": 1.12,
-      "msMax": 21.9,
-      "casosConFase": 20
+      "longitudMedia": 19.45,
+      "longitudMax": 24,
+      "msMedio": 0.03,
+      "msMax": 0.9,
+      "casosConFase": 500
     },
     "3x3": {
-      "longitudMedia": 19.25,
-      "longitudMax": 20,
-      "msMedio": 46.06,
-      "msMax": 97.6,
-      "casosConFase": 20
+      "longitudMedia": 19.72,
+      "longitudMax": 25,
+      "msMedio": 174.39,
+      "msMax": 978.3,
+      "casosConFase": 500
     }
   },
   "grupo": {
@@ -51,10 +51,10 @@
       "esquinas + centros"
     ],
     "relacionesVisibles": [],
-    "ms": 739
+    "ms": 1243
   },
   "cotaInferior": 35,
-  "cociente": 1.72,
+  "cociente": 1.53,
   "cotaSuperior": "55 (demostrada; 54 propuesta en 2026)",
-  "hilos": 2
+  "hilos": 6
 }
