@@ -10,6 +10,7 @@
 
 import { puzzleConBloqueos, comprobarBloqueos, claveBloqueos, formatearNumero } from '../core/bloqueos.js';
 import { bloquesDesdeFirma, firmaDesdeBloques } from '../puzzles/nxn-bloqueos.js';
+import { descodificar } from './secciones.js';
 import { BLOQUE, BLOQUE_MUESTRA, BLOQUE_PIEZAS, BOTON_TEXTO, MENSAJE } from './clases.js';
 
 /** Clases (enteras) de cada línea del análisis según su tipo. @type {Record<string, string>} */
@@ -30,7 +31,7 @@ const claveActual = (url = '3x3') => (url === '3x3' ? CLAVE_ACTUAL : `${CLAVE_AC
 export const textoDeBloqueos = (def) => claveBloqueos(def);
 export function bloqueosDeTexto(t) {
   if (!t) return [];
-  return decodeURIComponent(t).split('-').map((g) => g.split('.').filter(Boolean)).filter((g) => g.length);
+  return descodificar(t).split('-').map((g) => g.split('.').filter(Boolean)).filter((g) => g.length);
 }
 
 /**
@@ -47,9 +48,12 @@ export function bloqueosDeURL(loc = typeof location !== 'undefined' ? location :
   return null;
 }
 
-/** Últimos bloques aplicados de un puzzle en este navegador. @param {string} [url] 3x3, 4x4 o 5x5 */
+/** Lista de bloques bien formada: [[clave, ...], ...]. */
+const esDefinicion = (d) => Array.isArray(d) && d.every((g) => Array.isArray(g) && g.every((k) => typeof k === 'string'));
+
+/** Últimos bloques aplicados de un puzzle en este navegador ([] si lo guardado no se entiende). @param {string} [url] 3x3, 4x4 o 5x5 */
 export function leerBloqueosGuardados(url = '3x3') {
-  try { return JSON.parse(localStorage.getItem(claveActual(url)) || '[]') || []; } catch { return []; }
+  try { const d = JSON.parse(localStorage.getItem(claveActual(url)) || '[]'); return esDefinicion(d) ? d : []; } catch { return []; }
 }
 
 const aclarar = (hex, k) => {
@@ -72,8 +76,11 @@ export function crearPanelBloqueos(ctx) {
   let analisis = null; // del Worker
   let marcha = null;   // análisis en marcha: { texto, fraccion, cancelable } | { cancelado: true }
   let guardadas = [];
-  try { guardadas = JSON.parse(localStorage.getItem(CLAVE_GUARDADAS) || '[]') || []; } catch { guardadas = []; }
-  const borradores = new Map(); // clave -> puzzle con bloqueos (para dibujar el borrador)
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_GUARDADAS) || '[]');
+    if (Array.isArray(g)) guardadas = g.filter((x) => x && typeof x.nombre === 'string' && esDefinicion(x.bloques));
+  } catch { /* sin almacenamiento o estropeado: ninguna */ }
+  const borradores = new Map(); // puzzle y clave de los bloques -> puzzle con bloqueos (para dibujar el borrador)
 
   const sop = () => ctx.base() && ctx.base().soporteBloqueos;
   const urlPuzzle = () => (ctx.puzzleURL ? ctx.puzzleURL() : '3x3');

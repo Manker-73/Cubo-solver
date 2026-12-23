@@ -2174,3 +2174,29 @@ test('app: al editar bloques tras cambiar de tamaño se dibuja el cubo de ese ta
   }
   assert.deepEqual(errores, []);
 });
+
+test('app: enlaces con un % suelto y bloques estropeados en el navegador: la app arranca igual', async (t) => {
+  // (sin Worker cuando hay bloques: el simulado no sabe analizarlos)
+  const conGuardado = (datos, simulado = true) => (win) => { if (simulado) workerControlado(win, { workers: 0, mensajes: [], retraso: {} }); for (const [k, v] of Object.entries(datos)) win.localStorage.setItem(k, v); };
+  for (const [url, datos, puzzle] of [
+    ['#/wca/%', {}, '3x3'],
+    ['#/bandaged?bloqueos=%25', {}, '3x3'],
+    ['#bloqueos=%', {}, '3x3'],
+    ...['{}', '"x"', '[1]', '[[1]]', 'null'].map((v) => ['#/wca', { 'cubo-solver:bloqueos': v }, '3x3']),
+    ...['{}', '[null]', '[{"nombre":"x"}]'].map((v) => ['#/bandaged', { 'cubo-solver:bloqueos-guardados': v }, '3x3']),
+  ]) {
+    const { w, hasta, errores } = await abrir(t, { url: 'https://localhost/' + url, esperarHerramienta: false, beforeParse: conGuardado(datos, !url.includes('bloqueos=')) });
+    t.after(() => w.close());
+    await espera(60);
+    assert.deepEqual(errores, [], url + JSON.stringify(datos));
+    await hasta(() => w.cuboSolver.estado().puzzle === puzzle, 2000);
+  }
+  // las guardadas que sí se entienden se conservan
+  const { w, doc, hasta } = await abrir(t, { url: 'https://localhost/#/bandaged', beforeParse: conGuardado({ 'cubo-solver:bloqueos-guardados': '[null,{"nombre":"Mía","bloques":[["UFR","UF"]]}]' }) });
+  t.after(() => w.close());
+  await hasta(() => [...doc.querySelectorAll('#bloq-config option')].some((o) => o.textContent === 'Mía'));
+  const tut = await abrir(t, { url: 'https://localhost/#/tutoriales/bandaged?bloqueos=%25', esperarHerramienta: false });
+  t.after(() => tut.w.close());
+  await tut.hasta(() => tut.doc.getElementById('ctc-config'), 5000);
+  assert.deepEqual(tut.errores, []);
+});

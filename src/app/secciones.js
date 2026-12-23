@@ -130,7 +130,7 @@ export function leerRuta(hash = '', search = '') {
   if (conConfig(s) && !(h.startsWith('/bandaged') && conConfig(h))) return { seccion: 'bandaged', consulta: s, antigua: true };
   if (!h.startsWith('/')) return { seccion: 'portada', redirigir: h !== '' };
   const [ruta, consulta = ''] = h.slice(1).split('?');
-  const partes = ruta.split('/').filter(Boolean).map((x) => decodeURIComponent(x));
+  const partes = ruta.split('/').filter(Boolean).map(descodificar);
   if (!partes.length) return { seccion: 'portada' };
   if (ANCLAS_PORTADA.includes(partes[0]) && partes.length === 1) return { seccion: 'portada', ancla: partes[0] };
   const sec = seccionDeRuta(partes[0]);
@@ -147,6 +147,11 @@ export function leerRuta(hash = '', search = '') {
     return { seccion: 'bandaged', consulta: conConfig(consulta) ? consulta : '' };
   }
   return { seccion: id, ...antigua };
+}
+
+/** decodeURIComponent, pero un texto mal codificado (un «%» suelto, un enlace cortado) se queda como está. @param {string} t */
+export function descodificar(t) {
+  try { return decodeURIComponent(t); } catch { return t; }
 }
 
 /** Hash de una ruta (lo contrario de leerRuta; con las rutas en español). @param {Ruta} ruta */

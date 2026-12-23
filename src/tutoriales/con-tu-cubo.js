@@ -7,6 +7,8 @@
 // op 'algoritmos'), con progreso y «Cancelar». Clases de Tailwind siempre enteras (tailwind.css tiene este fichero en
 // sus @source, como el resto de src/tutoriales/).
 
+import { descodificar } from '../app/secciones.js';
+
 /** @import { Puzzle } from '../core/tipos.js' */
 /**
  * Lo que la app da a «Con tu cubo» (main.js, apiBandaged).
@@ -33,7 +35,7 @@ export const invertirTexto = (alg) => alg.trim().split(/\s+/).filter(Boolean).re
 /** Clave canónica de unos bloques (la de la URL de Bandaged Cubes). @param {string[][]} bloques */
 export const claveDe = (bloques) => bloques.filter((g) => g.length >= 2).map((g) => g.slice().sort().join('.')).sort().join('-');
 /** Bloques de un texto de la URL (grupos con «-», piezas con «.»). @param {string} t */
-export const bloquesDeTexto = (t) => (t ? decodeURIComponent(t).split('-').map((g) => g.split('.').filter(Boolean)).filter((g) => g.length >= 2) : []);
+export const bloquesDeTexto = (t) => (t ? descodificar(t).split('-').map((g) => g.split('.').filter(Boolean)).filter((g) => g.length >= 2) : []);
 
 const ESTADOS = {
   'imposible': 'Imposible con estos bloques',

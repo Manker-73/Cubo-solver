@@ -53,6 +53,11 @@ test('diseño: rutas de las secciones (leerRuta / hashDe)', () => {
     assert.equal(disponible(s.id), false);
   }
   assert.deepEqual(leerRuta('#/nada', ''), { seccion: 'portada', redirigir: true });
+  // un «%» suelto (enlace cortado) no es un error: se queda como está, y será un puzzle desconocido
+  assert.deepEqual(leerRuta('#/wca/%', ''), { seccion: 'wca', puzzle: '%' });
+  assert.deepEqual(leerRuta('#/wca/%E0', ''), { seccion: 'wca', puzzle: '%E0' });
+  assert.deepEqual(leerRuta('#/tutoriales/%', ''), { seccion: 'tutorials', puzzle: '%' });
+  assert.deepEqual(leerRuta('#/%', ''), { seccion: 'portada', redirigir: true });
   assert.deepEqual(leerRuta('#algo', ''), { seccion: 'portada', redirigir: true });
   // ida y vuelta
   for (const r of [{ seccion: 'portada' }, { seccion: 'wca', puzzle: '3x3' }, { seccion: 'cuboids', puzzle: '3x3x1' }, { seccion: 'shapemods', puzzle: 'ghost' }, { seccion: 'bandaged', consulta: 'bloqueos=UFR.UF' }]) {
