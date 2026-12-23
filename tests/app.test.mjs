@@ -2089,6 +2089,10 @@ test('app: el editor no cambia mientras se busca, y la solución es siempre la d
   ver('resolver').click();
   await hasta(() => ctl.busquedas() === 1);
   for (const id of ['resetear', 'cargar', 'resolver', 'colocar-piezas']) assert.equal(ver(id).disabled, true, id);
+  // un scramble nuevo durante la búsqueda no enciende «Cargar»
+  ver('nuevo').click();
+  await hasta(() => !generando(doc));
+  assert.equal(ver('cargar').disabled, true);
   ver('resetear').click();
   ctl.responder();
   await hasta(() => !ver('solucion').hidden);
@@ -2144,6 +2148,9 @@ test('app: mientras se editan los bloques no se resuelve ni se cambia el estado 
   botones(false);
   const antes = JSON.stringify(w.cuboSolver.editor());
   ver('bloq-nuevo').click();
+  botones(true);
+  ver('nuevo').click(); // tampoco con un scramble nuevo
+  await hasta(() => !generando(doc));
   botones(true);
   doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
   assert.equal(JSON.stringify(w.cuboSolver.editor()), antes, 'Ctrl+Z no deshace lo que no se ve');

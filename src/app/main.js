@@ -700,7 +700,7 @@ function mostrarScramble(p, movimientos) {
   el.classList.toggle('largo', texto.length > 140);
   $('longitud').textContent = p.describirLongitud ? p.describirLongitud(st.scramble) : `${st.scramble.length} movimientos`;
   $('copiar').disabled = false;
-  $('cargar').disabled = !puedeResolver(p);
+  pintarBotonesEditor(); // «Cargar» sigue apagado si se está buscando o editando los bloques
   pintarPrevia();
   const nota = $('nota-scramble');
   nota.textContent = p.notaScramble ? T(p.notaScramble(st.scramble)) : '';

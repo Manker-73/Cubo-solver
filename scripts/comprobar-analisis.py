@@ -99,6 +99,10 @@ async def probar(b, cfg, opts, tema, cpu, errores, res):
     fila['análisis'] = (await pg.text_content('#bloq-analisis'))[:600]
     await pg.locator('#bloq-analisis').scroll_into_view_if_needed()
     await pg.screenshot(path=os.path.join(OUT, f'{cfg}-analizado.png'))
+    # con los bloques a medio editar no se carga ni se resuelve (el estado no se ve); «Terminar y aplicar» sale de la edición
+    assert await pg.evaluate("['cargar', 'resolver'].every((i) => document.getElementById(i).disabled)")
+    await pg.click('#bloq-aplicar')
+    await pg.wait_for_function(f"!document.getElementById('resolver').disabled && {SCRAMBLE_LISTO}")
     await pg.click('#cargar')
     t = time.time()
     await pg.click('#resolver')
