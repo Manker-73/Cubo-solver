@@ -5,7 +5,7 @@ import p from '../src/puzzles/cubo2.js';
 import { geometriaNxN } from '../src/puzzles/nxn.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { entero } from '../src/core/rng.js';
-import { probarScrambles, probarSolver, debeRechazar, guardarResultado } from './util.mjs';
+import { probarScrambles, probarSolver, debeRechazar, guardarResultado, probarOptimas } from './util.mjs';
 
 const geo = geometriaNxN(2);
 const rotarAzar = (e, i, rng) => {
@@ -27,6 +27,18 @@ test('2x2: el solver resuelve el 100% (con el cubo reorientado al azar)', () => 
   const r = probarSolver(p, { semilla: 22, transformar: rotarAzar });
   assert.ok(r.longitudMaxSolucion <= 11, 'el 2x2 se resuelve siempre en 11 movimientos o menos (HTM)');
   guardarResultado('2x2', r);
+});
+
+// las 24 rotaciones del cubo entero
+const ROTACIONES = (() => {
+  const id = p.estadoResuelto().map((_, i) => i), vistas = new Map([[id.join(), id]]);
+  for (const r of vistas.values()) for (const g of [geo.rot.x, geo.rot.y]) { const s = Array.from(aplicarPerm(r, g)); if (!vistas.has(s.join())) vistas.set(s.join(), s); }
+  return [...vistas.values()];
+})();
+
+test('2x2: la solución es óptima en todos los estados a 4 giros o menos (contra un BFS)', () => {
+  assert.equal(ROTACIONES.length, 24);
+  assert.deepEqual(probarOptimas(p, ['U', 'R', 'F'].flatMap((c) => [c, c + "'", c + '2']), ROTACIONES, 4), [1, 9, 54, 321, 1847]);
 });
 
 test('2x2: estados imposibles', () => {

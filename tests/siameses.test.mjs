@@ -138,7 +138,7 @@ test('Siamese: restricciones de cada mitad (paridad, giros de esquinas, volteos 
 test('Siamese: scrambles de estado aleatorio (válidos, sin redundancias) y solver giro a giro', () => {
   for (const p of AMBOS) {
     const sc = probarScrambles(p, 31, casosPor(40, 6));
-    const so = probarSolver(p, { semilla: 32, n: casosPor(40, 6) });
+    const so = probarSolver(p, { semilla: 32, n: casosPor(40, 6), topes: { media: 48, max: 60 } });
     guardarResultado(`siamese-${p.id}`, { ...sc, ...so });
     // la solución: primero el cubo A, después el B (dos fases)
     const rng = rngConSemilla(33);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import p from '../src/puzzles/skewb.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { entero } from '../src/core/rng.js';
-import { probarScrambles, probarSolver, debeRechazar, guardarResultado } from './util.mjs';
+import { probarScrambles, probarSolver, debeRechazar, guardarResultado, probarOptimas } from './util.mjs';
 
 const [centros, esqA, esqB] = p.modelo.orbitas.map((o) => o.piezas);
 
@@ -55,6 +55,10 @@ test('Skewb: el solver resuelve el 100% (puzzle reorientado al azar)', () => {
   const r = probarSolver(p, { semilla: 52, transformar: rotarAzar });
   assert.ok(r.longitudMaxSolucion <= 11, 'el número de Dios del Skewb es 11');
   guardarResultado('skewb', r);
+});
+
+test('Skewb: la solución es óptima en todos los estados a 4 giros o menos (contra un BFS)', () => {
+  assert.deepEqual(probarOptimas(p, ['U', 'L', 'R', 'B'].flatMap((c) => [c, c + "'"]), p.geo.rotaciones, 4), [1, 8, 48, 288, 1728]);
 });
 
 test('Skewb: estados imposibles', () => {

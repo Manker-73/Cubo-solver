@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import p from '../src/puzzles/pyraminx.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { entero } from '../src/core/rng.js';
-import { probarScrambles, probarSolver, debeRechazar, guardarResultado } from './util.mjs';
+import { probarScrambles, probarSolver, debeRechazar, guardarResultado, probarOptimas } from './util.mjs';
 
 const [puntas, centros, aristas] = p.modelo.orbitas.map((o) => o.piezas);
 
@@ -36,6 +36,10 @@ test('Pyraminx: el solver resuelve el 100% (puzzle reorientado al azar)', () => 
   const r = probarSolver(p, { semilla: 42, transformar: rotarAzar });
   assert.ok(r.longitudMaxSolucion <= 15, 'máximo 11 movimientos + 4 puntas');
   guardarResultado('pyraminx', r);
+});
+
+test('Pyraminx: la solución es óptima en todos los estados a 4 giros o menos (contra un BFS)', () => {
+  assert.deepEqual(probarOptimas(p, ['U', 'L', 'R', 'B'].flatMap((c) => [c, c + "'"]), p.geo.rotaciones, 4), [1, 8, 48, 288, 1728]);
 });
 
 test('Pyraminx: estados imposibles', () => {

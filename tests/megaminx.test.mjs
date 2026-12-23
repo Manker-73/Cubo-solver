@@ -363,7 +363,7 @@ test(`Megaminx: el solver resuelve el 100 % (${CASOS_SOLVER} casos, puzzle reori
     tablas: { etapas: ini.tablas, macros: ini.macros, bytes: ini.bytes, msEtapas: ini.msEtapas, msUltima: ini.msUltima },
   };
   guardarResultado('megaminx', { solver: res });
-  assert.ok(m < 200, `longitud media ${m}`);
+  assert.ok(m <= 100 && Math.max(...L) <= 120, `longitud media ${m}, máxima ${Math.max(...L)}`); // medido: 92 y 97
 });
 
 test('Megaminx: con límites de búsqueda ridículos, las etapas se parten y la solución sigue siendo correcta', () => {

@@ -373,7 +373,7 @@ for (const p of TODOS) {
     }
     const rots = rotacionesQueConservan(p);
     const reorientar = (e, i, r) => p.shapeMod.permutar(p.shapeMod.aMarcas(e), p.shapeMod.permRotacion(rots[entero(r, rots.length)]));
-    const sol = probarSolver(p, { semilla: 2, transformar: reorientar, n: N });
+    const sol = probarSolver(p, { semilla: 2, transformar: reorientar, n: N, topes: p.id === 'axis' ? { media: 46, max: 75 } : { media: 38, max: 60 } });
     assert.equal(sol.resueltos, `${N}/${N} (100.0%)`);
     guardarResultado('shapemods-colores', { [p.id + 'Solver']: { ...sc, ...sol, scramblesExactos: nExactos, msTablas: Math.round(msTablas) } });
   });

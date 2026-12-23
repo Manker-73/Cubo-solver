@@ -6,7 +6,7 @@ import p, { coloresDeIds, estadoAleatorioValido, MIN_MOVIMIENTOS, indicePegatina
 import * as M from '../src/puzzles/square1-motor.js';
 import { ordenGrupo } from '../src/core/grupo.js';
 import { rngConSemilla, entero, barajar } from '../src/core/rng.js';
-import { probarScrambles, guardarResultado, debeRechazar, CASOS, casosPor } from './util.mjs';
+import { probarScrambles, guardarResultado, debeRechazar, comprobarLongitudes, CASOS, casosPor } from './util.mjs';
 
 // Scrambles y solver: cada caso es una búsqueda (~0,15–0,3 s); en rápido bastan 30
 const N_SQ1 = casosPor(CASOS, 30);
@@ -245,6 +245,7 @@ test('Square-1: el solver resuelve el 100 % (movimientos aplicados uno a uno, cu
     casosQueEmpiezanSinBarraPosible: noCortables,
   };
   guardarResultado('square1', { solver: res });
+  comprobarLongitudes('square1', sw / N_SQ1, maxW, { media: 31, max: 42 });
 });
 
 test('Square-1: giros imposibles — el solver resuelve un estado de cada una de las 19.305 combinaciones de formas', () => {

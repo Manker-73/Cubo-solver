@@ -8,7 +8,7 @@ import * as K from '../src/puzzles/kociemba.js';
 import { crearModeloPiezas } from '../src/core/piezas.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { entero, rngConSemilla } from '../src/core/rng.js';
-import { CASOS, casosPor, probarScrambles, probarSolver, debeRechazar, guardarResultado, conRelojLento } from './util.mjs';
+import { CASOS, casosPor, probarScrambles, probarSolver, debeRechazar, guardarResultado, conRelojLento, conRelojDeTrabajo } from './util.mjs';
 
 const geo = geometriaNxN(3);
 
@@ -61,8 +61,14 @@ const rotarAzar = (e, i, rng) => {
 };
 
 test('3x3: el solver de dos fases resuelve el 100% (cubo reorientado al azar)', () => {
-  const r = probarSolver(p, { semilla: 32, transformar: rotarAzar, n: casosPor(CASOS, 50) }); // rápido: ~70 ms por caso
+  const r = probarSolver(p, { semilla: 32, transformar: rotarAzar, n: casosPor(CASOS, 50), topes: { media: 23, max: 28 } }); // rápido: ~70 ms por caso
   guardarResultado('3x3', r);
+});
+
+test('3x3: el solver sigue mejorando la primera solución (con el mismo trabajo en cualquier máquina)', () => {
+  // medido: media 19,9 y máxima 21; quedándose con la primera solución, 21,3 y 25
+  const r = conRelojDeTrabajo(() => probarSolver(p, { semilla: 33, n: 40, topes: { media: 20.5, max: 22 } }));
+  assert.equal(r.resueltos, '40/40 (100.0%)');
 });
 
 test('3x3: estados imposibles', () => {

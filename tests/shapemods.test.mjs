@@ -231,7 +231,7 @@ for (const p of TODOS) {
       const a = p.shapeMod.normalizar(fin).estado, b = p.shapeMod.normalizar(d.estado).estado;
       assert.deepEqual(a, b, `scramble ${i} no exacto`);
     }
-    const sol = probarSolver(p, { semilla: 2, transformar: reorientar(p), n: N });
+    const sol = probarSolver(p, { semilla: 2, transformar: reorientar(p), n: N, topes: p.id === 'mirror' ? { media: 24, max: 29 } : { media: 46, max: 75 } });
     assert.equal(sol.resueltos, `${N}/${N} (100.0%)`);
     guardarResultado('shapemods', { [p.id + 'Solver']: { ...sc, ...sol, scramblesExactos: nExactos } });
   });
