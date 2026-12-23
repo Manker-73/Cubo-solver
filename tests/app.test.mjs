@@ -2318,3 +2318,107 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.equal(ver('giros-manuales').hidden, true);
   assert.deepEqual(errores, []);
 });
+
+// ---------- TST-8: «Cancelar» la búsqueda de la solución y los siameses ----------
+test('app: «Cancelar» para la búsqueda (también antes de que salga), lo dice y deja resolver otra vez', async (t) => {
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t, 'https://localhost/#/cuboides/3x3x5');
+  const terminados = [];
+  w.Worker.prototype.terminate = function () { terminados.push(this); };
+  const boton = () => doc.querySelector('.cancelar-resolver');
+  const activos = (que) => { for (const id of ['resetear', 'cargar', 'resolver', 'colocar-piezas']) assert.equal(ver(id).disabled, false, `${que}: ${id}`); };
+  ver('cargar').click();
+  const cargado = JSON.stringify(w.cuboSolver.editor());
+  const workers = ctl.workers;
+
+  // a mitad de la búsqueda, con su avance a la vista
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 1);
+  assert.ok(boton(), 'con la búsqueda en marcha se puede cancelar');
+  assert.equal(ver('resolver').disabled, true);
+  boton().click();
+  await hasta(() => /Búsqueda cancelada: no hay solución/.test(ver('mensajes').textContent));
+  assert.equal(terminados.length, 1, 'el Worker que buscaba se ha parado');
+  assert.equal(ctl.workers, workers + 1, 'y hay otro en su lugar');
+  assert.equal(boton(), null);
+  activos('tras cancelar');
+  // una respuesta que ya venía de camino no se muestra
+  ctl.responder();
+  await espera(60);
+  assert.equal(ver('solucion').hidden, true);
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), cargado, 'el estado del editor sigue ahí');
+
+  // pulsado en cuanto aparece, antes de que la petición llegue al Worker: no sale ninguna búsqueda
+  let pulsado = false;
+  const observador = new w.MutationObserver(() => { if (!pulsado && boton()) { pulsado = true; assert.equal(ctl.busquedas(), 1); boton().click(); } });
+  observador.observe(ver('mensajes'), { childList: true, subtree: true });
+  ver('resolver').click();
+  await hasta(() => pulsado && /Búsqueda cancelada: no hay solución/.test(ver('mensajes').textContent));
+  observador.disconnect();
+  assert.equal(ctl.busquedas(), 1);
+  assert.equal(terminados.length, 1, 'no había nada que parar');
+  activos('tras cancelar antes de tiempo');
+
+  // y resolver otra vez funciona (el Worker nuevo genera antes sus tablas)
+  const tablas = () => ctl.mensajes.filter((m) => m.op === 'inicializar').length;
+  assert.ok(tablas() >= 2, 'el Worker nuevo ha tenido que generar sus tablas');
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 2);
+  ctl.responder();
+  await hasta(() => !ver('solucion').hidden);
+  ver('r-fin').click();
+  assert.equal(w.cuboSolver.resuelto(), true);
+
+  // donde la búsqueda no avisa de su avance no hay «Cancelar»
+  w.location.hash = '#/cuboides/2x2x3';
+  await hasta(() => w.cuboSolver.estado().puzzle === '2x2x3' && !generando(doc));
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 3);
+  assert.equal(boton(), null);
+  ctl.responder();
+  await hasta(() => !ver('solucion').hidden);
+  assert.deepEqual(errores, []);
+});
+
+test('app: Siamese Cubes con los Workers reales (scramble, cargar, avance, resolver, reproducir y cancelar a mitad)', { timeout: 900000 }, async (t) => {
+  const avances = [];
+  const reg = { workers: [], peticiones: [], respuestas: 0, alProgreso: (m) => avances.push(m.progreso) };
+  const ctx = await abrir(t, { url: 'https://localhost/#/siameses/siamese6', beforeParse: (win) => instalarWorker(win, reg) });
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  try {
+    for (const id of ['siamese6', 'siamese3']) {
+      w.location.hash = `#/siameses/${id}`;
+      await hasta(() => w.cuboSolver.estado().puzzle === id && !generando(doc), 300000);
+      assert.ok(ver('scramble').textContent.trim().split(/\s+/).length > 5, `${id}: scramble`);
+      ver('cargar').click();
+      assert.equal(w.cuboSolver.resuelto(), false, id);
+      avances.length = 0;
+      await resolverYReproducir(ctx, id);
+      const suyos = avances.filter((a) => a.fase === 'resolver').map((a) => a.fraccion);
+      assert.ok(suyos.length > 0, `${id}: la búsqueda avisa de su avance`);
+      assert.ok(suyos.every((f, i) => f >= 0 && f <= 1 && (i === 0 || f >= suyos[i - 1])), `${id}: el avance no retrocede (${suyos})`);
+    }
+    // cancelar en cuanto el Worker recibe la búsqueda: muere sin responder y se puede volver a resolver
+    ver('cargar').click();
+    const pedidas = () => reg.peticiones.filter((op) => op === 'resolver').length;
+    const antes = pedidas(), workers = reg.workers.length;
+    let suyo = null;
+    const enviar = w.Worker.prototype.postMessage;
+    w.Worker.prototype.postMessage = function (m) {
+      enviar.call(this, m);
+      if (m.op === 'resolver' && !suyo) { suyo = this; w.queueMicrotask(() => doc.querySelector('.cancelar-resolver').click()); }
+    };
+    ver('resolver').click();
+    await hasta(() => /Búsqueda cancelada: no hay solución/.test(ver('mensajes').textContent), 120000);
+    assert.equal(pedidas(), antes + 1);
+    await new Promise((r) => { if (suyo.w.threadId === -1) r(); else suyo.w.once('exit', r); });
+    assert.equal(reg.workers.length, workers + 1, 'otro Worker en su lugar');
+    assert.equal(ver('solucion').hidden, true);
+    await resolverYReproducir(ctx, 'siamese3 tras cancelar');
+    assert.deepEqual(errores, []);
+  } finally {
+    reg.workers.forEach((x) => x.terminate());
+    w.close();
+  }
+});
