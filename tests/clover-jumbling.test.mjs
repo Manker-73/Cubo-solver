@@ -25,7 +25,7 @@ test('Clover con jumbling: registro oculto (enlace directo, fuera del menú) y a
   assert.equal(entradaDe('clover-jumbling'), e);
   assert.ok(![...REGISTRO, ...PUZZLES_PRONTO].some((x) => /jumbling/.test(x.id + x.nombre)));
   assert.deepEqual([p.nombre, p.categoria, p.costeScramble, p.capacidades], [e.nombre, e.categoria, e.costeScramble, e.capacidades]);
-  assert.match(p.beta, /^Beta/);
+  assert.match(p.beta, /no se ha comprobado con un Clover Cube físico/);
 });
 
 test('Clover con jumbling: 12 hojas, 24 pétalos y 8 esquinas; distancias exactas frente a puntos al azar de cada pieza', () => {

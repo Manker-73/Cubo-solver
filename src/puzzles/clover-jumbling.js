@@ -275,7 +275,7 @@ export default definirPuzzle({
   id: 'clover-jumbling',
   nombre: 'Clover Cube con jumbling',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  beta: 'Beta: el modelo sale de la geometría y no se ha comprobado con un Clover Cube físico. Puede que tu cubo bloquee giros que aquí se permiten, o al revés.',
+  beta: 'El modelo sale de la geometría y no se ha comprobado con un Clover Cube físico. Puede que tu cubo bloquee giros que aquí se permiten, o al revés.',
   descripcion: 'Clover Cube con giros parciales por las aristas. Primero vuelve a la forma de cubo (con una búsqueda, sin saber qué giros se hicieron), luego lleva cada pétalo a su órbita con secuencias de jumbling y acaba como el Clover sin jumbling. La solución no es óptima.',
   tipoScramble: 'estado aleatorio con forma de cubo',
   costeScramble: 2500,
