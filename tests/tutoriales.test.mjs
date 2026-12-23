@@ -399,3 +399,20 @@ test('consejos de shape mods: dos centros a un cuarto de vuelta con todo lo dem�
   assert.deepEqual(cuantos, { axis: 2, fisher: 1, windmill: 1 });
   assert.doesNotMatch(textosDe('shapemods'), /hay algo mal en otro sitio/);
 });
+
+test('consejos de vendados: dos barras, dónde están tras cada parte de A', () => {
+  const a = etapaDe('bandaged', 'Dos barras (3x1x1)').algoritmos[0];
+  const v = crear3x3Vendado(a.efecto.bloques);
+  const LET = 'URFDLB', s0 = v.estadoResuelto();
+  const sitio = (e) => v.piezasDeBloques(e).map((b) => [...new Set(b.pegatinas.map((i) => LET[s0[i]]))].sort().join(''));
+  const tras = (alg) => sitio(v.aplicarSecuencia(s0, v.parsear(alg)));
+  const A = "U D' R2 U' D";
+  assert.ok(a.alg.startsWith(A));
+  const [arriba, abajo] = sitio(s0);
+  assert.ok(tras("U D'")[1].includes('R') && !tras("U D'")[0].includes('R'), "tras U D', la de abajo está en la capa R y la de arriba no");
+  assert.equal(tras(A)[0], arriba, 'la de arriba vuelve');
+  assert.notEqual(tras(A)[1], abajo, 'la de abajo no');
+  assert.ok(tras(A)[1].includes('U') && tras(A)[1].includes('B'), 'está arriba detrás');
+  assert.deepEqual(tras(a.alg), [arriba, abajo], 'al final, las dos en su sitio');
+  assert.match(a.texto, /Al acabar A, la barra de abajo está en otro sitio \(arriba detrás\)/);
+});

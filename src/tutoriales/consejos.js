@@ -162,10 +162,10 @@ export const CONSEJOS_VENDADOS = {
         titulo: 'Dos barras (3x1x1)',
         texto: [
           'Una barra arriba delante y otra abajo detrás. R y L cortan las dos, así que están bloqueados; U y F se llevan la de arriba, y D y B la de abajo.',
-          "Para usar R, gira las dos barras a la vez: tras U y D', las dos quedan fuera del camino de R2.",
+          "Para usar R hay que mover las dos barras: U aparta la de arriba, y D' mete la de abajo entera en la capa R, que ya no la parte: R2 se la lleva consigo.",
         ],
         algoritmos: [
-          { nombre: 'Tres aristas del medio', alg: "U D' R2 U' D F2 D' U R2 D U' F2", texto: "A = U D' R2 U' D (aparta las barras, R2, y las devuelve) y B = F2. Tres aristas de la capa del medio en ciclo.", efecto: { bloques: DOS_BARRAS, cambia: { aristas: 3 }, piezas: ['FR', 'BR', 'FL'], orden: 3 } },
+          { nombre: 'Tres aristas del medio', alg: "U D' R2 U' D F2 D' U R2 D U' F2", texto: "A = U D' R2 U' D y B = F2. Al acabar A, la barra de abajo está en otro sitio (arriba detrás): vuelve al suyo cuando se deshace A, en la segunda mitad. Tres aristas de la capa del medio en ciclo.", efecto: { bloques: DOS_BARRAS, cambia: { aristas: 3 }, piezas: ['FR', 'BR', 'FL'], orden: 3 } },
         ],
       },
     ],
