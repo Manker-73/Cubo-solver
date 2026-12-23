@@ -223,3 +223,12 @@ Ningún cambio en `main.js`: el FTO entra por el registro (sale de `PUZZLES_PRON
 - El `dist` de la noche 15 (db4ea5f), Pages y el artifact llevaban el amarillo arriba: se construyeron desde `main`,
   que ya tenía los dos commits (lo que no cambiaba el dist era solo una errata posterior en un comentario,
   «detrásgit», sin commitear). Este commit reconstruye el dist con el blanco arriba.
+
+# Sesión «cubos casi resueltos» (23/12/2026): FTO y Square-1 (WCA-4)
+- **FTO**: `src/core/busqueda-corta.js` con tabla a 3 giros + 3 desde el estado: la más corta hasta 6 giros, ~4 ms por estado mezclado. De paso, cerca
+  del resuelto ya no se gasta el segundo entero de búsqueda.
+- **Square-1**: `solucionCorta` da la solución con menos movimientos (12c4) si hay una de 10 o menos. Usa la misma búsqueda exacta que descarta
+  scrambles cortos (~1,3 ms en un estado al azar) y luego saca el camino. El final solo prueba giros que dejan hacer «/»: sin eso tardaba
+  hasta 1,2 s; ahora, 0,2 s como mucho.
+- Mínimos movimientos, no barras: el solver normal minimiza barras, pero a esta distancia lo que se compara es la mezcla.
+- El conjunto de estados cercanos (~0,18 s, una vez) lo crea el primer scramble; quien solo resuelve lo paga en su primera solución.

@@ -24,6 +24,7 @@ src/
     schreier.js     cadena de estabilizadores con arrays tipados (orden, pertenencia, elemento al azar)
     tabla-estados.js  tabla hash de estados empaquetados (BFS completo de los espacios pequeños)
     colocar.js      COLOCAR PIEZAS (noche 14), genérico: piezas y huecos, órbitas (dónde y cómo cabe cada pieza), bandeja por grupos de piezas iguales, bloques rígidos, sesión con las acciones del usuario (noche 19: `sitios`, huecos extra que no son de ninguna pieza)
+    busqueda-corta.js  estados a muy pocos giros del resuelto: solución más corta por encuentro a mitad de camino (NxN y FTO)
     cortes-esfericos.js  CORTES ESFÉRICOS (noche 19): cubo cortado por esferas; firma de un punto, regiones de las caras (pegatinas) y trozos de las esferas (plástico) teselados con recorte implícito, normales, distancia al borde, centros simétricos
   puzzles/        un módulo por puzzle
     index.js        REGISTRO: la única lista de puzzles (con su `categoria`: sección de la app) y PUZZLES_PRONTO (anunciados)
@@ -36,7 +37,7 @@ src/
     cubo-comun.js   piezas y mensajes compartidos por 2x2/3x3
     cubo2.js        2x2 (validador, IDA* óptimo, estado aleatorio)
     cubo3.js        3x3 (validador, Kociemba, estado aleatorio)
-    kociemba.js     algoritmo de dos fases (cubies, coordenadas, tablas, búsqueda; filtro de legalidad opcional; óptima por IDA* para comparar)
+    kociemba.js     algoritmo de dos fases (cubies, coordenadas, tablas, búsqueda; filtro de legalidad opcional; óptima por IDA* para comparar y óptima corta cerca del resuelto)
     nxn-colocar.js  NxN: generadores y nombres de los tipos de pieza para «Colocar piezas» (wings, centros X, centros +…)
     nxn-bloqueos.js soporte de bloqueos de los NxN (piezas y núcleo, M/E/S, capas, identificar por colores) y firmas de la comunidad
     cubo3-bloqueos.js  3x3 vendado: Kociemba con legalidad (búsqueda directa), comparación sin bloqueos y ejemplos
@@ -100,6 +101,7 @@ src/
 tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
   humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
+  cercanos.test.mjs todos los puzzles a 1, 2 y 3 giros del resuelto: solución de no más giros que la mezcla
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   shapemods-tetraedro.test.mjs Mastermorphix y Pyramorphix: geometría, piezas iguales, cifras publicadas, rechazos, pintar, scrambles exactos y solver

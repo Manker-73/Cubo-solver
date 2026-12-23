@@ -126,3 +126,15 @@ Sustituye a lo dicho antes sobre los límites en ms y el segundo intento del 4x4
 - **Muchos intentos cortos ganan a pocos largos** (198 scrambles; media, máximo, p90): límite de 1,5 M nodos en la fase 2, 52,7 / 56 /
   4,9 s; 300.000, 53,1 / 57 / 3,2 s; 100.000, 53,2 / 58 / 2,1 s (elegido); 60.000, 54,0 / 188 / 1,7 s (sin segunda ronda).
 - `msReduccion` ya no existe. El método de conmutadores queda de respaldo.
+
+# Sesión «cubos casi resueltos» (23/12/2026): cerca del resuelto
+- **3x3 (WCA-1)**: antes de Kociemba, `resolverCortoKociemba` busca la óptima hasta 8 giros. El tope de 8 giros que proponía el repaso no
+  bastaba: al azar cuesta 0,02 ms, pero en un estado que ya está en G1 (p. ej. solo la última capa) las tablas de la fase 1 no podan y
+  eran ~2 s. Por eso lleva una poda por piezas fuera de sitio (un giro mueve 4 esquinas y 4 aristas) y un tope de 10.000
+  nodos (~9 ms): si se agota, Kociemba como siempre. Hasta 6 giros se halló en los 300 casos probados de cada distancia.
+- `tests/kociemba-referencia.json` no cambia: sus soluciones son de estados mezclados, a los que la búsqueda corta no llega.
+- **4x4 a 7x7 (WCA-2)**: `src/core/busqueda-corta.js`, encuentro a mitad de camino (tabla a 2 giros + 2 giros desde el estado): la más corta
+  si hay una de 4 giros o menos, contando los anchos como 1. Los estados se comparan renombrando los colores por orden de aparición, así
+  que no hay que normalizar la orientación (la causa del fallo en los pares). 2–9 ms por estado mezclado; la reducción no cambia. No se
+  usa cuando se pide un `metodo` (los tests del respaldo).
+- Un radio mayor no se ha puesto: con 3 + 2 la tabla del 7x7 tendría ~100.000 estados para un caso que casi no se da.

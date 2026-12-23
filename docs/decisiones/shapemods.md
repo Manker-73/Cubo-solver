@@ -228,3 +228,14 @@ las 24, como en la noche 16.)
 - El reparto canónico de las aristas iguales puede dejar un estado a un giro del resuelto lejos de él para Kociemba. Solo si hay
   piezas iguales se prueban antes todas las secuencias de hasta 3 giros mirando el aspecto. No se aprovecha la libertad de repartir las
   iguales para acortar las demás soluciones (posible mejora).
+
+# Sesión «cubos casi resueltos» (23/12/2026)
+- **Mirror (OTR-3)**: la misma búsqueda corta que el 3x3 (ver `nxn-y-kociemba.md`), en `resolverCerca`. Vale para todos los que no tienen piezas
+  iguales: con centros que se ven, solo acepta soluciones que también los dejen bien.
+- **Fisher (OTR-2)**: la búsqueda corta parte de los 8 estados del mecanismo que se ven igual (volteos pares de las 4 aristas del
+  medio). `canonico` elegía uno solo, y tras un F ese queda a 16 giros del resuelto.
+- **Los volteos, solo cerca del resuelto.** Probados también en los mezclados, dentro de una única llamada a Kociemba y con el mismo
+  presupuesto (100 scrambles): media 28,8 → 28,0 en el mismo tiempo, pero 25 de 100 salían más largas (hasta 13 giros). Con ocho veces más
+  nodos, 26,8 en 354 ms (hoy ~60) y 21 más largas. La condición era no alargar ni frenar ningún mezclado: siguen idénticos.
+- **Ghost**: con la forma de cubo, U y D se deshacen sin alinear antes (1 giro en vez de 3). Lo vio el test nuevo.
+- Los scrambles no pasan por aquí: con la misma semilla salen iguales.

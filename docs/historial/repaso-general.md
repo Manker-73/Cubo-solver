@@ -16,11 +16,11 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | TUT-2 | 2x2 Ortega: el PBL «Diagonal arriba y contigua abajo» es el otro caso | alta | arreglado | d3350c6 |
 | TST-1 | Un scramble muy sesgado de 2x2, Pyraminx, Skewb, shape mods o siameses pasa todos sus tests | alta | propuesta (no es un fallo) | — |
 | TST-2 | Ningún test comprueba `estaResuelto`, el juez de los tests de solver | alta | propuesta (no es un fallo) | — |
-| TST-4 | Casi ningún test resuelve estados a 1–3 giros del resuelto | alta | propuesta (no es un fallo) | — |
+| TST-4 | Casi ningún test resuelve estados a 1–3 giros del resuelto | alta | hecha (sesión «cubos casi resueltos») | — |
 | WCA-3 | 4x4: ~1,5 % de los scrambles dan 170–220 giros tras 9–12 s | media-alta | arreglado | 28eaabd |
 | NUC-4 | Bandaged 4x4 y 5x5: un cubo a 4 giros da 100–260 si entra con «Colocar piezas» | media | arreglado | 6d7c3db |
-| WCA-2 | 4x4 y 6x6: un giro de L, D o B se resuelve con 11–17; en 5x5–7x7, dos anchos dan hasta 122 | media | propuesta (no es un fallo) | — |
-| OTR-2 | Fisher: un giro de F o B se resuelve con 16 o 22 | media | propuesta (no es un fallo) | — |
+| WCA-2 | 4x4 y 6x6: un giro de L, D o B se resuelve con 11–17; en 5x5–7x7, dos anchos dan hasta 122 | media | hecha (sesión «cubos casi resueltos») | — |
+| OTR-2 | Fisher: un giro de F o B se resuelve con 16 o 22 | media | hecha (sesión «cubos casi resueltos») | — |
 | INT-2 | «Colocar piezas» en el móvil: la lista de piezas del hueco se corta y no se desplaza | media | arreglado | 874be2f |
 | INT-3 | Bandaged: al editar bloques tras cambiar de tamaño se dibuja el cubo anterior | media | arreglado | 8c4d71e |
 | INT-4 | Al dejar un puzzle mientras se resuelve, la búsqueda abandonada sigue y retrasa al siguiente | media | arreglado | 2db37c7 (en parte) |
@@ -39,11 +39,11 @@ IDs: NUC, núcleo y bandaged; WCA, puzzles WCA; OTR, los demás puzzles; INT, in
 | TST-6 | `test:solo` dice «todo pasa» con Tutoriales o «Colocar piezas» rotos | media | arreglado | 5eaa65f |
 | TST-7 | `comprobar-primer-resolver.py` sale con código 0 aunque falle, y puede no acabar | media | arreglado | 3573072 |
 | TST-8 | La app no tiene tests de «Cancelar», de los siameses ni de tocar cosas mientras se resuelve | media | propuesta (no es un fallo) | — |
-| WCA-1 | 3x3: un tercio de los estados a 2–3 giros se resuelve con 7–10 | media-baja | propuesta (no es un fallo) | — |
-| OTR-3 | Mirror Blocks: un giro de R, F, L o B se resuelve con 8 | media-baja | propuesta (no es un fallo) | — |
+| WCA-1 | 3x3: un tercio de los estados a 2–3 giros se resuelve con 7–10 | media-baja | hecha (sesión «cubos casi resueltos») | — |
+| OTR-3 | Mirror Blocks: un giro de R, F, L o B se resuelve con 8 | media-baja | hecha (sesión «cubos casi resueltos») | — |
 | NUC-2 | «Con tu cubo»: el motivo de un 3-ciclo imposible afirma algo falso | baja | arreglado | 673cfe8 |
 | NUC-3 | «Con tu cubo»: el conjugado sale como conmutador con la forma vacía | baja | arreglado | 6276281 |
-| WCA-4 | FTO y Square-1: mezclas muy cortas con hasta 11 y 27 movimientos | baja | propuesta (no es un fallo) | — |
+| WCA-4 | FTO y Square-1: mezclas muy cortas con hasta 11 y 27 movimientos | baja | hecha (sesión «cubos casi resueltos») | — |
 | INT-9 | Panel «Colores»: tras escribir un nombre se pierde el primer clic, y el tabulador se sale | baja | arreglado | 748cbcf |
 | INT-10 | Un valor inesperado de los bloques en localStorage impide arrancar la app | baja | arreglado | 29b4bd4 |
 | TUT-9 | Bandaged «Dos barras»: la explicación de dónde quedan las barras es falsa | baja | arreglado | e7707fa |

@@ -146,3 +146,11 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **`test:solo`** (TST-6): `app` y `colocar` son también compartidos. Con áreas de NxN o bandaged tarda unos minutos más.
 - **Scripts de Chromium** (TST-7): todos salen con error si fallan y ninguno tiene `while True`.
 - No lances varias copias de `app.test.mjs` a la vez en el mismo checkout: cada una hace `build` sobre `dist/` y se pisan.
+
+# Sesión «cubos casi resueltos» (23/12/2026): TST-4
+- `tests/cercanos.test.mjs` recorre el registro: todos los estados a 1 giro y 12 a 2 y a 3 (60 en la completa), semilla fija, solución aplicada
+  giro a giro y **de no más giros que la mezcla**. No hay excepciones; un puzzle nuevo entra solo. Antes fallaban 11 de 31.
+- En los cuboides se mezcla con los giros que cuenta su solver: en el 3x3x4 y el 3x3x5, `M2` son dos (`R2 L2`) y `3U`, cuatro. Con los suyos
+  ya eran óptimos: no era un fallo.
+- Es compartido en `test:solo` (como `colocar`): cada área prueba también sus casos cercanos. El Megaminx es el más lento (~2 min).
+- Para repartir `test:solo` en procesos a la vez, los ficheros sueltos y **una sola** `app.test.mjs`: cada `test:solo -- <área>` incluye la app.

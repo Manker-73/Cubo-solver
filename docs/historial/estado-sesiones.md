@@ -2,6 +2,42 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «cubos casi resueltos» (23/12/2026)
+
+Objetivo: TST-4, WCA-1, OTR-3, OTR-2, WCA-2 y WCA-4 del repaso general: que a pocos giros del resuelto salga la solución corta. Decisiones:
+`nxn-y-kociemba.md`, `shapemods.md`, `wca-otros.md` y `tests-y-mantenimiento.md`, en `docs/decisiones/`.
+
+### Hecho
+- `tests/cercanos.test.mjs` y `probarCercanos` (`util.mjs`): los 31 puzzles del registro. Antes fallaban 11.
+- `resolverCortoKociemba` (`kociemba.js`): 3x3, Mirror, Fisher (con los volteos que no se ven), Ghost, Windmill y Axis.
+- `src/core/busqueda-corta.js`: 4x4 a 7x7 y FTO. `solucionCorta` (`square1-motor.js`): Square-1.
+- El 3x3x4 y el 3x3x5 fallaban solo por contar `M2` o `3U` como un giro: su solver ya era óptimo ahí. No se han tocado.
+
+### Medidas (Node, mismas semillas; giros media / máximo, antes → después)
+| Puzzle | A 1 giro | A 2 giros (60) | A 3 giros (60) | Mezclados: giros | Mezclados: ms de media |
+|---|---|---|---|---|---|
+| 3x3 | 1 / 1 → 1 / 1 | 2,63 / 9 → 2 / 2 | 5,63 / 10 → 3 / 3 | 19,85 → 19,85 (100) | 29,0 → 29,1 |
+| Mirror | 2,56 / 8 → 1 / 1 | 4,25 / 9 → 2 / 2 | 6,02 / 12 → 3 / 3 | 19,87 → 19,87 (60) | 148,9 → 148,8 |
+| Fisher | 4,67 / 22 → 1 / 1 | 6,73 / 28 → 2 / 2 | 11,18 / 32 → 3 / 3 | 28,78 → 28,78 (100) | 62,4 → 62,5 |
+| 4x4 | 1,92 / 17 → 1 / 1 | 3,45 / 17 → 2 / 2 | 4,25 / 28 → 3 / 3 | 53,25 → 53,25 (40) | 633 → 631 |
+| 5x5 | 1 / 1 → 1 / 1 | 2,90 / 26 → 2 / 2 | 14,18 / 59 → 3 / 3 | 106,50 → 106,50 (12) | 2406 → 2412 |
+| 6x6 | 2,78 / 12 → 1 / 1 | 10,47 / 96 → 2 / 2 | 25,07 / 170 → 3 / 3 | 257,75 → 257,75 (12) | 3466 → 3513 |
+| 7x7 | 1 / 1 → 1 / 1 | 16,40 / 100 → 2 / 2 | 30,23 / 148 → 3 / 3 | 355,75 → 355,75 (8) | 6299 → 6352 |
+| FTO | 1 / 1 → 1 / 1 | 2,80 / 10 → 2 / 2 | 3,90 / 13 → 3 / 3 | 27,08 → 27,08 (25) | 1063 → 1066 |
+
+Square-1, por movimientos de la mezcla (30 de cada): 4, 4,1 / 5 → 4 / 4; 6, 6,03 / 7 → 5,8 / 6; 8, 7,6 / 9 → 7,5 / 8. Las dos mezclas del
+repaso, de 8 y 10 movimientos (24 y 27), salen en 8 y 10 como mucho. Mezclados (60): 23,85 → 23,85, 205 → 209 ms.
+En los nueve, **ninguna solución de un estado mezclado cambia de longitud**.
+
+### Verificación
+- `test:solo` de lo tocado (repartido en procesos a la vez) y `test:humo` ✔; huellas y `kociemba-referencia.json` sin cambios ✔; tipos y build ✔.
+- Action rápida ✔ (51357852516) y Pages ✔. La completa, lanzada (número en `ESTADO.md`).
+- Sin comprobación en Chromium: no cambia la interfaz.
+
+### Pendiente
+- Fisher mezclado: con los volteos bajaría la media, pero alargaría uno de cada cuatro (`shapemods.md`).
+- El Megaminx tarda ~3 s también a un giro del resuelto (la solución sí es corta): le serviría `busqueda-corta.js`.
+
 ## Sesión «publicar el Clover con jumbling» (23/12/2026)
 
 Objetivo: publicar el Clover con jumbling y dejar de generar y publicar el artifact de claude.ai. Decisiones:

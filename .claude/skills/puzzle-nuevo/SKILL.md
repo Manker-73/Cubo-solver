@@ -38,6 +38,8 @@ e «Interfaz común de un puzzle» en `ARQUITECTURA.md`. Decisiones de familias 
 ## 4. Tests
 - `tests/mipuzzle.test.mjs` con `probarScrambles`, `probarSolver` y `debeRechazar` de `tests/util.mjs`. Los de solver aplican
   cada solución movimiento a movimiento. Nada que dependa del reloj (presupuestos en nodos; `conRelojLento`).
+- **Cerca del resuelto**: `tests/cercanos.test.mjs` lo prueba solo (a 1–3 giros, solución de no más giros que la mezcla). Si el solver va
+  por fases, `src/core/busqueda-corta.js` antes de ellas.
 - **Huellas** en `tests/huellas.json`: el diff solo debe traer las del puzzle nuevo.
 - **Sabotaje**: invertir un giro (o cambiar uno por otro) y comprobar que `npm run test:humo` lo detecta; deshacerlo y
   anotarlo en el historial de la sesión.

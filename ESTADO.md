@@ -7,16 +7,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «cubos casi resueltos» (23/12/2026): a 1, 2 y 3 giros del resuelto, los 31 puzzles dan soluciones de no más giros que la mezcla (test nuevo `cercanos`; antes fallaban 11) ✔ · 3x3, Mirror, Fisher, Ghost, 4x4–7x7, FTO y Square-1 ✔ · los estados mezclados, con las mismas soluciones y tiempos (hasta 4 ms más) ✔ · `test:solo`, `test:humo`, tipos y build ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 845,5 → 849,6 KB.
+
 > Sesión «publicar el Clover con jumbling» (23/12/2026): publicado en Otros y en la portada, con una nota en vez del aviso de beta ✔ · tres pruebas de Óscar con el físico coinciden; faltan cinco · artifact de claude.ai retirado del build, los scripts y las reglas ✔ · `dist/index.html` y Pages idénticos sin él ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · HTML 845,2 → 845,5 KB.
 
 > Sesión «Clover Cube con jumbling (beta)» (23/12/2026): puzzle oculto, solo por enlace (`#/otros/clover-jumbling`), con aviso ✔ · bloqueos y ángulos calculados desde la geometría, **sin comprobar con el físico** · grupo con forma de cubo 24!·2¹¹ (cota inferior) ✔ · solver desde cualquier forma, 600 de 600 casos, ~51–55 giros en ~0,25 s ✔ · Clover sin jumbling sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa ✔ · HTML 819,2 → 845,2 KB.
 
-> Sesión «más shape mods» (23/12/2026): Mastermorphix (3x3 por dentro) y Pyramorphix (2x2) en Shape Mods ✔ · posiciones = Wikipedia y Jaap, y el reparto por giros del Pyramorphix = Jaap ✔ · soluciones de ~33 giros y óptimas (~6,6) ✔ · shape mods anteriores sin cambios (mismas huellas) ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 813,4 → 819,2 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Action rápida (51343402148) y Pages (51343402012) de «publicar el Clover con jumbling», commit `13c9f1e`: terminaron bien ✔.
-- Sesión «cubos casi resueltos» empezada el 23/12/2026 a las 15:10.
-- Nada en marcha: la completa del Clover con jumbling (51282764459, commit `b3da65a`) y la de «más shape mods» (51276243777) terminaron bien ✔.
+- Completa de «cubos casi resueltos»: NUMERO, sobre el commit COMMIT. Comprobar su resultado.
+- Action rápida (51357852516) y Pages (51357852350) de esa sesión, commit `46ca1ad`: terminaron bien ✔.
 
 ## Situación por áreas
 
@@ -24,8 +23,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: scrambles (estado aleatorio en 2x2, 3x3, Pyraminx, Skewb, Square-1 y FTO; movimientos aleatorios en 4x4–7x7
   y Megaminx, como la WCA), validador con restricciones demostradas, solvers (Kociemba en 3x3, óptimos en 2x2/Pyraminx/
   Skewb, reducción en NxN, dos fases en Square-1 y FTO), vista 2D/3D, pintar y «Colocar piezas» (todos salvo Square-1).
-- **Limitaciones**: a 1–3 giros del resuelto, soluciones más largas de lo debido en 3x3, NxN, FTO y Square-1 (WCA-1, 2 y 4 del repaso);
-  soluciones NxN largas (53 / 109 / 256 / 356 de media en 4x4–7x7); Square-1 no óptimo (~11,4 barras);
+- **Limitaciones**: soluciones NxN largas (53 / 109 / 256 / 356 de media en 4x4–7x7); Square-1 no óptimo (~11,4 barras);
   Megaminx ~2,5–3 s al resolver; tablas del FTO ~8,5 s en móvil lento; el editor del Square-1 no reorienta colores.
 - **Pendiente**: scramble de estado aleatorio del 4x4; NxN y Megaminx más cortos (oblicuos del 6x6/7x7); revisar la
   notación del FTO con el reglamento oficial de 2027 (sale el 1/1/2027); comprobar colores y sentido de giro del FTO
@@ -45,7 +43,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Shape Mods (Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
   centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
-- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix), también a un giro del resuelto en el Fisher (OTR-2) y el Mirror (OTR-3); medidas del Ghost, Fisher y Windmill supuestas (no publicadas), y las del Mastermorphix (caras planas, cortes a 1/5); pintar
+- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto); medidas del Ghost, Fisher y Windmill supuestas (no publicadas), y las del Mastermorphix (caras planas, cortes a 1/5); pintar
   no cambia la forma; en móvil, en 2D, las caras pequeñas del Ghost cuestan de tocar.
 - **Pendiente**: búsqueda con los centros dentro (~25 giros); comprobación con los puzzles físicos.
 
