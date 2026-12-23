@@ -1407,7 +1407,7 @@ function vigilarCabecera() {
 /** Cambia la URL sin añadir una entrada al historial ni disparar hashchange. */
 // ---------- Tutorials (sesión «Tutorials») ----------
 // El contenido (src/tutoriales/) es otro script, que solo se descarga y se ejecuta al entrar en la sección: en un solo
-// HTML (artifact, file://) va como texto en #codigo-tutoriales; en Pages, en su fichero (data-src). Expone
+// HTML (dist/index.html, file://) va como texto en #codigo-tutoriales; en Pages, en su fichero (data-src). Expone
 // globalThis.cuboTutoriales = { mostrar(contenedor, id, api) }.
 /** @type {Promise<any> | null} */
 let promesaTutoriales = null;

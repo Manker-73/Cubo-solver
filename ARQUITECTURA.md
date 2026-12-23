@@ -346,8 +346,7 @@ y CPU simuladas) y `scripts/medir-primer-uso.py` (de elegir un puzzle a ver su s
 - Lo comprueban: `tests/registro.test.mjs` (importar el registro no construye nada; cada entrada coincide con su puzzle;
   cada puzzle se construye una vez) y `tests/app.test.mjs` (el código va una vez; la portada no construye ningún puzzle,
   ni en la página ni en los Workers, y al entrar en el 3x3 solo se construye ese; la portada no crea contextos WebGL).
-  En Chromium real, `scripts/comprobar-entornos.py`: Pages, artifact (iframe con sandbox y otro origen), file:// y sin
-  Worker.
+  En Chromium real, `scripts/comprobar-entornos.py`: Pages, file:// y sin Worker.
 
 ## Interfaz: cambio de puzzle, scrambles precargados y Workers
 - **Al elegir un puzzle, los dos paneles cambian a la vez, en el mismo instante** (`seleccionar` es síncrona hasta ahí, salvo la primera vez que se usa ese puzzle: antes espera a construirlo con `cargarPuzzle`, ver «Carga»): el de resolver, y el del scramble con su etiqueta y, si no hay uno precargado, el puzzle nuevo resuelto y "Generando scramble…" (copiar, cargar y el reproductor del scramble desactivados). Las tablas del solver se piden después y no retrasan el scramble.

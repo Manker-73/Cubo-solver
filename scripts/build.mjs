@@ -1,6 +1,5 @@
 // Construye la app en un único HTML autocontenido:
 //   dist/index.html    -> documento completo (abrir con doble clic, sin servidor)
-//   dist/artifact.html -> el mismo contenido sin <html>/<head>/<body> (para publicarlo como artifact)
 //   El Web Worker es el mismo script (src/app/entrada.js): la app lo crea desde un blob con el texto del script.
 //   dist/pages/        -> la versión de GitHub Pages en varios ficheros con hash en el nombre (sesión «carga con
 //                         caché»): el navegador guarda el JavaScript ya compilado y las fuentes, y nunca mezcla
@@ -41,9 +40,8 @@ const cuerpo = plantilla.replace('/*FUENTES*/', () => fuentes).replace('/*ESTILO
   .replace('/*TUTORIALES*/', () => jsTutoriales);
 
 fs.mkdirSync(salida, { recursive: true });
-fs.writeFileSync(path.join(salida, 'artifact.html'), cuerpo);
 /**
- * Documento completo (index.html) a partir del cuerpo del artifact.
+ * Documento completo (index.html) a partir de la plantilla ya rellena (sin <html>/<head>/<body>).
  * @param {string} cuerpo
  * @param {string} [cabeza] lo que va al principio de <head> (precargas)
  */

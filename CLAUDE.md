@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Descripción del Proyecto
-Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles tipo cubo de Rubik y poliedros de cortes planos, en **JavaScript puro (ES Modules)** sin dependencias de renderizado ni álgebra, con tipos por JSDoc/`tsconfig.json` y empaquetado en un único HTML autónomo (`dist/index.html`, `dist/artifact.html`) con WebGL y Web Workers.
+Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles tipo cubo de Rubik y poliedros de cortes planos, en **JavaScript puro (ES Modules)** sin dependencias de renderizado ni álgebra, con tipos por JSDoc/`tsconfig.json` y empaquetado en un único HTML autónomo (`dist/index.html`) con WebGL y Web Workers.
 
 ## Documentación (lee solo lo necesario; `grep` antes de abrir un fichero entero)
 * `ESTADO.md` (≤ 12 KB): situación por áreas y últimas líneas de progreso; historial en `docs/historial/estado-sesiones.md`.
@@ -19,7 +19,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 ## Convenciones y Reglas de Desarrollo
 
 1. **Cero dependencias en producción, salvo Tailwind CSS en compilación**: No introducir librerías externas (ni Three.js, ni frameworks UI, ni librerías matemáticas) en `src/`. Todo el renderizado WebGL, matemáticas vectoriales/matriciales y algoritmos de búsqueda deben mantenerse autocontenidos. Única excepción: **Tailwind CSS v4** como `devDependency`, solo en tiempo de compilación (integrado en `scripts/build.mjs`):
-   * El CSS que genera va incrustado en `dist/index.html` y `dist/artifact.html`; nada de CDN ni JavaScript de Tailwind en tiempo de ejecución.
+   * El CSS que genera va incrustado en `dist/index.html`; nada de CDN ni JavaScript de Tailwind en tiempo de ejecución.
    * Sin el "preflight" global (o limitado a las partes que usan Tailwind), para no cambiar el aspecto de lo que ya usa `estilos.css`.
    * Clases siempre escritas enteras en el código (nunca construidas por partes en JS), para que Tailwind las encuentre.
    * Los tokens de diseño (colores, fuentes, radios, sombras, animaciones) en un único `@theme`, compartidos con las variables de `estilos.css`.
@@ -28,7 +28,7 @@ Simulador, scrambler, validador, solver y plataforma de aprendizaje de puzles ti
 2. **Idioma y tipos**: Todo el código nuevo (nombres de archivos, variables, funciones, comentarios) y los textos de la interfaz y de los tutoriales deben redactarse en **español**, manteniendo coherencia con el proyecto y respetando el chequeo de tipos de `tsconfig.json` / `src/core/tipos.d.ts`.
 3. **Separación de hilos (UI vs. Cálculo)**: Cualquier generación de tablas de poda (*pruning tables*), algoritmo de Schreier–Sims/Minkwitz o búsqueda IDA* pesada debe ejecutarse dentro de `src/app/worker.js` y comunicarse vía mensajes con la UI.
 4. **Integridad matemática y validación**: Todo puzle nuevo valida los estados que introduce el usuario (conteo de pegatinas, paridades de permutación/orientación y alcanzabilidad por el grupo o tablas de estados) antes de llamar a su solver y, si sus piezas tienen huecos fijos, da `colocarPiezas.generadores` («Colocar piezas»; en los vendados `validar(estado, { elegirIguales: true })`). Skill `puzzle-nuevo`.
-5. **Compatibilidad con el empaquetado único**: Evitar cargas dinámicas de recursos externos en tiempo de ejecución que puedan romper la generación de `dist/index.html` y `dist/artifact.html`.
+5. **Compatibilidad con el empaquetado único**: Evitar cargas dinámicas de recursos externos en tiempo de ejecución que puedan romper la generación de `dist/index.html`.
 6. **Sincronización documental**: con un puzle, motor, solver o cambio arquitectónico nuevo, actualiza `ESTADO.md` (≤ 12 KB) y el historial, las decisiones en `docs/decisiones/<área>.md`, `ARQUITECTURA.md` / `docs/arquitectura/` y este `CLAUDE.md` (≤ 10 KB) si cambia la estructura o una invariante.
 
 ## Flujo de Verificación
@@ -38,13 +38,13 @@ Antes de dar por terminado un cambio:
    * **Salida de los tests**: el log completo a un fichero del scratchpad; en la conversación, solo los fallos y el resumen.
 2. **Tipos**: `npm run tipos` limpio, sin `any` ni `@ts-ignore` sin un comentario que lo justifique.
 3. **Comprobaciones visuales / E2E (Python)**: si cambia la UI, WebGL (`src/app/`), bloqueos o los tutoriales, skill `comprobacion-visual` (escritorio y móvil, oscuro y claro, sin errores de consola ni scroll horizontal), con las capturas justas.
-4. **Build autónomo**: `npm run build`; `dist/index.html` y `dist/artifact.html` sin errores.
+4. **Build autónomo**: `npm run build`; `dist/index.html` y `dist/pages/` sin errores.
 
 ## Flujo de una sesión de trabajo ("noche")
 Se aplica SIEMPRE, aunque el prompt de la sesión no lo repita.
 
 ### Permisos (lo primero de todo)
-Nadie los aprobará después: ANTES de trabajar pide todos los que puedas necesitar (npm/node/python, instalar paquetes, git commit y push, Actions y Pages, republicar el artifact). Si falta alguno, sigue sin él y apúntalo en el resumen.
+Nadie los aprobará después: ANTES de trabajar pide todos los que puedas necesitar (npm/node/python, instalar paquetes, git commit y push, Actions y Pages). Si falta alguno, sigue sin él y apúntalo en el resumen.
 
 ### Antes de empezar
 1. `git status` y `git fetch`. Si hay cambios sin commitear o commits sin subir, PARA y explica qué son antes de tocar nada. Si está limpio, `git pull`.
@@ -71,4 +71,4 @@ Nadie los aprobará después: ANTES de trabajar pide todos los que puedas necesi
 Si el prompt lo dice, o el cambio es pequeño y solo de aspecto o de texto (sin tocar solvers, modelos, scrambles, bloqueos ni la estructura de la app): sin commit de prueba al empezar; al terminar, `cierre-de-sesion` sin esperar a la Action y con la línea de progreso corta. En una sesión normal sí se espera a la Action rápida.
 
 ### Al terminar
-Skill `cierre-de-sesion`: verificación; la sección de la noche, al inicio de `docs/historial/estado-sesiones.md`, `ESTADO.md` actualizado sin pasar de 12 KB y las decisiones en el fichero de su área; commits, push, Action, Pages, artifact y resumen en español.
+Skill `cierre-de-sesion`: verificación; la sección de la noche, al inicio de `docs/historial/estado-sesiones.md`, `ESTADO.md` actualizado sin pasar de 12 KB y las decisiones en el fichero de su área; commits, push, Action, Pages y resumen en español.

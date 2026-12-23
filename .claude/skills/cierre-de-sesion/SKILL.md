@@ -1,6 +1,6 @@
 ---
 name: cierre-de-sesion
-description: Cómo cerrar una sesión de trabajo («noche» o sesión rápida) en Cubo-solver — verificación, documentación (ESTADO corto, historial, decisiones por áreas), commits, push, Action «Tests (rápido)», Pages, republicar el artifact y resumen final. Úsala al terminar cualquier sesión que haya cambiado el repositorio.
+description: Cómo cerrar una sesión de trabajo («noche» o sesión rápida) en Cubo-solver — verificación, documentación (ESTADO corto, historial, decisiones por áreas), commits, push, Action «Tests (rápido)», Pages y resumen final. Úsala al terminar cualquier sesión que haya cambiado el repositorio.
 ---
 
 # Cierre de sesión
@@ -14,7 +14,7 @@ resumen (p. ej. `npm run test:humo > <scratchpad>/humo.log 2>&1; echo exit=$?; g
    ni `npm test` en local.
 2. `npm run tipos` limpio.
 3. Si cambió la UI, WebGL, bloqueos o los tutoriales: skill `comprobacion-visual`.
-4. Build: `npm run build` (`scripts/construir.mjs` solo exporta las funciones del empaquetado); `dist/index.html` y `dist/artifact.html` sin errores.
+4. Build: `npm run build` (`scripts/construir.mjs` solo exporta las funciones del empaquetado); `dist/index.html` y `dist/pages/` sin errores.
    Anota el tamaño de `dist/index.html` antes → después.
 Si un test falla, arréglalo o explica por qué en el resumen; nunca lo des por bueno.
 
@@ -49,11 +49,7 @@ Si un test falla, arréglalo o explica por qué en el resumen; nunca lo des por 
 - Si una parte pasa mucho de las demás (tabla de la página de la ejecución) o hay ficheros nuevos largos, actualiza los
   tiempos: `gh run download <número> -D <dir>` y `node scripts/tests.mjs resumen <dir> --guardar`.
 
-## 5. Artifact
-Si el bundle cambió: comprobar que `dist/artifact.html` es el build del último commit y republicarlo en el artifact de
-siempre (misma URL; `get_artifact` → `publish_files` con `base_version`). Si la sesión solo tocó documentación, no hace falta.
-
-## 6. Resumen final (en español)
-Lo que pida el prompt, más: estado de `main` (commits), resultado de la Action y de Pages, enlace del artifact, permisos
+## 5. Resumen final (en español)
+Lo que pida el prompt, más: estado de `main` (commits), resultado de la Action y de Pages, permisos
 no concedidos, lo pendiente y lo que el usuario tiene que comprobar con sus puzzles físicos. Si algo no se hizo o no se
 verificó, dilo claramente.

@@ -34,7 +34,8 @@ test('build: en Pages el CSS va dentro del HTML, y el JavaScript y las fuentes, 
       assert.ok(f.includes(createHash('sha256').update(fs.readFileSync(path.join(pages, f))).digest('hex').slice(0, 8)), f);
     }
     assert.doesNotMatch(html, /data:font\/woff2/);
-    // los de un solo fichero, sin nada fuera
-    for (const f of ['index.html', 'artifact.html']) assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), /<link[^>]*rel="stylesheet"|<script[^>]*\ssrc=/);
+    // el de un solo fichero, sin nada fuera; y no se escribe nada más
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['index.html', 'pages']);
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /<link[^>]*rel="stylesheet"|<script[^>]*\ssrc=/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

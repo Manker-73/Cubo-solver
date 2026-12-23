@@ -1,20 +1,16 @@
-# La app en los cuatro sitios donde se usa, en Chromium real (sesión «carga más rápida»; Python + Playwright + Chrome).
-#   npm run build && python scripts/comprobar-entornos.py            (SOLO=pages/escritorio/dark para una combinación)
+# La app en los tres sitios donde se usa, en Chromium real (sesión «carga más rápida»; Python + Playwright + Chrome).
+#   npm run build && python scripts/comprobar-entornos.py            (SOLO=pages/escritorio/dark: una combinación; ENTORNOS=file,pages: solo
+#   esos; PUERTO=8791: otro puerto, para lanzar varias partes a la vez)
 # Entornos:
 #   pages      dist/pages/ (la versión de GitHub Pages en varios ficheros, sesión «carga con caché») servida como
 #              Pages (scripts/servidor-pages.mjs: gzip, caché); el Worker se crea con la URL del script
 #   file       dist/index.html abierto desde el disco (file://, como con doble clic)
-#   artifact   dist/artifact.html dentro de un iframe de OTRO origen con sandbox (como claude.ai, que sirve el
-#              artifact desde un dominio aparte); el HTML del artifact no trae <html>/<head>: se envuelve igual
-#              que lo haría la página que lo aloja
 #   sinworker  como pages, pero sin Web Workers (window.Worker no existe): todo en el hilo principal
 # En cada uno (escritorio 1280 / móvil 390 táctil × oscuro / claro): portada → un puzzle de cada sección
 # (WCA 3x3, Bandaged 3x3, Cuboids 2x2x3 Tower, Shape Mods Mirror Blocks) → Nuevo scramble → Cargar → Resolver →
 # reproducir (un paso y ⇥) → «Resuelto» de verdad. Comprueba dónde se calcula (Worker o hilo principal),
 # sin errores de consola ni scroll horizontal.
 import asyncio, json, os, subprocess, sys, time
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-import threading
 from playwright.async_api import async_playwright
 from esperas import HERRAMIENTA_LISTA, fotogramas, ir as navegar, ir_hash, solucion
 
@@ -28,54 +24,11 @@ DISPOSITIVOS = [
 ]
 RECORRIDO = [('#/wca/3x3', '3x3'), ('#/bandaged', '3x3'), ('#/cuboides/2x2x3', '2x2x3'), ('#/shapemods/mirror', 'mirror')]
 LISTO = HERRAMIENTA_LISTA
-P_PAGES, P_ANFITRION, P_ARTIFACT = 8781, 8782, 8783
+P_PAGES = int(os.environ.get('PUERTO', 8781))
 
 
-def servir_artifact():
-    """Origen del artifact (otro puerto = otro origen): /artifact.html envuelto en un documento mínimo."""
-    cuerpo = open(os.path.join(DIST, 'artifact.html'), encoding='utf-8').read()
-    pagina = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
-              '<meta name="viewport" content="width=device-width, initial-scale=1"></head><body>' + cuerpo + '</body></html>').encode('utf-8')
-
-    class H(SimpleHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(pagina))); self.end_headers(); self.wfile.write(pagina)
-        def log_message(self, *a): pass
-    s = ThreadingHTTPServer(('127.0.0.1', P_ARTIFACT), H)
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-
-    anfitrion = (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-                 f'<style>html,body{{margin:0;height:100%}}iframe{{border:0;width:100%;height:100%;display:block}}</style></head><body>'
-                 f'<iframe id="art" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" '
-                 f'src="http://127.0.0.1:{P_ARTIFACT}/artifact.html"></iframe></body></html>').encode('utf-8')
-
-    class A(SimpleHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(anfitrion))); self.end_headers(); self.wfile.write(anfitrion)
-        def log_message(self, *a): pass
-    s2 = ThreadingHTTPServer(('127.0.0.1', P_ANFITRION), A)
-    threading.Thread(target=s2.serve_forever, daemon=True).start()
-    return s, s2
-
-
-async def objetivo(pg, entorno):
-    """La página o el iframe del artifact (donde está la app)."""
-    if entorno != 'artifact': return pg
-    for _ in range(12_000):  # (tope contra un cuelgue: 10 min)
-        f = next((f for f in pg.frames if str(P_ARTIFACT) in f.url), None)
-        if f: return f
-        await asyncio.sleep(0.05)
-    raise AssertionError('el artifact no carga su iframe')
-
-
-async def ir(app, pg, entorno, base, hash_):
-    if entorno == 'artifact': await ir_hash(app, hash_)
-    elif hash_ == '#/': await navegar(pg, base + '#/')
-    else: await ir_hash(app, hash_)
-
-
-async def pulsar(app, sel, tactil):
-    loc = app.locator(sel).first
+async def pulsar(pg, sel, tactil):
+    loc = pg.locator(sel).first
     await loc.scroll_into_view_if_needed()
     if tactil: await loc.tap()
     else: await loc.click()
@@ -94,37 +47,35 @@ async def comprobar(b, entorno, dispositivo, opts, tema, fallos, resumen):
     pg.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
     tactil = bool(opts.get('has_touch'))
     base = {'pages': f'http://127.0.0.1:{P_PAGES}/', 'sinworker': f'http://127.0.0.1:{P_PAGES}/',
-            'file': 'file:///' + os.path.join(DIST, 'index.html').replace('\\', '/').lstrip('/'),
-            'artifact': f'http://127.0.0.1:{P_ANFITRION}/'}[entorno]
+            'file': 'file:///' + os.path.join(DIST, 'index.html').replace('\\', '/').lstrip('/')}[entorno]
     t0 = time.time()
-    await navegar(pg, base + ('#/' if entorno != 'artifact' else ''))
-    app = await objetivo(pg, entorno)
-    await app.wait_for_selector('a.tarjeta-seccion')
-    info = await app.evaluate("() => ({ tema: document.documentElement.dataset.theme, modo: (document.getElementById('modo-calculo') || {}).textContent || '' })")
+    await navegar(pg, base + '#/')
+    await pg.wait_for_selector('a.tarjeta-seccion')
+    info = await pg.evaluate("() => ({ tema: document.documentElement.dataset.theme, modo: (document.getElementById('modo-calculo') || {}).textContent || '' })")
     datos = {'portada_s': round(time.time() - t0, 2)}
     if info['tema'] != tema: fallos.append(f'{clave}: tema {info["tema"]}')
     for hash_, pid in RECORRIDO:
-        await ir(app, pg, entorno, base, hash_)
-        await app.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === {json.dumps(pid)}")
-        await app.wait_for_function(LISTO)
-        await pulsar(app, '#nuevo', tactil)
-        await app.wait_for_function(LISTO)
-        await pulsar(app, '#cargar', tactil)
-        await pulsar(app, '#resolver', tactil)
-        await solucion(app)
-        err = await app.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
+        await ir_hash(pg, hash_)
+        await pg.wait_for_function(f"() => window.cuboSolver && window.cuboSolver.estado().puzzle === {json.dumps(pid)}")
+        await pg.wait_for_function(LISTO)
+        await pulsar(pg, '#nuevo', tactil)
+        await pg.wait_for_function(LISTO)
+        await pulsar(pg, '#cargar', tactil)
+        await pulsar(pg, '#resolver', tactil)
+        await solucion(pg)
+        err = await pg.evaluate("() => { const e = document.querySelector('#mensajes .mensaje.error'); return e && document.getElementById('mensajes').textContent; }")
         if err: fallos.append(f'{clave} {hash_}: {err}'); continue
-        await pulsar(app, '#r-adelante', tactil)
-        await fotogramas(app, 27)
-        await pulsar(app, '#r-fin', tactil)
-        await app.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
-        if not await app.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave} {hash_}: no queda resuelto')
-        datos[hash_] = await app.evaluate("document.querySelectorAll('#movs li').length")
-    modo = await app.evaluate("() => (document.getElementById('modo-calculo') || {}).textContent || ''")
+        await pulsar(pg, '#r-adelante', tactil)
+        await fotogramas(pg, 27)
+        await pulsar(pg, '#r-fin', tactil)
+        await pg.wait_for_function("/Resuelto/.test(document.getElementById('paso').textContent)")
+        if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave} {hash_}: no queda resuelto')
+        datos[hash_] = await pg.evaluate("document.querySelectorAll('#movs li').length")
+    modo = await pg.evaluate("() => (document.getElementById('modo-calculo') || {}).textContent || ''")
     datos['modo'] = 'worker' if 'Web Worker' in modo else ('hilo principal' if 'hilo principal' in modo else modo)
     quiero = 'hilo principal' if entorno == 'sinworker' else 'worker'
     if datos['modo'] != quiero: fallos.append(f'{clave}: calcula en «{modo}» (se esperaba {quiero})')
-    if await app.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal')
+    if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal')
     if errores: fallos.append(f'{clave}: errores de consola {errores[:3]}')
     resumen[clave] = datos
     print(clave, json.dumps(datos, ensure_ascii=False), flush=True)
@@ -133,10 +84,9 @@ async def comprobar(b, entorno, dispositivo, opts, tema, fallos, resumen):
 
 async def main():
     solo = os.environ.get('SOLO')
-    entornos = (os.environ.get('ENTORNOS') or 'pages,file,artifact,sinworker').split(',')
+    entornos = (os.environ.get('ENTORNOS') or 'pages,file,sinworker').split(',')
     srv = subprocess.Popen(['node', os.path.join(RAIZ, 'scripts/servidor-pages.mjs'), os.path.join(DIST, 'pages'), str(P_PAGES)], stdout=subprocess.PIPE)
     assert b'sirviendo' in srv.stdout.readline(), f'no arranca el servidor en {P_PAGES} (¿puerto ocupado?)'
-    servir_artifact()
     fallos, resumen = [], {}
     try:
         async with async_playwright() as p:

@@ -122,7 +122,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   paralelo.mjs    reparte los casos de los tests largos entre worker_threads
   trabajador.mjs  hilo de trabajo (importa el puzzle, genera sus tablas, resuelve)
 scripts/
-  build.mjs       genera dist/index.html y dist/artifact.html (con las fuentes en base64; SIN_FUENTES=1 sin ellas)
+  build.mjs       genera dist/index.html y dist/pages/ (con las fuentes en base64; SIN_FUENTES=1 sin ellas)
   fuentes.sh      regenera los subconjuntos de src/app/fuentes/ (fonttools)
   comprobar-siameses.py Siamese Cubes en Chromium real: portada, Siamese 3 en 3D y Siamese 6 en 2D, «Cancelar», 360/768/1280, oscuro y claro (capturas siameses-*)
   comprobar-fto.py     FTO en Chromium real: tiempos (escritorio y CPU ×4) y recorrido desde la portada en 4 modos (capturas fto-*.jpg)

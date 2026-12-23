@@ -41,7 +41,7 @@
   * `fuentes/`: Tipografías `.woff2` locales incrustadas en el build.
 
 * **`scripts/`, `tests/` y `docs/` — Build, verificación y capturas**
-  * `scripts/build.mjs`, `scripts/construir.mjs` (también compila Tailwind), `scripts/fuentes.sh`: Empaquetado autónomo en `dist/index.html` y `dist/artifact.html`.
+  * `scripts/build.mjs`, `scripts/construir.mjs` (también compila Tailwind), `scripts/fuentes.sh`: Empaquetado autónomo en `dist/index.html`, y en varios ficheros con hash en `dist/pages/`.
   * `scripts/tests.mjs`, `scripts/bench.mjs`, `tests/*.test.mjs`, `tests/resultados/*.json`: Tests unitarios, de integración y benchmarks en Node.js. Los JSON son medidas guardadas de la suite completa, no una comprobación: los topes de longitud están en cada test (`comprobarLongitudes` de `tests/util.mjs`).
   * `scripts/medir-carga.py`, `scripts/medir-primer-uso.py`: tiempos de carga de la portada y del primer uso de un puzzle en Chromium real (red y CPU simuladas).
   * `scripts/comparar-secciones.py`: capturas antes/después del contenido de cada herramienta (con semilla fija, sin Worker) y comparación píxel a píxel; para cambios de la cabecera, el pie o la portada que no deben tocar las herramientas.

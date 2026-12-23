@@ -213,3 +213,15 @@ Lo que recomendó la investigación (arriba), hecho en main paso a paso, con un 
 - **Corrige** lo anotado el 15/12 («diferencias dentro del ruido»): entonces se midió con otra versión; ahora es clara.
 - **Probado y descartado**: además, precargar el script con `fetchpriority="low"` (1348 de primer pintado: dentro del ruido).
 - **Test**: `tests/build.test.mjs` construye en una carpeta temporal (`SALIDA`) y exige el CSS dentro y lo demás con su hash.
+
+# Sesión «publicar el Clover con jumbling» (23/12/2026): se retira el artifact de claude.ai
+
+- **Decisión** (pedida por Óscar): `scripts/build.mjs` ya no escribe `dist/artifact.html`, el fichero sale del repositorio y ninguna
+  sesión vuelve a publicarlo.
+- **Por qué**: era una copia de la web que no aportaba nada. GitHub Pages se publica sola en cada push, y `dist/index.html` ya cubre
+  el uso sin conexión; el artifact había que republicarlo a mano y se quedaba atrás cuando faltaba la herramienta.
+- **Lo que no cambia**: `dist/index.html` y `dist/pages/` salen idénticos byte a byte (comparados antes y después).
+- **`comprobar-entornos.py`** pierde el entorno del iframe con sandbox; quedan Pages, file:// y sin Worker. `PUERTO` permite lanzar
+  varias partes a la vez.
+- Las menciones de decisiones anteriores se quedan como estaban. Los «artifacts» de GitHub Actions son otra cosa y siguen igual.
+- El artifact ya publicado en claude.ai lo borra Óscar.
