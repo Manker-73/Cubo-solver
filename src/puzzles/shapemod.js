@@ -417,6 +417,12 @@ export function crearShapeMod(def) {
 
   /** Presupuesto de la fase 1 cuando hay centros que se ven (ver DECISIONES.md: longitud frente a tiempo). */
   const NODOS_CENTROS = globalThis.NODOS_SHAPEMOD ?? 150_000;
+  /**
+   * Nodos sin ninguna solución con la paridad de centros pedida tras los que se pasa a la tabla de cuartos de vuelta.
+   * Un estado al azar da la primera mucho antes (3000 medidos: máximo 530.000; percentil 99, 95.000), así que ni sus
+   * soluciones ni los scrambles cambian; solo se llega cerca del resuelto (antes, ~80 s de búsqueda).
+   */
+  const NODOS_SIN_SOLUCION = 1_000_000;
   /** junta giros de la misma cara (también con la opuesta en medio) */
   function simplificar(movs) {
     const r = [];
@@ -448,6 +454,8 @@ export function crearShapeMod(def) {
       return ct.map((x, f) => (periodos[f] - x) % periodos[f]);
     };
     const C = conCentros ? obtenerCentros() : null;
+    /** @type {{ secuencia(falta: number[]): string[] } | null} */
+    let faseCentros = C;
     if (!piezasResueltas(base) || (C && faltaTras([]).some((x) => x % 2))) {
       const c = { cp: base.cp.slice(), co: base.co.slice(), ep: base.ep.slice(), eo: base.eo.slice() };
       // con centros que se ven: solo soluciones que dejen cada centro a un número par de cuartos de vuelta
@@ -477,16 +485,35 @@ export function crearShapeMod(def) {
       // se gasta buscando el menor total piezas + centros
       const r = resolverKociemba([{ cubo: c2 }, { cubo: inversaCubo(c2), inversa: true }], {
         objetivo: C ? -1 : objetivo, msMax, nodosMax: C ? Math.min(nodosMax, nodosCentros) : nodosMax, aceptar, filtroFase1,
+        nodosSinSolucion: C ? NODOS_SIN_SOLUCION : undefined,
       });
-      if (!r) return null;
-      movs = simplificar([...pre2, ...r.movimientos]);
+      if (r) movs = simplificar([...pre2, ...r.movimientos]);
       if (pre2.length) e = { ...e, ct: e.ct.map((x, f) => (f === 0 ? (x + periodos[0] - 1) % periodos[0] : x)) };
+      if (!r) {
+        if (!C) return null;
+        // cerca del resuelto no hay soluciones cortas de las piezas con esa paridad: se resuelven sin pedirla y los
+        // centros se arreglan con la tabla que también tiene cuartos de vuelta (si las piezas ya están, solo con ella)
+        const K = C.cuartos();
+        faseCentros = K;
+        mejorTotal = Infinity;
+        const r2 = resolverKociemba([{ cubo: c }, { cubo: inversaCubo(c), inversa: true }], {
+          objetivo: -1, msMax, nodosMax: Math.min(nodosMax, nodosCentros),
+          aceptar: (sol) => {
+            const total = sol.length + K.coste(faltaTras(sol));
+            if (total >= mejorTotal) return false;
+            mejorTotal = total;
+            return true;
+          },
+        });
+        if (!r2) return null;
+        movs = r2.movimientos;
+      }
     }
     if (C) {
       // giro que falta en cada centro tras las piezas; la fase de centros lo deja a 0
       const falta = faltaTras(movs.map((m) => NOMBRES_MOV.indexOf(m)));
       if (falta.some((x) => x)) {
-        const S = C.secuencia(falta);
+        const S = faseCentros.secuencia(falta);
         // S no mueve ninguna otra pieza: se puede meter en cualquier punto; se elige el que más acorta
         let mejor = null;
         for (let i = 0; i <= movs.length; i++) {

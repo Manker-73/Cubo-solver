@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import { cargarPuzzle } from '../src/puzzles/index.js';
 import { crearCadena } from '../src/core/schreier.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
+import { resolverKociemba, multiplicar, cuboResuelto, MOV_CUBO, NOMBRES_MOV } from '../src/puzzles/kociemba.js';
+import { ALGORITMOS_CUARTOS, efectoSecuencia } from '../src/puzzles/shapemod-centros.js';
 import { volumen, verticesDe, transformar, mismoPoliedro, NOMBRE_HUECO, TIPO_HUECO } from '../src/puzzles/shapemod-geo.js';
 import { probarScrambles, probarSolver, debeRechazar, guardarResultado, casosPor } from './util.mjs';
 
@@ -390,4 +392,80 @@ test('shape mods con colores: casos límite del solver', () => {
     const r2 = p.resolver(e2);
     assert.ok(r2.ok && p.estaResuelto(p.aplicarSecuencia(e2, r2.movimientos)), `${p.id}: ${p.formatear(r2.movimientos || [])}`);
   }
+});
+
+// ---------- piezas resueltas (o casi) y centros a un cuarto de vuelta ----------
+test('kociemba.js: nodosSinSolucion corta la búsqueda si no hay ninguna solución aceptada', () => {
+  // un filtro que lo rechaza todo desde un estado a un giro del resuelto; el contador evita que, sin el corte, no acabe
+  let llamadas = 0;
+  const filtroFase1 = () => { assert.ok(++llamadas < 200_000, 'la búsqueda no se corta'); return false; };
+  const cubo = multiplicar(cuboResuelto(), MOV_CUBO[0]);
+  assert.equal(resolverKociemba(cubo, { filtroFase1, msMax: Infinity, nodosMax: 10_000, nodosSinSolucion: 50_000 }), null);
+  assert.ok(llamadas > 0);
+  // con una solución antes del corte, la misma que sin él
+  const c = ['R', 'U', "F'", 'L2', 'D', 'B'].reduce((x, m) => multiplicar(x, MOV_CUBO[NOMBRES_MOV.indexOf(m)]), cuboResuelto());
+  const op = { objetivo: 0, msMax: Infinity, nodosMax: 100_000 };
+  assert.deepEqual(resolverKociemba(c, { ...op, nodosSinSolucion: 50_000 }).movimientos, resolverKociemba(c, op).movimientos);
+});
+
+test('shape mods: tabla de centros con cuartos de vuelta (algoritmos puros y todas las combinaciones)', () => {
+  for (const a of ALGORITMOS_CUARTOS) assert.deepEqual(efectoSecuencia(a.algoritmo.split(' ')), { delta: a.delta, puro: true }, a.algoritmo);
+  for (const p of TODOS) {
+    const per = p.shapeMod.periodos;
+    const K = p.shapeMod.centros().cuartos();
+    let n = 0;
+    for (let i = 0; i < 4096; i++) {
+      const falta = per.map((_, f) => (i >> (2 * f)) & 3);
+      if (falta.some((x, f) => x >= per[f])) continue;
+      // imposible solo si los seis centros se ven y la suma de los cuartos de vuelta es impar
+      if (p.shapeMod.restriccionCentros && falta.reduce((a, x) => a + x, 0) % 2) { assert.equal(K.coste(falta), Infinity); continue; }
+      const s = K.secuencia(falta);
+      const ef = efectoSecuencia(s);
+      assert.ok(ef.puro && s.length === K.coste(falta));
+      assert.deepEqual(ef.delta.map((x, f) => x % per[f]), falta);
+      n++;
+    }
+    assert.equal(n, { axis: 2048, fisher: 256, windmill: 256 }[p.id]);
+  }
+});
+
+test('shape mods: piezas resueltas (o casi) y centros a un cuarto de vuelta: se resuelven sin buscar sin fin', async () => {
+  const DETRAS = ['D', 'U2', 'F2', 'D U2', 'B2 F2', "L2 D'", "U' D2", "L2 U' L2 D2"];
+  const res = {};
+  for (const p of [...TODOS, await cargarPuzzle('ghost')]) {
+    p.inicializar();
+    const { periodos, centros } = p.shapeMod;
+    const K = centros().cuartos();
+    const probar = (e) => {
+      assert.ok(p.validar(e).valido);
+      const r = p.resolver(e);
+      assert.ok(r.ok);
+      let x = e;
+      for (const m of r.movimientos) x = p.aplicarMovimiento(x, m);
+      assert.ok(p.estaResuelto(x), `${p.id} ${e.ct}: ${p.formatear(r.movimientos)}`);
+      return r.movimientos.length;
+    };
+    // sin la forma de cubo (Ghost: capas alineadas), para poder girar cualquier cara
+    const con = (ct) => { const e = p.clonar(p.estadoResuelto()); e.ct = ct; if (p.id === 'ghost') e.cubo = false; return e; };
+    const extra = p.id === 'ghost' ? 1 : 0; // A'
+    // R y F en sentidos opuestos: basta el algoritmo de 14 giros (antes, 33 giros tras ~80 s)
+    const RF = [0, 1, 3, 0, 0, 0];
+    assert.equal(K.coste(RF), 14);
+    assert.equal(probar(con(RF)), 14 + extra);
+    // todos los repartos de cuartos de vuelta (Axis: los 31); en los demás, una muestra
+    const repartos = [];
+    for (let m = 1; m < 64; m++) {
+      const ct = periodos.map((q, f) => ((m >> f) & 1 ? (f % 2 ? 1 : 3) : 0));
+      if (ct.some((x, f) => x >= periodos[f]) || !p.validar(con(ct)).valido) continue;
+      repartos.push(ct);
+    }
+    assert.equal(repartos.length, periodos[0] === 4 ? 31 : 15);
+    const paso = p.id === 'axis' ? 1 : 4;
+    const max = Math.max(...repartos.filter((_, i) => i % paso === 0).map((ct) => probar(con(ct))));
+    // y con giros de la fase 2 detrás (siempre con R y F, y otro reparto distinto cada vez)
+    const maxDetras = Math.max(...DETRAS.flatMap((s, i) => [RF, repartos[(7 * i + 3) % repartos.length]]
+      .map((ct) => probar(p.aplicarSecuencia(con(ct), s.split(' '))))));
+    res[p.id] = { repartos: Math.ceil(repartos.length / paso), maxGiros: max, maxGirosConGirosDetras: maxDetras };
+  }
+  guardarResultado('shapemods-colores', { centrosACuartos: res });
 });

@@ -193,6 +193,9 @@ export function inversaCubo(c) {
  *   filtroFase1(cam, n1) (opcional, noche 16): igual, con la fase 1 (cam[0..n1), índices sin traducir) antes de
  *   buscar su fase 2 (lo que solo dependa de la fase 1 se descarta sin gastar la fase 2). Sin ellos, todo
  *   igual que antes (el 3x3 de WCA da las mismas soluciones: tests/kociemba-referencia.json).
+ *   nodosSinSolucion (opcional, por defecto sin límite): nodos de la fase 1 tras los que se devuelve null si aún no
+ *   hay ninguna solución (msMax y nodosMax solo cortan cuando ya hay una): con filtroFase1 o aceptar puede no
+ *   haberla cerca, y quien llama tiene otra forma de resolverlo.
  */
 export function resolverKociemba(entrada, opciones = {}) {
   inicializarKociemba();
@@ -203,6 +206,7 @@ export function resolverKociemba(entrada, opciones = {}) {
   const objetivo = opciones.objetivo ?? 20;
   const msMax = opciones.msMax ?? 1000;
   const nodosMax = opciones.nodosMax ?? Infinity;
+  const nodosSinSolucion = opciones.nodosSinSolucion ?? Infinity;
   let maxLong = opciones.maxLong ?? 30;
   const t0 = Date.now();
   let mejor = null;
@@ -285,6 +289,7 @@ export function resolverKociemba(entrada, opciones = {}) {
       return false;
     }
     if ((++nodos & 1023) === 0 && (nodos > nodosMax || Date.now() - t0 > msMax) && (mejor || esLegal)) { tiempoAgotado = true; return true; }
+    if (nodos > nodosSinSolucion && !mejor) return true;
     if (abortar) return true;
     for (let m = 0; m < N_MOV; m++) {
       const f = (m / 3) | 0;
