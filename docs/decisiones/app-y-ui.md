@@ -382,3 +382,12 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   enlace visible de la página a cada ancla, desde arriba y desde abajo; la cabecera sigue fija y `#/wca` no cambia);
   `sabotaje` quita el margen y debe fallar. En Node, `tests/diseno.test.mjs` comprueba que las tres partes usan la
   variable, sin márgenes fijos, y que `main.js` la mide.
+
+# Sesión «repaso general, parte 2» (23/12/2026)
+- **Mientras se busca, el editor no se puede cambiar** (INT-1): la solución es siempre la del estado que se ve, que se copia al pulsar
+  «Resolver». Tampoco se resuelve mientras se editan los bloques (INT-7).
+- **La marca de «ocupado» es de cada búsqueda** (INT-4): al dejar un puzzle se suelta. No se mata el Worker para cortar la búsqueda
+  abandonada: se perderían todas las tablas, y el siguiente puzzle tardaría más que esperando.
+- **«Colocar piezas» en pantallas pequeñas** (INT-2): con la lista de piezas de un hueco se desplaza la lista y se esconde la bandeja, que
+  enseña las mismas. Matiza «la bandeja, la única parte que se desplaza». Móvil apaisado (600–899 px): dos columnas.
+- **Enlaces y datos guardados estropeados** (INT-6, INT-10): se ignora lo que no se entiende y la app arranca. El formato no cambia.

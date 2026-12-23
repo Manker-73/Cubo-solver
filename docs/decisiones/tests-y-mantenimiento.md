@@ -137,3 +137,12 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **`comprobar-diagramas.py` exige además un diagrama por algoritmo**: si uno fallaba al dibujarse, la app quita su hueco y antes no se veía.
 - **`tests/comprobaciones.test.mjs`** falla si un script vuelve a tener una espera o un plazo de reloj.
 - Se quedan los tiempos que solo se miden (`time.time()`): ninguno decide si la comprobación pasa.
+
+# Sesión «repaso general, parte 2» (23/12/2026): tests que no veían fallos
+- **Un test omitido es un fallo en la Action** (TST-3): si jsdom no se cargaba, los tests de la app se saltaban y todo salía en verde.
+- **Longitud de las soluciones** (TST-5): `comprobarLongitudes` con topes que valen también con `conRelojLento`; en el 3x3, además, un test con
+  `conRelojDeTrabajo` (1 ms por lectura: presupuesto de trabajo) que ve si se deja de mejorar la primera solución. 2x2, Pyraminx y Skewb,
+  contra un BFS hasta 4 giros. `tests/resultados/` son medidas, no una comprobación; la completa las sube como artifact.
+- **`test:solo`** (TST-6): `app` y `colocar` son también compartidos. Con áreas de NxN o bandaged tarda unos minutos más.
+- **Scripts de Chromium** (TST-7): todos salen con error si fallan y ninguno tiene `while True`.
+- No lances varias copias de `app.test.mjs` a la vez en el mismo checkout: cada una hace `build` sobre `dist/` y se pisan.

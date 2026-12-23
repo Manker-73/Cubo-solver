@@ -117,3 +117,12 @@ Idea del método de Tsai / TPR de Chen Shuang (el solver que usa TNoodle); imple
 - Los tests largos del solver (4x4–7x7 y Megaminx) reparten los casos entre **worker_threads** (`tests/paralelo.mjs`, `tests/trabajador.mjs`): los scrambles se generan y las soluciones se comprueban en el hilo principal, y cada hilo genera sus tablas una vez y resuelve los casos que se le van dando. Hilos: los núcleos disponibles (o `HILOS=n`).
 - `node --test --test-concurrency=1`: un fichero de tests a la vez, para que los hilos no compitan por los núcleos. Varios solvers tienen límites de tiempo (la reducción del 4x4, el Megaminx, el 3x3 final): con más hilos que núcleos darían soluciones más largas en el test que en la app.
 - No he cacheado tablas entre ficheros: cada fichero es un proceso y generarlas cuesta segundos, frente a minutos de resolver.
+
+# Sesión «repaso general, parte 2» (23/12/2026): la reducción del 4x4
+Sustituye a lo dicho antes sobre los límites en ms y el segundo intento del 4x4.
+- **WCA-3**: si la búsqueda no llegaba, el segundo intento repetía la misma y se acababa en los conmutadores (170–220 giros). Ahora los
+  límites de `reducir` son **de nodos** (mismas reducciones en cualquier máquina) y cada intento parte de otro giro (`Fw`, `Uw`, `Rw`, `R`…),
+  que se antepone y se simplifica: diez intentos cortos y, si no basta, otra ronda con cinco veces más nodos.
+- **Muchos intentos cortos ganan a pocos largos** (198 scrambles; media, máximo, p90): límite de 1,5 M nodos en la fase 2, 52,7 / 56 /
+  4,9 s; 300.000, 53,1 / 57 / 3,2 s; 100.000, 53,2 / 58 / 2,1 s (elegido); 60.000, 54,0 / 188 / 1,7 s (sin segunda ronda).
+- `msReduccion` ya no existe. El método de conmutadores queda de respaldo.

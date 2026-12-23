@@ -171,3 +171,9 @@
   pierden sus tablas, que se rehacen al pedirlas. Al cambiar de página, la búsqueda en marcha se cancela.
 - El ejemplo del 5x5 de TheMaoiSha lleva `credito` (autor, título y enlace del vídeo); «Tus bloques» lo muestra cuando
   los bloques aplicados son los del ejemplo, también si se llega por un enlace.
+
+# Sesión «repaso general, parte 2» (23/12/2026): Kociemba desde los tres ejes
+- **NUC-1**: la fase 2 de Kociemba necesita cuartos de vuelta de las dos caras de su eje; con un bloque `UF+F+DF` (U y D impedidas) casi nunca
+  acaba. `busquedaRapida` prueba los tres ejes, primero el que tiene más caras libres, y los otros con la cuarta parte del tiempo. A igualdad
+  empieza el U-D de siempre. No se han añadido las tablas de Minkwitz al 3x3 (opción B del hallazgo): 3 s más de análisis y 59–76 giros.
+- **NUC-2, NUC-3**: los textos de «Con tu cubo» dicen solo lo demostrado, y el conjugado de un algoritmo óptimo sale como tal.

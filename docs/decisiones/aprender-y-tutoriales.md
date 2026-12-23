@@ -238,3 +238,9 @@
   pequeño y la marca lo tapaba.
 - **Test por otro camino**: el ángulo entre las caras del centro antes y después, medido en la geometría 3D, no los contadores
   del estado. Con cuartos de vuelta en los dos sentidos y sabotaje (otro algoritmo, sentido cambiado, centro o marca de menos).
+
+# Sesión «repaso general, parte 2» (23/12/2026): textos de los tutoriales
+- Diez correcciones (TUT-1 a TUT-10), cada una comprobada sobre el modelo en `tests/tutoriales.test.mjs` o `tests/diagramas.test.mjs`: también
+  las frases que dicen qué caso sale o con qué frecuencia, no solo los algoritmos.
+- 2x2 Ortega: los PBL dicen qué pareja hay arriba y abajo (`parejas`), y el caso que faltaba es `x2 R U' R F2 R' U R' x2`.
+- En los diagramas, un volteo se reconoce por las pegatinas y no se dibuja como un giro; el comprobador tenía la misma suposición.

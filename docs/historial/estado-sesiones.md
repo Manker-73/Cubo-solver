@@ -2,6 +2,32 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026)
+
+Objetivo: confirmar los 42 hallazgos del repaso y arreglar los que son fallos. Tabla con el commit de cada uno, medidas y propuestas:
+[repaso-general.md](repaso-general.md). Decisiones, al final de cada área: app-y-ui, siamese, nxn-y-kociemba, bandaged (las dos),
+shapemods, aprender-y-tutoriales y tests-y-mantenimiento.
+
+### Hecho
+- 31 fallos confirmados y arreglados (INT-4, menos la parte de cortar el Worker). Ninguno descartado ni pendiente.
+- Las 11 mejoras no se han hecho: quedan como propuestas.
+- Al final, el script de Chromium del análisis encontró un hueco en el arreglo de INT-1 e INT-7 (un scramble nuevo encendía «Cargar»
+  durante la búsqueda): arreglado, con su test (70fa610).
+- Las huellas, el formato de los enlaces y los datos guardados no cambian.
+
+### Verificación
+- `test:humo` (89 tests) ✔ en el código final y en una copia de cada uno de los 18 primeros commits de arreglos; en los demás, los tests
+  de lo tocado y el humo final. Tests de todos los puzzles y áreas tocados ✔, repartidos en procesos (no con `test:solo`). Tipos y build ✔.
+- Sabotajes de TST-5 (empezar la búsqueda en profundidad 10, quedarse con la primera solución): los tests nuevos los ven.
+- Chromium: colocar, colores, primer-resolver, análisis, tutoriales, con-tu-cubo, diagramas, cambios, entornos, bloqueos, siameses y
+  shapemods ✔.
+- Action rápida, completa (51261513219) y Pages ✔. `dist/index.html`: 788,1 → 795,5 KB.
+
+### Pendiente
+- Republicar el artifact: la sesión no tenía la herramienta.
+- No medido en un móvil de verdad: OTR-4 (0,53 s en Node) y el 4x4.
+- La sesión se cortó por el límite de uso con dos agentes en marcha: se aprovechó su código y se terminó sin ellos.
+
 ## Sesión «mantenimiento: pendientes pequeños» (22/12/2026)
 
 Objetivo: cinco pendientes pequeños. Decisiones: [cuboides](../decisiones/cuboides.md),

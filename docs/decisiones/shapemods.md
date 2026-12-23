@@ -186,3 +186,10 @@ las 24, como en la noche 16.)
   un cuarto de vuelta, y eso cambia la forma). Se usa un ciclo de tres esquinas iguales de forma.
 - `HUELLAS=actualizar` rehace también la secuencia del Square-1 (su scramble depende del tiempo): se restauraron sus
   líneas para que el diff de `tests/huellas.json` solo traiga los tres nuevos.
+
+# Sesión «repaso general, parte 2» (23/12/2026): centros a un cuarto de vuelta
+- **OTR-4**: con las piezas casi resueltas y dos centros a 90° no hay soluciones cortas con esa paridad, y Kociemba buscaba ~80 s. Tras un millón
+  de nodos sin solución (`nodosSinSolucion`) se resuelven las piezas sin pedirla y los centros con una tabla de todos sus giros (hasta 4096
+  estados, 5–46 ms, solo cuando hace falta), con cinco algoritmos puros de 14 y 16 giros.
+- En 3000 estados al azar la primera solución llega antes de 530.000 nodos: los scrambles y las soluciones de siempre no cambian (480
+  comparados, 0 distintos).

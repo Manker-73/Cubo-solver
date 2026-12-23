@@ -83,3 +83,7 @@
 3. Siamese 6: ¿giran L, M, D en A y R, M, U en B, y el escalón de 5 columnas se ve como en la portada?
 4. Sentido de los giros del cubo B (`bR` como el R normal de B mirándolo de frente) y si la «b» se lee bien.
 5. Un scramble de la app sobre los cubos físicos deja lo mismo que la vista previa.
+
+# Sesión «repaso general, parte 2» (23/12/2026)
+- **OTR-1**: cerca del resuelto, la fase 1 más corta puede no tener ninguna fase 2 dentro del tope. Mientras no hay solución, la fase 2
+  admite 14 giros, y el tercer intento, 60 en total; con una solución ya encontrada, los topes de siempre.

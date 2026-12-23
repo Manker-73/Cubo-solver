@@ -265,3 +265,7 @@ mezclado baja de 6.237 a 226 giros.
   (472–539). Pasar también esas tablas a presupuesto en pasos lo evitaría de raíz, pero cambiaría sus resultados: no se ha hecho.
 - Contrastar con el vídeo: solo se pudo leer la ficha (título, descripción y capítulos; subtítulos vacíos). Habla de un par de
   meses de diseño y cuatro de resolución, sin cifras de formas ni de estados. No se ha contrastado lo que se dice hablando.
+
+# Sesión «repaso general, parte 2» (23/12/2026): cota con centros iguales
+- **NUC-4**: las piezas con iguales no entran en las tablas de proyección: la distancia a SU casilla no es una cota inferior, y podaba
+  soluciones de 4 giros (y «óptima» no estaba demostrado). Los análisis guardados en el navegador se rehacen solos (`__VERSION_CALCULO__`).

@@ -1,4 +1,4 @@
-# Estado del proyecto (22/12/2026)
+# Estado del proyecto (23/12/2026)
 
 Situación actual por áreas. El detalle de cada noche y sesión (qué se hizo, medidas, verificación) está en
 [docs/historial/estado-sesiones.md](docs/historial/estado-sesiones.md), de la más reciente a la más antigua; las
@@ -7,18 +7,16 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): en curso.
+> Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): 42 hallazgos: 31 fallos confirmados y arreglados (uno, en parte), cada uno con su test ✔ · 11 mejoras, como propuestas ([lista](docs/historial/repaso-general.md)) · bandaged `UF+F+DF`, Siamese 3 y shape mods casi resueltos ya tienen solución ✔ · 4x4: máximo 223 → 58 giros ✔ · `test:humo`, tests de lo tocado, tipos, build y Chromium ✔ · Action rápida, completa y Pages ✔ · HTML 788,1 → 795,5 KB.
 
 > Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas (`scripts/esperas.py`), dos pasadas, una con `test:humo` a la vez ✔ · diagrama del Axis ✔ · scrambles del 3x3x1 de 3 giros o más ✔ · Super Floppy de imitación (= Jaap, número de Dios 13) ✔ · CSS de Pages dentro del HTML: primer pintado en frío 1,95 → 1,38 s ✔ · `test:humo`, `test:solo`, tipos, build ✔ · HTML 784,1 → 788,1 KB.
 
 > Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
 
-> Sesión «tests que no frenan cada cambio» (22/12/2026): Action en 8 máquinas (10 la completa), con un único «Resultado» ✔ · rápida 29 → 5 min, completa 114 → 22 min 54 s ✔ · 536 tests + 9 nuevos ✔ · un fallo a propósito la pone en rojo ✔ · solo documentación: no lanza tests ✔ · `test:solo` sin áreas las deduce ✔ · `test:humo` ✔ · sin cambios en `src/`.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Artifact: sin republicar (la sesión no tenía la herramienta); subir `dist/artifact.html` del último commit.
-- (Hecho) Completa de «mantenimiento: pendientes pequeños» (51187107295, 09acfec) ✔; después solo han cambiado scripts de Chromium.
-- (Hecho) Completa de «quitar el modo Aprender» (51174229249) ✔. Rápida (51185044115) y Pages (51185044085) de 29e5f2e ✔.
+- Artifact: sin republicar (esta sesión tampoco tenía la herramienta); subir `dist/artifact.html` del último commit.
+- (Hecho) Repaso general: completa 51261513219 (2556ad0) ✔; después solo ha cambiado el botón «Cargar» (`main.js`), con la rápida
+  51264413202 y Pages 51264413154 de 70fa610 ✔.
 
 ## Situación por áreas
 
@@ -26,7 +24,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: scrambles (estado aleatorio en 2x2, 3x3, Pyraminx, Skewb, Square-1 y FTO; movimientos aleatorios en 4x4–7x7
   y Megaminx, como la WCA), validador con restricciones demostradas, solvers (Kociemba en 3x3, óptimos en 2x2/Pyraminx/
   Skewb, reducción en NxN, dos fases en Square-1 y FTO), vista 2D/3D, pintar y «Colocar piezas» (todos salvo Square-1).
-- **Limitaciones**: soluciones NxN largas (55 / 109 / 256 / 356 de media en 4x4–7x7); Square-1 no óptimo (~11,4 barras);
+- **Limitaciones**: a 1–3 giros del resuelto, soluciones más largas de lo debido en 3x3, NxN, FTO y Square-1 (WCA-1, 2 y 4 del repaso);
+  soluciones NxN largas (53 / 109 / 256 / 356 de media en 4x4–7x7); Square-1 no óptimo (~11,4 barras);
   Megaminx ~2,5–3 s al resolver; tablas del FTO ~8,5 s en móvil lento; el editor del Square-1 no reorienta colores.
 - **Pendiente**: scramble de estado aleatorio del 4x4; NxN y Megaminx más cortos (oblicuos del 6x6/7x7); revisar la
   notación del FTO con el reglamento oficial de 2027 (sale el 1/1/2027); comprobar colores y sentido de giro del FTO
@@ -46,7 +45,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Shape Mods (Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
   centros, pintar, «Colocar piezas», 2D/3D.
-- **Limitaciones**: soluciones de ~29–36 giros; medidas del Ghost, Fisher y Windmill supuestas (no publicadas); pintar
+- **Limitaciones**: soluciones de ~29–36 giros, también a un giro del resuelto en el Fisher (OTR-2) y el Mirror (OTR-3); medidas del Ghost, Fisher y Windmill supuestas (no publicadas); pintar
   no cambia la forma; en móvil, en 2D, las caras pequeñas del Ghost cuestan de tocar.
 - **Pendiente**: búsqueda con los centros dentro (~25 giros); comprobación con los puzzles físicos.
 
@@ -83,10 +82,10 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~788 KB).
+  (~796 KB).
 - **Limitaciones**: primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 
 ### Tests y documentación
 - **Hay**: `test:humo` (~5 min en este portátil), `test:solo` (deduce las áreas), Action «Tests (rápido)» repartida en cada push
-  con código (~5 min) y nivel `completo` manual (~22 min 54 s); huellas de giros; ningún test ni script de Chromium depende del reloj (`scripts/esperas.py`); documentación partida por áreas y skills del proyecto.
+  con código (~5 min) y nivel `completo` manual (~22 min 54 s); huellas de giros; topes de longitud en los tests de solver; ningún test ni script de Chromium depende del reloj (`scripts/esperas.py`); documentación partida por áreas y skills del proyecto.
