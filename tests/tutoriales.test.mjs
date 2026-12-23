@@ -332,6 +332,45 @@ test('tutorial 3x3: la cruz con capas anchas y las esquinas amarillas acaban com
   assert.match(textosDe('3x3'), /con los faros a la derecha/);
 });
 
+test('tutorial Skewb: con una capa hecha las otras esquinas solo pueden estar giradas, y los casos de centros que dice', async () => {
+  const E = await crearEfecto('skewb'), p = E.p;
+  const abajo = E.piezas.filter((z) => z.pegatinas.length === 3 && !z.caras.includes('U'));
+  assert.equal(abajo.length, 4);
+  // cada giro de las esquinas de abajo por el orden de sus pegatinas; ninguna colocación distinta de la buena es posible
+  const perms = (l) => (l.length ? l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((r) => [x, ...r])) : [[]]);
+  let validos = 0;
+  for (const q of perms([0, 1, 2, 3])) for (let g = 0; g < 81; g++) {
+    const e = E.s0.slice();
+    abajo.forEach((z, k) => { const o = abajo[q[k]].pegatinas, giro = Math.floor(g / 3 ** k) % 3; z.pegatinas.forEach((i, j) => { e[i] = E.s0[o[(j + giro) % 3]]; }); });
+    if (!p.validar(e).valido) continue;
+    validos++;
+    assert.deepEqual(q, [0, 1, 2, 3], 'solo con cada esquina en su sitio');
+  }
+  assert.ok(validos > 1);
+  assert.match(textosDe('skewb'), /las cuatro esquinas de abajo ya están en su sitio: solo pueden estar giradas/);
+  // centros: las colocaciones de los cinco que faltan (pares) y cuántos algoritmos piden, sujetando el cubo de cualquier forma
+  const L = [...'URFDLB'], centro = Object.fromEntries(E.piezas.filter((z) => z.pegatinas.length === 1).map((z) => [z.caras[0], z.pegatinas[0]]));
+  const comp = (a, b) => L.map((_, k) => a[b[k]]);
+  const inv = (a) => { const r = []; a.forEach((x, k) => { r[x] = k; }); return r; };
+  const deLetras = (t) => [...t].map((c) => L.indexOf(c));
+  const cerrar = (gens) => { const d = new Map([[[0, 1, 2, 3, 4, 5].join(), 0]]); let f = [[0, 1, 2, 3, 4, 5]]; for (let n = 1; f.length; n++) { const s = []; for (const a of f) for (const g of gens) { const c = comp(a, g); if (!d.has(c.join())) { d.set(c.join(), n); s.push(c); } } f = s; } return d; };
+  const rotaciones = [...cerrar([deLetras('BRUFLD'), deLetras('UFLDBR')]).keys()].map((k) => k.split(',').map(Number)); // x e y
+  assert.equal(rotaciones.length, 24);
+  const gens = etapaDe('skewb', 'Centros').algoritmos.flatMap(({ alg }) => { const r = E.colores(alg); const g = L.map((c) => L.indexOf(E.caras[r[centro[c]]])); return rotaciones.map((q) => comp(q, comp(g, inv(q)))); });
+  const cuenta = {};
+  for (const [k, n] of cerrar(gens)) {
+    const a = k.split(',').map(Number);
+    if (a[0] !== 0) continue; // el de arriba ya está
+    const mal = a.filter((x, i) => x !== i).length, tipo = { 0: 'resuelto', 3: 'tres', 4: 'parejas', 5: 'cinco' }[mal];
+    (cuenta[tipo] ||= []).push(n);
+  }
+  assert.deepEqual(Object.fromEntries(Object.entries(cuenta).map(([k, v]) => [k, v.length])), { resuelto: 1, tres: 20, parejas: 15, cinco: 24 });
+  assert.equal(Math.max(...Object.values(cuenta).flat()), 4, 'nunca más de cuatro algoritmos');
+  assert.ok(Math.min(...cuenta.cinco) > 1, 'los cinco en ciclo no salen con uno solo');
+  assert.match(textosDe('skewb'), /24 de las 60 colocaciones/);
+  assert.match(textosDe('skewb'), /nunca hacen falta más de cuatro/);
+});
+
 test('consejos de shape mods: dos centros a un cuarto de vuelta con todo lo demás bien es un estado normal', async () => {
   const alg = etapaDe('shapemods', 'Herramientas').algoritmos.find((a) => a.efecto.centros.veces === 4).alg;
   const cuantos = {};

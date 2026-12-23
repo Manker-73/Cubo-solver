@@ -63,18 +63,21 @@ export const TUTORIAL_SKEWB = {
       { titulo: 'Primera capa', texto: ['Un centro y sus cuatro esquinas, con los colores de los lados a juego. Es intuitivo: cada esquina se coloca con dos o tres giros sin mover las anteriores.'] },
       {
         titulo: 'Esquinas de la otra capa',
-        texto: ['Con la capa hecha arriba, las esquinas de abajo: primero que tengan su color hacia abajo y después que encajen con sus vecinas. El sledgehammer (cuatro giros) las cambia sin tocar la capa de arriba; repítelo o prepáralo con un giro hasta tenerlas.'],
+        texto: ['Con la capa hecha arriba, las cuatro esquinas de abajo ya están en su sitio: solo pueden estar giradas. El sledgehammer (cuatro giros) las gira sin tocar la capa de arriba; repítelo, también desde otro lado, hasta que todas tengan su color hacia abajo.'],
         algoritmos: [
-          { nombre: 'Sledgehammer', alg: SKEWB.sledgehammer, texto: 'Gira y mueve esquinas de abajo (y centros) sin tocar la capa de arriba.', efecto: { respeta: ['U'], orden: 6 } },
+          { nombre: 'Sledgehammer', alg: SKEWB.sledgehammer, texto: 'Gira esquinas de abajo (y mueve centros) sin tocar la capa de arriba.', efecto: { respeta: ['U'], orden: 6 } },
           { nombre: 'Sledgehammer espejo', alg: SKEWB.sledgehammerEspejo, texto: 'El mismo con la otra mano.', efecto: { respeta: ['U'], orden: 6 } },
         ],
       },
       {
         titulo: 'Centros',
-        texto: ['Con todas las esquinas bien, solo quedan centros: o tres en ciclo o dos parejas cambiadas. Estos algoritmos mueven solo centros: las esquinas salen y vuelven a su sitio.'],
+        texto: [
+          'Con todas las esquinas bien, solo quedan centros: tres en ciclo, dos parejas cambiadas o, lo más frecuente (24 de las 60 colocaciones), los cinco en ciclo. Estos algoritmos mueven solo centros: las esquinas salen y vuelven a su sitio.',
+          'Con un solo algoritmo salen los casos que coinciden con él: tres centros que comparten una esquina o dos parejas de centros opuestos. Sujeta el cubo hasta que encaje. En los demás, aplica «Tres centros» a tres de los que están mal y vuelve a mirar: eligiendo bien, nunca hacen falta más de cuatro algoritmos.',
+        ],
         algoritmos: [
-          { nombre: 'Tres centros', alg: SKEWB.centros3, texto: 'Tres centros en ciclo; nada más cambia.', efecto: { cambia: { centros: 3 } } },
-          { nombre: 'Dos parejas', alg: SKEWB.centros2y2, texto: 'Dos parejas de centros intercambiadas; nada más cambia.', efecto: { cambia: { centros: 4 } } },
+          { nombre: 'Tres centros', alg: SKEWB.centros3, texto: 'Tres centros que comparten una esquina, en ciclo; nada más cambia.', efecto: { cambia: { centros: 3 } } },
+          { nombre: 'Dos parejas', alg: SKEWB.centros2y2, texto: 'Dos parejas de centros opuestos intercambiadas (arriba con abajo e izquierda con derecha); nada más cambia.', efecto: { cambia: { centros: 4 } } },
         ],
       },
     ],
