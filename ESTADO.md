@@ -7,6 +7,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): en curso.
+
 > Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas (`scripts/esperas.py`), dos pasadas, una con `test:humo` a la vez ✔ · diagrama del Axis ✔ · scrambles del 3x3x1 de 3 giros o más ✔ · Super Floppy de imitación (= Jaap, número de Dios 13) ✔ · CSS de Pages dentro del HTML: primer pintado en frío 1,95 → 1,38 s ✔ · `test:humo`, `test:solo`, tipos, build ✔ · HTML 784,1 → 788,1 KB.
 
 > Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
