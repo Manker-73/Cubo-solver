@@ -7,16 +7,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Kilominx» (23/12/2026): Kilominx en Otros ✔ · grupo 20!/2·3¹⁹ y 19!·3¹⁸/2 posiciones (= Jaap) ✔ · solver en tres fases, ~20,8 giros en ~0,25 s, tablas de 16 MB ✔ · scramble de estado aleatorio exacto, validador, «Colocar piezas», 2D/3D ✔ · Megaminx sin cambios ✔ · sabotaje, `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 795,6 → 813,4 KB.
+
 > Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026): 42 hallazgos: 31 fallos confirmados y arreglados (uno, en parte), cada uno con su test ✔ · 11 mejoras, como propuestas ([lista](docs/historial/repaso-general.md)) · bandaged `UF+F+DF`, Siamese 3 y shape mods casi resueltos ya tienen solución ✔ · 4x4: máximo 223 → 58 giros ✔ · `test:humo`, tests de lo tocado, tipos, build y Chromium ✔ · Action rápida, completa y Pages ✔ · HTML 788,1 → 795,5 KB.
 
 > Sesión «mantenimiento: pendientes pequeños» (22/12/2026): scripts de Chromium sin esperas fijas (`scripts/esperas.py`), dos pasadas, una con `test:humo` a la vez ✔ · diagrama del Axis ✔ · scrambles del 3x3x1 de 3 giros o más ✔ · Super Floppy de imitación (= Jaap, número de Dios 13) ✔ · CSS de Pages dentro del HTML: primer pintado en frío 1,95 → 1,38 s ✔ · `test:humo`, `test:solo`, tipos, build ✔ · HTML 784,1 → 788,1 KB.
 
-> Sesión «quitar el modo Aprender» (22/12/2026): `src/aprender/` fuera; `algoritmos.js` pasa a `src/tutoriales/` ✔ · selector, explicación y «Practicar» quitados; portada enlaza Tutoriales ✔ · `?aprender=…` redirige al tutorial del puzzle ✔ · cobertura OLL/PLL en `ultima-capa.test.mjs` ✔ · sin textos suyos en `dist` ✔ · `test:humo`, `test:solo`, tipos ✔ · Chromium 360/768/1280 ✔ · HTML 875,3 → 784,1 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
+- Suite completa del Kilominx: ejecución 51270642077 (commit 41117fe): `gh run view 51270642077`.
 - Artifact: sin republicar (esta sesión tampoco tenía la herramienta); subir `dist/artifact.html` del último commit.
-- (Hecho) Repaso general: completa 51261513219 (2556ad0) ✔; después solo ha cambiado el botón «Cargar» (`main.js`), con la rápida
-  51264413202 y Pages 51264413154 de 70fa610 ✔.
 
 ## Situación por áreas
 
@@ -59,9 +58,12 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
   de forma; la imitación del Super Floppy, con el físico.
 
-### Otros (Clover Cube sin jumbling)
-- **Hay**: cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos, 2D/3D.
-- **Pendiente**: jumbling (preparado, ver `docs/decisiones/clover.md`); medir fps con GPU real; comprobar con el físico.
+### Otros (Clover Cube sin jumbling, Kilominx)
+- **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
+  notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D.
+- **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución.
+- **Pendiente**: jumbling (preparado, ver `docs/decisiones/clover.md`); medir fps con GPU real; comprobar los dos con el
+  físico (Kilominx: colores, `docs/decisiones/otros.md`).
 
 ### Siamese Cubes (Siamese 3, Siamese 6)
 - **Hay**: modelo `crearSiames` (dos 3x3 con un bloque compartido fijo; giros legales sacados de la geometría), notación
@@ -82,7 +84,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
   fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` y `dist/artifact.html` en un solo fichero
-  (~796 KB).
+  (~813 KB).
 - **Limitaciones**: primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

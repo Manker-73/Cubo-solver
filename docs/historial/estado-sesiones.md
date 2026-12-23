@@ -2,6 +2,38 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Kilominx» (23/12/2026)
+
+Objetivo: el Kilominx (Megaminx con solo las esquinas) en Otros. Decisiones y fuentes: [otros.md](../decisiones/otros.md).
+
+### Hecho
+- `kilominx-geo.js`, `kilominx-solver.js`, `kilominx.js`; fuera de `PUZZLES_PRONTO` y en el registro. `crearGeoPuzzle` acepta
+  pegatinas ya hechas; `megaminx-geo.js` exporta `caras`. Las huellas de los demás puzzles no cambian.
+- Validador (colores, piezas, especulares, repetidas, giro y paridad) en cualquier orientación; «Colocar piezas», «Rellenar cara»,
+  tres vistas de la red, letras de las caras en 2D y 3D, progreso y «Cancelar».
+- `tests/kilominx.test.mjs` (14 tests) y `scripts/comprobar-kilominx.py`; `kilominx` en `test:solo` y en `comprobar-colocar.py`.
+
+### Medidas
+- Posiciones: 23.563.902.142.421.896.679.424.000 (Schreier–Sims entre 60) = Jaap.
+- 300 estados al azar: solución, **20,81 giros** de media (18–22); scramble, **20,90** (19–22). Cada solución, aplicada giro a giro.
+- Tablas: 15,97 MB; 1,4–1,8 s en Node. Resolver: 0,25–0,27 s en Node (0,47 como máximo), ~0,3 s en Chromium.
+- Móvil simulado (CPU ×4, cálculo en la página para que le afecte): 9,4 s de la portada al primer scramble (en escritorio, 1,8 s);
+  descontando ese scramble, ~7 s de tablas y construcción. Cada scramble, 1,6–1,9 s; primer «Resolver», 2,0 s.
+- `dist/index.html`: 795,6 → 813,4 KB (+17,8).
+
+### Verificación
+- Sabotaje: con los giros de DBL invertidos fallan la huella del `test:humo` («el giro DBL no deja el estado de siempre») y la
+  comparación con el Megaminx. Deshecho.
+- El test de scrambles «exactos» encontró un fallo de la primera versión (scramble con los colores renombrados): arreglado.
+- `test:solo` (kilominx, megaminx, fto, pyraminx, skewb, registro, reparto, diseno, comprobaciones), `test:humo`, tipos y build ✔.
+- Chromium: `comprobar-kilominx.py` y `comprobar-colocar.py` (PUZZLES=kilominx), 8 combinaciones cada uno, sin errores ✔.
+- Action rápida y Pages ✔; completa, 51270642077, lanzada.
+- El `test:solo` y la primera Action vieron que el recuento del registro (27 puzzles) no estaba al día: arreglado en 41117fe.
+
+### Pendiente
+- Comprobar con un Kilominx físico los colores, el sentido de los giros y que un scramble deja lo mismo que la imagen.
+- Republicar el artifact (sin herramienta en esta sesión).
+
 ## Sesión «repaso general, parte 2: confirmar y arreglar» (23/12/2026)
 
 Objetivo: confirmar los 42 hallazgos del repaso y arreglar los que son fallos. Tabla con el commit de cada uno, medidas y propuestas:
