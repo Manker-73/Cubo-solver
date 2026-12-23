@@ -17,6 +17,7 @@ function esperasFijas(texto) {
     if (/\btimeout\s*=\s*[\d_]+/.test(codigo)) malas.push(`${i + 1}: plazo de reloj`);
     if (/setTimeout\(r, *(?!0\))\d*[1-9]\d*\)/.test(codigo) && !/while \(!cond\(\)\)/.test(codigo)) malas.push(`${i + 1}: espera fija en la página`);
     if (/while time\.time\(\)/.test(codigo)) malas.push(`${i + 1}: bucle con plazo`);
+    if (/while (True|1)\b/.test(codigo)) malas.push(`${i + 1}: bucle sin tope`);
     if (/\.bounding_box\(\)/.test(codigo)) malas.push(`${i + 1}: caja sin esperar a que el elemento se vea (caja_de de esperas.py)`);
   });
   if (/playwright/.test(texto) && !/^(from esperas import|import esperas)/m.test(texto)) malas.push('no usa scripts/esperas.py (plazos por defecto de 30 s)');
@@ -36,4 +37,11 @@ test('scripts de Chromium: la comprobación ve las esperas fijas de antes (sabot
     assert.equal(esperasFijas(cab + mala).length, 1, mala);
   }
   assert.equal(esperasFijas('from playwright.async_api import x\n').length, 1, 'sin esperas.py');
+  assert.equal(esperasFijas(`${cab}    while True:\n        if listo: break`).length, 1, 'bucle sin tope');
+});
+
+// La Action «Capturas (Chromium)» y la skill comprobacion-visual deciden por el código de salida (repaso general, TST-7)
+test('scripts de Chromium: todos pueden terminar con error', () => {
+  const sinSalida = SCRIPTS.filter((f) => !/^\s*(sys\.exit\((?!0?\))|raise SystemExit|assert )/m.test(fs.readFileSync(new URL(f, DIR), 'utf8')));
+  assert.deepEqual(sinSalida, []);
 });

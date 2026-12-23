@@ -61,10 +61,11 @@ def servir_artifact():
 async def objetivo(pg, entorno):
     """La página o el iframe del artifact (donde está la app)."""
     if entorno != 'artifact': return pg
-    while True:
+    for _ in range(12_000):  # (tope contra un cuelgue: 10 min)
         f = next((f for f in pg.frames if str(P_ARTIFACT) in f.url), None)
         if f: return f
         await asyncio.sleep(0.05)
+    raise AssertionError('el artifact no carga su iframe')
 
 
 async def ir(app, pg, entorno, base, hash_):

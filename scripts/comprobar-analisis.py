@@ -40,7 +40,7 @@ ANALISIS_EN_DISCO = """() => new Promise((si) => {
 async def analizar(pg, t0):
     """Sigue el progreso hasta que acaba: [segundos, texto, %] de cada fase nueva."""
     pasos, ultimo, anterior = [], '', -1
-    while True:
+    for _ in range(36_000):  # (tope contra un cuelgue: una hora a 60 fotogramas/s; un análisis tarda segundos)
         m = await pg.evaluate(MARCHA)
         if not m['visible']:
             # (acabado; o tan deprisa que no se ha visto ninguna fase)
@@ -51,6 +51,8 @@ async def analizar(pg, t0):
             assert m['valor'] >= anterior, f'el progreso retrocede: {anterior} -> {m}'
             anterior = m['valor']
         await fotogramas(pg, 6)
+    else:
+        raise AssertionError(f'el análisis no acaba: {pasos}')
     return pasos, round(time.time() - t0, 1)
 
 async def probar(b, cfg, opts, tema, cpu, errores, res):

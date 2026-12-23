@@ -4,9 +4,10 @@
 # "Resolver" UNA vez en cuanto el botón está activo (en el 3x3 resuelto y con un scramble cargado;
 # en el 5x5, con sus tablas de varios segundos). Comprueba que se ve "Generando tablas… X s" (si
 # las tablas no están) y que la respuesta llega sin otro clic. Escritorio y móvil (CPU ×4).
-import asyncio, json, os, time
-from playwright.async_api import async_playwright
-import esperas  # noqa: F401 (esperas sin plazo de reloj)
+# Termina con código 1 si algún caso falla: mensaje de error, errores de consola o ninguna respuesta (el tope de esperas.py).
+import asyncio, json, os, sys, time
+from playwright.async_api import TimeoutError as SinRespuesta, async_playwright
+from esperas import esperar
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -15,7 +16,15 @@ CONFIGS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 900}), 1),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True), 4),
 ]
-MSG = """() => [...document.querySelectorAll('#mensajes .mensaje')].map(d => d.textContent).join(' | ')"""
+# Apunta en window.__vistos cada mensaje que sale desde antes del clic
+APUNTAR = """() => {
+  const caja = document.getElementById('mensajes');
+  window.__vistos = [];
+  const mirar = () => { const m = [...caja.querySelectorAll('.mensaje')].map((d) => d.textContent).join(' | '); if (m && __vistos.at(-1) !== m) __vistos.push(m); };
+  mirar();
+  new MutationObserver(mirar).observe(caja, { childList: true, subtree: true, characterData: true });
+}"""
+RESUELTO = "(!document.getElementById('solucion').hidden || /ya está resuelto/.test(document.getElementById('mensajes').textContent))"
 
 async def caso(b, cfg, opts, cpu, puzzle, cargar):
     ctx = await b.new_context(**opts)
@@ -36,16 +45,15 @@ async def caso(b, cfg, opts, cpu, puzzle, cargar):
         await pg.click('#cargar')
     await pg.wait_for_function("(document.getElementById('resolver') || { disabled: true }).disabled === false")
     t_clic = time.time() - t0
+    await pg.evaluate(APUNTAR)
     await pg.click('#resolver')  # un solo clic
-    vistos = []
-    generando = False
-    while True:
-        m = await pg.evaluate(MSG)
-        if m and (not vistos or vistos[-1] != m): vistos.append(m)
-        if 'Generando tablas' in m: generando = True
-        listo = await pg.evaluate("!document.getElementById('solucion').hidden || /ya está resuelto/.test(document.getElementById('mensajes').textContent)")
-        if listo: break
-        await asyncio.sleep(0.05)
+    try:
+        await esperar(pg, RESUELTO + " || !!document.querySelector('#mensajes .mensaje.error')")
+    except SinRespuesta:
+        errores.append('sin respuesta tras el clic')
+    listo = await pg.evaluate(RESUELTO)
+    vistos = await pg.evaluate('__vistos')
+    generando = any('Generando tablas' in m for m in vistos)
     t_fin = time.time() - t0
     res = {'clic_a_los_s': round(t_clic, 2), 'respuesta_a_los_s': round(t_fin, 2), 'vio_generando': generando,
            'resuelto': listo, 'mensajes': vistos[:3] + (vistos[-1:] if len(vistos) > 3 else []), 'errores': errores}
@@ -67,5 +75,6 @@ async def main():
         json.dump(resumen, f, ensure_ascii=False, indent=2)
     malos = [k for k, v in resumen.items() if not v['resuelto'] or v['errores']]
     print('FALLOS:', malos if malos else 'ninguno')
+    sys.exit(1 if malos else 0)
 
 asyncio.run(main())
