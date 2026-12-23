@@ -91,11 +91,11 @@ export const TUTORIAL_3x3 = {
         {
           titulo: 'Esquinas amarillas',
           texto: [
-            'Cada esquina en su sitio. Si dos esquinas contiguas ya coinciden entre sí (faros), ponlas detrás; el algoritmo mueve las otras tres en ciclo. Si ninguna coincide, aplícalo una vez desde cualquier lado y vuelve a mirar.',
+            'Cada esquina en su sitio. Si dos esquinas contiguas ya coinciden entre sí (faros), ponlas detrás y aplica Aa: quedan las cuatro colocadas y basta con ajustar U. Si ninguna coincide, aplícalo una vez desde cualquier lado y vuelve a mirar.',
           ],
           algoritmos: [
             { nombre: 'Aa', alg: pll('Aa'), texto: 'Tres esquinas de arriba en ciclo; la cara amarilla y las aristas no cambian.', efecto: { capa: 'U', cambia: { esquinas: 3 }, caraIgual: ['U'] } },
-            { nombre: 'Ab', alg: pll('Ab'), texto: 'El mismo ciclo, en el otro sentido.', efecto: { capa: 'U', cambia: { esquinas: 3 }, caraIgual: ['U'] } },
+            { nombre: 'Ab', alg: pll('Ab'), texto: 'El mismo ciclo, en el otro sentido: hace lo mismo que Aa, pero con los faros a la derecha.', efecto: { capa: 'U', cambia: { esquinas: 3 }, caraIgual: ['U'] } },
           ],
         },
         {
@@ -133,7 +133,7 @@ export const TUTORIAL_3x3 = {
             'Toda la cara de arriba amarilla con un algoritmo. En dos pasos: primero la cruz (dos algoritmos) y después las esquinas (siete casos, entre ellos Sune). Hay 57 casos para hacerlo de una vez.',
           ],
           algoritmos: [
-            ...OLL_ARISTAS.map((o, k) => ({ nombre: k ? 'Cruz desde el punto o la L' : 'Cruz desde la línea', alg: o.alg, texto: k ? 'Con capas anchas: desde la L la deja hecha (y desde el punto, la L).' : 'Desde la línea horizontal, la cruz.', efecto: { capa: 'U' } })),
+            ...OLL_ARISTAS.map((o, k) => ({ nombre: k ? 'Cruz desde el punto o la L' : 'Cruz desde la línea', alg: o.alg, texto: k ? 'Con capas anchas: con la L delante a la derecha, la cruz; desde el punto, la línea.' : 'Desde la línea horizontal, la cruz.', efecto: { capa: 'U' } })),
             ...[21, 22, 23, 24, 25, 26, 27].map((n) => ({ nombre: `OLL ${n}${(OLL.find((o) => o.n === n) || { apodo: '' }).apodo ? ` (${(OLL.find((o) => o.n === n) || { apodo: '' }).apodo})` : ''}`, alg: oll(n), texto: 'Con la cruz hecha, deja la cara amarilla entera.', efecto: { capa: 'U', orientaCara: 'U' } })),
           ],
           tabla: { titulo: 'Las 57 OLL', algoritmos: OLL_57 },

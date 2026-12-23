@@ -309,6 +309,29 @@ test('tutorial 2x2: cada PBL es el caso que dice su nombre, con las parejas dond
   }
 });
 
+test('tutorial 3x3: la cruz con capas anchas y las esquinas amarillas acaban como dice el texto', async () => {
+  const E = await crearEfecto('3x3');
+  const cruz = (e) => ['UB', 'UR', 'UF', 'UL'].filter((c) => e[pegatina(E, c, 'U')] === 0).join('+') || 'punto';
+  const ancha = OLL_ARISTAS[1].alg;
+  const pasos = new Map();
+  for (const o of OLL.filter((x) => x.n)) for (const u of GIROS_U) { const e = aplicar(E, casoDe(E, String(o.alg)), u); pasos.set(cruz(e), cruz(aplicar(E, e, ancha))); }
+  assert.equal(pasos.get('UR+UF'), 'UB+UR+UF+UL', 'con la L delante a la derecha, la cruz');
+  assert.equal(pasos.get('punto'), 'UB+UF', 'desde el punto, la línea');
+  assert.match(textosDe('3x3'), /con la L delante a la derecha, la cruz; desde el punto, la línea/);
+  // esquinas: Aa con los faros detrás y Ab con los faros a la derecha las colocan todas; sin faros, uno los da
+  const alg = (n) => PLL.find((x) => x.nombre === n).alg;
+  let sin = 0;
+  for (const c of PLL) for (const u of GIROS_U) {
+    const e = aplicar(E, casoDe(E, c.alg), u), f = faros(E, e, 'U');
+    if (f === 'B') assert.equal(faros(E, aplicar(E, e, alg('Aa')), 'U').length, 4, c.nombre);
+    if (f === 'R') assert.equal(faros(E, aplicar(E, e, alg('Ab')), 'U').length, 4, c.nombre);
+    if (!f) { sin++; for (const n of ['Aa', 'Ab']) assert.equal(faros(E, aplicar(E, e, alg(n)), 'U').length, 1); }
+  }
+  assert.ok(sin > 0);
+  assert.match(textosDe('3x3'), /ponlas detrás y aplica Aa/);
+  assert.match(textosDe('3x3'), /con los faros a la derecha/);
+});
+
 test('consejos de shape mods: dos centros a un cuarto de vuelta con todo lo demás bien es un estado normal', async () => {
   const alg = etapaDe('shapemods', 'Herramientas').algoritmos.find((a) => a.efecto.centros.veces === 4).alg;
   const cuantos = {};
