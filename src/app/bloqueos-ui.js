@@ -97,7 +97,7 @@ export function crearPanelBloqueos(ctx) {
     const c = comprobarBloqueos(s, validos);
     // para dibujar, solo los bloques sin errores (los demás se ven con su color, sin unir)
     const ok = validos.filter((g) => comprobarBloqueos(s, [g]).errores.length === 0 && !c.errores.some((e) => g.some((k) => e.includes(` ${k} `))));
-    const k = claveBloqueos(ok);
+    const k = `${ctx.base().id}#${claveBloqueos(ok)}`;
     if (!borradores.has(k)) borradores.set(k, puzzleConBloqueos(ctx.base(), ok));
     return borradores.get(k);
   }

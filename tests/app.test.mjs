@@ -2163,3 +2163,14 @@ test('app: mientras se editan los bloques no se resuelve ni se cambia el estado 
   assert.equal(ver('solucion').hidden, true);
   assert.deepEqual(errores, []);
 });
+
+test('app: al editar bloques tras cambiar de tamaño se dibuja el cubo de ese tamaño', async (t) => {
+  const { w, doc, hasta, errores } = await abrirConBusqueda(t, 'https://localhost/#/bandaged');
+  for (const [url, n] of [['3x3', 54], ['4x4', 96], ['5x5', 150], ['3x3', 54]]) {
+    doc.querySelector(`#selector [data-vendado="${url}"]`).click();
+    await hasta(() => doc.querySelectorAll('#vista-editor [data-i]').length === n);
+    doc.getElementById('bloq-nuevo').click();
+    assert.equal(doc.querySelectorAll('#vista-editor [data-i]').length, n, url);
+  }
+  assert.deepEqual(errores, []);
+});
