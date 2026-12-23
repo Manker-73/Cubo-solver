@@ -2142,6 +2142,77 @@ test('app: al volver a un puzzle que se dejó resolviendo se puede usar y resolv
   assert.deepEqual(errores, []);
 });
 
+test('app: el estado del editor no se pierde al ir al tutorial y volver, al cambiar de puzzle ni al pulsar el chip del mismo', async (t) => {
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t);
+  const editor = () => JSON.stringify(w.cuboSolver.editor());
+  const ir = async (hash, puzzle) => { w.location.hash = hash; await hasta(() => w.cuboSolver.estado().puzzle === puzzle && doc.getElementById('app').dataset.seccion === hash.slice(2).split('/')[0] && !generando(doc)); };
+  const guardadoEnNavegador = () => JSON.stringify(Object.entries(w.localStorage).filter(([k]) => k !== 'cubo-solver:puzzle').sort());
+  const antesDeTodo = guardadoEnNavegador();
+  // pintar una pegatina
+  doc.querySelectorAll('#paleta .color')[1].click();
+  doc.querySelector('#vista-editor .pegatina').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(w.cuboSolver.resuelto(), false);
+  const pintado = editor(), scramble = ver('scramble').textContent;
+  const igual = (que) => {
+    assert.equal(editor(), pintado, que);
+    assert.equal(ver('deshacer').disabled, false, que + ': se puede deshacer');
+    assert.equal(ver('scramble').textContent, scramble, que + ': el scramble que había');
+  };
+  chipDe(doc, '3x3').click();
+  await espera(60);
+  igual('el chip del mismo puzzle');
+  // por el enlace al tutorial y con «atrás»
+  ver('enlace-tutorial').click();
+  await hasta(() => !ver('tutoriales').hidden);
+  w.history.back();
+  await hasta(() => !ver('herramienta').hidden && !generando(doc));
+  igual('volver del tutorial');
+  // otro puzzle empieza resuelto, y cada uno conserva lo suyo; tampoco se mezcla con el 3x3 de Bandaged Cubes
+  chipDe(doc, 'Skewb').click();
+  await hasta(() => w.cuboSolver.estado().puzzle === 'skewb' && !generando(doc));
+  assert.equal(w.cuboSolver.resuelto(), true);
+  assert.equal(ver('deshacer').disabled, true);
+  await ir('#/bandaged', '3x3');
+  assert.equal(w.cuboSolver.resuelto(), true, 'el 3x3 de Bandaged Cubes es otro');
+  await ir('#/wca/3x3', '3x3');
+  igual('volver de otro puzzle');
+  // un enlace con estado manda; «Deshacer» devuelve lo de antes
+  w.location.hash = '#/';
+  await hasta(() => !ver('portada').hidden);
+  w.location.hash = '#/wca/3x3?caso=F';
+  await hasta(() => /Caso del tutorial/.test(ver('mensajes').textContent));
+  assert.notEqual(editor(), pintado);
+  const p = porNombre('3x3');
+  assert.equal(editor(), JSON.stringify(p.aplicarMovimiento(p.estadoResuelto(), 'F')));
+  ver('deshacer').click();
+  igual('deshacer tras el enlace');
+  ver('deshacer').click();
+  assert.equal(w.cuboSolver.resuelto(), true);
+  // con una solución a medias: se vuelve al mismo paso, y el scramble cargado sigue siendo el que se ve
+  ver('cargar').click();
+  ver('resolver').click();
+  await hasta(() => ctl.busquedas() === 1);
+  ctl.responder();
+  await hasta(() => !ver('solucion').hidden);
+  ver('r-adelante').click();
+  const paso = ver('paso').textContent, aMedias = editor();
+  await ir('#/wca/skewb', 'skewb');
+  assert.equal(ver('solucion').hidden, true);
+  await ir('#/wca/3x3', '3x3');
+  assert.equal(ver('solucion').hidden, false);
+  assert.equal(ver('paso').textContent, paso);
+  assert.equal(editor(), aMedias);
+  ver('r-fin').click();
+  assert.equal(w.cuboSolver.resuelto(), true);
+  // un scramble nuevo sustituye al cargado, como siempre
+  ver('nuevo').click();
+  await hasta(() => !generando(doc));
+  assert.equal(ver('solucion').hidden, true);
+  // nada nuevo en el navegador
+  assert.equal(guardadoEnNavegador(), antesDeTodo);
+  assert.deepEqual(errores, []);
+});
+
 test('app: mientras se editan los bloques no se resuelve ni se cambia el estado que no se ve', async (t) => {
   const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t, 'https://localhost/#/bandaged');
   const botones = (apagados) => { for (const id of ['resetear', 'cargar', 'resolver', 'deshacer']) assert.equal(ver(id).disabled, apagados, id); };

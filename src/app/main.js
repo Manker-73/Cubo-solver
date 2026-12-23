@@ -103,6 +103,7 @@ const st = {
   sel: 0,            // cambia en cada selección de puzzle
   listos: new Set(), // puzzles con las tablas ya generadas (donde se calcula)
   historial: [],     // estados anteriores del editor (Deshacer)
+  claveEditor: '',   // sección y puzzle del editor que se ve (clave de editoresGuardados)
   // Vista 3D
   // Hay WebGL (si no, todo en 2D). Se comprueba la primera vez que hace falta, no al cargar: crear un
   // contexto WebGL cuesta y la portada no lo necesita (sesión «carga más rápida»). `false` si se pierde.
@@ -282,6 +283,23 @@ function deshacer() {
   pintarEditor();
 }
 
+// ---------- El editor de cada puzzle, al dejarlo y volver ----------
+// Pintar o colocar un puzzle físico cuesta minutos: al irse a otro puzzle, al tutorial o a la portada se guarda lo que
+// había (en memoria: dura lo que la página abierta) y se recupera al volver. El scramble va con él: si no, el nuevo
+// sustituiría al que está cargado en el editor (seguirScrambleEnEditor).
+/** @type {Map<string, { editor: any, historial: any[], sol: any, paso: number, secuenciaEditor: any, editorCargado: any, scramble: string[], opcionesScramble: string }>} */
+const editoresGuardados = new Map();
+/** ¿Hay algo en el editor que se perdería (un estado, una solución o algo que deshacer)? */
+const editorTocado = () => st.historial.length > 0 || !!st.sol || !st.p.estaResuelto(st.editor);
+function guardarEditor() {
+  if (!st.p) return;
+  if (!editorTocado()) { editoresGuardados.delete(st.claveEditor); return; }
+  editoresGuardados.set(st.claveEditor, {
+    editor: st.editor, historial: st.historial, sol: st.sol, paso: st.paso, secuenciaEditor: st.secuenciaEditor,
+    editorCargado: st.editorCargado, scramble: st.scramble, opcionesScramble: st.opcionesScrambleMostrado,
+  });
+}
+
 const esperarPintado = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
 
 let motor = null;
@@ -398,6 +416,7 @@ function pintarSelector() {
       el.title = `${b.url} bandaged: crea tus bloques, scramble y solución con giros legales`;
       el.innerHTML = `<span class="${C.PUNTO.conSolver}" aria-hidden="true"></span>${b.url}`;
       el.addEventListener('click', () => {
+        if (st.vendado === b.url && yaElegido(b.id)) return;
         cambiarVendado(b.url);
         reemplazarURL(hashVendado());
         seleccionar(bandagedDe(st.vendado).id);
@@ -415,7 +434,11 @@ function pintarSelector() {
     b.setAttribute('aria-pressed', String(!!st.p && st.p.id === p.id));
     b.title = puedeResolver(p) ? 'Scramble, validador y solucionador' : 'Scramble (solucionador próximamente)';
     b.innerHTML = `<span class="${puedeResolver(p) ? C.PUNTO.conSolver : C.PUNTO.sinSolver}" aria-hidden="true"></span>${p.nombre}`;
-    b.addEventListener('click', () => { reemplazarURL(hashDe({ seccion: sec, puzzle: p.id })); seleccionar(p.id); });
+    b.addEventListener('click', () => {
+      if (yaElegido(p.id)) return;
+      reemplazarURL(hashDe({ seccion: sec, puzzle: p.id }));
+      seleccionar(p.id);
+    });
     nav.appendChild(b);
   }
   // puzzles anunciados: chip bloqueado, no es un botón ni se puede elegir
@@ -433,8 +456,12 @@ function pintarSelector() {
 // construye se elige otro, esta selección ya no cuenta (turnoSeleccion). Si ya estaba construido, todo
 // cambia al momento, sin esperas.
 let turnoSeleccion = 0;
+let turnoElegido = 0; // el de la última selección completada
+/** ¿Es el puzzle que ya se ve (y no se está construyendo otro)? Su chip no hace nada: no se pierde el estado del editor. */
+const yaElegido = (id) => !!st.p && st.p.id === id && turnoElegido === turnoSeleccion;
 async function seleccionar(id) {
   const turno = ++turnoSeleccion;
+  const seccion = st.seccion;
   // «WCA · 3x3» encima del título (al momento, sin esperar a que el puzzle se construya)
   const entrada = entradaDe(id);
   $('etiqueta-seccion').textContent = etiquetaHerramienta(st.seccion, st.seccion === 'bandaged' ? st.vendado : entrada && entrada.nombre);
@@ -465,8 +492,12 @@ async function seleccionar(id) {
   pararReproduccion();
   repScr.cancelar();
   soltarBusqueda();
+  guardarEditor();
   st.sel++;
+  turnoElegido = turno;
   st.p = p;
+  st.claveEditor = `${seccion}|${claveP(p)}`;
+  const guardado = editoresGuardados.get(st.claveEditor);
   st.scramble = [];
   st.estadoScramble = null;
   st.pasoScramble = 0;
@@ -480,9 +511,12 @@ async function seleccionar(id) {
     if (k >= 0) st.color = p.paleta.length + k;
   }
   st.seleccion = null;
-  st.editor = p.estadoResuelto();
-  st.sol = null;
-  st.historial = [];
+  st.editor = guardado ? guardado.editor : p.estadoResuelto();
+  st.sol = guardado ? guardado.sol : null;
+  st.paso = guardado ? guardado.paso : 0;
+  st.historial = guardado ? guardado.historial : [];
+  st.secuenciaEditor = guardado ? guardado.secuenciaEditor : null;
+  st.editorCargado = guardado ? guardado.editorCargado : null;
   if (CATALOGOS.includes(st.seccion) && REGISTRO.some((e) => e.id === id)) try { localStorage.setItem(clavePuzzleGuardado(st.seccion), id); } catch { /* sin almacenamiento */ }
   pintarSelector();
   actualizarColores();
@@ -508,7 +542,7 @@ async function seleccionar(id) {
   pintarEnlaceTutorial();
   aplicarPendienteRuta();
   $('aviso-tablas').hidden = true;
-  const r = nuevoScramble();
+  const r = guardado && guardado.scramble.length ? recuperarScramble(p, guardado) : nuevoScramble();
   pedirTablas(p);
   await r;
 }
@@ -836,6 +870,15 @@ function scrambleFallido(err) {
   el.classList.remove('generando');
   if (err.cancelado) { el.textContent = 'Sin scramble: se canceló el análisis de los bloques.'; return; }
   mensaje('error', `No se pudo generar el scramble: ${err.message}`);
+}
+
+/** El scramble que se veía al dejar p, si se recupera su editor. */
+function recuperarScramble(p, { scramble, opcionesScramble: opciones }) {
+  st.gen++; // lo que esté en camino queda precargado
+  cancelados.delete(claveP(p));
+  st.opcionesScrambleMostrado = opciones;
+  mostrarScramble(p, scramble);
+  rellenarPrecargas(p);
 }
 
 async function nuevoScramble() {
@@ -1528,7 +1571,9 @@ function aplicarPendienteRuta() {
   limpiarMensajes();
   if (pr.caso) {
     try {
-      st.editor = p.aplicarSecuencia(p.estadoResuelto(), p.parsear(pr.caso));
+      const caso = p.aplicarSecuencia(p.estadoResuelto(), p.parsear(pr.caso));
+      if (editorTocado()) recordar(); // el enlace manda, pero «Deshacer» devuelve lo que había
+      st.editor = caso;
       st.editorCargado = null;
       st.secuenciaEditor = null;
       if (st.sol) quitarSolucion();
