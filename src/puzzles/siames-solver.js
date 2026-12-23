@@ -356,11 +356,13 @@ export function crearSolverMitad({ giros, orbitas, coloresResuelto, ejeCuartos, 
   /**
    * Resuelve los colores de la mitad (las 54 pegatinas de su 3x3).
    * @param {number[]} colores
-   * @param {{ nodosMax?: number, extra1?: number, alProgreso?: (fraccion: number) => void }} [op]
-   *   nodosMax: presupuesto de nodos; extra1: cuántas longitudes de la fase 1 se prueban tras la primera solución
+   * @param {{ nodosMax?: number, extra1?: number, maxFase2?: number, alProgreso?: (fraccion: number) => void }} [op]
+   *   nodosMax: presupuesto de nodos; extra1: cuántas longitudes de la fase 1 se prueban tras la primera solución;
+   *   maxFase2: tope de giros de la fase 2 mientras no hay solución (una fase 1 que deja el cubo lejos en H1 se
+   *   comería todo el presupuesto: «S' M» no se resolvía)
    * @returns {{ movimientos: string[], nodos: number, completo: boolean } | { error: 'piezas' | 'inalcanzable' | 'presupuesto', nodos: number }}
    */
-  function resolver(colores, { nodosMax = 3e6, extra1 = 2, alProgreso } = {}) {
+  function resolver(colores, { nodosMax = 3e6, extra1 = 2, maxFase2 = 14, alProgreso } = {}) {
     const id = modelo.identificar(colores);
     if (id.errores.length || id.orbitas.some((o) => o.perm.includes(-1))) return { error: 'piezas', nodos: 0 };
     const est0 = id.orbitas;
@@ -419,7 +421,7 @@ export function crearSolverMitad({ giros, orbitas, coloresResuelto, ejeCuartos, 
         let P = perm0;
         for (const m of camino1) P = componerImagen(P, imagenes[m]);
         if (!cadenaH1.contiene(P)) return;
-        const cota = (mejor ? mejor.length - 1 : 60) - g;
+        const cota = mejor ? mejor.length - 1 - g : maxFase2;
         if (cota < 0) return;
         let est = est0;
         for (const m of camino1) est = modelo.aplicarPiezas(est, movs[m]);

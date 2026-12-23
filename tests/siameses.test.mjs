@@ -157,6 +157,30 @@ test('Siamese: scrambles de estado aleatorio (válidos, sin redundancias) y solv
   }
 });
 
+// OTR-1 (repaso general): con «S' M» el solver gastaba todo su presupuesto en la fase 2 de la primera fase 1
+// encontrada y decía que no había solución, a dos giros del resuelto.
+test('Siamese: se resuelven todos los estados a 1 y 2 giros del resuelto, y los de más giros que fallaban', () => {
+  for (const p of AMBOS) {
+    const s0 = p.estadoResuelto();
+    const giros = p.siames.giros;
+    const vistos = new Map([[s0.join(), []]]);
+    for (const a of giros) for (const seq of [[a], ...giros.map((b) => [a, b])]) {
+      const k = p.aplicarSecuencia(s0, seq).join();
+      if (!vistos.has(k)) vistos.set(k, seq);
+    }
+    const casos = [...vistos.values()];
+    if (p === s3) casos.push(["bM'", 'bS', "bM'", "bB'"], ['bS', 'bRw', 'bRw', 'bR2']);
+    assert.ok(casos.length > 100, `${p.id}: ${casos.length} casos`);
+    for (const seq of casos) {
+      let e = p.aplicarSecuencia(s0, seq);
+      const r = p.resolver(e);
+      assert.ok(r.ok, `${p.id}, ${seq.join(' ')}: ${(r.errores || []).join(' ')}`);
+      for (const m of r.movimientos) e = p.aplicarMovimiento(e, m);
+      assert.ok(p.estaResuelto(e), `${p.id}, ${seq.join(' ')}: ${r.movimientos.join(' ')}`);
+    }
+  }
+});
+
 /** Intercambia los colores de las pegatinas a y b. */
 const cambiar = (e, pares) => { const x = e.slice(); for (const [a, b] of pares) [x[a], x[b]] = [x[b], x[a]]; return x; };
 

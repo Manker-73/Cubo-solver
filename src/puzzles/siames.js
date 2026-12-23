@@ -313,7 +313,7 @@ export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, 
   function resolverMitadA(cA, alProgreso) {
     const s = inicializarSolver();
     for (let intento = 0; intento < 3; intento++) {
-      const r = s.resolver(cA, { nodosMax: NODOS * (intento + 1), alProgreso });
+      const r = s.resolver(cA, { nodosMax: NODOS * (intento + 1), maxFase2: intento < 2 ? 14 : 60, alProgreso });
       if ('movimientos' in r) return r;
       if (r.error !== 'presupuesto') return r;
     }
