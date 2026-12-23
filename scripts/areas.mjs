@@ -25,6 +25,8 @@ export const AREAS = {
   diseno: { ficheros: ['diseno'], patron: 'diseño' },
   humo: { ficheros: ['humo'], patron: null },
   cercanos: { ficheros: ['cercanos'], patron: 'cerca del resuelto' },
+  resuelto: { ficheros: ['esta-resuelto'], patron: 'estaResuelto' },
+  azar: { ficheros: ['azar'], patron: 'azar' },
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
   comprobaciones: { ficheros: ['comprobaciones', 'build'], patron: null },
@@ -34,7 +36,7 @@ export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutor
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };
 AREAS.vista3d = AREAS['3d'];
 // (app y colocar: lo que monta la página de tutoriales y los `colocarPiezas` de cada puzzle solo se prueba ahí)
-export const COMPARTIDOS = ['humo', 'vista3d', 'registro', 'app', 'colocar', 'cercanos'];
+export const COMPARTIDOS = ['humo', 'vista3d', 'registro', 'app', 'colocar', 'cercanos', 'esta-resuelto', 'azar'];
 
 // Qué áreas toca cada fichero (la primera regla que casa). COMUN: lo usa casi todo, no se deduce un área. []: ningún
 // test. '=fichero': ese fichero de tests entero. tests/reparto.test.mjs comprueba que todo src/ tiene regla.

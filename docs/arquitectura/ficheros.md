@@ -102,6 +102,8 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
   humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
   cercanos.test.mjs todos los puzzles a 1, 2 y 3 giros del resuelto: solución de no más giros que la mezcla
+  esta-resuelto.test.mjs  estaResuelto de todos los puzzles frente a un juez independiente (mira el dibujo 3D: forma y un color por cara)
+  azar.test.mjs     reparto (χ²) de los scrambles de estado aleatorio, con semillas fijas y sabotajes
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   shapemods-tetraedro.test.mjs Mastermorphix y Pyramorphix: geometría, piezas iguales, cifras publicadas, rechazos, pintar, scrambles exactos y solver
