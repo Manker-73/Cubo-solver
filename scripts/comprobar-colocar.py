@@ -69,6 +69,7 @@ PUZZLES = {
     'kilominx': ('#/otros/kilominx', 'Kilominx'),
     # PUZZLES=cloverj: solo con forma de cubo
     'cloverj': ('#/otros/clover-jumbling', 'Clover Cube con jumbling'),
+    'mixup': ('#/otros/mixup', 'Mixup Cube'),
 }
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']

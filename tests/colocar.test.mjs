@@ -249,6 +249,8 @@ const MODELOS_ESPERADOS = {
   'clover-jumbling': { piezas: 36, solas: 0 },
   // Kilominx: 20 esquinas; sin centros ninguna es fija
   kilominx: { piezas: 20, solas: 0 },
+  // Mixup: sobre un 3x3 en el que los centros también se colocan
+  mixup: { piezas: 26, solas: 0 },
   // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se
   // ven del bloque (Siamese 3: las 2 puntas de la barra; Siamese 6: 4) y, en el Siamese 6, los centros L de A y R de B
   siamese3: { piezas: 48, solas: 2 }, siamese6: { piezas: 44, solas: 6 },

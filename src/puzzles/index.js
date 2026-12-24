@@ -133,6 +133,8 @@ export const REGISTRO = conCategoria('wca', [
   { id: 'clover-jumbling', nombre: 'Clover Cube con jumbling', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./clover-jumbling.js')).default },
   // (sesión «Kilominx», 23/12/2026) el Megaminx con solo las esquinas; docs/decisiones/otros.md
   { id: 'kilominx', nombre: 'Kilominx', costeScramble: 1800, capacidades: TODAS, crear: async () => (await import('./kilominx.js')).default },
+  // (sesión «Mixup Cube», 24/12/2026) un 3x3 con las capas del medio también a 45°; docs/decisiones/otros.md
+  { id: 'mixup', nombre: 'Mixup Cube', costeScramble: 2300, capacidades: TODAS, crear: async () => (await import('./mixup.js')).default },
 ]));
 
 /**

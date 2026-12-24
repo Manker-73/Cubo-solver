@@ -54,7 +54,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     datos = {}
     await ir(pg, BASE + '#/')
     chips = await pg.evaluate("""[...document.querySelectorAll('article[data-seccion="others"] ul li')].map((x) => x.textContent)""")
-    if chips != ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'más pronto']: fallos.append(f'{clave}: portada: {chips}')
+    if chips != ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'más pronto']: fallos.append(f'{clave}: portada: {chips}')
     if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal (portada)')
     await pg.locator('article[data-seccion="others"]').scroll_into_view_if_needed()
     await asentar(pg)
@@ -67,7 +67,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     if not await pg.locator('#nota-puzzle').is_visible(): fallos.append(f'{clave}: sin su nota')
     if await pg.evaluate(r"/\bbeta\b/i.test(document.body.innerText)"): fallos.append(f'{clave}: todavía dice «beta»')
     sel = await pg.evaluate("[...document.querySelectorAll('#selector .chip')].map((x) => [x.textContent, x.getAttribute('aria-pressed')])")
-    if sel != [['Clover Cube', 'false'], ['Clover Cube con jumbling', 'true'], ['Kilominx', 'false']]: fallos.append(f'{clave}: selector: {sel}')
+    if sel != [['Clover Cube', 'false'], ['Clover Cube con jumbling', 'true'], ['Kilominx', 'false'], ['Mixup Cube', 'false']]: fallos.append(f'{clave}: selector: {sel}')
     if await pg.evaluate(MENSAJE_ERROR): fallos.append(f'{clave}: el caso del enlace da error')
     # el scramble: acaba deformado, con la imagen en 3D (también si se había elegido la 2D en otro puzzle)
     if 'deformado' not in await pg.text_content('#tipo-scramble'): fallos.append(f'{clave}: el tipo de scramble no dice que acaba deformado')

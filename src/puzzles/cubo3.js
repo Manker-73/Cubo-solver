@@ -129,7 +129,7 @@ function resolver(estado, opciones = {}) {
   // cerca del resuelto, la óptima: Kociemba se queda con la primera de 20 giros o menos, aunque baste con 2
   const corta = resolverCortoKociemba([a.cubo]);
   if (corta) return { ok: true, movimientos: corta, ms: performance.now() - t0 - msTablas };
-  const r = resolverKociemba(variantes(a.norm, a.cubo), { objetivo: opciones.objetivo ?? 20, msMax: opciones.msMax ?? 1000 });
+  const r = resolverKociemba(variantes(a.norm, a.cubo), { objetivo: opciones.objetivo ?? 20, msMax: opciones.msMax ?? 1000, nodosMax: opciones.nodosMax });
   if (!r) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
   return { ok: true, movimientos: r.movimientos, ms: performance.now() - t0 - msTablas };
 }

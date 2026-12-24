@@ -143,6 +143,12 @@ test('azar: Kilominx y Clover, reparto de los scrambles', { timeout: 3600000 }, 
   }
 });
 
+test('azar: Mixup Cube, reparto de los scrambles', { timeout: 3600000 }, async () => {
+  // (que el scramble deja ese estado, en mixup.test.mjs)
+  const p = await cargarPuzzle('mixup');
+  comprobarEstados(p, generar(N, p.estadoAleatorio));
+});
+
 for (const id of ['siamese3', 'siamese6']) {
   test(`azar: Siamese (${id}), reparto de los scrambles`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id), S = p.siames, base = p.estadoResuelto();

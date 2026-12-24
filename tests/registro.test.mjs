@@ -14,7 +14,7 @@ test('registro: importarlo no construye ningún puzzle (ni ejecuta sus módulos)
     console.log(JSON.stringify({ construidos: m.puzzlesConstruidos(), entradas: m.REGISTRO.length }));`;
   const r = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' }));
   assert.deepEqual(r.construidos, []);
-  assert.equal(r.entradas, 31); // (+ Clover con jumbling; + Mastermorphix y Pyramorphix; + Kilominx; + Super Floppy de imitación; sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover; + Siamese 3 y 6)
+  assert.equal(r.entradas, 32); // (+ Mixup; + Clover con jumbling; + Mastermorphix y Pyramorphix; + Kilominx; + Super Floppy de imitación; sesión «Shape Mods con colores»: + Fisher, Windmill y Axis; + Super Floppy; noche 19: + Clover; + Siamese 3 y 6)
 });
 
 // los demás tests de este fichero recorren todos los puzzles, construidos
@@ -55,7 +55,7 @@ test('registro: cada puzzle se construye una sola vez; un id desconocido se rech
 test('registro: ids únicos y todos los puzzles pedidos', () => {
   const ids = PUZZLES.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion', 'clover', 'clover-jumbling', 'kilominx', 'mastermorphix', 'pyramorphix']) assert.ok(ids.includes(id), id);
+  for (const id of ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'square1', 'skewb', 'pyraminx', 'megaminx', 'fto', '3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion', 'clover', 'clover-jumbling', 'kilominx', 'mixup', 'mastermorphix', 'pyramorphix']) assert.ok(ids.includes(id), id);
 });
 
 // ---------- Campos de cada puzzle ----------
@@ -112,6 +112,8 @@ const EXTRAS = {
   'clover-jumbling': ['jumbling'],
   // Kilominx: piezas, estados al azar, orientación respecto a una esquina y solver, para los tests
   kilominx: ['geo', 'kilominx'],
+  // Mixup: scramble con el estado, fase de la forma, simplificar y rotaciones, para los tests
+  mixup: ['mixup'],
 };
 /** Campos de `p` que no son de la interfaz ni están permitidos. */
 const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).filter((k) => !CAMPOS_INTERFAZ.has(k) && !extras.includes(k));
@@ -151,7 +153,8 @@ for (const p of PUZZLES) {
     const svg = p.renderizar(e, {});
     assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
     if (p.capacidades.editar) {
-      const editable = p.renderizar(e, { editable: true, editables: new Set(p.pegatinasEditables()) });
+      // (la vista 2D de los que solo la tienen con forma de cubo, con esa forma)
+      const editable = p.renderizar(p.scrambleSolo3D ? e0 : e, { editable: true, editables: new Set(p.pegatinasEditables()) });
       assert.ok((editable.match(/class="pegatina"/g) || []).length === p.pegatinasEditables().length);
     }
     if (p.capacidades.validar) assert.ok(p.validar(e).valido);

@@ -1236,7 +1236,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*más pronto/);
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
@@ -2302,8 +2302,8 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.match(ver('nota-puzzle').textContent, /^Jumbling: .*no se puede pintar.*Girar a mano/);
   assert.doesNotMatch(ver('herramienta').textContent, /\bbeta\b/i);
   // en el selector, en la portada y como puzzle recordado de la sección
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx']);
-  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'más pronto']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube']);
+  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'más pronto']);
   assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), 'clover-jumbling');
   // el caso del enlace está en el editor
   assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);
@@ -2348,6 +2348,58 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   await hasta(() => w.cuboSolver.estado().puzzle === 'clover' && !ver('scramble').classList.contains('generando'));
   assert.equal(ver('nota-puzzle').hidden, true);
   assert.equal(ver('giros-manuales').hidden, true);
+  assert.deepEqual(errores, []);
+});
+
+test('app: Mixup Cube: caso del enlace, girar a mano, pintar deformado, resolver, scramble deformado y colocar piezas', { timeout: 600000 }, async (t) => {
+  const ctx = await abrir(t, { url: `https://localhost/#/otros/mixup?caso=${encodeURIComponent("E'/ M' U2 M E/ M' U2 M")}` });
+  const { w, doc, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  const p = await cargarPuzzle('mixup');
+  assert.equal(w.cuboSolver.estado().puzzle, 'mixup');
+  assert.match(ver('nota-puzzle').textContent, /Sergey Makarov.*Oskar van Deventer/);
+  assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: E\/' M' U2 M E\/ M' U2 M/);
+  // el caso (una arista volteada) se resuelve
+  await resolverYReproducir(ctx, 'Mixup, una arista volteada');
+  // girar a mano: nueve capas, sin nada bloqueado; las caras, tres giros, y las del medio, siete
+  ver('resetear').click();
+  const capas = [...ver('giros-capas').children];
+  assert.deepEqual(capas.map((b) => b.dataset.capa), ['U', 'D', 'R', 'L', 'F', 'B', 'M', 'E', 'S']);
+  assert.ok(capas.every((b) => b.dataset.bloqueada === 'false'));
+  const girar = (mov) => {
+    [...ver('giros-capas').children].find((b) => b.dataset.capa === mov[0]).click();
+    [...ver('giros-angulos').children].find((b) => b.dataset.giro === mov).click();
+  };
+  ver('giros-capas').querySelector('[data-capa="U"]').click();
+  assert.equal(ver('giros-angulos').children.length, 3);
+  for (const m of ['M/', 'U', "E//'"]) girar(m);
+  assert.equal(ver('giros-angulos').children.length, 7);
+  assert.deepEqual([...w.cuboSolver.editor()], p.aplicarSecuencia(p.estadoResuelto(), ['M/', 'U', "E//'"]));
+  // deformado: sin vista 2D y sin «Colocar piezas» (lo explica), pero se resuelve
+  assert.match(ver('vista-editor').textContent, /no tiene forma de cubo/);
+  ver('colocar-piezas').click();
+  assert.equal(w.cuboSolver.colocar(), null);
+  assert.match(ver('mensajes').textContent, /solo vale con forma de cubo/);
+  await resolverYReproducir(ctx, 'Mixup deformado');
+  // el scramble acaba deformado y pasa al editor
+  assert.match(ver('tipo-scramble').textContent, /siempre deformado/);
+  ver('cargar').click();
+  const cargado = [...w.cuboSolver.editor()];
+  assert.equal(p.mixup.tieneFormaDeCubo(cargado), false);
+  assert.deepEqual(cargado, p.aplicarSecuencia(p.estadoResuelto(), p.parsear(ver('scramble').textContent)));
+  await resolverYReproducir(ctx, 'Mixup, su scramble');
+  // con forma de cubo se pinta en 2D (un centro, entero) y se colocan piezas
+  ver('resetear').click();
+  const centro = ver('vista-editor').querySelector('.pegatina[data-i="4"]');
+  assert.ok(centro);
+  ver('paleta').children[1].click();
+  ver('vista-editor').querySelector('.pegatina[data-i="4"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(p.validar([...w.cuboSolver.editor()]).valido, false);
+  assert.equal([...w.cuboSolver.editor()].filter((c, i) => c !== p.estadoResuelto()[i]).length, 4);
+  ver('resetear').click();
+  ver('colocar-piezas').click();
+  assert.ok(w.cuboSolver.colocar());
+  w.cuboSolver.colocar().cerrar();
   assert.deepEqual(errores, []);
 });
 

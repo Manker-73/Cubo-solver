@@ -328,6 +328,8 @@ export interface DefinicionPuzzle<E> {
   nota?: string;
   /** (Clover con jumbling) Giros que se pueden hacer a mano desde un estado: los botones de «Girar a mano». */
   girosManuales?(estado: E): GiroManual[];
+  /** (Mixup) Lo que dice «Girar a mano» sin ninguna capa elegida, si no hay capas que se bloqueen. */
+  textoGirosManuales?: string;
   /** ms aproximados del primer scramble: ordena las precargas. */
   costeScramble?: number;
   // vista 3D

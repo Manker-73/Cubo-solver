@@ -1043,7 +1043,7 @@ function pintarGirosManuales(apagado) {
   }
   const giros = $('giros-angulos');
   giros.innerHTML = '';
-  $('giros-texto').textContent = !elegida ? `${capas.filter((c) => !c.motivo).length} de ${capas.length} aristas libres. Elige una para ver en qué ángulos puede parar.` : elegida.motivo || `${elegida.nombre}: elige el ángulo.`;
+  $('giros-texto').textContent = !elegida ? p.textoGirosManuales || `${capas.filter((c) => !c.motivo).length} de ${capas.length} aristas libres. Elige una para ver en qué ángulos puede parar.` : elegida.motivo || `${elegida.nombre}: elige el ángulo.`;
   for (const g of elegida ? elegida.giros : []) {
     const b = document.createElement('button');
     b.type = 'button';

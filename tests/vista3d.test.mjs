@@ -29,6 +29,7 @@ function movimientosDe(p) {
   if (p.geo) return Object.keys(p.geo.giros3D);
   if (p.cuboide) return Object.keys(p.cuboide.G.movimientos); // cuboides (noche 15): capas y rotaciones
   if (p.clover) return p.colocarPiezas.generadores; // Clover (noche 19): los 12 giros de 180°
+  if (p.mixup) return p.girosManuales().flatMap((c) => c.giros.map((g) => g.mov)); // Mixup: los 39, en cualquier forma
   if (p.siames) return p.siames.giros; // Siamese Cubes: todos los giros legales de los dos cubos (cuartos, medias e inversos)
   if (p.jumbling) return null; // Clover con jumbling: dependen de la forma
   if (p.shapeMod) return null; // shape mods (noche 16): dependen del estado (Ghost Cube: forma de cubo o alineado)
@@ -275,7 +276,7 @@ test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', ()
     // (noche 19) Clover: 24 pétalos + 12 hojas + el plástico de los cortes entre piezas de dentro sin pegatinas
     clover: 37,
     'clover-jumbling': 45, // con las 8 esquinas escondidas
-    kilominx: 20,
+    kilominx: 20, mixup: 26,
     // (sesión «Siamese Cubes») 26 + 26 cubitos menos los compartidos, contados una vez, y menos los del bloque que no se
     // ven (el del medio de la barra del Siamese 3; los dos del medio del bloque de 3x2 del Siamese 6)
     siamese3: 48, siamese6: 44 };

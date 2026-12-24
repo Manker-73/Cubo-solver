@@ -1,0 +1,12 @@
+{
+  "solver": {
+    "resueltos": "400/400 (100.0%)",
+    "longitudMediaSolucion": 27.02,
+    "longitudMaxSolucion": 32,
+    "msMedioSolucion": 492.45,
+    "msMaxSolucion": 5014.1,
+    "msInicializacion": 1549.6379000000002
+  },
+  "casos": 1000,
+  "fecha": "2026-12-24T00:13:20.662Z"
+}

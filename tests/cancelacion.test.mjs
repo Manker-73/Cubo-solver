@@ -9,7 +9,7 @@ import { rngConSemilla } from '../src/core/rng.js';
 import { conRelojDeTrabajo } from './util.mjs';
 
 // Los que pueden tardar: su búsqueda tiene que consultar la señal (los demás acaban antes de la primera consulta)
-const LARGOS = ['4x4', '5x5', '3x3x4', '3x3x5', 'siamese3', 'siamese6', 'kilominx', 'clover', 'clover-jumbling', 'megaminx', 'fto', 'mirror'];
+const LARGOS = ['4x4', '5x5', '3x3x4', '3x3x5', 'siamese3', 'siamese6', 'kilominx', 'clover', 'clover-jumbling', 'mixup', 'megaminx', 'fto', 'mirror'];
 
 test('cancelación: sin consulta no hace nada; con ella, se corta cuando deja de interesar y no queda puesta', () => {
   siCancelada();
