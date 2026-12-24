@@ -9,7 +9,7 @@
 # (TEMAS=oscuro o TEMAS=claro: solo ese tema.) Capturas en docs/capturas/mixup-*, resumen en docs/capturas/mixup-resumen.json.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, asentar, esperar, fotogramas, ir, solucion
+from esperas import HERRAMIENTA_LISTA, asentar, caja_de, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -100,7 +100,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     for color in (1, 2, 3):
         await pulsar(f'#paleta button:nth-child({color + 1})')
         await pg.locator('#vista3d-editor').scroll_into_view_if_needed()
-        caja = await pg.locator('#vista3d-editor canvas').bounding_box()
+        caja = await caja_de(pg, pg.locator('#vista3d-editor canvas'))
         x, y = caja['x'] + caja['width'] * 0.42, caja['y'] + caja['height'] * 0.6
         await (pg.touchscreen.tap(x, y) if tactil else pg.mouse.click(x, y))
         await asentar(pg)

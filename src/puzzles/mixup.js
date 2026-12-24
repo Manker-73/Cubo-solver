@@ -18,7 +18,7 @@ import {
   CAPAS, DE_HUECO, FACETAS, HUECOS, MARCA, N, NOMBRE_HUECO, RESUELTO, ROTACIONES, aplicar, desde54, fueraDeForma, giro3D, leerGiro, nombreGiro,
   permutar, tieneFormaDeCubo, tipoEnHueco, vista3D,
 } from './mixup-geo.js';
-import { PRESUPUESTO, crearTablas, resolverEstado, simplificar, tablasListas, volverAlCubo } from './mixup-solver.js';
+import { PRESUPUESTO, crearTablas, nombresPorSimetria, resolverEstado, simplificar, tablasListas, volverAlCubo } from './mixup-solver.js';
 
 /** @import { EstadoPegatinas, GiroManual, Movimiento, OpcionesRender, OpcionesResolver, Puzzle, Rng, Validacion } from '../core/tipos.js' */
 
@@ -123,7 +123,11 @@ function scrambleDetallado(rng = rngSeguro()) {
   let estado = estadoAleatorio(rng);
   while (tieneFormaDeCubo(estado)) estado = estadoAleatorio(rng);
   const { movs } = resolverEstado(estado, { presupuesto: { ...PRESUPUESTO, candidatos: 2 } });
-  return { estado, movimientos: movs.slice().reverse().map(invertirMovimiento) };
+  // La solución puede acabar con el cubo entero girado, y entonces al revés da el estado con los colores renombrados: se
+  // renombran las capas según cómo acaba, para que deje el estado sorteado (sujeto de otra manera) y el reparto sea exacto.
+  const fin = movs.reduce(aplicar, estado), giro = ROTACIONES.findIndex((P) => permutar(fin, P).every((c, i) => c === RESUELTO[i]));
+  const nombre = nombresPorSimetria()[giro];
+  return { estado, movimientos: movs.slice().reverse().map((m) => /** @type {string} */ (nombre.get(invertirMovimiento(m)))) };
 }
 
 // ---------- giros ----------

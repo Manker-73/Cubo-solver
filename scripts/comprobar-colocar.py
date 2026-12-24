@@ -69,7 +69,8 @@ PUZZLES = {
     'kilominx': ('#/otros/kilominx', 'Kilominx'),
     # PUZZLES=cloverj: solo con forma de cubo
     'cloverj': ('#/otros/clover-jumbling', 'Clover Cube con jumbling'),
-    'mixup': ('#/otros/mixup', 'Mixup Cube'),
+    # PUZZLES=mixup: su scramble acaba siempre deformado, así que el objetivo es este caso, con forma de cubo (centros cambiados y una arista volteada)
+    'mixup': ("#/otros/mixup?caso=E'%2F%20M'%20U2%20M%20E%2F%20M'%20U2%20M%20R%20U%20F'%20M%20D2%20E%20L", 'Mixup Cube'),
 }
 NOCHE19 = ['superfloppy', 'clover']
 SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']
@@ -188,7 +189,7 @@ async def comprobar(b, puzzle, dispositivo, opts, tema, modo, errores, fallos, r
     await pg.wait_for_function("window.cuboSolver && document.getElementById('scramble').textContent.length > 0 && !document.getElementById('scramble').classList.contains('generando') && !document.getElementById('cargar').disabled")
     if puzzle.startswith('band'):
         await pg.wait_for_function("/geometrías/.test(document.getElementById('bloq-analisis').textContent)")
-    await pulsar(pg, '#cargar', tactil)
+    if puzzle != 'mixup': await pulsar(pg, '#cargar', tactil)
     objetivo = await pg.evaluate('window.cuboSolver.estadoColocar()')
     await pulsar(pg, '#resetear', tactil)
     await pulsar(pg, '#colocar-piezas', tactil)

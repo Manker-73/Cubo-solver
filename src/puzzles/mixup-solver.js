@@ -159,21 +159,29 @@ export function crearTablas() {
     }
   };
   marcar(clase[63], 0, 0);
-  const nM = GIROS.length, cn = new Int32Array(nM), kn = new Int32Array(nM), sn = new Uint8Array(nM);
+  // Paso de cada clase con cada giro: sobre los 12 bits comprimidos es una permutación de bits y un XOR, así que basta con
+  // guardarlo en dos trozos de 6 bits (bajo: 0–63; alto: 64–127) y juntarlos con otro XOR. (Tres veces más rápido.)
+  const nM = GIROS.length, destino = new Int32Array(reps.length * nM), paso = new Int16Array(reps.length * nM * 128);
+  const mascaras = Array.from(reps, expandir);
+  for (let k = 0; k < reps.length; k++) for (let m = 0; m < nM; m++) {
+    const g = EFECTO[m], cn = mover(g, reps[k]), kn = clase[cn], s = sim[simetria[cn]], r = reps[kn], o = (k * nM + m) * 128;
+    const llega = (/** @type {number} */ y) => comprime(comprimir, r, (mover(s, (mover(g, mascaras[k][y]) ^ g.cambia) & ~cn) ^ s.cambia) & ~r);
+    destino[k * nM + m] = kn * 4096;
+    const cero = paso[o] = llega(0);
+    for (let y = 1; y < 64; y++) {
+      const i = 31 - Math.clz32(y), resto = y ^ (1 << i);
+      paso[o + y] = resto ? paso[o + resto] ^ paso[o + (1 << i)] ^ cero : llega(y);
+      paso[o + 64 + y] = resto ? paso[o + 64 + resto] ^ paso[o + 64 + (1 << i)] : llega(y << 6) ^ cero;
+    }
+  }
   for (let d = 0; hechos < nEstados; d++) {
     const atras = hechos > nEstados / 3, antes = hechos;
-    for (let k = 0; k < reps.length; k++) {
-      const c = reps[k], ex = expandir(c);
-      for (let m = 0; m < nM; m++) { cn[m] = mover(EFECTO[m], c); kn[m] = clase[cn[m]]; sn[m] = simetria[cn[m]]; }
-      for (let y = 0; y < 4096; y++) {
-        const p = tabla[k * 4096 + y];
-        if (atras ? p >= 0 : p !== d) continue;
-        for (let m = 0; m < nM; m++) {
-          const g = EFECTO[m], x = ((g.baja[ex[y] & 511] | g.alta[ex[y] >> 9]) ^ g.cambia) & ~cn[m];
-          const s = sim[sn[m]], r = reps[kn[m]], z = ((s.baja[x & 511] | s.alta[x >> 9]) ^ s.cambia) & ~r;
-          const v = tabla[kn[m] * 4096 + comprime(comprimir, r, z)];
-          if (atras) { if (v === d) { marcar(k, ex[y], d + 1); break; } } else if (v < 0) marcar(kn[m], z, d + 1);
-        }
+    for (let k = 0; k < reps.length; k++) for (let y = 0; y < 4096; y++) {
+      const p = tabla[k * 4096 + y];
+      if (atras ? p >= 0 : p !== d) continue;
+      for (let m = 0, i = k * nM, o = i * 128; m < nM; m++, i++, o += 128) {
+        const z = paso[o + (y & 63)] ^ paso[o + 64 + (y >> 6)], v = tabla[destino[i] + z];
+        if (atras) { if (v === d) { marcar(k, mascaras[k][y], d + 1); break; } } else if (v < 0) marcar(destino[i] >> 12, mascaras[destino[i] >> 12][z], d + 1);
       }
     }
     if (hechos === antes) break; // (lo que quede no se alcanza: el test comprueba que no queda nada)
@@ -233,13 +241,16 @@ export function claseDe(e) {
  * sin uno así, dos aristas cambiadas no tienen arreglo.
  */
 const BUCLES = ["E/' M' U2 M E/", "M/ U B F E// B F U' M/'", "M/ U S' F2 M// B2 S U' M/'", "M/ E/ M/ S/ E/ S/' M/' E//' M/'", "M/ E/ M E/ S/ E/' M' E/' M/'", "M/ E F U2 M/ D2 F' E' M/'"];
-/** Nombre de cada giro visto desde cada una de las 48 simetrías. */
-function nombresPorSimetria() {
+/** @type {Array<Map<string, string>> | null} */
+let NOMBRES = null;
+/** Nombre de cada giro visto desde cada una de las 48 simetrías (en el orden de SIMETRIAS). */
+export function nombresPorSimetria() {
+  if (NOMBRES) return NOMBRES;
   const porPerm = new Map(GIROS.map((m) => [/** @type {number[]} */ (PERMS.get(m)).join(), m]));
-  return SIMETRIAS.map((s) => {
+  return (NOMBRES = SIMETRIAS.map((s) => {
     const inv = s.perm.map((_, i) => s.perm.indexOf(i));
     return new Map(GIROS.map((m) => [m, /** @type {string} */ (porPerm.get(permutar(permutar(inv, /** @type {number[]} */ (PERMS.get(m))), s.perm).join()))]));
-  });
+  }));
 }
 /** Cada arreglo: sus giros y lo que hace con la clase (de dónde viene cada centro, volteo y paridad). */
 /** @typedef {{ movs: string[], de: number[], volteo: number, paridad: number }} Arreglo */
@@ -294,7 +305,7 @@ function arreglar(e0, caminos) {
     return { movs, e };
   }).sort((a, b) => a.movs.length - b.movs.length);
 }
-export const PRESUPUESTO = { candidatos: 8, nodosForma: 400_000, nodosCara: 3_000, objetivo: 18, giros: 40 };
+export const PRESUPUESTO = { candidatos: 8, nodosForma: 1_500_000, nodosCara: 3_000, objetivo: 18, giros: 40 };
 // tras un giro no vale otro de la misma capa ni, en el mismo eje, uno de una capa anterior (conmutan: basta un orden)
 const ORDEN = GIROS.map((m) => { const { eje, lado } = CAPAS[leerGiro(m).capa]; return eje * 4 + lado + 1; });
 const SIGUIENTES = GIROS.map((_, a) => GIROS.map((_g, b) => b).filter((b) => ORDEN[b] >> 2 !== ORDEN[a] >> 2 || ORDEN[b] > ORDEN[a]));
@@ -346,6 +357,8 @@ export function volverAlCubo(e0, op = PRESUPUESTO) {
   };
   for (let L = Math.max(1, h0); L <= op.giros && !candidatos.length && nodos < op.nodosForma; L++) buscar(c0, x0, L);
   if (!candidatos.length && cubos.length) candidatos.push(...arreglar(e0, cubos).slice(0, op.candidatos));
+  // con forma de cubo, también el arreglo desde ahí mismo: una arista volteada son 8 giros y no hace falta deshacer nada más
+  else if (candidatos.length && candidatos[0].movs.length && tieneFormaDeCubo(e0)) candidatos.push(...arreglar(e0, [[]]));
   return { candidatos, nodos, minimo: h0 };
 }
 

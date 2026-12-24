@@ -25,8 +25,6 @@ const unoAUno = (e, movs) => movs.reduce((x, m) => p.aplicarMovimiento(x, m), e)
 /** Los cruces de cada hueco: 0 centro, 1 arista bien puesta, 2 arista cruzada. */
 const forma = (e) => G.HUECOS.map((_, h) => G.tipoEnHueco(e, h)).join('');
 const elegidas = (mapa, rng, n) => Array.from(mapa).filter(() => rng() < n / mapa.size);
-/** El mismo estado con los colores de un cubo girado entero (empezar el scramble con el cubo sujeto de otra manera). */
-const mismoSalvoColores = (a, b) => X.rotaciones.some((P) => { const r = X.permutar(R, P); return a.every((c, i) => (c === G.MARCA ? b[i] === c : b[i] === r[R.indexOf(c)])); });
 const mismoSalvoRotacion = (a, b) => X.rotaciones.some((P) => X.permutar(a, P).every((c, i) => c === b[i]));
 
 test('Mixup: publicado en Otros, detrás del Kilominx, con el crédito a sus dos autores y sin beta', () => {
@@ -230,6 +228,11 @@ test('Mixup: resuelve con forma de cubo lo que en un 3x3 es imposible (paridades
   }
 });
 
+test('Mixup: una arista volteada suelta se resuelve en 8 giros, los de wikiwiki', () => {
+  const s = p.resolver(tras("E'/ M' U2 M E/ M' U2 M"));
+  assert.equal(s.movimientos.length, 8);
+});
+
 test('Mixup: los arreglos llevan cualquier cubo «imposible» (2.880 clases: centros, volteo y paridad) a uno de 3x3', () => {
   const A = crearArreglos();
   assert.equal(A.size, 720 * 2 * 2, 'todas: con forma de cubo no hay ninguna restricción más que la de las esquinas');
@@ -266,7 +269,7 @@ test('Mixup: el scramble es un estado al azar, acaba SIEMPRE deformado y usa gir
   for (let i = 0; i < n; i++) {
     const s = X.scrambleDetallado(rng), e = unoAUno(R, s.movimientos);
     assert.equal(X.tieneFormaDeCubo(e), false);
-    assert.ok(mismoSalvoColores(e, s.estado), 'deja el estado sorteado');
+    assert.ok(mismoSalvoRotacion(e, s.estado), 'deja el estado sorteado, sujeto de cualquier manera');
     const d = s.movimientos.filter((m) => m.includes('/')).length;
     assert.ok(d >= 1); diagonales += d; fuera += X.fueraDeForma(e); formas.add(forma(e));
   }

@@ -113,6 +113,15 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   dan las 60. Con la primera cara hecha se elige un `marco` que la pone abajo, y las tablas de las fases 2 y 3 valen para todas.
 - **Scramble**: la solución al revés con las caras renombradas según la orientación en que acaba (`scrambleDetallado`).
 
+### Mixup Cube (cómo está hecho, sesión «Mixup Cube 3x3x3», 24/12/2026)
+- **Geometría** (`mixup-geo.js`): 18 huecos (6 de cara y 12 de arista) con cuatro facetas cada uno, una por dirección perpendicular; cada giro es
+  una permutación de 96 facetas sacada de su rotación. `tipoEnHueco` dice si hay un centro, una arista o una arista cruzada por las
+  `MARCA`s del estado. Con forma de cubo, `estado.slice(0, 54)` es un estado del 3x3 (`desde54` hace lo contrario).
+- **3D**: las caras de cada pieza en cada hueco se calculan (18 × 3 tipos) y la geometría es la misma mientras no cambie la forma.
+- **Solver** (`mixup-solver.js`): `crearTablas` (distancia exacta a la forma de cubo, por simetría), `volverAlCubo` (candidatos que un 3x3
+  resuelve), `crearArreglos` (paridades y centros con forma de cubo) y `simplificar` (quita los giros del cubo entero).
+- **Interfaz**: `girosManuales` sin capas bloqueadas y `textoGirosManuales`; se pinta también deformado, en 3D (`pegatinasEditables(estado)`).
+
 ### Siamese Cubes (cómo está hecho, sesión «Siamese Cubes», 20/12/2026)
 - **Geometría** (`crearSiames`): los 27 cubitos de A y los de B = A + `desplazamiento`; la unión, el bloque (intersección)
   y las pegatinas que se ven (una cara tapada por un cubito de la unión no es pegatina; las del bloque, una vez). `mapa[h][i]`

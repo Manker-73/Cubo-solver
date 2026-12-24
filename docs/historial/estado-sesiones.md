@@ -2,6 +2,29 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Mixup Cube 3x3x3» (24/12/2026)
+
+Fuentes, decisiones, supuestos y lo que no funcionó: `docs/decisiones/otros.md`.
+
+### Hecho
+- **Mixup Cube** en Otros (`#/otros/mixup`), sin beta: M, E y S también a 45° y 135° (M/, M//), 3D con la forma real, scramble de estado aleatorio siempre deformado,
+  girar a mano, pintar (también deformado, en 3D), «Colocar piezas» con forma de cubo, validador y solver con cualquier estado.
+- Posiciones: 808255992612650482991250800640000 con las piezas distinguibles y 394656246392895743648071680000 a la vista, las dos cifras de twistypuzzles.
+- Los algoritmos de wikiwiki hacen lo que dice la página; al de cambiar dos aristas le falta un E/ final.
+- Nuevo en la interfaz común: `textoGirosManuales`. `cubo3.resolver` acepta `nodosMax`.
+
+### Medidas
+- 390 scrambles con semilla: 28,3 giros de media (23–32); soluciones, 27,4 (22–30), todas comprobadas giro a giro. Node: 221 ms por solución (máx. 827) y 68 ms por scramble.
+- Unas 12 de las 18 piezas del medio, fuera de forma, y 4 giros de 45° por scramble.
+- Tablas: ~0,5 s las de la forma y ~1,5 s las del 3x3 en escritorio; con CPU ×4 (sin Worker), ~10 s en total y 1,6–1,9 s por solución.
+- `dist/index.html`: 866,3 → 886,2 KB.
+
+### Verificación
+- Sabotajes (deshechos): S al revés, lo detectan las huellas y el test de notación; M al revés, el de los algoritmos de wikiwiki.
+- Tests propios, genéricos (cercanos, azar, cancelación, colocar, vista 3D, `estaResuelto`, registro, app), humo, tipos y build ✔; en las huellas, solo la nueva.
+- Chromium: `comprobar-mixup.py` a 360, 768 y 1280 px, oscuro y claro; «Colocar piezas» en móvil y escritorio ✔.
+- Action rápida y Pages: ACCION.
+
 ## Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026)
 
 Decisiones, y lo que no funcionó: `nxn-y-kociemba.md`, en `docs/decisiones/`.

@@ -1,4 +1,4 @@
-# Estado del proyecto (23/12/2026)
+# Estado del proyecto (24/12/2026)
 
 Situación actual por áreas. El detalle de cada noche y sesión (qué se hizo, medidas, verificación) está en
 [docs/historial/estado-sesiones.md](docs/historial/estado-sesiones.md), de la más reciente a la más antigua; las
@@ -7,15 +7,15 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages ACCION · completa lanzada · HTML 866,3 → 886,2 KB.
+
 > Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026): centros por haz y remate con conmutadores: 5x5 118,5 → 106,0 giros, 6x6 261,1 → 229,7 y 7x7 346,7 → 330,2 (24 casos iguales) ✔ · 4x4, sin cambios (53,3) ✔ · móvil simulado: 5x5 y 7x7 más rápidos, 6x6 un 13 % más lento ✔ · `test:solo` de nxn y vendado, humo, tipos y build ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 862,0 → 866,3 KB.
 
 > Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling acaba siempre deformado (5 giros más; 59,4 de media, solución 58,1) ✔ · reglamento de 2027 (texto final previsto, aún sin publicar en la web): la app ya coincide ✔ · tutorial del FTO, con un robot que lo sigue y llega siempre al resuelto (~205 giros) ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 851,8 → 862,0 KB.
 
-> Sesión «no perder lo pintado, y tests que faltan» (23/12/2026): el editor se conserva al ir al tutorial, a otro puzzle o a la portada y volver ✔ · al dejar un puzzle mientras se resuelve, la búsqueda se corta sin perder las tablas (2x2 tras dejar un 7x7: ~6 s → menos de 1 s; con `file://`, como antes) ✔ · tests nuevos de `estaResuelto` (encontró un fallo en el Square-1, arreglado), del reparto de los scrambles, de «Cancelar», de los siameses y de la cancelación ✔ · 14 nombres sin uso fuera ✔ · `test:solo`, `test:humo`, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 849,6 → 851,8 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
 - La de «soluciones más cortas en 4x4–7x7» (51407859464) terminó bien ✔.
-- Sesión «Mixup Cube 3x3x3» (24/12/2026): en curso.
+- Sesión «Mixup Cube 3x3x3» (24/12/2026): completa COMPLETA.
 
 ## Situación por áreas
 
@@ -57,13 +57,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: comprobar los tres nuevos con puzzles físicos (lista en `docs/decisiones/cuboides.md`); versiones que cambian
   de forma; la imitación del Super Floppy, con el físico.
 
-### Otros (Clover Cube sin y con jumbling, Kilominx)
+### Otros (Clover Cube sin y con jumbling, Kilominx, Mixup Cube)
 - **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
   notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. Clover con jumbling (`#/otros/clover-jumbling`): giros parciales, bloqueos
   con su motivo, «Girar a mano», solver en tres fases, scramble que acaba siempre deformado (~59 giros) y «Colocar piezas» (con forma de cubo).
-- **Limitaciones**: Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
+- **Mixup Cube** (`#/otros/mixup`): 18 huecos iguales, sin bloqueos; vuelta a la forma con distancia exacta y luego el 3x3; se pinta también deformado (3D); «Colocar piezas», con forma de cubo.
+- **Limitaciones**: Mixup no óptimo, tablas de ~10 s en móvil lento (~8 son las del 3x3); Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
   introduce repitiendo los giros.
-- **Pendiente**: las cinco pruebas del jumbling que faltan con el físico (3 y 5–8 de `docs/decisiones/clover.md`; la 1, la 2 y la 4 coinciden); medir fps con GPU real; comprobar los dos con el
+- **Pendiente**: las cinco pruebas del jumbling que faltan con el físico (3 y 5–8 de `docs/decisiones/clover.md`; la 1, la 2 y la 4 coinciden); medir fps con GPU real; comprobar el Mixup con uno de verdad (bloqueos, proporciones y colores, `docs/decisiones/otros.md`); comprobar los dos con el
   físico (Kilominx: colores, `docs/decisiones/otros.md`).
 
 ### Siamese Cubes (Siamese 3, Siamese 6)
@@ -84,7 +85,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~866 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~886 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

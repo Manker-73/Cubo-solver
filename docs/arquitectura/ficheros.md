@@ -76,6 +76,9 @@ src/
     kilominx.js     Kilominx: validador (orientación libre), scramble de estado aleatorio, dibujo, notación
     kilominx-geo.js     Kilominx: 60 pegatinas (cometas) sobre el dodecaedro del Megaminx, giros y las 20 esquinas
     kilominx-solver.js  Kilominx: solver en tres fases con bases de patrones, combinando muchas soluciones
+    mixup.js            Mixup Cube: validador, scramble de estado aleatorio (siempre deformado), girar a mano, pintar y colocar piezas
+    mixup-geo.js        Mixup Cube: 18 huecos, 96 facetas, 39 giros, forma y vista 3D
+    mixup-solver.js     Mixup Cube: vuelta a la forma de cubo (distancia exacta), paridades, simplificar y final con el 3x3
     siames.js       SIAMESE CUBES (sesión «Siamese Cubes»): crearSiames({ id, nombre, desplazamiento }) = dos 3x3 con un bloque compartido fijo; giros legales desde la geometría, notación «b» del cubo B, validador por mitades, 3D (eje en el centro de cada cubo) y dos redes 2D
     siames-solver.js Siamese: solver en dos fases de una mitad (H1 = cuartos de un eje + medias vueltas), coordenadas genéricas y tablas de cierre, presupuesto de nodos
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
@@ -117,6 +120,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   siameses.test.mjs Siamese Cubes: giros legales contra lo esperado, ningún giro mueve el bloque ni mezcla cubos, grupos (Jaap y motor de bloqueos), scrambles, solver giro a giro, rechazos
   clover.test.mjs Clover Cube: geometría (áreas exactas), grupo 6!⁴·2⁸, validador, scrambles y solver (1000 casos), respaldo, colocar ida y vuelta, 3D y 2D
   clover-jumbling.test.mjs Clover con jumbling: geometría exacta, bloqueos conocidos, grupo 24!·2¹¹, solver giro a giro, colocar, registro
+  mixup.test.mjs    Mixup: cortes y huecos, grupo (cifras publicadas), algoritmos de wikiwiki, tabla de formas, paridades, solver, scramble y validador
   kilominx.test.mjs Kilominx: frente a las esquinas del Megaminx, grupo (Jaap), orientación libre, validador, scrambles exactos y solver (400 casos), colocar
   comprobaciones.test.mjs ningún script de Chromium depende de la velocidad de la máquina (esperas y plazos)
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D
