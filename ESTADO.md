@@ -7,7 +7,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages ACCION · completa lanzada · HTML 866,3 → 886,2 KB.
+> Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 866,3 → 886,2 KB.
 
 > Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026): centros por haz y remate con conmutadores: 5x5 118,5 → 106,0 giros, 6x6 261,1 → 229,7 y 7x7 346,7 → 330,2 (24 casos iguales) ✔ · 4x4, sin cambios (53,3) ✔ · móvil simulado: 5x5 y 7x7 más rápidos, 6x6 un 13 % más lento ✔ · `test:solo` de nxn y vendado, humo, tipos y build ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 862,0 → 866,3 KB.
 
@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Comprobación pendiente al empezar la próxima sesión
 - La de «soluciones más cortas en 4x4–7x7» (51407859464) terminó bien ✔.
-- Sesión «Mixup Cube 3x3x3» (24/12/2026): completa COMPLETA.
+- Sesión «Mixup Cube 3x3x3» (24/12/2026): completa lanzada sobre el commit 2e00133, por comprobar: 51478379731 (`gh run view 51478379731`).
 
 ## Situación por áreas
 

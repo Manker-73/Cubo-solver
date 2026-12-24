@@ -23,7 +23,7 @@ Fuentes, decisiones, supuestos y lo que no funcionó: `docs/decisiones/otros.md`
 - Sabotajes (deshechos): S al revés, lo detectan las huellas y el test de notación; M al revés, el de los algoritmos de wikiwiki.
 - Tests propios, genéricos (cercanos, azar, cancelación, colocar, vista 3D, `estaResuelto`, registro, app), humo, tipos y build ✔; en las huellas, solo la nueva.
 - Chromium: `comprobar-mixup.py` a 360, 768 y 1280 px, oscuro y claro; «Colocar piezas» en móvil y escritorio ✔.
-- Action rápida y Pages: ACCION.
+- Action rápida 51478362072 ✔; Pages 51478361932 ✔; completa lanzada: 51478379731. La web publicada, comprobada en Chromium con un caso del enlace.
 
 ## Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026)
 
