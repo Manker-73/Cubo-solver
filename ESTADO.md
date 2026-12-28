@@ -8,6 +8,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «notación con flechas» (28/12/2026): en marcha.
+
 > Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
 
 > Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 866,3 → 886,2 KB.
