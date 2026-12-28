@@ -166,17 +166,19 @@ async def comprobar(b, dispositivo, opts, cpu, tema, errores, fallos, resumen):
 async def main():
     os.makedirs(OUT, exist_ok=True)
     errores, fallos, resumen = [], [], {}
+    solo = os.environ.get('SOLO')  # una sola combinación, p. ej. SOLO=360/dark
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         for dispositivo, opts, cpu in DISPOSITIVOS:
             for tema in ('dark', 'light'):
+                if solo and solo != f'{dispositivo}/{tema}': continue
                 try:
                     await comprobar(b, dispositivo, opts, cpu, tema, errores, fallos, resumen)
                 except Exception as e:
                     fallos.append(f'{dispositivo}/{tema}: excepción {e}')
                     print('EXCEPCIÓN', dispositivo, tema, e, flush=True); traceback.print_exc()
         await b.close()
-    with open(os.path.join(OUT, 'siameses-resumen.json'), 'w', encoding='utf-8') as f: json.dump(resumen, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT, f"siameses-resumen{'-' + solo.replace('/', '-') if solo else ''}.json"), 'w', encoding='utf-8') as f: json.dump(resumen, f, ensure_ascii=False, indent=1)
     print('errores de consola:', errores or 'ninguno')
     print('fallos:', fallos or 'ninguno')
     sys.exit(1 if errores or fallos else 0)

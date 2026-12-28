@@ -28,7 +28,7 @@ ANTIGUAS = [('#/cuboids', '#/cuboides/'), ('#/cuboids/3x3x2', '#/cuboides/3x3x2'
 # enlaces del modo Aprender (quitado): acaban exactamente en el tutorial de su puzzle o, si no tiene, en el índice
 APRENDER = [(f'#/wca/{p}?aprender={m}&etapa=Cruz', f'#/tutoriales/{p}') for p, m in [
     ('2x2', 'ortega'), ('3x3', 'cfop'), ('4x4', 'cfop'), ('5x5', 'principiantes'), ('pyraminx', 'principiantes'), ('skewb', 'principiantes'), ('square1', 'principiantes')]] + [
-    ('#/wca/fto?aprender=x', '#/tutoriales'), ('#/wca?aprender=cfop', '#/tutoriales')]
+    ('#/wca/fto?aprender=x', '#/tutoriales/fto'), ('#/wca?aprender=cfop', '#/tutoriales')]
 PROHIBIDO = re.compile(r'vendad|\bTutorials\b|\bCuboids\b|\bOthers\b|modo aprender|\bpracticar', re.I)
 
 BOTONES = """() => {
