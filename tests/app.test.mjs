@@ -5,6 +5,7 @@
 //  4. Worker que falla al arrancar o durante el uso: la app pasa al hilo principal.
 import { test } from './trozos.mjs';
 import assert from 'node:assert/strict';
+import { atender } from '../src/app/servicio.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -2109,7 +2110,7 @@ test('app: Con tu cubo: algoritmos para los bloques del enlace, cancelar y el 5x
 
 // ---------- Repaso general, parte 2 (23/12/2026): el editor mientras se resuelve o se editan los bloques ----------
 /** Worker simulado que responde «R U → U' R'» al resolver cuando el test lo pide (ctl.responder()). */
-async function abrirConBusqueda(t, url = 'https://localhost/#/wca') {
+async function abrirConBusqueda(t, url = 'https://localhost/#/wca', { atender = null } = {}) {
   const ctl = { workers: 0, mensajes: [], retraso: {}, espera: [] };
   ctl.responder = () => { const f = ctl.espera.shift(); assert.ok(f, 'hay una búsqueda sin responder'); f(); };
   ctl.busquedas = () => ctl.mensajes.filter((m) => m.op === 'resolver').length;
@@ -2117,6 +2118,11 @@ async function abrirConBusqueda(t, url = 'https://localhost/#/wca') {
     workerControlado(win, ctl);
     const original = win.Worker.prototype.postMessage;
     win.Worker.prototype.postMessage = function (m) {
+      if (atender && m.bloqueos && m.op !== 'resolver') { // (con bloques, lo demás lo hace el servicio de verdad)
+        ctl.mensajes.push(m);
+        Promise.resolve(atender(m)).then((resultado) => this.onmessage({ data: { id: m.id, ok: true, resultado } }));
+        return undefined;
+      }
       if (m.op !== 'resolver') return original.call(this, m);
       ctl.mensajes.push(m);
       ctl.espera.push(() => this.onmessage({ data: { id: m.id, ok: true, resultado: { ok: true, movimientos: ["U'", "R'"], errores: [], ms: 1 } } }));
@@ -2252,6 +2258,25 @@ test('app: el estado del editor no se pierde al ir al tutorial y volver, al camb
   assert.equal(ver('solucion').hidden, true);
   // nada nuevo en el navegador
   assert.equal(guardadoEnNavegador(), antesDeTodo);
+  assert.deepEqual(errores, []);
+});
+
+test('app: al volver a un cubo bandaged, su scramble cargado se sigue resolviendo con la secuencia (no se valida como uno cualquiera)', async (t) => {
+  const url = '#/bandaged?bloqueos=UFR.UF';
+  const { w, doc, hasta, errores, ctl, ver } = await abrirConBusqueda(t, 'https://localhost/' + url, { atender });
+  const enBandaged = () => doc.getElementById('app').dataset.seccion === 'bandaged' && !generando(doc);
+  await hasta(enBandaged);
+  const secuencia = ver('scramble').textContent.trim().split(/\s+/);
+  ver('cargar').click();
+  const cargado = JSON.stringify(w.cuboSolver.editor());
+  w.location.hash = '#/wca/skewb';
+  await hasta(() => w.cuboSolver.estado().puzzle === 'skewb' && !generando(doc));
+  w.location.hash = url;
+  await hasta(() => w.cuboSolver.estado().puzzle === '3x3' && enBandaged());
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), cargado);
+  ver('resolver').click();
+  await hasta(() => ctl.mensajes.some((m) => m.op === 'validar'));
+  assert.deepEqual([...(ctl.mensajes.find((m) => m.op === 'validar').opciones?.secuencia || [])], secuencia);
   assert.deepEqual(errores, []);
 });
 

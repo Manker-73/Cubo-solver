@@ -260,6 +260,9 @@ test('Clover con jumbling: validador', () => {
   // un pétalo puesto encima de otro
   const e = R.slice(); e[12] = tras('UF')[12] === R[12] ? tras('UR')[12] : tras('UF')[12];
   no(e, /mismo sitio/);
+  // dos hojas cambiadas de sitio, cada una bien puesta en el de la otra: ningún giro lo hace
+  const h = R.slice(); [h[0], h[1]] = [6007, 6264];
+  no(h, /sitio de otra/);
   assert.deepEqual(p.validar(tras('UF+ BL+ UL')).valido, true);
 });
 
