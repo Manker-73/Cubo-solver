@@ -51,7 +51,7 @@ for (const { id, nombre } of REGISTRO) {
 }
 
 /** Motor con Workers simulados que no responden hasta que lo pide el test. */
-async function conMotor(fn) {
+async function conMotor(fn, { alProgreso } = {}) {
   const creados = [], revocadas = [];
   const g = globalThis, W = g.Worker, crear = URL.createObjectURL, revocar = URL.revokeObjectURL;
   let u = 0;
@@ -64,7 +64,7 @@ async function conMotor(fn) {
   URL.createObjectURL = () => `blob:${++u}`;
   URL.revokeObjectURL = (x) => { revocadas.push(x); };
   try {
-    const motor = crearMotor({ codigoWorker: ' ' });
+    const motor = crearMotor({ codigoWorker: ' ', alProgreso });
     await motor.listo;
     await fn({ motor, principal: creados[0], creados, revocadas });
   } finally { g.Worker = W; URL.createObjectURL = crear; URL.revokeObjectURL = revocar; }
@@ -98,6 +98,24 @@ test('cancelación: abandonar da la señal, rechaza al momento y no mata el Work
   assert.equal(await buena, 'hecho');
   assert.deepEqual(revocadas, [senal.viva, suya.viva]);
 }));
+
+test('cancelación: el avance de una búsqueda abandonada no se enseña (sería el de otra)', () => {
+  const avisos = [];
+  return conMotor(async ({ motor, principal }) => {
+    const vieja = motor.pedir('resolver', '3x3x4', { estado: 1 });
+    const avance = (fraccion) => principal.responder({ progreso: { fase: 'resolver', fraccion } });
+    avance(0.5);
+    motor.abandonar(resolverDe);
+    await assert.rejects(vieja, /Cancelado/);
+    const nueva = motor.pedir('resolver', 'siamese3', { estado: 2 });
+    avance(0.9);
+    principal.responder({ ok: false, error: 'Búsqueda cancelada.' });
+    avance(0.1);
+    principal.responder();
+    assert.equal(await nueva, 'hecho');
+    assert.deepEqual(avisos, ['3x3x4: 0.5', 'siamese3: 0.1']);
+  }, { alProgreso: (msg, pr) => avisos.push(`${msg.puzzle}: ${pr.fraccion}`) });
+});
 
 test('cancelación: si el Worker falla con una búsqueda abandonada, no se rehace en otro', () => conMotor(async ({ motor, principal, creados }) => {
   const vieja = motor.pedir('resolver', '5x5', { estado: 1 });

@@ -59,7 +59,7 @@ export function crearMotor({ codigoWorker = null, scriptWorker = null, alCambiar
       const { id, ok, resultado, error, progreso } = ev.data || {};
       const tarea = t.tarea;
       if (!tarea || tarea.id !== id || !t.vivo) return;
-      if (progreso) { alProgreso(tarea.msg, progreso); return; }
+      if (progreso) { if (!tarea.abandonada) alProgreso(tarea.msg, progreso); return; } // (abandonada: la página ya espera otra)
       t.tarea = null;
       revocar(tarea);
       if (ok) tarea.resolver(resultado); else tarea.rechazar(new Error(error));
