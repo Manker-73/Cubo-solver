@@ -169,7 +169,7 @@
   «Conmutadores y conjugados para tus bloques →» (solo 3x3 con bloques).
 - El cálculo va al Worker de los vendados (op `algoritmos` y `conjugado`); «Cancelar» lo mata (como el análisis) y se
   pierden sus tablas, que se rehacen al pedirlas. Al cambiar de página, la búsqueda en marcha se cancela.
-- El ejemplo del 5x5 de TheMaoiSha lleva `credito` (autor, título y enlace del vídeo); «Tus bloques» lo muestra cuando
+- (Los bloques, comprobados por Óscar mirando su vídeo, el 28/12/2026.) El ejemplo del 5x5 de TheMaoiSha lleva `credito` (autor, título y enlace del vídeo); «Tus bloques» lo muestra cuando
   los bloques aplicados son los del ejemplo, también si se llega por un enlace.
 
 # Sesión «repaso general, parte 2» (23/12/2026): Kociemba desde los tres ejes

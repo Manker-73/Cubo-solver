@@ -271,7 +271,7 @@ Ningún cambio en `main.js`: el FTO entra por el registro (sale de `PUZZLES_PRON
 - **Diagramas**: con `diagrama` solo va a color el tipo de pieza de esa etapa. En los de triángulos se sigue cada pieza, no su
   color: dos de los tres son iguales y por colores parecería un intercambio.
 
-## Lo que Óscar puede comprobar con un FTO físico
+## Comprobado por Óscar con un FTO (28/12/2026): colores, secuencias y tutorial
 1. Los colores: blanco arriba y verde en F; rojo a la derecha, morado a la izquierda; detrás, azul (toca al blanco), gris (al rojo), naranja (al morado) y amarillo (al verde).
 2. `U` en sentido horario mirando la cara blanca: la arista de detrás pasa a la derecha.
 3. Desde el resuelto, `U F U' F'`: ninguna arista cambia. Con `L' R' L R` detrás, solo dos esquinas giran media vuelta (y triángulos).

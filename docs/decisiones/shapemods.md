@@ -30,8 +30,8 @@
   tamaño 57 mm (la referencia de 3dcubesolver.com, «Mirror cube solver») y el **orden de grosores** de esa misma
   página: de la capa más fina a la más gruesa U, L, F, B, R, D (opuestas suman 7 en el orden), con la capa del
   medio de 19 mm (57/3, la de un 3x3: el mecanismo no cambia). **Supuesto**: pasos iguales entre grosores →
-  U 9,5 · L 12,67 · F 15,83 · B 22,17 · R 25,33 · D 28,5 mm (cuerpo desplazado (1/3, −1/2, −1/6) capas). Es lo único
-  que habría que medir en un Mirror físico; cambiarlo es una línea del registro.
+  U 9,5 · L 12,67 · F 15,83 · B 22,17 · R 25,33 · D 28,5 mm (cuerpo desplazado (1/3, −1/2, −1/6) capas). Comprobado
+  por Óscar con el suyo (28/12/2026).
 - **Ghost Cube** (Adam G. Cowan, 2008; Meffert's): ninguna fuente da medidas ni ángulos oficiales. Lo que sí dicen
   varias fuentes independientes (ruwix, Eridian Shores, un blog de PSU): es un 3x3 normal con los ejes de giro
   desplazados e inclinados, **el resuelto es un 3x3 «a mitad de giro»** (las capas de arriba y abajo de un eje
@@ -112,7 +112,7 @@ del 3x3 (cada cara del cuerpo, la de su cara del 3x3; paleta `PALETA_CUBO`). En 
   un color y seis de dos, seis centros de dos colores).
 - **Fisher Cube**: cuerpo girado **45° alrededor de U** (ruwix: «a Rubik's Cube twisted 45º around a central axis»;
   cubesimulator.com/fisher: las caras laterales apuntan a las aristas verticales). **Supuesto**: cortes a 1/3 del
-  semilado (como el Axis publicado y el Ghost; ninguna fuente da la medida). Orientación: el cuerpo con F entre las
+  semilado (como el Axis publicado y el Ghost; ninguna fuente da la medida; comprobado por Óscar con el suyo, 28/12/2026). Orientación: el cuerpo con F entre las
   caras R y F del mecanismo, así R gira la arista vertical delantera derecha, F la delantera izquierda, L y B las de
   detrás (la notación de cubesimulator: U, E, D horizontales; R, L, F, B, los lados a 45°). **Comprobado** con
   ruwix: esquinas = triángulos de dos colores, aristas de arriba y abajo = «casas» de tres colores, las cuatro del

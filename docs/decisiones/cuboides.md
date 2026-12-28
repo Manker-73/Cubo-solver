@@ -240,7 +240,7 @@ haber M»); cabecera y consejo que prometían «solución óptima» o «muy poco
 uniformidad de los scrambles; un test de pieza inexistente que solo miraba la longitud; mensaje con presupuesto agotado.
 Descartado: nada de lo que señaló.
 
-**Por comprobar con los puzzles físicos**: colores (esquema del cubo, blanco arriba y verde delante), sentido de `2U` y `2D`
+**Comprobado por Óscar el 28/12/2026** (2x2x4, 3x3x4 y 3x3x5, y el Super Floppy de imitación): colores (esquema del cubo, blanco arriba y verde delante), sentido de `2U` y `2D`
 (2D, horario visto desde abajo) y que los laterales de esa marca solo giren 180° o el usuario no los gire 90°.
 
 # Sesión «mantenimiento: pendientes pequeños» (22/12/2026)

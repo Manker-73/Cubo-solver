@@ -172,7 +172,7 @@ Sujeta el cubo con U arriba y F delante. «Horario» es mirando la arista desde 
 («Resolver»), y los botones tachados de «Girar a mano» son las aristas que el modelo da por bloqueadas.
 
 **Comprobadas por Óscar con su cubo (23/12/2026): la 1, la 2 y la 4 (✔); coinciden con el modelo.** Las demás, y las preguntas de
-debajo de la tabla, siguen pendientes.
+debajo de la tabla, siguen pendientes (desde el 28/12/2026, en `docs/comprobar-con-fisicos.md`).
 
 | # | Haz esto desde el cubo resuelto | Según el modelo | Enlace |
 |---|---|---|---|

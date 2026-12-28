@@ -43,13 +43,13 @@
 - Presupuesto elegido (60 estados): 1.500/6.000 → 20,95 giros y 109 ms; **4.000/60.000 → 20,63 y 241 ms**; 10.000/100.000 →
   20,55 y 509 ms (no compensa).
 
-## Supuestos (por comprobar con un Kilominx físico)
+## Supuestos (lo que falta por mirar, en `docs/comprobar-con-fisicos.md`)
 - Colores: los del Megaminx de Óscar (corregidos el 28/12/2026: `wca-otros.md`, al final). Otras marcas pueden cambiarlos (se pueden personalizar, pero no el orden de las piezas).
 
 # Sesión «Mixup Cube 3x3x3» (24/12/2026)
 
 Un 3x3 cuyas capas M, E y S también se paran a 45°. `#/otros/mixup`; `mixup-geo.js`, `mixup-solver.js`, `mixup.js`. Óscar no lo tiene
-físico y decidió publicarlo sin beta ni avisos en la web: lo que no está confirmado con uno real está aquí.
+físico y decidió publicarlo sin beta ni avisos en la web; lo que se dedujo se comprobó después con vídeos (al final).
 
 ## Fuentes
 - [twistypuzzles, pkey 1507](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=1507): autores, fechas y las dos cifras de posiciones.
@@ -65,7 +65,7 @@ físico y decidió publicarlo sin beta ni avisos en la web: lo que no está conf
 - **No hay bloqueos.** El espacio común a todas las piezas en un hueco (una pirámide hacia dentro y una columna de lado 2t) queda a un lado
   de los seis cortes en los 18 huecos, también con aristas cruzadas. ruwix dice que «una pieza inclinada atravesada en un corte bloquea
   la capa»; en contra, el programa de mbrown1413 no tiene bloqueos y los algoritmos de wikiwiki giran caras con centros en huecos de
-  arista y con aristas cruzadas. Sin un cubo físico no se puede descartar que el mecanismo real roce en algún caso.
+  arista y con aristas cruzadas. Óscar lo ha visto en vídeos de uno real (28/12/2026): no se bloquea.
 - Las caras de fuera giran solo a 90°: a 45°, las esquinas no caen en ningún hueco.
 - Por tanto, **es un grupo**.
 
@@ -107,7 +107,7 @@ físico y decidió publicarlo sin beta ni avisos en la web: lo que no está conf
 - **Scramble**: estado al azar exacto, todos con la misma probabilidad menos los que tienen forma de cubo (1 de 76 millones: se sortea otro). La solución al
   revés, con las capas renombradas según cómo acaba girado el cubo (como en el Kilominx).
 
-## Por comprobar con un Mixup de verdad
+## Comprobado con vídeos de uno de verdad (Óscar, 28/12/2026): sin bloqueos, la forma y los colores
 1. Que ninguna capa se bloquee con las piezas en huecos ajenos o cruzadas.
 2. El ancho de los centros (el 41,4 % del lado de la cara) y que centros y aristas sobresalgan como en la vista 3D.
 3. Los colores (los del 3x3 de la WCA; el de WitEden puede traer otros).
