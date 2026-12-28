@@ -267,7 +267,7 @@ test('3D: orientación de referencia del estado resuelto (colores por dirección
   assert.equal(nombre(pyra, [...new Set(abajo.map(([, k]) => vp.colores[k]))]), 'amarillo', 'Pyraminx: amarillo abajo');
   // Megaminx: colores verificados; cada cara en su normal (U arriba, F delante)
   const mg = obtenerPuzzle('megaminx');
-  const ref = ['blanco', 'verde oscuro', 'rojo', 'morado', 'amarillo', 'azul', 'gris', 'verde claro', 'rosa', 'crema', 'naranja', 'celeste'];
+  const ref = ['blanco', 'verde oscuro', 'rojo', 'azul', 'amarillo', 'morado', 'gris', 'crema', 'rosa', 'verde claro', 'naranja', 'celeste']; // (corregidos el 28/12/2026: wca-otros.md)
   ref.forEach((col, f) => assert.equal(nombre(mg, colorHacia(mg, NORMALES_MEGA[f])), col, `Megaminx cara ${f}`));
   assert.ok(NORMALES_MEGA[IDX_MEGA.U][1] > 0.999 && NORMALES_MEGA[IDX_MEGA.F][2] > 0.8);
 });
