@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TUTORIALES } from '../src/tutoriales/indice.js';
 import { cargarPuzzle } from '../src/puzzles/index.js';
-import { calcularGiro, svgGiro } from '../src/tutoriales/diagrama-giro.js';
+import { calcularGiro, svgGiro, elegirVista, VISTA_MINIMA } from '../src/tutoriales/diagrama-giro.js';
 import { giroEnPalabras } from '../src/tutoriales/giro-palabras.js';
 import { compararFotos } from '../src/core/modelo3d.js';
 import { rotacion, dot, cruz, res, sum, esc, centroide } from '../src/core/geometria.js';
@@ -119,7 +119,7 @@ for (const t of TUTORIALES) {
         if ((svg.match(/data-doble/g) || []).length !== datos.flechas.filter((f) => Math.abs(f.angulo) > 2.5).length) fallos.push(`${puzzle} ${g}: punta doble`);
         // el texto dice el sentido que dice la notación
         const { largo, corto } = giroEnPalabras(p.id, g, datos);
-        const cortas = corto.replace(', visto desde detrás', '').split(', ');
+        const cortas = corto.replace(/, visto desde (detrás|abajo)$/, '').split(', ');
         datos.flechas.forEach((f, i) => {
           // el pie del dibujo: los grados y el sentido de su flecha
           const grados = Math.round(Math.abs(f.angulo) * 180 / Math.PI), sentido = grados === 180 || /^[xyz]/.test(g) ? '' : f.angulo < 0 ? ' horario' : ' antihorario';
@@ -130,7 +130,7 @@ for (const t of TUTORIALES) {
         });
         if (dichos.has(largo)) fallos.push(`${puzzle} ${g}: se explica igual que ${dichos.get(largo)}`);
         dichos.set(largo, g);
-        const partes = largo.replace(' (dibujado desde detrás)', '').split('; ');
+        const partes = largo.replace(/ \(dibujado desde (detrás|abajo)\)$/, '').split('; ');
         esperado(p.id, g).forEach((x, i) => {
           const cubo = /^[xyz]/.test(g);
           const bien = cubo ? partes[i].endsWith(`como ${{ x: 'R', y: 'U', z: 'F' }[g[0]]}${g.slice(1)}`)
@@ -143,6 +143,47 @@ for (const t of TUTORIALES) {
     assert.deepEqual(fallos, []);
   });
 }
+
+/** Parte de la capa que enseña un dibujo, leída del SVG: lo que va a color entre la superficie de verdad de la capa. */
+function capaALaVista(datos, svg) {
+  const pegs = datos.foto.geometria.pegatinas;
+  const area = (pts) => Math.hypot(...pts.reduce((s, a, i) => sum(s, cruz(a, pts[(i + 1) % pts.length])), [0, 0, 0])) / 2;
+  const cuenta = (k) => pegs[k].puntos.length > 2 && !pegs[k].sinPegatina;
+  let visto = 0;
+  for (const m of svg.matchAll(/<polygon points="([^"]*)"[^>]*data-k="(\d+)" data-mueve="1"/g)) if (cuenta(Number(m[2]))) visto += area(m[1].split(' ').map((q) => [...q.split(',').map(Number), 0]));
+  return visto / [...datos.mueve].filter(cuenta).reduce((s, k) => s + area(pegs[k].puntos), 0);
+}
+
+// Sesión «remates del repaso»: ningún dibujo casi sin capa, tampoco en los tutoriales que vengan. El umbral es el mismo
+// para todos y se mide en el SVG, no con la función que elige el lado.
+test('notación: cada dibujo enseña al menos la décima parte de su capa; si no, desde detrás o desde abajo, y se dice', async () => {
+  const fallos = [], cambian = new Set();
+  for (const t of TUTORIALES) for (const { giros, puzzle } of gruposDe(t)) {
+    const p = await cargarPuzzle(puzzle);
+    const base = puzzle === t.puzzle && t.vista ? p.aplicarSecuencia(p.estadoResuelto(), p.parsear(t.vista)) : p.estadoResuelto();
+    for (const g of giros) {
+      const datos = calcularGiro(p, g, base), svg = svgGiro(p, datos), { largo, corto } = giroEnPalabras(p.id, g, datos);
+      const { visto } = elegirVista(datos.foto, datos.mueve);
+      const ve = capaALaVista(datos, svg), donde = `${puzzle} ${g}`;
+      if (ve < 0.1) fallos.push(`${donde}: solo se ve el ${(100 * ve).toFixed(1)} % de la capa`);
+      if (Math.abs(ve - visto[datos.desde]) > 0.01) fallos.push(`${donde}: se ve ${ve} y se midió ${visto[datos.desde]}`);
+      // solo se cambia de lado si hace falta
+      if (datos.desde && visto[''] >= 0.1) fallos.push(`${donde}: cambia de lado sin hacer falta`);
+      if (datos.desde) cambian.add(`${puzzle} ${g.replace(/['2]+$/, '')} ${datos.desde}`);
+      if (/desde (detrás|abajo)/.exec(corto)?.[1] !== (datos.desde || undefined) || /dibujado desde (detrás|abajo)/.exec(largo)?.[1] !== (datos.desde || undefined)) fallos.push(`${donde}: no dice desde dónde se ve: «${corto}», «${largo}»`);
+      // la cámara está donde se dice, con lo de arriba arriba, y no es un espejo (la flecha iría al revés)
+      const { x, y, z } = datos.camara, { desde: d, arriba } = datos.foto.geometria.camara;
+      if (Math.hypot(...res(cruz(x, y), z)) > 1e-9 || dot(y, arriba) <= 0) fallos.push(`${donde}: cámara en espejo o del revés`);
+      const alto = dot(z, arriba) * dot(d, arriba) > 0, llano = (v) => res(v, esc(arriba, dot(v, arriba) / dot(arriba, arriba)));
+      if (alto === (datos.desde === 'abajo') || (dot(llano(z), llano(d)) > 0) === (datos.desde === 'detrás')) fallos.push(`${donde}: la cámara no está donde se dice (${datos.desde || 'la de siempre'})`);
+    }
+  }
+  assert.equal(VISTA_MINIMA, 0.1);
+  assert.deepEqual(fallos, []);
+  for (const x of ['megaminx D abajo', 'megaminx BL detrás', 'megaminx DBL detrás', 'megaminx B detrás', 'pyraminx b detrás', 'pyraminx B detrás', 'skewb B detrás', 'clover DB detrás']) assert.ok(cambian.has(x), `${x}: ${[...cambian].join(', ')}`);
+  assert.ok(![...cambian].some((x) => /^(2x2|3x3) /.test(x)), 'el 2x2 y el 3x3, desde donde siempre');
+  console.log(`desde otro lado: ${[...cambian].join(', ')}`);
+});
 
 test('notación: los consejos de bandaged dibujan los 18 giros (los algoritmos de «Con tu cubo» pueden usar cualquiera)', () => {
   const g = new Set(gruposDe(TUTORIALES.find((t) => t.id === 'bandaged')).flatMap((x) => x.giros));
@@ -165,7 +206,7 @@ test('notación: con palabras, como se lee', async () => {
 });
 
 test('notación (sabotaje): una flecha al revés, una pieza de menos o un giro sin dibujar fallan', async () => {
-  for (const [id, giros] of [['3x3', ['R', "R'", 'x']], ['pyraminx', ['U', 'r']], ['skewb', ['B']], ['megaminx', ["R2'", 'U']], ['square1', ['(3,0)', '(1,-5)']], ['fto', ['BL']], ['axis', ['F']], ['clover', ['UF']]]) {
+  for (const [id, giros] of [['3x3', ['R', "R'", 'x']], ['pyraminx', ['U', 'r', 'B', "b'"]], ['skewb', ['B', "B'"]], ['megaminx', ["R2'", 'U', 'D', "D2'", 'BL', "DBL'"]], ['square1', ['(3,0)', '(1,-5)']], ['fto', ['BL']], ['axis', ['F']], ['clover', ['UF']]]) {
     const p = await cargarPuzzle(id), e = p.estadoResuelto();
     for (const g of giros) {
       const d = calcularGiro(p, g), svg = svgGiro(p, d);

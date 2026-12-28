@@ -72,6 +72,6 @@ export function giroEnPalabras(id, giro, datos) {
       corto: `${datos.flechas.length > 1 ? `${f.eje[1] > 0 ? 'arriba' : 'abajo'} ` : ''}${grados}°${sentido && !entero ? ` ${sentido}` : ''}`,
     };
   });
-  const detras = datos.detras ? ' (dibujado desde detrás)' : '';
-  return { largo: partes.map((x) => x.largo).join('; ') + detras, corto: partes.map((x) => x.corto).join(', ') + (datos.detras ? ', visto desde detrás' : '') };
+  const desde = datos.desde ? ` (dibujado desde ${datos.desde})` : '';
+  return { largo: partes.map((x) => x.largo).join('; ') + desde, corto: partes.map((x) => x.corto).join(', ') + (datos.desde ? `, visto desde ${datos.desde}` : '') };
 }

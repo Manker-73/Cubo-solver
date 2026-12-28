@@ -74,7 +74,7 @@ function htmlNotacion(t, n) {
   return `<section class="mt-10 max-w-200" aria-labelledby="t-notacion">
   <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-notacion">Notación</h2>
   ${n.texto.map((p) => `<p class="mt-3 mb-0">${esc(p)}</p>`).join('')}
-  <p class="mt-3 mb-0 text-tenue">Cada dibujo es el puzzle antes del giro: a color, lo que se mueve; la flecha, hacia dónde y cuánto (con punta doble, los giros de dos: 144° o más). Toca uno para ampliarlo.</p>
+  <p class="mt-3 mb-0 text-tenue">Cada dibujo es el puzzle antes del giro: a color, lo que se mueve; la flecha, hacia dónde y cuánto (con punta doble, los giros de dos: 144° o más). Si la capa casi no se vería, se dibuja desde detrás o desde abajo, y lo pone debajo. Toca uno para ampliarlo.</p>
   ${htmlGiros(n.giros, t.puzzle)}${(n.otros || []).map((o) => (o.plegado ? `<details class="mas-giros mt-4 rounded-2xl border border-linea bg-superficie px-3">
   <summary class="flex min-h-11 cursor-pointer items-center font-medium">${esc(o.titulo)} <span class="ml-2 font-mono text-sm text-tenue">(${o.giros.length})</span></summary>
   <div class="pb-3">${htmlGiros(o.giros, o.puzzle || t.puzzle)}</div>

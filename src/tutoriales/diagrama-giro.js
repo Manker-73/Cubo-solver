@@ -7,17 +7,18 @@
 //
 // El arco es una circunferencia alrededor del eje, por fuera de la capa. Su altura (a lo largo del eje) y su principio
 // se eligen entre varios para que se vea entero: por delante del puzzle y sobre la propia capa. Si desde la cámara de
-// siempre apenas se ve la capa (DB en el Clover), se dibuja desde detrás y se dice. Flecha, halo y gris: los de diagrama.js.
+// siempre apenas se ve la capa (B en el Megaminx), se dibuja desde detrás o desde abajo, y se dice (elegirVista). Flecha, halo y gris: los de diagrama.js.
 
 import { COLORES_DIAGRAMA } from './diagrama.js';
 
 /** @import { Puzzle, ParteGiro3D, Vista3D, Vec3 } from '../core/tipos.js' */
 /** @typedef {{ x: number[], y: number[], z: number[] }} CamaraGiro  ejes de la pantalla (y hacia arriba) y dirección de la mirada */
+/** @typedef {'' | 'detrás' | 'abajo'} LadoGiro  desde dónde se dibuja ('': la cámara de siempre) */
 /**
  * @typedef {{ eje: number[], centro: number[], angulo: number, pegatinas: number[], altura: number, radio: number, puntos: number[][], doble: boolean }} FlechaGiro
  *   eje: unitario, hacia fuera de la capa; angulo: con signo alrededor de él (regla de la mano derecha: negativo = horario
  *   visto desde fuera); puntos: el arco en 3D, del principio a la punta
- * @typedef {{ vista: 'giro', foto: Vista3D, camara: CamaraGiro, detras: boolean, mueve: Set<number>, flechas: FlechaGiro[] }} DatosGiro
+ * @typedef {{ vista: 'giro', foto: Vista3D, camara: CamaraGiro, desde: LadoGiro, mueve: Set<number>, flechas: FlechaGiro[] }} DatosGiro
  */
 
 const PLASTICO = '#1b1c20';
@@ -25,8 +26,11 @@ const PLASTICO = '#1b1c20';
 const ANGULO_DOBLE = Math.PI * 0.75;
 /** Puntos del arco. */
 const PASOS = 24;
-/** Parte del dibujo que tienen que ocupar las pegatinas que se mueven para no dibujar el puzzle desde detrás. */
-const VISTA_MINIMA = 0.02;
+/**
+ * Parte de la capa que se tiene que ver para dibujarla con la cámara de siempre: la superficie de sus pegatinas en el
+ * dibujo entre la que tienen de verdad. (No su parte del dibujo: la punta del Pyraminx es pequeña desde cualquier lado.)
+ */
+export const VISTA_MINIMA = 0.1;
 /** Radio mínimo del arco (en radios del puzzle): en las puntas del Pyraminx, la flecha no tapa la pieza. */
 const RADIO_MINIMO = 0.36;
 
@@ -47,12 +51,15 @@ const r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 /** El mismo giro por el camino corto (los puzzles ya lo dan así: tests/vista3d.test.mjs). @param {number} a */
 const porLoCorto = (a) => { const v = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); return Math.abs(Math.abs(v) - Math.PI) < 1e-6 ? Math.sign(a) * Math.PI : v; };
 
-/** @param {{ desde: number[], arriba: number[] }} camara @param {boolean} detras @returns {CamaraGiro} */
-function ejesCamara(camara, detras) {
-  // desde detrás: media vuelta alrededor de la vertical (lo de arriba sigue arriba)
+/**
+ * La cámara de siempre, desde detrás (media vuelta alrededor de la vertical) o desde abajo (a la misma altura, por
+ * debajo). En las tres, lo de arriba queda arriba, y nunca es un espejo: el sentido de la flecha es el que se ve.
+ * @param {{ desde: number[], arriba: number[] }} camara @param {LadoGiro} lado @returns {CamaraGiro}
+ */
+function ejesCamara(camara, lado) {
   const arriba = unit(camara.arriba);
-  const h = punto(camara.desde, arriba);
-  const desde = detras ? suma(por(camara.desde, -1), por(arriba, 2 * h)) : camara.desde;
+  const vertical = por(arriba, 2 * punto(camara.desde, arriba));
+  const desde = lado === 'detrás' ? suma(por(camara.desde, -1), vertical) : lado === 'abajo' ? resta(camara.desde, vertical) : camara.desde;
   const z = unit(desde), x = unit(cruz(arriba, z));
   return { x, y: cruz(z, x), z };
 }
@@ -77,6 +84,25 @@ function dentro(q, poli) {
 }
 /** Superficie de un polígono 2D. @param {number[][]} poli */
 const superficie = (poli) => Math.abs(poli.reduce((s, a, i) => { const b = poli[(i + 1) % poli.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0)) / 2;
+/** Superficie de un polígono en el espacio. @param {number[][]} pts */
+const superficie3D = (pts) => Math.hypot(...pts.reduce((s, a, i) => suma(s, cruz(a, pts[(i + 1) % pts.length])), [0, 0, 0])) / 2;
+
+/**
+ * Cuánto se ve de la capa que se mueve desde cada lado (0 a 1), y desde dónde se dibuja: la cámara de siempre si enseña
+ * lo suficiente; si no, desde detrás o desde abajo, lo que enseñe más.
+ * @param {Vista3D} foto @param {Set<number>} mueve @returns {{ lado: LadoGiro, visto: Record<LadoGiro, number> }}
+ */
+export function elegirVista(foto, mueve) {
+  // (sin contar el plástico, que no dice qué se mueve, ni los trozos de esfera del Clover, que son solo malla)
+  const capa = foto.geometria.pegatinas.filter((q, k) => mueve.has(k) && q.puntos.length > 2 && !/** @type {{ sinPegatina?: boolean }} */ (q).sinPegatina);
+  const total = capa.reduce((s, q) => s + superficie3D(q.puntos), 0);
+  const desde = (/** @type {LadoGiro} */ lado) => {
+    const cam = ejesCamara(foto.geometria.camara, lado);
+    return capa.reduce((s, q) => s + (seVe(q, cam) ? superficie(q.puntos.map((v) => proyectar(cam, v))) : 0), 0) / total;
+  };
+  const visto = { '': desde(''), detrás: desde('detrás'), abajo: desde('abajo') };
+  return { lado: visto[''] >= VISTA_MINIMA ? '' : visto.abajo > visto.detrás ? 'abajo' : 'detrás', visto };
+}
 
 /**
  * La flecha de una parte del giro: el arco que mejor se ve desde esa cámara.
@@ -159,17 +185,11 @@ export function calcularGiro(p, giro, estado = p.estadoResuelto()) {
   const foto = p.vista3D(estado);
   const partes = p.giro3D(estado, movs[0]).map((x) => ({ ...x, angulo: porLoCorto(x.angulo) })).filter((x) => Math.abs(x.angulo) > 1e-6 && x.pegatinas.length);
   const mueve = new Set(partes.flatMap((x) => x.pegatinas));
-  const desde = (/** @type {boolean} */ detras) => {
-    const camara = ejesCamara(foto.geometria.camara, detras);
-    const caras = foto.geometria.pegatinas.flatMap((q, k) => (seVe(q, camara)
-      ? [{ k, poli: q.puntos.map((v) => proyectar(camara, v)), normal: q.normal, centro: q.puntos[0] }] : []));
-    let total = 0, color = 0;
-    for (const c of caras) { const s = superficie(c.poli); total += s; if (mueve.has(c.k)) color += s; }
-    return { camara, detras, caras, visto: color / total };
-  };
-  let v = desde(false);
-  if (v.visto < VISTA_MINIMA) v = desde(true);
-  return { vista: 'giro', foto, camara: v.camara, detras: v.detras, mueve, flechas: partes.map((x) => flechaDeParte(x, foto, v.camara, v.caras)) };
+  const { lado } = elegirVista(foto, mueve);
+  const camara = ejesCamara(foto.geometria.camara, lado);
+  const caras = foto.geometria.pegatinas.flatMap((q, k) => (seVe(q, camara)
+    ? [{ k, poli: q.puntos.map((v) => proyectar(camara, v)), normal: q.normal, centro: q.puntos[0] }] : []));
+  return { vista: 'giro', foto, camara, desde: lado, mueve, flechas: partes.map((x) => flechaDeParte(x, foto, camara, caras)) };
 }
 
 /**
@@ -209,7 +229,7 @@ export function svgGiro(p, datos, opciones = {}) {
   const xs = todos.map((v) => v[0]), ys = todos.map((v) => v[1]);
   const x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
   const lado = Math.max(x1 - x0, y1 - y0);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r2((x0 + x1 - lado) / 2)} ${r2((y0 + y1 - lado) / 2)} ${r2(lado)} ${r2(lado)}" class="diagrama-svg" data-vista="giro"${datos.detras ? ' data-detras="1"' : ''}>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r2((x0 + x1 - lado) / 2)} ${r2((y0 + y1 - lado) / 2)} ${r2(lado)} ${r2(lado)}" class="diagrama-svg" data-vista="giro"${datos.desde ? ` data-desde="${datos.desde}"` : ''}>`
     + `<g stroke="#111" stroke-width="${r2(radio * 0.014)}" stroke-linejoin="round">${cuerpo}</g>${flechas}</svg>`;
 }
 
