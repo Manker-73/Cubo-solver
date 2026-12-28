@@ -18,7 +18,7 @@
 # Capturas en docs/capturas/diagramas-*.png (no se suben) y resumen en docs/capturas/diagramas.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, ir
+from esperas import asentar, caja_de, cumple, ir
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -76,7 +76,7 @@ def diferencia(a, b):
 async def ampliar(pag, b, clave, fallos, captura=None):
     """Amplía el dibujo `b` con el teclado y con el puntero, y lo cierra de las cuatro maneras."""
     await b.scroll_into_view_if_needed()
-    ancho_chico = (await b.bounding_box())['width']
+    ancho_chico = (await caja_de(pag, b))['width']
     for abrir, cerrar in (('teclado', 'Escape'), ('teclado', 'Enter'), ('puntero', 'fuera'), ('puntero', 'dibujo')):
         antes = await pag.evaluate(SITIO)
         if abrir == 'teclado':
