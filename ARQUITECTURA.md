@@ -262,6 +262,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   eje y el ángulo y elige el arco que mejor se ve; `svgGiro(p, datos, { paleta })`. Vale para cualquier puzzle con `vista3D`/`giro3D`.
   `giro-palabras.js` lo explica (la letra, por familia; cuánto y hacia dónde, del modelo). En los datos, `notacion.giros` (a la vista) y
   `notacion.otros` (más grupos: plegados o con otro puzzle). Test: `tests/notacion.test.mjs` (cada giro usado, dibujado; dibujo = modelo).
+  `elegirVista(foto, mueve)`: la cámara de siempre o, si se ve menos de 1/10 de la capa, desde detrás o desde abajo. `ampliar-giro.js`: el dibujo ampliado, en una hoja encima.
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
 - **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,

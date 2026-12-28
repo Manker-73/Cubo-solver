@@ -257,3 +257,13 @@ las 24, como en la noche 16.)
   La fase de centros y su restricción se quedan (las usan Axis, Fisher, Windmill y Mastermorphix); sus tests, ahora con el Axis.
 - **Enlaces antiguos**: `#/shapemods/ghost` abre Shape Mods, con o sin `?caso=…`. Un caso de un puzzle que no existe ya no se aplica al que
   se abre en su lugar (antes se le habría intentado aplicar al Mirror); vale para todas las secciones. Haberlo dejado como último puzzle, o con colores propios, no falla (test).
+
+# Sesión «remates del repaso» (28/12/2026): Mastermorphix casi resuelto
+- **Encuentro a mitad de camino sobre el aspecto**: una tabla con los 46.741 aspectos a cuatro giros o menos del resuelto y, desde el estado, tres giros
+  más. Óptimo hasta 7. Subir a 4 o 5 la búsqueda de antes habría multiplicado por 13 cada giro el gasto, que un estado mezclado paga entero.
+- **Tope de 3.501 nodos** (todos los de hasta tres giros), los mismos que gastaba antes un mezclado. Si no encuentra nada, sigue el solver de siempre: las
+  soluciones de los mezclados y los scrambles no cambian.
+- El **aspecto** es un número (suma de uno al azar fijo por hueco, clase de pieza y orientación visible), sin pasar por `canonico`. Dos podrían coincidir:
+  toda solución se comprueba antes de darla.
+- La tabla se hace en `inicializar`, con las de Kociemba. A 5 giros serían 622.000 aspectos y ~5 s: no compensa.
+- A 8 giros o más vuelve a ~33 giros de media.

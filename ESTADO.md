@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «remates del repaso» (28/12/2026): Mastermorphix óptimo hasta 7 giros del resuelto (a 4, de 28,9 de media a 4) ✔ · los giros de la notación que casi no enseñan su capa, desde detrás o desde abajo, con un umbral medido ✔ · ampliar un dibujo no mueve nada ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 900,7 → 906,4 KB.
+
 > Sesión «repaso de lo nuevo» (28/12/2026): lo añadido desde el 23/12, revisado en cinco áreas ✔ · 13 hallazgos confirmados y arreglados (8 fallos y 5 de los tests) ✔ · ningún giro anima más de 180° en ningún puzzle ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 899,5 → 900,7 KB.
 
 > Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · HTML 887,8 → 899,5 KB.
 
-> Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Nada: la suite completa 52328929473 (85ab403, «repaso de lo nuevo») acabó bien ✔. Empieza la sesión «remates del repaso».
+- Suite completa 52351003571 (`gh run view 52351003571`), lanzada sobre dac294e («remates del repaso»).
 
 ## Situación por áreas
 
@@ -41,7 +41,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### Shape Mods (Mirror Blocks, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
   centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
-- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto); medidas supuestas (no publicadas) en el Windmill y el Mastermorphix
+- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto: el Mastermorphix, óptimo hasta 7); medidas supuestas (no publicadas) en el Windmill y el Mastermorphix
   (redondeado a ojo, solo en 3D; cortes a 1/5); pintar no cambia la forma.
 - **Pendiente**: búsqueda con los centros dentro (~25 giros).
 
@@ -73,14 +73,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ### Tutoriales
 - **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) (básicos de los 11 puzzles de la WCA) con 174+ algoritmos comprobados sobre el modelo, consejos de bandaged,
-  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis), y cada giro que usan, dibujado con su flecha en «Notación» (ampliable y explicado).
+  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis), y cada giro que usan, dibujado con su flecha en «Notación» (ampliable y explicado; desde detrás o desde abajo si no se vería su capa).
 - **Pendiente**: consejos de bandaged
   con un ejemplo de 4x4/5x5.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~901 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~906 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

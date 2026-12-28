@@ -263,3 +263,15 @@
 # Sesión «repaso de lo nuevo» (28/12/2026)
 - **FTO, qué cara va arriba**: mezclado no hay cara blanca. Vale cualquiera de las cuatro con triángulos blancos, verdes, grises o naranjas; con una del otro grupo (12 de
   las 24 formas de cogerlo) la primera arista amarilla entra volteada y no hay salida. El test lo prueba desde las 24, con los colores leídos del texto.
+
+# Sesión «remates del repaso» (28/12/2026): notación
+- **Desde qué lado se dibuja un giro** (sustituye al 2 % del dibujo): si con la cámara de siempre se ve menos de **1/10 de la capa** (superficie de sus
+  pegatinas en el dibujo entre la que tienen), desde detrás o desde abajo, lo que enseñe más, y se dice al pie y al ampliar.
+- Se mide sobre la propia capa y no sobre el dibujo entero: la punta del Pyraminx ocupa un 11 % como mucho desde cualquier lado, y el Skewb B, que apenas
+  enseña su capa, un 12,5 %. Con el 10 % del dibujo cambiarían las puntas y no el Skewb B.
+- Cerca del corte: 6x6 B (9,7 %) cambia; Axis B (10,6 %) y 5x5 B (10,8 %), no.
+- Las tres cámaras tienen lo de arriba arriba y ninguna es un espejo. El test lo comprueba y mide la capa en el SVG, en todos los tutoriales del índice.
+- **Ampliar, en una hoja encima**, como «Colores», y no con `grid-flow-row-dense` (la propuesta): quitaba el hueco, pero las demás tarjetas seguían
+  moviéndose. Se cierra con ✕, Escape, tocando fuera o el dibujo; el foco vuelve al dibujo, a la misma altura de la pantalla. En apaisado, el texto al lado.
+- La barra de scroll solo se reserva si ocupa sitio: `scrollbar-gutter` siempre puesto movía la página 7 px donde no la hay.
+- Los diagramas de los algoritmos se siguen ampliando en su tarjeta.

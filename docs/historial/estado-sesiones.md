@@ -2,6 +2,33 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «remates del repaso» (28/12/2026)
+
+Las tres propuestas de la segunda parte de `docs/historial/repaso-general.md`. Decisiones: `shapemods.md` y `aprender-y-tutoriales.md` en `docs/decisiones/`.
+
+### Hecho
+- **Mastermorphix casi resuelto**: búsqueda por los dos lados sobre el aspecto, óptima hasta 7 giros. 40 estados al azar por distancia (8: 15), giros de media (máximo):
+
+  | Giros de la mezcla | Antes | Ahora |
+  |--:|--:|--:|
+  | 1, 2, 3 | 1, 2, 3 | 1, 2, 3 |
+  | 4 | 28,9 (42) | 4,0 (4) |
+  | 5 | 30,6 (43) | 5,0 (5) |
+  | 6 | 30,6 (52) | 6,0 (6) |
+  | 7 | 33,1 (53) | 6,7 (7) |
+  | 8 | 34,7 (51) | 32,7 (51) |
+
+  Tiempo a 4 giros: 156 ms → menos de 1. 40 scrambles: las mismas longitudes una por una; 155 → 136 ms de mediana.
+- **Notación**: desde detrás, Megaminx BL, DBL y B, Pyraminx B y b, Skewb B, 6x6 B, 7x7 B y Clover DB; desde abajo, Megaminx D. Antes, solo Megaminx B y Clover DB.
+- **Ampliar un dibujo**: hoja encima de la página (`src/tutoriales/ampliar-giro.js`).
+
+### Verificación
+- `test:solo` de lo cambiado, humo, tipos y build ✔; sin cambios en las huellas. Tres tests de la app fallaron al partir el fichero en seis procesos (cada uno hace su build en la
+  misma carpeta); repetidos solos, pasan.
+- Chromium: los 15 tutoriales a 360/768/1280, oscuro y claro; ampliar y cerrar de cuatro maneras en todos, y en apaisado en 3x3, Megaminx y Square-1. Sin fallos.
+- Action rápida 52351003087 ✔; Pages 52351003050 ✔. Completa 52351003571, lanzada. La de la sesión anterior, 52328929473 ✔.
+- `dist/index.html`: 900,7 → 906,4 KB.
+
 ## Sesión «repaso de lo nuevo» (28/12/2026)
 
 Repaso de `542fe91..fca769a` en cinco áreas (agentes que solo leían) y arreglo de lo confirmado. Tabla completa y propuestas: `docs/historial/repaso-general.md`, segunda parte.

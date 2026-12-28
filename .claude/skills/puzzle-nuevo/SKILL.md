@@ -58,7 +58,7 @@ e «Interfaz común de un puzzle» en `ARQUITECTURA.md`. Decisiones de familias 
 ## 6. Tutorial (si lo lleva)
 - **Todo giro que usen sus algoritmos, dibujado en `notacion`** (`giros`, a la vista: uno de cada tipo con su contrario y su doble;
   `otros`: el resto, plegado, o los de otro puzzle). Lo exige `tests/notacion.test.mjs`, que también compara cada dibujo con el modelo.
-- El dibujo sale solo de `giro3D` (`src/tutoriales/diagrama-giro.js`): nada a mano. Solo hay que decir cómo se llaman sus letras en
+- El dibujo sale solo de `giro3D` (`src/tutoriales/diagrama-giro.js`): nada a mano, tampoco desde qué lado se ve (al menos 1/10 de la capa: lo exige el test). Solo hay que decir cómo se llaman sus letras en
   `src/tutoriales/giro-palabras.js` si no son las del cubo.
 
 ## 7. Documentación

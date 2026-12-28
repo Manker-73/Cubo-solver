@@ -116,7 +116,7 @@ arreglados**; ninguno descartado ni pendiente. Ocho son fallos de la app o de lo
 - Firefox, Safari, un móvil de verdad, apaisado y sin WebGL; cancelar muy tarde en las búsquedas más largas.
 - Sabotajes de `cercanos` y de parte de `app.test.mjs`.
 
-## Propuestas (sin hacer)
+## Propuestas (las tres, hechas en la sesión «remates del repaso», 28/12/2026)
 1. **Mastermorphix cerca del resuelto**: a 4 giros, 19 de 40 estados salen con 35–40, porque la búsqueda corta con piezas iguales llega a 3. Subirla a 4 o 5.
 2. **Dibujos de la notación que casi no enseñan su capa** (Megaminx D, BL y DBL; Pyraminx `b`): verlos desde detrás a partir de un 10 % de superficie visible, no del 2 %.
 3. **Al ampliar un dibujo de la notación** queda un hueco en su fila y la tarjeta salta abajo: `grid-flow-row-dense`.
