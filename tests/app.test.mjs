@@ -2215,6 +2215,20 @@ test('app: el estado del editor no se pierde al ir al tutorial y volver, al camb
   w.history.back();
   await hasta(() => !ver('herramienta').hidden && !generando(doc));
   igual('volver del tutorial');
+  // Ctrl+Z donde no se ve el editor no lo deshace a ciegas; en la herramienta, sí
+  const ctrlZ = () => doc.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true }));
+  for (const [hash, id] of [['#/', 'portada'], ['#/tutoriales/3x3', 'tutoriales']]) {
+    w.location.hash = hash;
+    await hasta(() => !ver(id).hidden);
+    ctrlZ();
+    await ir('#/wca/3x3', '3x3');
+    igual('Ctrl+Z en ' + hash);
+  }
+  ctrlZ();
+  assert.equal(w.cuboSolver.resuelto(), true, 'Ctrl+Z en la herramienta');
+  doc.querySelectorAll('#paleta .color')[1].click();
+  doc.querySelector('#vista-editor .pegatina').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  igual('pintado otra vez');
   // otro puzzle empieza resuelto, y cada uno conserva lo suyo; tampoco se mezcla con el 3x3 de Bandaged Cubes
   chipDe(doc, 'Skewb').click();
   await hasta(() => w.cuboSolver.estado().puzzle === 'skewb' && !generando(doc));
@@ -2379,6 +2393,9 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.match(ver('tipo-scramble').textContent, /acaba deformado/);
   const p = await cargarPuzzle('clover-jumbling');
   assert.match(ver('vista-scramble').textContent, /no tiene forma de cubo/);
+  // cada giro, entero en su línea (partido por el guion, UL-109.47 se leía UL-)
+  const giros = [...ver('scramble').querySelectorAll('span.whitespace-nowrap')].map((x) => x.textContent);
+  assert.deepEqual(giros, p.parsear(ver('scramble').textContent));
   ver('cargar').click();
   const cargado = [...w.cuboSolver.editor()];
   assert.equal(p.jumbling.tieneFormaDeCubo(cargado), false);

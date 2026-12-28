@@ -5,6 +5,7 @@
 #   - su scramble acaba deformado: imagen en 3D (sin botón 2D), «Cargar» y «Colocar piezas», que explica por qué no;
 #   - un caso del enlace, girar a mano (animado) una arista libre y tocar una bloqueada (dice por qué);
 #   - 20 giros al azar, resolver, reproducir en 3D (capturas a mitad de giro y fps) y hasta «Resuelto»; vista 2D;
+#   - ningún giro del scramble partido en dos líneas;
 #   - sin errores de consola, sin scroll horizontal, botones de 44 px o más.
 # (TEMAS=oscuro o TEMAS=claro: solo ese tema.) Capturas en docs/capturas/clover-jumbling-*, resumen en docs/capturas/clover-jumbling-resumen.json.
 import asyncio, json, os, sys, time
@@ -51,6 +52,16 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
           .map((b) => [b.textContent, b.getBoundingClientRect()]).filter(([, r]) => r.width < 44 || r.height < 44).map(([t]) => t)""")
         if chicos: fallos.append(f'{clave}: botones de menos de 44 px ({donde}): {chicos}')
 
+    async def giros_partidos():
+        # giros del scramble con más de una línea (UL-109.47 partido por el guion se lee UL-)
+        return await pg.evaluate("""() => {
+          const el = document.getElementById('scramble'), malos = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n; (n = w.nextNode());) for (const m of n.data.matchAll(/\\S+/g)) {
+            const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+            if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) malos.push(m[0]);
+          }
+          return malos; }""")
+
     datos = {}
     await ir(pg, BASE + '#/')
     chips = await pg.evaluate("""[...document.querySelectorAll('article[data-seccion="others"] ul li')].map((x) => x.textContent)""")
@@ -71,6 +82,8 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     if await pg.evaluate(MENSAJE_ERROR): fallos.append(f'{clave}: el caso del enlace da error')
     # el scramble: acaba deformado, con la imagen en 3D (también si se había elegido la 2D en otro puzzle)
     if 'deformado' not in await pg.text_content('#tipo-scramble'): fallos.append(f'{clave}: el tipo de scramble no dice que acaba deformado')
+    partidos = await giros_partidos()
+    if partidos: fallos.append(f'{clave}: giros del scramble partidos en dos líneas: {partidos}')
     if not await pg.locator('#vista3d-scramble').is_visible() or await pg.locator('#vista-scramble').is_visible(): fallos.append(f'{clave}: la imagen del scramble no está en 3D')
     if await pg.locator('#modo-previa').is_visible(): fallos.append(f'{clave}: el scramble ofrece una vista 2D que no existe')
     await pg.locator('#vista3d-scramble').scroll_into_view_if_needed()

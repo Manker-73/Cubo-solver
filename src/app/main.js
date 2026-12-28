@@ -726,6 +726,14 @@ function mostrarGenerando(p) {
   pintarPrevia();
 }
 
+/** El texto de un scramble, con cada giro en una sola línea: partido por el guion, UL-109.47 se leía UL-, que es otro giro. @param {string} texto */
+const girosEnteros = (texto) => texto.split(/(\s+)/).filter(Boolean).map((x) => {
+  if (/^\s/.test(x)) return document.createTextNode(x);
+  const s = document.createElement('span');
+  s.className = 'whitespace-nowrap';
+  s.textContent = x;
+  return s;
+});
 function mostrarScramble(p, movimientos) {
   repScr.cancelar();
   st.scramble = movimientos;
@@ -739,7 +747,8 @@ function mostrarScramble(p, movimientos) {
   $('panel-scramble').dataset.puzzle = p.id;
   const texto = p.formatear(st.scramble);
   const el = $('scramble');
-  el.textContent = !st.scramble.length && p.bloqueos ? 'Con estos bloques no hay ningún movimiento posible (mira «Tus bloques»).' : texto;
+  if (!st.scramble.length && p.bloqueos) el.textContent = 'Con estos bloques no hay ningún movimiento posible (mira «Tus bloques»).';
+  else el.replaceChildren(...girosEnteros(texto));
   el.classList.remove('generando');
   el.classList.toggle('largo', texto.length > 140);
   $('longitud').textContent = p.describirLongitud ? p.describirLongitud(st.scramble) : `${st.scramble.length} movimientos`;
@@ -1789,6 +1798,7 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   $('vista-editor').addEventListener('click', alPulsarPegatina);
   $('deshacer').addEventListener('click', deshacer);
   document.addEventListener('keydown', (ev) => {
+    if ($('herramienta').hidden) return; // en la portada o en Tutoriales el editor no se ve, pero se conserva
     if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !/input|textarea/i.test(ev.target.tagName)) { ev.preventDefault(); deshacer(); }
   });
   $('resetear').addEventListener('click', () => { recordar(); quitarSolucion(); st.seleccion = null; st.editor = st.p.estadoResuelto(); limpiarMensajes(); pintarEditor(); });
