@@ -37,6 +37,7 @@ export const TUTORIAL_FTO = {
       {
         titulo: 'Aristas amarillas',
         texto: [
+          'No hay centros que digan cuál es la cara blanca: pon arriba una cara con triángulos blancos, verdes, grises o naranjas. Vale cualquiera de las cuatro, y esa será la blanca. Con una de las otras cuatro, las aristas entrarían volteadas.',
           'Empieza por la cara que no se ve, D (amarilla), con el blanco arriba. Necesita tres aristas: amarillo-verde, amarillo-gris y amarillo-naranja. La cara blanca y las tres que comparten lado con ella (roja, morada y azul) no tocan ninguna de esas tres, así que puedes girarlas sin miedo.',
           'Con el verde delante, busca la arista amarillo-verde y llévala, girando solo esas cuatro caras, a uno de los dos lados de F que tocan a R y a L. Un giro de F la baja a su sitio: F si está a la derecha, F\' si está a la izquierda. Si está abajo pero en el hueco de otra, sácala antes girando la cara de ese hueco.',
           'Gira el puzzle entero, sin mover el blanco de arriba, para tener delante el gris y repite con la amarillo-gris; después el naranja con la amarillo-naranja.',

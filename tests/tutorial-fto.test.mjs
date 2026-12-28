@@ -234,6 +234,59 @@ test('tutorial FTO: lo que dicen los textos de las piezas, los colores y los gru
   assert.ok(ESTANDAR);
 });
 
+test('tutorial FTO: en uno mezclado, la cara que va arriba se elige como dice el texto, y desde ahí se resuelve', () => {
+  const texto = TUTORIAL_FTO.partes[0].etapas[0].texto.join('\n');
+  const m = /pon arriba una cara con triángulos (\w+), (\w+), (\w+) o (\w+)/.exec(texto);
+  assert.ok(m, 'el tutorial no dice qué cara va arriba');
+  const valen = m.slice(1).map((c) => p.paleta.findIndex((x) => x.nombre.startsWith(c.replace(/e?s$/, ''))));
+  const rng = rngConSemilla(31);
+  const deU = [...T].filter(([k]) => k.startsWith('U:')).map(([, i]) => i);
+  for (let i = 0; i < 5; i++) {
+    const e = aplicar(R0, p.generarScramble(rng));
+    let buenas = 0;
+    for (const giro of geo.rotaciones) {
+      const x = giro.map((j) => e[j]);
+      const si = deU.map((j) => valen.includes(x[j]));
+      assert.equal(new Set(si).size, 1, 'los tres triángulos de una cara dicen lo mismo');
+      if (si[0]) { buenas++; seguirTutorial(x); } else assert.throws(() => seguirTutorial(x), 'con una cara del otro grupo arriba no se puede');
+    }
+    assert.equal(buenas, 12);
+  }
+});
+
+test('tutorial FTO: lo que los textos dicen que hace cada giro y cada algoritmo es lo que hace', () => {
+  const V = { delante: 'FLRU', 'abajo izquierda': ['F', 'L', 'D', 'BL'], 'abajo derecha': ['F', 'R', 'D', 'BR'], 'arriba derecha': ['U', 'R', 'B', 'BR'] };
+  const esquina = (v) => E.get(nombre([...V[v]]));
+  const tri = (cara, lado) => [triangulo(ESTANDAR, cara, lado === 'derecha' ? 'R' : 'L', cara === 'F' ? 'D' : 'B')];
+  const FI = tri('F', 'izquierda'), FD = tri('F', 'derecha'), UI = tri('U', 'izquierda'), UD = tri('U', 'derecha');
+  const arista = (a, b) => A.get(nombre([a, b]));
+  /** ¿La pieza de cada sitio acaba en el siguiente? */
+  const lleva = (movs, sitios) => { const r = aplicar(ID, p.parsear(movs)); return sitios.slice(1).every((s, i) => s.every((x) => sitios[i].includes(r[x]))); };
+  const todo = etapas.flatMap((x) => [...x.texto, ...(x.algoritmos || []).map((a) => `${a.nombre}: ${a.texto}`)]).join('\n');
+  const algDe = (n) => etapas.flatMap((x) => x.algoritmos || []).find((a) => a.nombre === n).alg;
+  const [d, ai, ad, arr] = ['delante', 'abajo izquierda', 'abajo derecha', 'arriba derecha'].map(esquina);
+  for (const [frase, movs, sitios] of [
+    ["F si está a la derecha, F' si está a la izquierda", 'F', [arista('F', 'R'), arista('F', 'D')]],
+    ["F si está a la derecha, F' si está a la izquierda", "F'", [arista('F', 'L'), arista('F', 'D')]],
+    ['Al hueco de la derecha: Lleva la arista de arriba, detrás, al hueco entre F y R.', algDe('Al hueco de la derecha'), [arista('U', 'B'), arista('F', 'R')]],
+    ['Al hueco de la izquierda: El espejo: la misma arista, al hueco entre F y L.', algDe('Al hueco de la izquierda'), [arista('U', 'B'), arista('F', 'L')]],
+    ['Cruzadas: La de delante baja a la izquierda, esa sube a la derecha y la de arriba a la derecha viene delante.', algDe('Cruzadas'), [d, ai, arr, d]],
+    ['De una cara: Las tres de la cara R: la de delante baja, la de abajo sube y la de arriba viene delante.', algDe('De una cara'), [d, ad, arr, d]],
+    ['De una cara, al revés: Las mismas tres en el otro sentido: la de delante sube, la de arriba baja y la de abajo viene delante.', algDe('De una cara, al revés'), [d, arr, ad, d]],
+    ['ponlas una delante y otra arriba a la derecha', algDe('Girar dos esquinas'), [d, d]],
+    ['Da media vuelta a la de delante y a la de arriba a la derecha.', algDe('Girar dos esquinas'), [arr, arr]],
+    ['La secuencia de la izquierda sube el de F de abajo a la izquierda, y saca de U el de arriba a la izquierda.', algDe('Subir por la izquierda'), [UI, FI, UD]],
+    ['sube el de abajo a la derecha y saca el de arriba a la derecha', algDe('Subir por la derecha'), [UD, FD, UI]],
+    ['el de F de abajo a la izquierda sube a U, a la derecha; el de ahí pasa a la izquierda, y el de la izquierda baja a F', algDe('Subir por la izquierda'), [FI, UD, UI, FI]],
+    ['el de F de abajo a la derecha sube a U, a la izquierda; el de ahí pasa a la derecha, y el de la derecha baja a F', algDe('Subir por la derecha'), [FD, UI, UD, FD]],
+  ]) {
+    assert.ok(todo.includes(frase), `ya no dice: «${frase}»`);
+    assert.ok(lleva(movs, sitios), `no es verdad: «${frase}»`);
+  }
+  const g = aplicar(ID, p.parsear(algDe('Girar dos esquinas')));
+  for (const s of [d, arr]) assert.ok(s.every((x) => g[x] !== x), 'giradas media vuelta');
+});
+
 test('tutorial FTO: el robot detecta un algoritmo cambiado (sabotaje)', () => {
   const e = aplicar(R0, p.parsear("U R F' L B D' BR BL U' F R' L D B' BR' U F"));
   assert.ok(seguirTutorial(e).movimientos.length > 0);
