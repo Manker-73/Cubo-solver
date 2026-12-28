@@ -1,8 +1,9 @@
 // Megaminx: geometría (132 pegatinas, red de dos "flores"), giros de las 12 caras,
 // movimientos Pochmann de los scrambles y rotaciones del puzzle entero.
 //
-// Los colores (PALETA_MEGA, color i = cara i) y la red están comprobados con un
-// Megaminx físico: no cambiarlos.
+// Colores (PALETA_MEGA, color i = cara i): los del Megaminx de Óscar y los de TNoodle (MegaminxPuzzle.java), cara a
+// cara. Opuestas: blanco–gris, azul–celeste, rojo–naranja, verde oscuro–verde claro, morado–rosa y amarillo–crema
+// (tests/megaminx.test.mjs). La red también está comprobada con un Megaminx físico.
 //
 // Nombres de las caras (convención más habitual en algoritmos y simuladores):
 //   arriba U; anillo superior, en sentido horario visto desde arriba: F, R, BR, BL, L;
@@ -18,13 +19,13 @@ export const PALETA_MEGA = [
   { nombre: 'blanco', hex: '#f4f4f4' },        // U
   { nombre: 'verde oscuro', hex: '#1f7a3a' },  // F
   { nombre: 'rojo', hex: '#d62828' },          // R
-  { nombre: 'morado', hex: '#7b3fb5' },        // BR
+  { nombre: 'azul', hex: '#1d5ad8' },          // BR
   { nombre: 'amarillo', hex: '#ffd60a' },      // BL
-  { nombre: 'azul', hex: '#1d5ad8' },          // L
+  { nombre: 'morado', hex: '#7b3fb5' },        // L
   { nombre: 'gris', hex: '#9aa0a6' },          // D
-  { nombre: 'verde claro', hex: '#7dd35b' },   // DR
+  { nombre: 'crema', hex: '#f1e3b5' },         // DR
   { nombre: 'rosa', hex: '#f28cc0' },          // DBR
-  { nombre: 'crema', hex: '#f1e3b5' },         // B
+  { nombre: 'verde claro', hex: '#7dd35b' },   // B
   { nombre: 'naranja', hex: '#f77f00' },       // DBL
   { nombre: 'celeste', hex: '#5bc0eb' },       // DL
 ];

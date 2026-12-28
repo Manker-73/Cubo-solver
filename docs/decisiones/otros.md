@@ -44,7 +44,7 @@
   20,55 y 509 ms (no compensa).
 
 ## Supuestos (por comprobar con un Kilominx físico)
-- Colores: los del Megaminx de Óscar. Otras marcas pueden cambiarlos (se pueden personalizar, pero no el orden de las piezas).
+- Colores: los del Megaminx de Óscar (corregidos el 28/12/2026: `wca-otros.md`, al final). Otras marcas pueden cambiarlos (se pueden personalizar, pero no el orden de las piezas).
 
 # Sesión «Mixup Cube 3x3x3» (24/12/2026)
 

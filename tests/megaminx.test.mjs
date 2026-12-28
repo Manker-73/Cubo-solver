@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import p from '../src/puzzles/megaminx.js';
-import { geo, CARAS, IDX, MOVS_CARA, VECINAS } from '../src/puzzles/megaminx-geo.js';
+import kilominx from '../src/puzzles/kilominx.js';
+import { geo, CARAS, IDX, MOVS_CARA, VECINAS, normales } from '../src/puzzles/megaminx-geo.js';
 import { ESQUINAS, ARISTAS, CENTROS, modelo, sigmaDeCentros, reetiquetar } from '../src/puzzles/megaminx-piezas.js';
 import { analizarGrupo, cotaInferiorConteo, ORDEN_ESQUINAS, ORDEN_ARISTAS, ORDEN_TOTAL } from '../src/puzzles/megaminx-grupo.js';
 import { inicializarUltima, resolverUltima, ESQ_LL, ARI_LL, _interno as LL } from '../src/puzzles/megaminx-ultima.js';
@@ -30,6 +31,20 @@ test('Megaminx: 132 pegatinas, 11 por cara, giros de orden 5', () => {
     assert.ok(p.estaResuelto(e), m + '^5');
   }
   assert.ok(p.estaResuelto(p.aplicarSecuencia(e0, ['R++', 'R--'])));
+});
+
+// Comprobado por Óscar con su Megaminx (28/12/2026) y contra TNoodle (MegaminxPuzzle.java, defaultColorScheme), cara a cara
+test('Megaminx: colores: las seis parejas de caras opuestas y el esquema de TNoodle', () => {
+  const color = (c) => p.paleta[IDX[c]].nombre;
+  const TNOODLE = { U: 'blanco', BL: 'amarillo', BR: 'azul', R: 'rojo', F: 'verde oscuro', L: 'morado', D: 'gris', DR: 'crema', DBR: 'rosa', B: 'verde claro', DBL: 'naranja', DL: 'celeste' };
+  for (const c of CARAS) assert.equal(color(c), TNOODLE[c], c);
+  const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const parejas = CARAS.map((c, f) => [color(c), color(CARAS[normales.findIndex((n) => punto(n, normales[f]) < -0.99)])].sort().join(' – '));
+  assert.deepEqual([...new Set(parejas)].sort(), ['amarillo – crema', 'azul – celeste', 'blanco – gris', 'morado – rosa', 'naranja – rojo', 'verde claro – verde oscuro']);
+  // las dos esquinas blancas de la cara roja: con el verde oscuro y con el azul
+  const deLaRoja = ESQUINAS.map((q) => q.caras.map((f) => p.paleta[f].nombre)).filter((q) => q.includes('blanco') && q.includes('rojo')).map((q) => q.find((c) => c !== 'blanco' && c !== 'rojo')).sort();
+  assert.deepEqual(deLaRoja, ['azul', 'verde oscuro']);
+  assert.deepEqual(kilominx.paleta, p.paleta);
 });
 
 test('Megaminx: scrambles con el formato de Pochmann (y estados válidos)', () => {

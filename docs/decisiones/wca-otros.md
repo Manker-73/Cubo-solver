@@ -12,7 +12,7 @@
 ## Megaminx
 - Notación Pochmann: 7 líneas de 10 movimientos R/D alternos (empezando por R), cada uno `++` o `--` al azar, y la línea termina en `U` si el último fue `D++` o en `U'` si fue `D--` (como TNoodle).
 - ~~`R++` gira todo menos la capa de la cara opuesta a R, 144° en sentido horario visto desde R~~ **(mal; corregido en la noche 5: ver "Corrección: R++ y vista previa del scramble")**; `D++` gira todo menos la capa de U, 144° en sentido horario visto desde D. La vista previa se calcula con el motor geométrico (132 pegatinas, dos "flores").
-- Los 12 colores eran orientativos en la noche 1 (no hay un esquema único oficial). **Noche 5: confirmados** con un Megaminx físico, igual que la red (ver abajo).
+- Los 12 colores eran orientativos en la noche 1 (no hay un esquema único oficial). ~~**Noche 5: confirmados** con un Megaminx físico~~ (**mal**: había dos parejas de caras cambiadas; corregido el 28/12/2026, al final de este fichero). La red sí (ver abajo).
 
 # Noche 2
 
@@ -54,7 +54,7 @@
 
 # Noche 5: Megaminx (validador, solver y editor)
 
-## Colores y red: confirmados
+## Colores y red: confirmados (los colores, mal: corregidos el 28/12/2026, al final de este fichero)
 - El esquema de colores y la red (dos "flores": U con sus 5 vecinas vistas desde arriba y D con las suyas vistas desde abajo) están **comprobados con un Megaminx físico**. No se han tocado: color *i* = cara *i* (U blanco, F verde oscuro, R rojo, BR morado, BL amarillo, L azul, D gris, DR verde claro, DBR rosa, B crema, DBL naranja, DL celeste).
 - Lo único que ha cambiado en `megaminx-geo.js` (la geometría salió de `megaminx.js` sin cambios) son los **nombres internos** de las caras del anillo inferior, que estaban desplazados una posición (la cara 7, que está delante a la derecha, se llamaba "DBR"). Solo eran nombres internos (no salían en ningún sitio); ahora se calculan comprobados con un test (vecinas de cada cara).
 
@@ -277,3 +277,13 @@ Ningún cambio en `main.js`: el FTO entra por el registro (sale de `PUZZLES_PRON
 3. Desde el resuelto, `U F U' F'`: ninguna arista cambia. Con `L' R' L R` detrás, solo dos esquinas giran media vuelta (y triángulos).
 4. Desde el resuelto, `L U' R U R' L F R' F' R L`: solo se ven cambiados un triángulo blanco y uno verde.
 5. Resolverlo entero solo con el tutorial, y si algún texto no se entiende.
+
+# Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx
+- **La nota de la noche 5 que daba los colores por confirmados estaba equivocada.** Óscar los ha comparado con su Megaminx: BR y L estaban
+  cambiados (morado y azul), y DR y B también (verde claro y crema). Ahora: U blanco, F verde oscuro, R rojo, BR azul, BL amarillo, L morado,
+  D gris, DR crema, DBR rosa, B verde claro, DBL naranja, DL celeste.
+- Opuestas: blanco–gris, azul–celeste, rojo–naranja, verde oscuro–verde claro, morado–rosa, amarillo–crema. Coincide cara a cara con el
+  esquema por defecto de TNoodle (`MegaminxPuzzle.java`, `defaultColorScheme`, leído ese día). Test en `tests/megaminx.test.mjs`.
+- El Kilominx usa la misma paleta y se corrige a la vez. Solo cambian los nombres y tonos de los índices 3, 5, 7 y 9: estados, giros,
+  enlaces y soluciones, iguales. Los colores personalizados se guardan por cara: siguen en la cara en la que se pusieron.
+- El FTO (colores, secuencias y tutorial), comprobado por Óscar ese mismo día.
