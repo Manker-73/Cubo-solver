@@ -35,6 +35,8 @@ const largo = (/** @type {number[]} */ a) => Math.sqrt(dot(a, a));
 
 // ---------- cuaterniones enteros ----------
 const mcd = (/** @type {number} */ a, /** @type {number} */ b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };
+/** Giro que lleva una pieza a una postura a la que no llegan los giros de ANGULOS que alinean algo. */
+export class PosturaDesconocida extends Error {}
 /** Mayor componente de una postura: con giros de ANGULOS solo salen 696 posturas y ninguna pasa de 7 (docs/decisiones/clover.md). */
 const MAXIMO = 7;
 /** Primitivo y con el primer componente no nulo positivo (q y −q son la misma rotación). @param {number[]} q @returns {Cuaternion} */
@@ -42,7 +44,7 @@ export function normalizar(q) {
   const g = mcd(mcd(q[0], q[1]), mcd(q[2], q[3]));
   const s = (q[0] || q[1] || q[2] || q[3]) < 0 ? -g : g;
   const r = /** @type {Cuaternion} */ (q.map((x) => x / s + 0));
-  if (!g || r.some((x) => Math.abs(x) > MAXIMO)) throw new Error('Clover con jumbling: postura fuera de rango');
+  if (!g || r.some((x) => Math.abs(x) > MAXIMO)) throw new PosturaDesconocida('Clover con jumbling: postura fuera de rango');
   return r;
 }
 /** a·b (primero b y luego a). @param {number[]} a @param {number[]} b */
@@ -325,7 +327,7 @@ function alineaciones(k, p, e) {
         const ang = (Math.atan2(dot(cruz(u, v), a) / Math.SQRT2, dot(u, v)) * 180) / Math.PI;
         if (Math.abs(ang) < 1e-6) continue;
         const i = ANGULOS.findIndex((q) => Math.abs(q.grados - Math.abs(ang)) < 1e-6);
-        if (i < 0) throw new Error(`Clover con jumbling: alineación a ${ang}°, que no está en ANGULOS`);
+        if (i < 0) throw new PosturaDesconocida(`Clover con jumbling: alineación a ${ang}°, que no está en ANGULOS`);
         const g = i === 0 ? 0 : ang > 0 ? -i : i;
         if (!r.includes(g)) r.push(g);
       }

@@ -12,7 +12,7 @@ import { definirPuzzle } from '../core/puzzle.js';
 import { rngSeguro } from '../core/rng.js';
 import clover from './clover.js';
 import {
-  ANGULOS, ARISTAS, CENTROS, IDENTIDAD, PIEZAS, anguloGiro, bloqueadas, componer, cuaternionDe, esPostura, girar, leerGiro,
+  ANGULOS, ARISTAS, CENTROS, IDENTIDAD, PIEZAS, PosturaDesconocida, anguloGiro, bloqueadas, componer, cuaternionDe, esPostura, girar, leerGiro,
   fueraDeForma, matriz, nombreGiro, paradas, piezasDentro, piezasPartidas, porMatriz, posturasResueltas, sitio, tieneFormaDeCubo,
 } from './clover-jumbling-geo.js';
 import { aColores, bucles, hojasEnCasa, orbitaDePetalo, resolverCubo, resolverPosturas, simplificar, volverAlCubo } from './clover-jumbling-solver.js';
@@ -43,7 +43,24 @@ function motivoBloqueo(P, e) {
 function aplicar(P, mov) {
   const m = leerGiro(mov);
   if ((bloqueadas(P) >> m.e) & 1) throw new Error(motivoBloqueo(P, m.e));
-  return girar(P, m);
+  const Q = girarSiSePuede(P, m);
+  if (!Q) throw new Error(`no se puede girar ${nombreGiro(m)} desde esta posición: a ese ángulo no se alinea nada.`);
+  return Q;
+}
+/**
+ * El giro, o null si deja alguna pieza en una postura fuera de las conocidas. Los ángulos raros (31,59°, 77,88°…) solo valen desde
+ * donde los ofrece «Girar a mano»; escritos en un enlace desde otra forma, dejaban el editor con errores internos.
+ * @param {Posturas} P @param {Giro} m
+ */
+function girarSiSePuede(P, m) {
+  try {
+    const Q = girar(P, m), b = bloqueadas(Q);
+    ARISTAS.forEach((_, e) => { if (!((b >> e) & 1)) paradas(Q, e); });
+    return Q;
+  } catch (err) {
+    if (err instanceof PosturaDesconocida) return null;
+    throw err;
+  }
 }
 /** @param {Posturas} P */
 const estaResuelto = (P) => tieneFormaDeCubo(P) && hojasEnCasa(P) && aColores(P).every((c, i) => c === COLORES_RESUELTO[i]);

@@ -229,6 +229,30 @@ test('Clover con jumbling: solver desde cualquier forma (paseos al azar), giro a
   assert.ok(r === null || r.movs.length > 0);
 });
 
+test('Clover con jumbling: un ángulo que desde esa posición no lleva a ninguna parada se rechaza diciéndolo, sin errores internos', () => {
+  for (const c of ['UF+102.12', 'UF+77.88', 'UF+31.59 UF-109.47', 'UR-31.59 UR-31.59']) {
+    assert.throws(() => p.aplicarSecuencia(p.estadoResuelto(), p.parsear(c)), /no se puede girar .* desde esta posición/, c);
+  }
+  // cualquier giro de la notación, desde cualquier forma: o se rechaza con su motivo o deja un estado con el que la app puede seguir
+  const rng = rngConSemilla(41);
+  const giros = p.girosManuales(p.estadoResuelto()).flatMap(({ nombre }) => ['', '+', '-', ...['109.47', '38.94', '102.12', '31.59', '148.41', '77.88', '141.06'].flatMap((g) => [`+${g}`, `-${g}`])].map((g) => nombre + g))
+    .filter((m) => { try { p.infoMovimiento(m); return true; } catch { return false; } });
+  assert.ok(giros.length > 100);
+  let hechos = 0;
+  for (let i = 0; i < 60; i++) {
+    let e = p.estadoResuelto();
+    for (let k = 0; k < 25; k++) {
+      const m = giros[Math.floor(rng() * giros.length)];
+      let e2;
+      try { e2 = p.aplicarMovimiento(e, m); } catch (x) { assert.match(x.message, /está bloqueada|no se puede girar/); continue; }
+      e = e2; hechos++;
+      assert.equal(p.girosManuales(e).length, 12);
+    }
+    if (i % 6 === 0) { const s = p.resolver(e); assert.ok(!s.ok || p.estaResuelto(p.aplicarSecuencia(e, s.movimientos))); }
+  }
+  assert.ok(hechos > 200, String(hechos));
+});
+
 test('Clover con jumbling: validador', () => {
   const no = (e, re) => { const v = p.validar(e); assert.equal(v.resultado, 'imposible'); assert.match(v.errores.join(' '), re); };
   no(R.slice(1), /44 piezas/);
