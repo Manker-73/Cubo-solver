@@ -475,6 +475,9 @@ function instalarWorker(window, registro) {
         globalThis.self = globalThis;
         self.postMessage = (m) => parentPort.postMessage(m);
         const senales = workerData.senales;
+        // con la espera puesta, cada lectura del reloj lo adelanta: la app pregunta por primera vez a los 200 ms, y una búsqueda
+        // al azar puede acabar antes en una máquina rápida (y entonces no preguntaría nunca)
+        if (senales) { const ahora = performance.now.bind(performance); let salto = 0; performance.now = () => ahora() + (Atomics.load(senales, 1) ? (salto += 300) : salto); }
         if (senales) globalThis.XMLHttpRequest = class {
           open(metodo, url) { this.n = Number(url.split('/')[1]); }
           send() {
