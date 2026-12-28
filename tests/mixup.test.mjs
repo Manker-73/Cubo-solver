@@ -233,6 +233,16 @@ test('Mixup: una arista volteada suelta se resuelve en 8 giros, los de wikiwiki'
   assert.equal(s.movimientos.length, 8);
 });
 
+test('Mixup: una arista volteada suelta, cualquiera de las 12, son 8 giros', () => {
+  for (let h = 6; h < 18; h++) {
+    const e = p.estadoResuelto();
+    G.DE_HUECO[h].forEach((x, k) => { e[x] = R[G.DE_HUECO[h][(k + 2) % 4]]; });
+    const s = p.resolver(e);
+    assert.ok(s.ok && p.estaResuelto(unoAUno(e, s.movimientos)), G.NOMBRE_HUECO[h]);
+    assert.equal(s.movimientos.length, 8, `${G.NOMBRE_HUECO[h]}: ${s.movimientos.join(' ')}`);
+  }
+});
+
 test('Mixup: los arreglos llevan cualquier cubo «imposible» (2.880 clases: centros, volteo y paridad) a uno de 3x3', () => {
   const A = crearArreglos();
   assert.equal(A.size, 720 * 2 * 2, 'todas: con forma de cubo no hay ninguna restricción más que la de las esquinas');

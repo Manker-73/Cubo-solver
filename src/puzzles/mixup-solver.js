@@ -305,6 +305,27 @@ function arreglar(e0, caminos) {
     return { movs, e };
   }).sort((a, b) => a.movs.length - b.movs.length);
 }
+/** Arreglos directos que se pasan al 3x3: los que dejan menos pegatinas fuera de su cara. */
+const MAX_DIRECTOS = 4;
+/**
+ * Con forma de cubo, el arreglo desde ahí mismo, visto desde las simetrías del cubo: la tabla guarda uno por clase, que voltea o
+ * cambia unas piezas concretas, y la que sobra puede ser otra. Primero, los que dejan el cubo más ordenado.
+ * @param {EstadoPegatinas} e0
+ */
+function arreglosDirectos(e0) {
+  const [{ movs }] = arreglar(e0, [[]]);
+  /** @type {Map<string, { movs: Movimiento[], e: EstadoPegatinas, fuera: number }>} */
+  const r = new Map();
+  for (const s of nombresPorSimetria()) {
+    const ms = movs.map((m) => /** @type {string} */ (s.get(m)));
+    const e = ms.reduce((x, m) => permutar(x, /** @type {number[]} */ (PERMS.get(m))), e0), clave = e.join('');
+    if (r.has(clave) || !tieneFormaDeCubo(e) || !esDe3x3(e)) continue;
+    let fuera = 0;
+    for (let i = 0; i < 54; i++) if (e[i] !== e[i - (i % 9) + 4]) fuera++;
+    r.set(clave, { movs: ms, e, fuera });
+  }
+  return [...r.values()].sort((a, b) => a.fuera - b.fuera).slice(0, MAX_DIRECTOS).map(({ movs: m, e }) => ({ movs: m, e }));
+}
 export const PRESUPUESTO = { candidatos: 8, nodosForma: 1_500_000, nodosCara: 3_000, objetivo: 18, giros: 40 };
 // tras un giro no vale otro de la misma capa ni, en el mismo eje, uno de una capa anterior (conmutan: basta un orden)
 const ORDEN = GIROS.map((m) => { const { eje, lado } = CAPAS[leerGiro(m).capa]; return eje * 4 + lado + 1; });
@@ -358,7 +379,7 @@ export function volverAlCubo(e0, op = PRESUPUESTO) {
   for (let L = Math.max(1, h0); L <= op.giros && !candidatos.length && nodos < op.nodosForma; L++) buscar(c0, x0, L);
   if (!candidatos.length && cubos.length) candidatos.push(...arreglar(e0, cubos).slice(0, op.candidatos));
   // con forma de cubo, también el arreglo desde ahí mismo: una arista volteada son 8 giros y no hace falta deshacer nada más
-  else if (candidatos.length && candidatos[0].movs.length && tieneFormaDeCubo(e0)) candidatos.push(...arreglar(e0, [[]]));
+  if (candidatos[0]?.movs.length && tieneFormaDeCubo(e0)) candidatos.push(...arreglosDirectos(e0));
   return { candidatos, nodos, minimo: h0 };
 }
 
