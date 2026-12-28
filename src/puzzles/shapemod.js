@@ -23,7 +23,7 @@
 // una tabla con todas las posiciones (shapemod2-solver.js).
 
 import { definirPuzzle } from '../core/puzzle.js';
-import { rngSeguro, entero } from '../core/rng.js';
+import { rngSeguro, rngConSemilla, entero } from '../core/rng.js';
 import {
   MOV_CUBO, NOMBRES_MOV, multiplicar, cuboResuelto, inversaCubo, resolverKociemba, inicializarKociemba,
   kociembaListo, msTablasKociemba, paridad8, resolverCortoKociemba,
@@ -470,25 +470,84 @@ export function crearShapeMod(def) {
     return (solver2 = crearSolver2(TODOS.filter((k) => !invisible[k]), resueltos));
   }
   /**
-   * (piezas iguales) Solución de hasta `max` giros, o null. El reparto canónico de las piezas iguales puede dejar un
-   * estado a un giro del resuelto lejos de él para Kociemba: esto mira el aspecto, no qué pieza igual es cada una.
+   * (piezas iguales) Número del aspecto de un estado: el mismo para todos los que se ven iguales, sin buscar su reparto
+   * canónico. Suma, hueco a hueco, un número al azar fijo de lo que se ve en él: la clase de la
+   * pieza y su orientación visible. Dos aspectos podrían coincidir (menos de uno en un millón de búsquedas): quien lo usa comprueba la solución.
    */
-  function resolverCorto(e, max) {
-    const camino = [];
-    const buscar = (x, quedan) => {
-      const c = canonico(x);
-      if (piezasResueltas(c) && c.ct.every((t) => t === 0)) return true;
-      if (!quedan) return false;
-      const ult = camino.length ? camino[camino.length - 1][0] : '';
-      for (const m of NOMBRES_MOV) {
-        if (m[0] === ult || (OPUESTA[m[0]] === ult && CARAS.indexOf(m[0]) < 3)) continue;
-        camino.push(m);
-        if (buscar(aplicarPiezas(x, m), quedan - 1)) return true;
-        camino.pop();
+  let numeros = null;
+  function aspecto(e) {
+    if (!numeros) {
+      const rng = rngConSemilla(26);
+      const clase = TODOS.map((k) => { const c = clases.find((l) => l.includes(k)); return c ? c[0] : k; });
+      const azar = Array.from({ length: 26 * 26 * 4 }, () => entero(rng, 2 ** 32) * 2 ** 16 + entero(rng, 2 ** 16));
+      numeros = { clase, azar };
+    }
+    const { clase, azar } = numeros;
+    let r = 0;
+    for (let i = 0; i < 8; i++) { const k = e.cp[i]; r += azar[(i * 26 + clase[k]) * 4 + (invisible[k] ? 0 : (e.co[i] + 3 - rep[k].d) % 3)]; }
+    for (let i = 0; i < 12; i++) { const k = e.ep[i] + 8; r += azar[((i + 8) * 26 + clase[k]) * 4 + (invisible[k] ? 0 : (e.eo[i] + 2 - rep[k].d) % 2)]; }
+    for (let i = 0; i < 6; i++) r += azar[((i + 20) * 26 + i + 20) * 4 + (e.ct[i] % periodos[i])];
+    return r;
+  }
+  /** Giros desde el resuelto que guarda la tabla de aspectos: 46.741, ~0,1 s (una sola vez). */
+  const PROF_ASPECTOS = 4;
+  /** Tope de nodos desde el estado: todos los de hasta tres giros (18 + 18·15 − … = 3501). Un estado mezclado los gasta siempre. */
+  const NODOS_CERCA = 3501;
+  /** Aspecto → el giro que lo acerca al resuelto (-1: ya lo está). @type {Map<number, number> | null} */
+  let aspectos = null;
+  const inverso = (m) => m - (m % 3) + 2 - (m % 3);
+  /** Los giros que tienen sentido tras otro de la cara `ult` (de dos caras opuestas, en un solo orden). */
+  const sobra = (m, ult) => { const c = (m / 3) | 0; return ult >= 0 && (c === ult || (c + 3 === ult)); };
+  function tablaAspectos() {
+    if (aspectos) return aspectos;
+    const t = new Map([[aspecto(resueltoPiezas()), -1]]);
+    let capa = [{ e: resueltoPiezas(), ult: -1 }];
+    for (let n = 1; n <= PROF_ASPECTOS; n++) {
+      const siguiente = [];
+      for (const { e, ult } of capa) for (let m = 0; m < 18; m++) {
+        if (sobra(m, ult)) continue;
+        const x = aplicarPiezas(e, NOMBRES_MOV[m]), k = aspecto(x);
+        if (t.has(k)) continue;
+        t.set(k, inverso(m));
+        siguiente.push({ e: x, ult: (m / 3) | 0 });
       }
-      return false;
+      capa = siguiente;
+    }
+    return (aspectos = t);
+  }
+  /**
+   * (piezas iguales) Solución óptima de un estado a siete giros o menos del resuelto, o null. El reparto canónico de las
+   * piezas iguales puede dejar un estado a un giro del resuelto lejos de él para Kociemba: esto mira el aspecto, no qué
+   * pieza igual es cada una. Se busca por los dos lados: tres giros desde el estado y cuatro desde el resuelto (la tabla).
+   */
+  function resolverCorto(inicio) {
+    const t = tablaAspectos();
+    /** Del estado a la tabla y, por ella, al resuelto. */
+    const terminar = (nodo) => {
+      const movs = [];
+      for (let x = nodo; x.antes; x = x.antes) movs.unshift(NOMBRES_MOV[x.m]);
+      let e = nodo.e;
+      for (let n = 0; n <= PROF_ASPECTOS; n++) {
+        const m = t.get(aspecto(e));
+        if (m === undefined) return null;
+        if (m < 0) { const c = canonico(e); return piezasResueltas(c) && c.ct.every((x) => x === 0) ? movs : null; }
+        movs.push(NOMBRES_MOV[m]);
+        e = aplicarPiezas(e, NOMBRES_MOV[m]);
+      }
+      return null;
     };
-    for (let n = 0; n <= max; n++) if (buscar(e, n)) return camino;
+    const cola = [{ e: inicio, m: -1, antes: null }];
+    if (t.has(aspecto(inicio))) { const r = terminar(cola[0]); if (r) return r; }
+    for (let i = 0, nodos = 0; i < cola.length; i++) {
+      const nodo = cola[i], ult = nodo.m < 0 ? -1 : (nodo.m / 3) | 0;
+      for (let m = 0; m < 18; m++) {
+        if (sobra(m, ult)) continue;
+        if (++nodos > NODOS_CERCA) return null;
+        const hijo = { e: aplicarPiezas(nodo.e, NOMBRES_MOV[m]), m, antes: nodo };
+        if (t.has(aspecto(hijo.e))) { const r = terminar(hijo); if (r) return r; }
+        cola.push(hijo);
+      }
+    }
     return null;
   }
   /**
@@ -639,7 +698,7 @@ export function crearShapeMod(def) {
     const n = normalizar(entrada);
     if (n.errores) return { ok: false, errores: n.errores };
     const movs = dos ? obtenerSolver2().resolver(n.estado)
-      : (clases.length ? resolverCorto(n.estado, 3) : resolverCerca(n.estado)) || resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
+      : (clases.length ? resolverCorto(n.estado) : resolverCerca(n.estado)) || resolverPiezas(n.estado, { msMax: opciones.msMax ?? 1000, objetivo: opciones.objetivo ?? 20 });
     if (!movs) return { ok: false, errores: ['No se encontró solución (esto no debería pasar).'] };
     return { ok: true, movimientos: traducir(movs, n.Q), ms: performance.now() - t0 };
   }
@@ -1021,7 +1080,7 @@ export function crearShapeMod(def) {
     pegatinasEditables: () => EDITABLES,
     pintar,
     ...(conColores ? {} : { avisoPintar: `El ${def.nombre} es de un solo color: sus piezas se distinguen por la forma, no por pegatinas, así que pintar no tiene sentido. Para introducir el estado de tu puzzle, usa «Colocar piezas» (cada pieza, con su forma, en su hueco); o mezcla con «Nuevo scramble» o «Cargar scramble».` }),
-    inicializar: () => { if (dos) return { ms: obtenerSolver2().ms }; inicializarKociemba(); if (conCentros) obtenerCentros(); return { ms: msTablasKociemba() }; },
+    inicializar: () => { if (dos) return { ms: obtenerSolver2().ms }; inicializarKociemba(); if (conCentros) obtenerCentros(); if (clases.length) tablaAspectos(); return { ms: msTablasKociemba() }; },
     estaInicializado: () => (dos ? !!solver2 : kociembaListo()) && (!conCentros || !!centros),
     avisoInicializacion: dos ? 'Generando la tabla de posiciones en el navegador…' : 'Generando las tablas de Kociemba en el navegador…',
     validar,

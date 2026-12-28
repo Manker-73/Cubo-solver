@@ -261,6 +261,31 @@ test('Mastermorphix y Pyramorphix: a pocos giros del resuelto, soluciones igual 
   }
 });
 
+test('Mastermorphix: casi resuelto (muestra fija a 1, 2, 3 y 4 giros, y hasta 7), nunca más giros que la mezcla', () => {
+  M.inicializar();
+  const giros = ['U', 'R', 'F', 'D', 'L', 'B'].flatMap((c) => [c, c + '2', c + "'"]);
+  const una = giros.map((g) => [g]), dos = una.flatMap(([a]) => giros.filter((b) => b[0] !== a[0]).map((b) => [a, b]));
+  const muestra = (n, casos) => {
+    const rng = rngConSemilla(100 + n);
+    return Array.from({ length: casos }, () => {
+      const s = [];
+      while (s.length < n) { const g = giros[entero(rng, 18)]; if (!s.length || s[s.length - 1][0] !== g[0]) s.push(g); }
+      return s;
+    });
+  };
+  for (const [n, mezclas] of [[1, una], [2, dos], [3, muestra(3, 100)], [4, muestra(4, 100)], [5, muestra(5, 40)], [6, muestra(6, 40)], [7, muestra(7, 40)]]) {
+    mezclas.forEach((s, i) => {
+      // en marcas (sin saber qué pieza igual es cada una) y sujetado de cualquier forma
+      const e = M.shapeMod.permutar(M.shapeMod.aMarcas(M.shapeMod.canonico(M.aplicarSecuencia(M.estadoResuelto(), s))), M.shapeMod.permRotacion(i % 24));
+      const r = M.resolver(e);
+      assert.ok(r.ok && r.movimientos.length <= n, `a ${n} giros, ${s.join(' ')}: ${r.movimientos.length}`);
+      let x = e;
+      for (const m of r.movimientos) x = M.aplicarMovimiento(x, m);
+      assert.ok(M.estaResuelto(x), s.join(' '));
+    });
+  }
+});
+
 test('Pyramorphix: girar el puzzle entero no cambia nada (24 formas de sujetarlo)', () => {
   const sm = P.shapeMod;
   P.inicializar();
