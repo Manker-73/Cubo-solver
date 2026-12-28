@@ -157,7 +157,7 @@ scripts/
   comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)
   comprobar-colocar.py   «Colocar piezas» en Chromium real (WCA y Bandaged 3x3/4x4; PUZZLES=cuboids; escritorio/móvil, oscuro/claro, 2D/3D)
   comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (360/768/1280, 12 combinaciones, 4 a la vez; CUBOIDES=…)
-  comprobar-shapemods.py Shape Mods en Chromium real: Mirror y Ghost: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
+  comprobar-shapemods.py Shape Mods en Chromium real: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
   bfs-cuboide.mjs        BFS completo del 3x3x2 (406.425.600 posiciones, un byte cada una): número de Dios y distribución
   comprobar-analisis.py  análisis del 5x5 difícil en Chromium real: fase, progreso, cancelar, resolver, reabrir el enlace
   medir-analisis.py      tiempo del análisis de varias configuraciones, CPU ×1 y ×4 (y de un build anterior, para comparar)

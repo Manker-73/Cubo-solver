@@ -1,4 +1,4 @@
-// Shape mods (noche 16): Mirror Blocks y Ghost Cube.
+// Shape mods (noche 16): Mirror Blocks y lo común a todos.
 //  - Geometría: en el resuelto las piezas encajan sin huecos ni solapes y forman el cubo; tras cualquier
 //    secuencia cada pieza conserva su forma y su volumen; Mirror: medidas de cada pieza.
 //  - Qué centros tienen la orientación visible (simetría de su forma), restricciones y tamaño del grupo
@@ -10,18 +10,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cargarPuzzle } from '../src/puzzles/index.js';
 // (registro perezoso, sesión «carga más rápida»: los puzzles se construyen al pedirlos; aquí, todos)
-const SHAPE_MODS = { mirror: await cargarPuzzle('mirror'), ghost: await cargarPuzzle('ghost') };
-const obtenerPuzzle = (id) => SHAPE_MODS[id];
+const SHAPE_MODS = { mirror: await cargarPuzzle('mirror'), axis: await cargarPuzzle('axis') };
 import cubo3 from '../src/puzzles/cubo3.js';
 import { ordenGrupo } from '../src/core/grupo.js';
+import { NOMBRES_MOV } from '../src/puzzles/kociemba.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
 import { volumen, verticesDe, transformar, mismoPoliedro, matRot, mm, NOMBRE_HUECO, TIPO_HUECO } from '../src/puzzles/shapemod-geo.js';
 import { ALGORITMOS_CENTROS, efectoSecuencia } from '../src/puzzles/shapemod-centros.js';
 import { probarScrambles, probarSolver, debeRechazar, guardarResultado, casosPor, CASOS } from './util.mjs';
 
-const mirror = obtenerPuzzle('mirror');
-const ghost = obtenerPuzzle('ghost');
-const TODOS = [mirror, ghost];
+const mirror = SHAPE_MODS.mirror;
+const axis = SHAPE_MODS.axis; // sus seis centros se ven girados
+const TODOS = [mirror];
 const N = casosPor(1000, 100);
 
 /** Puzzle sujetado de otra forma: marcas del estado giradas con una de las 24 rotaciones. */
@@ -37,7 +37,7 @@ test('shape mods: en el resuelto las piezas encajan sin huecos ni solapes y form
     const porPieza = new Map();
     for (const f of caras) { if (!porPieza.has(f.hueco)) porPieza.set(f.hueco, []); porPieza.get(f.hueco).push({ pts: f.puntos, n: f.normal }); }
     assert.equal(porPieza.size, 26);
-    const planos = G.planosCuerpo(0); // el cubo (en la forma de cubo, sin girar)
+    const planos = G.planosCuerpo(); // el cubo
     let total = 0;
     for (const [s, fs2] of porPieza) {
       const P = { caras: fs2 };
@@ -55,18 +55,12 @@ test('shape mods: en el resuelto las piezas encajan sin huecos ni solapes y form
     assert.ok(Math.abs(total + nucleo - cubo) < 1e-9, `${p.id}: piezas ${total} + núcleo ${nucleo} ≠ cubo ${cubo}`);
     // celdas: cada vértice en el lado de su celda
     for (const [s, fs2] of porPieza) {
-      if (p.id === 'ghost') continue; // (en la forma de cubo, las capas de arriba y abajo están giradas)
       const pos = G.posHueco[s];
       for (const v of verticesDe({ caras: fs2 })) for (let a = 0; a < 3; a++) {
         if (pos[a] > 0) assert.ok(v[a] >= c - 1e-9); else if (pos[a] < 0) assert.ok(v[a] <= -c + 1e-9); else assert.ok(Math.abs(v[a]) <= c + 1e-9);
       }
     }
   }
-  // Ghost Cube: con las capas alineadas NO es un cubo (cada capa está cortada de un cubo girado distinto)
-  const al = ghost.aplicarMovimiento(ghost.estadoResuelto(), 'A');
-  const planos = ghost.shapeMod.G.planosCuerpo(0);
-  const fuera = ghost.shapeMod.carasColocadas(al).some((f) => f.puntos.some((v) => planos.some((pl) => pl.n[0] * v[0] + pl.n[1] * v[1] + pl.n[2] * v[2] > pl.d + 1e-6)));
-  assert.ok(fuera, 'Ghost Cube alineado: alguna pieza sobresale del cubo');
 });
 
 test('shape mods: tras cualquier secuencia cada pieza conserva su forma y su volumen', () => {
@@ -75,7 +69,7 @@ test('shape mods: tras cualquier secuencia cada pieza conserva su forma y su vol
     const { G } = p.shapeMod;
     for (let k = 0; k < 20; k++) {
       let e = p.estadoResuelto();
-      for (let i = 0; i < 25; i++) { const l = p.shapeMod.movimientosLegales(e); e = p.aplicarMovimiento(e, l[entero(rng, l.length)]); }
+      for (let i = 0; i < 25; i++) { e = p.aplicarMovimiento(e, NOMBRES_MOV[entero(rng, NOMBRES_MOV.length)]); }
       const caras = p.shapeMod.carasColocadas(e);
       const col = G.colocacion(e);
       for (let s = 0; s < 26; s++) {
@@ -137,7 +131,7 @@ test('shape mods: centros con orientación visible, restricciones y tamaño del 
       return 4;
     });
     assert.deepEqual(per, sm.periodos);
-    const gens = ['U', 'R', 'F', 'D', 'L', 'B'].map((m) => sm.permMov(m).slice(0, sm.N_POS - (sm.posForma >= 0 ? 1 : 0)));
+    const gens = ['U', 'R', 'F', 'D', 'L', 'B'].map((m) => sm.permMov(m));
     const orden = ordenGrupo(gens);
     const visibles = sm.periodos.reduce((a, x) => a * BigInt(x), 1n);
     const restr = sm.periodos.every((x) => x % 2 === 0) ? 2n : 1n;
@@ -145,7 +139,6 @@ test('shape mods: centros con orientación visible, restricciones y tamaño del 
     guardarResultado('shapemods', { [p.id]: { periodosCentros: sm.periodos, ordenGrupo: orden.toString(), restriccionCentros: restr === 2n } });
   }
   assert.deepEqual(mirror.shapeMod.periodos, [1, 1, 1, 1, 1, 1]); // sus centros son prismas de base cuadrada
-  assert.deepEqual(ghost.shapeMod.periodos, [4, 4, 4, 4, 4, 4]); // ninguna simetría: se ve cualquier giro
 });
 
 test('shape mods: estados que se ven como el cubo resuelto', () => {
@@ -155,19 +148,17 @@ test('shape mods: estados que se ven como el cubo resuelto', () => {
     for (let s = 0; s < 20; s++) assert.deepEqual(enc[s], [{ pieza: s, o: 0 }], `${p.id} ${NOMBRE_HUECO[s]}`);
     // centros: las orientaciones que dejan la misma forma = las que no se ven
     for (let f = 0; f < 6; f++) assert.equal(enc[20 + f].length, 4 / p.shapeMod.periodos[f]);
-    // un único estado distinguible; estados del mecanismo con esa forma: 4⁶/2 = 2.048 (Mirror) o 1 (Ghost)
+    // un único estado distinguible; estados del mecanismo con esa forma: 4⁶/2 = 2.048 (Mirror)
     const internos = enc.slice(20).reduce((a, l) => a * l.length, 1) / (p.shapeMod.periodos.every((x) => x === 1) ? 2 : 1);
-    assert.equal(internos, p.id === 'mirror' ? 2048 : 1);
+    assert.equal(internos, 2048);
     assert.ok(p.estaResuelto(p.estadoResuelto()));
     guardarResultado('shapemods', { [p.id + 'FormaDeCubo']: { distinguibles: 1, delMecanismo: internos } });
   }
-  // Mirror: girar un centro (invisible) sigue siendo «resuelto»; en el Ghost no
+  // Mirror: girar un centro (invisible) sigue siendo «resuelto»; en el Axis no
   const m = mirror.clonar(mirror.estadoResuelto()); m.ct = [1, 0, 0, 0, 0, 0];
   assert.ok(mirror.estaResuelto(m));
-  const g = ghost.aplicarSecuencia(ghost.estadoResuelto(), ['A', ...ALGORITMOS_CENTROS[2].algoritmo.split(' '), "A'"]);
-  assert.equal(ghost.estaResuelto(g), false, 'Ghost: el centro U girado 180° se ve');
-  // Ghost alineado (piezas en su sitio): no tiene la forma de cubo
-  assert.equal(ghost.estaResuelto(ghost.aplicarMovimiento(ghost.estadoResuelto(), 'A')), false);
+  const g = axis.aplicarSecuencia(axis.estadoResuelto(), ALGORITMOS_CENTROS[2].algoritmo.split(' '));
+  assert.equal(axis.estaResuelto(g), false, 'Axis: el centro U girado 180° se ve');
 });
 
 test('shape mods: algoritmos de centros puros (comprobados)', () => {
@@ -177,7 +168,7 @@ test('shape mods: algoritmos de centros puros (comprobados)', () => {
     assert.deepEqual(ef.delta, a.delta);
   }
   // la tabla de la fase de centros cubre las 64 combinaciones de medias vueltas
-  const T = ghost.shapeMod.centros();
+  const T = axis.shapeMod.centros();
   for (let m = 0; m < 64; m++) {
     const falta = [0, 1, 2, 3, 4, 5].map((f) => ((m >> f) & 1 ? 2 : 0));
     const s = T.secuencia(falta);
@@ -205,13 +196,13 @@ test('shape mods: un rechazo por restricción (con mensaje claro)', () => {
     const cen = m.slice(); [cen[48], cen[53]] = [cen[53], cen[48]];
     debeRechazar(p, cen, 'centros no están en una disposición posible');
   }
-  // Ghost Cube: un centro girado un cuarto de vuelta (paridad de los centros = la de las esquinas)
-  const e = ghost.aplicarSecuencia(ghost.estadoResuelto(), ghost.generarScramble(rngConSemilla(5)));
-  const x = ghost.clonar(e); x.ct[2] = (x.ct[2] + 1) % 4;
-  debeRechazar(ghost, x, 'centro girado un cuarto de vuelta');
+  // Axis: un centro girado un cuarto de vuelta (paridad de los centros = la de las esquinas)
+  const e = axis.aplicarSecuencia(axis.estadoResuelto(), axis.generarScramble(rngConSemilla(5)));
+  const x = axis.clonar(e); x.ct[2] = (x.ct[2] + 1) % 4;
+  debeRechazar(axis, x, 'centro girado un cuarto de vuelta');
   // y la misma pieza con el centro girado media vuelta sí vale (se ve, pero es alcanzable)
-  const y = ghost.clonar(e); y.ct[2] = (y.ct[2] + 2) % 4;
-  assert.ok(ghost.validar(y).valido);
+  const y = axis.clonar(e); y.ct[2] = (y.ct[2] + 2) % 4;
+  assert.ok(axis.validar(y).valido);
   // Mirror: los centros no se ven: cualquier giro de centro vale
   const z = mirror.clonar(mirror.estadoResuelto()); z.ct = [1, 0, 0, 0, 0, 0];
   assert.ok(mirror.validar(z).valido);
@@ -231,28 +222,22 @@ for (const p of TODOS) {
       const a = p.shapeMod.normalizar(fin).estado, b = p.shapeMod.normalizar(d.estado).estado;
       assert.deepEqual(a, b, `scramble ${i} no exacto`);
     }
-    const sol = probarSolver(p, { semilla: 2, transformar: reorientar(p), n: N, topes: p.id === 'mirror' ? { media: 24, max: 29 } : { media: 46, max: 75 } });
+    const sol = probarSolver(p, { semilla: 2, transformar: reorientar(p), n: N, topes: { media: 24, max: 29 } });
     assert.equal(sol.resueltos, `${N}/${N} (100.0%)`);
     guardarResultado('shapemods', { [p.id + 'Solver']: { ...sc, ...sol, scramblesExactos: nExactos } });
   });
 }
 
-test('shape mods: casos límite del solver (solo centros, solo forma, resuelto)', () => {
-  ghost.inicializar();
+test('shape mods: casos límite del solver (solo centros, resuelto)', () => {
+  axis.inicializar();
   // solo un centro a media vuelta (piezas en su sitio)
-  const e = ghost.clonar(ghost.estadoResuelto()); e.ct = [0, 0, 2, 0, 0, 0];
-  let r = ghost.resolver(e);
-  assert.ok(r.ok && ghost.estaResuelto(ghost.aplicarSecuencia(e, r.movimientos)));
+  const e = axis.clonar(axis.estadoResuelto()); e.ct = [0, 0, 2, 0, 0, 0];
+  let r = axis.resolver(e);
+  assert.ok(r.ok && axis.estaResuelto(axis.aplicarSecuencia(e, r.movimientos)));
   // dos centros a un cuarto de vuelta (U y D, en sentidos opuestos): Kociemba tiene que mover algo
-  const e2 = ghost.clonar(ghost.estadoResuelto()); e2.ct = [1, 0, 0, 3, 0, 0];
-  r = ghost.resolver(e2);
-  assert.ok(r.ok && ghost.estaResuelto(ghost.aplicarSecuencia(e2, r.movimientos)), ghost.formatear(r.movimientos || []));
-  // alineado y resuelto: solo «A'»
-  r = ghost.resolver(ghost.aplicarMovimiento(ghost.estadoResuelto(), 'A'));
-  assert.deepEqual(r.movimientos, ["A'"]);
-  // con la forma de cubo solo giran U y D
-  assert.throws(() => ghost.aplicarMovimiento(ghost.estadoResuelto(), 'R'), /primero alinea/);
-  assert.ok(ghost.aplicarMovimiento(ghost.estadoResuelto(), 'U2'));
+  const e2 = axis.clonar(axis.estadoResuelto()); e2.ct = [1, 0, 0, 3, 0, 0];
+  r = axis.resolver(e2);
+  assert.ok(r.ok && axis.estaResuelto(axis.aplicarSecuencia(e2, r.movimientos)), axis.formatear(r.movimientos || []));
   // resuelto: solución vacía
   assert.deepEqual(mirror.resolver(mirror.estadoResuelto()).movimientos, []);
 });

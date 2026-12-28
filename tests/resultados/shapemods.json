@@ -49,25 +49,9 @@
     "ordenGrupo": "43252003274489856000",
     "restriccionCentros": false
   },
-  "ghost": {
-    "periodosCentros": [
-      4,
-      4,
-      4,
-      4,
-      4,
-      4
-    ],
-    "ordenGrupo": "88580102706155225088000",
-    "restriccionCentros": true
-  },
   "mirrorFormaDeCubo": {
     "distinguibles": 1,
     "delMecanismo": 2048
-  },
-  "ghostFormaDeCubo": {
-    "distinguibles": 1,
-    "delMecanismo": 1
   },
   "mirrorSolver": {
     "scrambles": 1000,
@@ -80,20 +64,6 @@
     "longitudMaxSolucion": 21,
     "msMedioSolucion": 113.39,
     "msMaxSolucion": 1001.2,
-    "msInicializacion": 733,
-    "scramblesExactos": 200
-  },
-  "ghostSolver": {
-    "scrambles": 1000,
-    "longitudMedia": 35.78,
-    "longitudMin": 24,
-    "longitudMax": 56,
-    "msPorScramble": 81.03,
-    "resueltos": "1000/1000 (100.0%)",
-    "longitudMediaSolucion": 36.08,
-    "longitudMaxSolucion": 56,
-    "msMedioSolucion": 82.74,
-    "msMaxSolucion": 343.1,
     "msInicializacion": 733,
     "scramblesExactos": 200
   }

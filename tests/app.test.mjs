@@ -1234,7 +1234,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
   assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
   // Shape Mods (noche 16): los disponibles y «más pronto»
-  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Ghost.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
+  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
@@ -1645,14 +1645,14 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3 / 2x2x4 / 3x3x4 / 3x3x
 });
 
 // ---------------------------------------------------------------------------
-// Shape Mods (noche 16): Mirror Blocks y Ghost Cube
+// Shape Mods (noche 16): Mirror Blocks
 // ---------------------------------------------------------------------------
 import { cargarPuzzle } from '../src/puzzles/index.js';
 const SHAPE_MODS = {};
-for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) SHAPE_MODS[id] = await cargarPuzzle(id);
+for (const id of ['mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) SHAPE_MODS[id] = await cargarPuzzle(id);
 const puzzleDelRegistro = (id) => SHAPE_MODS[id];
 
-test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
+test('app: Shape Mods (portada, rutas, Mirror Blocks: scramble, cargar, resolver, reproducir y colocar piezas)', { timeout: 900000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/', esperarHerramienta: false });
   if (!ctx) return;
   const { w, doc, hasta, errores } = ctx;
@@ -1660,13 +1660,13 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   await herramientaLista(ctx, 'shapemods', 'mirror');
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Ghost Cube', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix']);
   // (sesión «shape mods con colores») Fisher, Windmill y Axis ya están: queda un anuncio genérico
   assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
   assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
-  const MOVS = /^([URFDLB]['2]?|A'?)$/;
+  const MOVS = /^([URFDLB]['2]?)$/;
   const toques = {};
-  for (const [id, nombre] of [['mirror', 'Mirror Blocks'], ['ghost', 'Ghost Cube']]) {
+  for (const [id, nombre] of [['mirror', 'Mirror Blocks']]) {
     const p = puzzleDelRegistro(id);
     chipDe(doc, nombre).click();
     await herramientaLista(ctx, 'shapemods', id);
@@ -1676,7 +1676,6 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
     await hasta(() => !doc.getElementById('cargar').disabled, 120000);
     const scr = doc.getElementById('scramble').textContent.trim().split(/\s+/);
     assert.ok(scr.length >= 10 && scr.every((m) => MOVS.test(m)), `${id}: ${scr.join(' ')}`);
-    if (id === 'ghost') { assert.equal(scr[0], 'A'); assert.equal(scr[scr.length - 1], "A'"); }
     doc.getElementById('cargar').click();
     // pintar no tiene sentido: tocar el puzzle lo explica
     const peg = doc.querySelector('#vista-editor [data-i]');
@@ -1688,10 +1687,9 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
     await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('#mensajes .mensaje.error'), 120000);
     assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, doc.getElementById('mensajes').textContent);
     await reproducirHastaElFinal(ctx, id);
-    // colocar piezas: el estado del scramble (el Ghost, con las capas alineadas)
+    // colocar piezas: el estado del scramble
     const e = await estadoDelScramble(ctx);
     const objetivo = p.shapeMod.aMarcas(e);
-    if (p.shapeMod.posForma >= 0) objetivo[p.shapeMod.posForma] = -1;
     const boton = doc.getElementById('colocar-piezas');
     assert.equal(boton.hidden, false, `${id}: no está «Colocar piezas»`);
     boton.click();
@@ -1704,7 +1702,6 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
     doc.getElementById('colocar-aplicar').click();
     assert.equal(doc.getElementById('colocar'), null);
     const ed = p.shapeMod.aMarcas(w.cuboSolver.editor());
-    if (p.shapeMod.posForma >= 0) ed[p.shapeMod.posForma] = -1;
     assert.deepEqual(ed, objetivo, `${id}: el estado aplicado no es el colocado`);
     doc.getElementById('resolver').click();
     await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('#mensajes .mensaje.error'), 120000);
@@ -1713,14 +1710,31 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks / Ghost Cube: scramble, car
   }
   console.log('  [toques en la app]', JSON.stringify(toques));
   w.location.hash = '#/shapemods/nada';
-  await esperaHash(ctx, /^#\/shapemods\/ghost$/);
+  await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   w.location.hash = '#/shapemods/3x3';
-  await esperaHash(ctx, /^#\/shapemods\/ghost$/);
+  await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   w.location.hash = '#/wca/3x3';
   await herramientaLista(ctx, 'wca', '3x3');
   assert.ok(!chipDe(doc, 'Mirror Blocks'), 'los shape mods no salen en WCA Puzzles');
   assert.deepEqual(errores, []);
   w.close();
+});
+
+// El Ghost Cube se quitó el 28/12/2026: sus enlaces (con un caso o no) llevan a Shape Mods, y quien lo tenía guardado como último
+// puzzle, o con sus colores, abre la sección sin errores.
+test('app: Shape Mods: los enlaces al Ghost Cube y haberlo dejado guardado llevan a la sección', { timeout: 300000 }, async (t) => {
+  const guardar = (w) => { w.localStorage.setItem('cubo-solver:puzzle:shapemods', 'ghost'); w.localStorage.setItem('cubo-solver:colores:ghost', JSON.stringify({ v: 1, colores: [{ hex: '#112233' }] })); };
+  for (const url of ['#/shapemods/ghost', '#/shapemods', "#/shapemods/ghost?caso=A%20U%20R%20A'"]) {
+    const ctx = await abrir(t, { url: 'https://localhost/' + url, esperarHerramienta: false, beforeParse: guardar });
+    if (!ctx) return;
+    await herramientaLista(ctx, 'shapemods', 'mirror');
+    assert.equal(ctx.w.location.hash, '#/shapemods/mirror', url);
+    assert.equal(ctx.doc.querySelector('#mensajes .mensaje.error'), null, url);
+    assert.ok(ctx.w.cuboSolver.resuelto(), `${url}: el caso del Ghost no es del Mirror`);
+    assert.equal(chipDe(ctx.doc, 'Ghost Cube'), undefined);
+    assert.deepEqual(ctx.errores, []);
+    ctx.w.close();
+  }
 });
 
 // Shape Mods con colores (sesión «shape mods con colores»): Fisher, Windmill y Axis. Pintar sí tiene sentido: se pinta sobre la forma

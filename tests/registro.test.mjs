@@ -96,7 +96,6 @@ const EXTRAS = {
   'superfloppy-imitacion': ['sePuedeGirar', 'superFloppy'],
   // shape mods (noche 16): geometría, conversiones (marcas ↔ piezas), movimientos legales y scramble con el estado
   mirror: ['shapeMod'],
-  ghost: ['shapeMod'],
   // (sesión «shape mods con colores») shape mods con colores
   fisher: ['shapeMod'],
   windmill: ['shapeMod'],

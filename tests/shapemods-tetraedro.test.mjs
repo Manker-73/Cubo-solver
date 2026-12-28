@@ -33,7 +33,7 @@ test('Mastermorphix y Pyramorphix: colores (en el Pyramorphix, verde y rojo al r
 test('Mastermorphix y Pyramorphix: las piezas forman el tetraedro y cada cara es entera y de su color', () => {
   for (const p of TODOS) {
     const { G } = p.shapeMod;
-    const c = G.corte, h = G.semilado, planos = G.planosCuerpo(0);
+    const c = G.corte, h = G.semilado, planos = G.planosCuerpo();
     assert.equal(planos.length, 4);
     // regular: las cuatro caras a la misma distancia y con el mismo ángulo entre ellas
     for (const a of planos) for (const b of planos) assert.ok(Math.abs(punto(a.n, b.n) - (a === b ? 1 : -1 / 3)) < 1e-9 && Math.abs(a.d - b.d) < 1e-12);
@@ -56,7 +56,7 @@ test('Mastermorphix y Pyramorphix: las piezas forman el tetraedro y cada cara es
 });
 
 test('Mastermorphix: el dibujo 3D es redondeado y solo cambia el dibujo', () => {
-  const { G } = M.shapeMod, planos = G.planosCuerpo(0), c = G.corte;
+  const { G } = M.shapeMod, planos = G.planosCuerpo(), c = G.corte;
   const { piezas, radio } = redondear(G, G.def.redondeo);
   // sin puntas: el tetraedro plano llega a √3·h
   assert.ok(radio < 0.85 * Math.sqrt(3) * G.semilado, `radio ${radio}`);
@@ -125,7 +125,7 @@ test('Mastermorphix y Pyramorphix: piezas publicadas y qué orientaciones y piez
 });
 
 test('shape mods anteriores: ninguna pieza se ve igual que otra (canonico no reparte nada)', async () => {
-  for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis']) assert.deepEqual((await cargarPuzzle(id)).shapeMod.clases, [], id);
+  for (const id of ['mirror', 'fisher', 'windmill', 'axis']) assert.deepEqual((await cargarPuzzle(id)).shapeMod.clases, [], id);
 });
 
 const cadenaDe = (sm) => {

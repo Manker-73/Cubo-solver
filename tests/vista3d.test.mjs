@@ -19,6 +19,7 @@ const completo = CASOS >= 1000;
 const ESTADOS = completo ? 40 : 8; // estados de partida al azar por puzzle
 
 /** Todos los movimientos que puede animar un puzzle (los de scramble y los de las soluciones). */
+const GIROS_SHAPEMOD = ['U', 'R', 'F', 'D', 'L', 'B'].flatMap((c) => [c, c + '2', c + "'"]);
 function movimientosDe(p) {
   const N = { '2x2': 2, '3x3': 3, '4x4': 4, '5x5': 5, '6x6': 6, '7x7': 7 }[p.id];
   if (N) {
@@ -32,7 +33,7 @@ function movimientosDe(p) {
   if (p.mixup) return p.girosManuales().flatMap((c) => c.giros.map((g) => g.mov)); // Mixup: los 39, en cualquier forma
   if (p.siames) return p.siames.giros; // Siamese Cubes: todos los giros legales de los dos cubos (cuartos, medias e inversos)
   if (p.jumbling) return null; // Clover con jumbling: dependen de la forma
-  if (p.shapeMod) return null; // shape mods (noche 16): dependen del estado (Ghost Cube: forma de cubo o alineado)
+  if (p.shapeMod) return null; // shape mods (noche 16): dependen del estado
   return null; // Square-1: dependen del estado
 }
 
@@ -67,7 +68,7 @@ for (const p of PUZZLES) {
       } else {
         for (let i = 0; i < 60; i++) {
           // (Super Floppy: los giros que deja la forma)
-          const legales = p.shapeMod ? p.shapeMod.movimientosLegales(e) : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x))
+          const legales = p.shapeMod ? GIROS_SHAPEMOD : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x))
             // (Clover con jumbling: los de las aristas que no están bloqueadas, con todos sus ángulos)
             : p.jumbling ? p.girosManuales(e).flatMap((c) => c.giros.map((g) => g.mov)) : null;
           const m = legales ? legales[entero(rng, legales.length)] : movSquare1(p, e, rng);

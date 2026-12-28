@@ -54,7 +54,6 @@ PUZZLES = {
     'cub335': ('#/cuboides/3x3x5', '3x3x5'),
     # Shape Mods (noche 16): PUZZLES=shapemods, las 8 combinaciones de cada uno (estado como marcas)
     'mirror': ('#/shapemods/mirror', 'Mirror Blocks'),
-    'ghost': ('#/shapemods/ghost', 'Ghost Cube'),
     # (sesión «shape mods con colores») con colores
     'fisher': ('#/shapemods/fisher', 'Fisher Cube'),
     'windmill': ('#/shapemods/windmill', 'Windmill Cube'),
@@ -73,7 +72,7 @@ PUZZLES = {
     'mixup': ("#/otros/mixup?caso=E'%2F%20M'%20U2%20M%20E%2F%20M'%20U2%20M%20R%20U%20F'%20M%20D2%20E%20L", 'Mixup Cube'),
 }
 NOCHE19 = ['superfloppy', 'clover']
-SHAPEMODS = ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']
+SHAPEMODS = ['mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']
 REPETIDOS = [0]  # toques 2D que cayeron en otro hueco y se repitieron (ver tocar_pegatina)
 CUBOIDS = ['cub331', 'cub332', 'cub223', 'cub224', 'cub334', 'cub335']
 RESTO = ['wca2', 'wca5', 'pyraminx', 'skewb', 'megaminx', 'fto', 'band5']
@@ -294,7 +293,7 @@ async def listas(b, errores, fallos, resumen):
         ctx = await b.new_context(viewport={'width': ancho, 'height': alto}, is_mobile=ancho < 1000, has_touch=ancho < 1000)
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errores.append(f'listas: {e}'))
-        for puzzle in ('wca3', 'megaminx', 'fto', 'ghost'):
+        for puzzle in ('wca3', 'megaminx', 'fto', 'axis'):
             await ir(pg, BASE + PUZZLES[puzzle][0])
             await pg.wait_for_function(HERRAMIENTA_LISTA)
             await pg.click('#colocar-piezas')

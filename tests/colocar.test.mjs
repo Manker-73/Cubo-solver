@@ -158,16 +158,14 @@ for (const id of ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5']) {
 }
 
 // Shape Mods (noche 16): se colocan piezas sobre el adaptador (estado = marcas); estados al azar (también los
-// centros que se ven) y sujetados de cualquier forma (una de las 24 rotaciones). Ghost Cube: con las capas alineadas.
-for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) {
+// centros que se ven) y sujetados de cualquier forma (una de las 24 rotaciones).
+for (const id of ['mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) {
   test(`colocar: ida y vuelta, Shape Mods ${id} (también sujetado de cualquier forma)`, { timeout: 600000 }, () => {
     const p = wca(id);
     const ad = p.colocarPiezas.adaptador;
     const estados = (rng) => {
       const e = p.shapeMod.estadoAleatorio(rng);
-      if ('cubo' in e) e.cubo = false;
       const m = p.shapeMod.aMarcas(e);
-      if (p.shapeMod.posForma >= 0) m[p.shapeMod.posForma] = -1; // la forma no se coloca
       return p.shapeMod.permutar(m, p.shapeMod.permRotacion(Math.floor(rng() * 24)));
     };
     // (shape mods con colores) la orientación que no se ve (Fisher: aristas del medio y centros U/D; Windmill:
@@ -236,7 +234,7 @@ const MODELOS_ESPERADOS = {
   '3x3x1': { piezas: 9, solas: 0 }, '3x3x2': { piezas: 18, solas: 0 }, '2x2x3': { piezas: 12, solas: 0 },
   '2x2x4': { piezas: 16, solas: 0 }, '3x3x4': { piezas: 34, solas: 0 }, '3x3x5': { piezas: 42, solas: 0 },
   // shape mods (noche 16): sobre su adaptador de marcas, con las rotaciones x, y entre los generadores
-  mirror: { piezas: 26, solas: 0 }, ghost: { piezas: 26, solas: 0 },
+  mirror: { piezas: 26, solas: 0 },
   // (sesión «shape mods con colores») con colores
   fisher: { piezas: 26, solas: 0 }, windmill: { piezas: 26, solas: 0 }, axis: { piezas: 26, solas: 0 },
   // (sesión «más shape mods») tetraedros: un 3x3 y un 2x2 por dentro
@@ -265,11 +263,9 @@ for (const original of PUZZLES) test(`colocar: modelo de cada puzzle, ${original
   assert.equal(M.piezas.length, MODELOS_ESPERADOS[id].piezas, id);
   assert.equal(S.autoRellenar().length, MODELOS_ESPERADOS[id].solas, `${id}: piezas fijas`);
   // toda pegatina es de un hueco y todo hueco tiene al menos su propia pieza
-  // (salvo, en el Ghost Cube, la posición de la forma —capas alineadas o en forma de cubo—, que no es una pieza)
-  const forma = wca(id).shapeMod ? wca(id).shapeMod.posForma : -1;
   // (Super Floppy: las caras de una casilla que nunca llevan pegatina no son de ningún hueco)
   const sitios = p.colocarPiezas.sitios;
-  assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || i === forma || (sitios && sitios[i] < 0)), id);
+  assert.ok([...M.huecoDePegatina].every((h, i) => h >= 0 || (sitios && sitios[i] < 0)), id);
   M.piezas.forEach((pz, k) => assert.ok(M.opciones(k, k).length >= 1, `${id}: la pieza ${k} no cabe en su casa`));
   // la sesión vacía da un estado vacío y la llena (con la casa de cada pieza) el resuelto
   const S2 = crearSesionColocar(M);

@@ -4,10 +4,10 @@
 #
 # En escritorio 1280 / móvil 390 (táctil) × oscuro / claro × 2D / 3D:
 #   - portada: la tarjeta «Shape Mods» es un enlace con los dos puzzles y «más pronto»; un toque la abre;
-#   - para Mirror Blocks y Ghost Cube: elegir el chip (#/shapemods/<id>), Nuevo scramble, Cargar, Resolver,
+#   - para cada uno: elegir el chip (#/shapemods/<id>), Nuevo scramble, Cargar, Resolver,
 #     un giro a mitad de animación, hasta «Resuelto»; la solución deja el puzzle resuelto;
 #   - «Colocar piezas»: se abre en pantalla completa con la forma de cada pieza en la bandeja; Cancelar;
-#   - Mirror y Ghost: tocar el puzzle para pintar explica que no se pinta; Fisher, Windmill y Axis (sesión «shape mods con colores»): seis
+#   - Mirror: tocar el puzzle para pintar explica que no se pinta; Fisher, Windmill y Axis (sesión «shape mods con colores»): seis
 #     colores en la paleta, pintar una cara (2D y 3D) cambia el estado y Resolver dice qué pieza no existe;
 #     Deshacer lo devuelve;
 #   - sin errores de consola ni scroll horizontal, tema pedido de verdad (data-theme).
@@ -25,7 +25,7 @@ DISPOSITIVOS = [
     ('escritorio', dict(viewport={'width': 1280, 'height': 860})),
     ('movil', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
-PUZZLES = [('mirror', 'Mirror Blocks'), ('ghost', 'Ghost Cube'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube'), ('mastermorphix', 'Mastermorphix'), ('pyramorphix', 'Pyramorphix')]
+PUZZLES = [('mirror', 'Mirror Blocks'), ('fisher', 'Fisher Cube'), ('windmill', 'Windmill Cube'), ('axis', 'Axis Cube'), ('mastermorphix', 'Mastermorphix'), ('pyramorphix', 'Pyramorphix')]
 if os.environ.get('PUZZLES'): PUZZLES = [x for x in PUZZLES if x[0] in os.environ['PUZZLES'].split(',')]  # p. ej. PUZZLES=mastermorphix,pyramorphix
 TETRAEDROS = {'mastermorphix', 'pyramorphix'}  # cuatro colores; el Pyramorphix, solo 8 piezas
 CON_COLORES = {'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix'}  # (sesión «shape mods con colores») se pintan
@@ -60,7 +60,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/shapemods"]');
       return { texto: (a.closest('article') || a).textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
-    if 'más pronto' not in tarjeta['texto'] or 'Ghost' not in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
+    if 'más pronto' not in tarjeta['texto'] or 'Ghost' in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Shape Mods' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Shape Mods sigue bloqueada')
     if modo == '3d':
         await pg.screenshot(path=f'{OUT}/shapemods-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)

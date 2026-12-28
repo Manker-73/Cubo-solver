@@ -43,12 +43,7 @@ test('humo: huellas de los giros (un giro invertido o cambiado cambia la huella)
     const secuencia = (!ACTUALIZAR && guardadas[p.id] && guardadas[p.id].secuencia) || p.generarScramble(rngConSemilla(1));
     const basicos = !ACTUALIZAR && guardadas[p.id] ? Object.keys(guardadas[p.id].giros)
       : [...new Set([1, 2, 3, 4, 5].flatMap((k) => p.generarScramble(rngConSemilla(k))))].sort();
-    // (Ghost Cube, noche 16: desde la forma de cubo solo giran U, D y «A»; los demás, con las capas alineadas)
-    const inicio = (m) => {
-      const r = p.estadoResuelto();
-      return p.shapeMod && !p.shapeMod.movimientosLegales(r).includes(m) ? p.aplicarMovimiento(r, 'A') : r;
-    };
-    const giros = Object.fromEntries(basicos.map((m) => [m, huella(p.aplicarMovimiento(inicio(m), m))]));
+    const giros = Object.fromEntries(basicos.map((m) => [m, huella(p.aplicarMovimiento(p.estadoResuelto(), m))]));
     nuevas[p.id] = { secuencia, total: huella(p.aplicarSecuencia(p.estadoResuelto(), secuencia)), giros };
     if (ACTUALIZAR) continue;
     const g = guardadas[p.id];

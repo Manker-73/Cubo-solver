@@ -8,12 +8,6 @@
 // (celda del mecanismo) ∩ (cuerpo): un poliedro convexo (intersección de semiespacios), que se
 // calcula una vez y viaja con la pieza.
 //
-// Capas desfasadas (Ghost Cube): en la forma de cubo, las capas de arriba y de abajo están giradas
-// un ángulo cualquiera alrededor de y respecto a la del medio (el cubo resuelto es un 3x3 «a mitad
-// de giro»). Una pieza de esas capas se corta del cuerpo girado hacia atrás lo que gira su capa, así
-// que, con las capas alineadas (lo que hace falta para girar cualquier otra cara), el cuerpo no es un
-// cubo; al girarlas lo que dice `desfase`, vuelve a serlo.
-//
 // Estado por piezas: el de kociemba.js (cp, co, ep, eo; cp[i] = pieza en la posición i, la
 // pegatina j de la pieza va a la pegatina (j + co) mod 3 de la posición) + ct[f] (giros de 90° del
 // centro de la cara f, en el sentido de las agujas del reloj mirándola de frente).
@@ -65,23 +59,6 @@ function matDeParejas(origenes, destinos) {
   const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   origenes.forEach((o, j) => { const d = destinos[j]; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) M[r][c] += d[r] * o[c]; });
   return M;
-}
-
-/**
- * Cubo inclinado respecto al mecanismo (Ghost Cube). En coordenadas del CUBO (ejes de sus caras): `arriba` =
- * eje y del mecanismo (en el que se apilan las capas desfasadas); los otros dos ejes del mecanismo están en
- * el plano perpendicular, girados `giroMedio` desde e1 = arriba × (0,1,0); `centro` = centro del cubo visto
- * desde el del mecanismo, también en coordenadas del cubo. Devuelve { ejes, centro } en el marco del
- * mecanismo (lo que pide crearGeoShapeMod).
- */
-export function cuboInclinado(arriba, giroMedio, centro) {
-  const up = unit(arriba);
-  const e1 = unit(cruz(up, [0, 1, 0])), e2 = cruz(up, e1);
-  const c = Math.cos(giroMedio), s = Math.sin(giroMedio);
-  const a1 = sum(esc(e1, c), esc(e2, s)), a2 = sum(esc(e1, -s), esc(e2, c));
-  // filas: ejes x, y, z del mecanismo en coordenadas del cubo (x = a2, y = arriba, z = a1: marco directo)
-  const M = [a2, up, a1];
-  return { ejes: [0, 1, 2].map((j) => [M[0][j], M[1][j], M[2][j]]), centro: mv(M, centro) };
 }
 
 /**
@@ -205,41 +182,37 @@ const CARAS_TETRAEDRO = [[1, -1, 1], [-1, 1, 1], [1, 1, -1], [-1, -1, -1]];
 
 // ---------- el shape mod ----------
 /**
- * @param {{ corte: number, semilado: number, centro: number[], ejes?: number[][], desfase?: { abajo: number, medio?: number, arriba: number }, colores?: boolean,
+ * @param {{ corte: number, semilado: number, centro: number[], ejes?: number[][], colores?: boolean,
  *   cuerpo?: 'cubo' | 'tetraedro', mecanismo?: 2 | 3, redondeo?: number }} def
  *   corte: distancia c de los planos del mecanismo; semilado: h del cubo exterior; centro: centro del cubo en
  *   el marco del mecanismo; ejes: filas = las tres direcciones de las caras del cubo (en el marco del
- *   mecanismo; por defecto, los ejes del mecanismo); desfase: ángulos (radianes, alrededor de +y) de las capas
- *   de abajo / medio / arriba en la forma de cubo; cuerpo: 'tetraedro' = el inscrito en ese cubo (por defecto, el
+ *   mecanismo; por defecto, los ejes del mecanismo); cuerpo: 'tetraedro' = el inscrito en ese cubo (por defecto, el
  *   cubo); mecanismo: 2 = un 2x2 por dentro (corte 0; solo esquinas); redondeo: solo del dibujo (shapemod-redondeo.js).
  */
 export function crearGeoShapeMod(def) {
   const c = def.corte, h = def.semilado;
   const ejes = def.ejes || ID3;
-  const desfase = def.desfase || null;
   const tetraedro = def.cuerpo === 'tetraedro';
   /** huecos con pieza: en un 2x2 solo las esquinas (los demás quedan con la forma vacía) */
   const nHuecos = def.mecanismo === 2 ? 8 : N_HUECOS;
   if (def.mecanismo === 2 && c !== 0) throw new Error('Un 2x2 por dentro solo tiene un corte por eje: corte = 0');
-  const angCapa = (fila) => (!desfase ? 0 : fila > 0 ? desfase.arriba : fila < 0 ? desfase.abajo : (desfase.medio || 0));
   // color de cada cara del cuerpo (shape mods con colores): ejes[0] = R/L, ejes[1] = U/D, ejes[2] = F/B, en el
   // orden de la paleta del 3x3 (U R F D L B)
   const COLOR_EJE = [[1, 4], [0, 3], [2, 5]];
-  /** planos del cuerpo (n·x ≤ d) girado `ang` alrededor de y */
-  function planosCuerpo(ang) {
-    const R = matRot([0, 1, 0], ang);
-    const C = mv(R, def.centro);
+  /** planos del cuerpo (n·x ≤ d) */
+  function planosCuerpo() {
+    const C = def.centro;
     const r = [];
     if (tetraedro) {
-      CARAS_TETRAEDRO.forEach((v, color) => { const n = mv(R, unit([0, 1, 2].map((j) => v[0] * ejes[0][j] + v[1] * ejes[1][j] + v[2] * ejes[2][j]))); r.push({ n, d: dot(n, C) + h / Math.sqrt(3), color }); });
+      CARAS_TETRAEDRO.forEach((v, color) => { const n = unit([0, 1, 2].map((j) => v[0] * ejes[0][j] + v[1] * ejes[1][j] + v[2] * ejes[2][j])); r.push({ n, d: dot(n, C) + h / Math.sqrt(3), color }); });
       return r;
     }
-    ejes.forEach((e, a) => [1, -1].forEach((s, j) => { const n = mv(R, esc(e, s)); r.push({ n, d: dot(n, C) + h, color: COLOR_EJE[a][j] }); }));
+    ejes.forEach((e, a) => [1, -1].forEach((s, j) => { const n = esc(e, s); r.push({ n, d: dot(n, C) + h, color: COLOR_EJE[a][j] }); }));
     return r;
   }
   const posHueco = CARAS_HUECO.map((cs) => cs.reduce((p, f) => sum(p, DIR[f]), [0, 0, 0]));
   const radioCaja = 4 * (h + norma(def.centro) + c + 1);
-  /** forma de la pieza de cada hueco en el estado resuelto, con las capas alineadas */
+  /** forma de la pieza de cada hueco en el estado resuelto */
   const formas = posHueco.map((pos, s) => {
     if (s >= nHuecos) return { caras: [] };
     let P = cajaGrande(radioCaja);
@@ -249,8 +222,7 @@ export function crearGeoShapeMod(def) {
       else if (pos[a] < 0) P = cortarPoliedro(P, e, -c, 'corte');
       else { P = cortarPoliedro(P, e, c, 'corte'); P = cortarPoliedro(P, esc(e, -1), c, 'corte'); }
     }
-    // el cuerpo, girado hacia atrás lo que gira la capa de la pieza en la forma de cubo
-    for (const pl of planosCuerpo(-angCapa(pos[1]))) P = cortarPoliedro(P, pl.n, pl.d, 'exterior', def.colores ? { color: pl.color } : null);
+    for (const pl of planosCuerpo()) P = cortarPoliedro(P, pl.n, pl.d, 'exterior', def.colores ? { color: pl.color } : null);
     if (P.caras.some((f) => f.tipo === 'caja')) throw new Error('El cuerpo del shape mod no es acotado');
     return P;
   });
@@ -273,7 +245,7 @@ export function crearGeoShapeMod(def) {
     return matRot(DIR[f], (-Math.PI / 2) * (o % 4));
   }
   /**
-   * Colocación de cada hueco: { pieza, R } (R = rotación desde su casa), con las capas alineadas.
+   * Colocación de cada hueco: { pieza, R } (R = rotación desde su casa).
    * @param {{ cp: number[], co: number[], ep: number[], eo: number[], ct: number[] }} e
    */
   function colocacion(e) {
@@ -332,8 +304,6 @@ export function crearGeoShapeMod(def) {
   const radio = Math.max(...formas.flatMap((P) => verticesDe(P).map(norma)));
   return {
     def, corte: c, semilado: h, formas, posHueco, colocacion, rotacionPieza, periodos, oriInvisible, representante, nHuecos, encajes, radio,
-    angCapa, planosCuerpo,
-    /** fila (−1, 0, 1) del hueco en el eje y: qué capa desfasada lo lleva */
-    filaY: (s) => posHueco[s][1],
+    planosCuerpo,
   };
 }

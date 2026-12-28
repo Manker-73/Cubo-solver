@@ -140,23 +140,22 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
 
 ### Shape mods (cómo está hecho, noche 16)
 - **Una definición por shape mod** en el registro: `crearShapeMod({ id, nombre, cortes, material })`, categoría `shapemods`.
-  `cortes = { corte, semilado, centro, ejes?, desfase? }`: planos del mecanismo a ±corte (iguales en los tres ejes: si
+  `cortes = { corte, semilado, centro, ejes?, colores?, cuerpo?, redondeo? }`: planos del mecanismo a ±corte (iguales en los tres ejes: si
   no, no giraría), cubo exterior de semilado dado con su centro (y, si está inclinado, sus ejes) en el marco del
-  mecanismo, y `desfase` = ángulos de las capas de abajo / medio / arriba alrededor de y en la forma de cubo (Ghost).
-  `cuboInclinado(arriba, giroMedio, centro)` (en `shapemod-geo.js`) da `ejes` y `centro` desde el eje de apilado.
+  mecanismo. `redondeo` solo cambia el dibujo 3D (`shapemod-redondeo.js`).
 - `shapemod-geo.js` (numérico, sin @ts-check): pieza de cada hueco = caja grande recortada por los planos de su celda
-  y los del cuerpo (girado hacia atrás lo que gira su capa en la forma de cubo); `colocacion(estado)` da pieza y
+  y los del cuerpo; `colocacion(estado)` da pieza y
   rotación de cada hueco desde `cp, co, ep, eo, ct` (convención de kociemba.js); `periodos` (orientación visible de
   cada centro por la simetría de su forma); `encajes()` (qué pieza y orientación deja en cada hueco la forma del
   resuelto). Huecos 0–7 esquinas, 8–19 aristas, 20–25 centros, en el orden de kociemba.js.
-- `shapemod.js`: estado `{ cp, co, ep, eo, ct, cubo? }`; giros con `MOV_CUBO`; **marcas** (54 pegatinas + marcas de
-  orientación de los centros que se ven + la forma) con las permutaciones de los giros y de las 24 rotaciones
+- `shapemod.js`: estado `{ cp, co, ep, eo, ct }`; giros con `MOV_CUBO`; **marcas** (54 pegatinas + marcas de
+  orientación de los centros que se ven) con las permutaciones de los giros y de las 24 rotaciones
   sacadas de la geometría; `normalizar` (marcas sujetadas de cualquier forma → estado de referencia y rotación Q);
   validador (piezas que faltan o repetidas, centros imposibles, giro de esquinas, volteo de aristas, paridad y, si
   todos los centros visibles tienen periodo par, la de los centros); `estaResuelto` = se ve como el cubo resuelto.
   Solver: Kociemba (con `aceptar` y `filtroFase1` si hay centros que se ven) + `shapemod-centros.js`; la solución se
-  traduce a la orientación del usuario. 3D: cada cara de pieza es una pegatina (`material: 'metal'`), `giro3D` da
-  una parte (giro de cara) o dos (`A` / `A'` del Ghost). 2D: proyección del modelo 3D (dos vistas). «Colocar piezas»:
+  traduce a la orientación del usuario. 3D: cada cara de pieza es una pegatina (`material: 'metal'`), `giro3D`: un
+  giro de cara. 2D: proyección del modelo 3D (dos vistas). «Colocar piezas»:
   `colocarPiezas.adaptador` (puzzle cuyo estado son las marcas) y `desdeColocar`.
 - `kociemba.js`: ganchos opcionales `aceptar(sol)` y `filtroFase1(cam, n1)` en `resolverKociemba` (sin ellos, nada cambia).
 - Genérico nuevo: `colocarPiezas.{adaptador, desdeColocar, nombrePieza, miniatura}` (colocar.js / colocar-ui.js /

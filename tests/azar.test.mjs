@@ -169,7 +169,7 @@ for (const id of ['siamese3', 'siamese6']) {
   });
 }
 
-for (const id of ['mirror', 'ghost', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) {
+for (const id of ['mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix']) {
   test(`azar: ${id} (Shape Mods), reparto de los scrambles`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id), S = p.shapeMod;
     p.inicializar();

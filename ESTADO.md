@@ -41,11 +41,11 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 - **Pendiente**: «Con tu cubo» para 4x4/5x5; comprobar con cubos físicos algunos algoritmos generados (barra:
   `[D B U F, R]`, `[D F' L2 F D', R2]`) y el 5x5 de TheMaoiSha.
 
-### Shape Mods (Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
+### Shape Mods (Mirror Blocks, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
   centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
-- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto); medidas del Ghost, Fisher y Windmill supuestas (no publicadas), y las del Mastermorphix (caras planas, cortes a 1/5); pintar
-  no cambia la forma; en móvil, en 2D, las caras pequeñas del Ghost cuestan de tocar.
+- **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto); medidas supuestas (no publicadas) en el Windmill y el Mastermorphix
+  (redondeado a ojo, solo en 3D; cortes a 1/5); pintar no cambia la forma.
 - **Pendiente**: búsqueda con los centros dentro (~25 giros); comprobación con los puzzles físicos.
 
 ### Cuboides (3x3x1 Floppy, 3x3x2 Domino, 2x2x3 Tower, 2x2x4, 3x3x4, 3x3x5, Super Floppy)

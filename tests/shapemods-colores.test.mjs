@@ -37,7 +37,7 @@ const coloresDe = (G, k) => [...new Set(G.formas[k].caras.filter((f) => f.color 
 /** rotaciones del puzzle entero (de las 24 del mecanismo) que dejan el cubo igual: sujetarlo de otra forma */
 function rotacionesQueConservan(p) {
   const { G } = p.shapeMod;
-  const planos = G.planosCuerpo(0);
+  const planos = G.planosCuerpo();
   return p.shapeMod.rotaciones.map((R, q) => (planos.every((pl) => {
     const n = [punto(R[0], pl.n), punto(R[1], pl.n), punto(R[2], pl.n)];
     return planos.some((x) => Math.abs(x.d - pl.d) < 1e-9 && Math.hypot(x.n[0] - n[0], x.n[1] - n[1], x.n[2] - n[2]) < 1e-9);
@@ -49,7 +49,7 @@ test('shape mods con colores: en el resuelto las piezas forman el cubo y cada ca
   for (const p of TODOS) {
     const { G } = p.shapeMod;
     const c = G.corte, h = G.semilado;
-    const planos = G.planosCuerpo(0);
+    const planos = G.planosCuerpo();
     let total = 0;
     const areaColor = [0, 0, 0, 0, 0, 0];
     G.formas.forEach((P2, s) => {
@@ -85,7 +85,7 @@ test('shape mods con colores: tras cualquier secuencia cada pieza conserva su fo
     const { G } = p.shapeMod;
     for (let k = 0; k < 20; k++) {
       let e = p.estadoResuelto();
-      for (let i = 0; i < 25; i++) { const l = p.shapeMod.movimientosLegales(e); e = p.aplicarMovimiento(e, l[entero(rng, l.length)]); }
+      for (let i = 0; i < 25; i++) { e = p.aplicarMovimiento(e, NOMBRES_MOV[entero(rng, NOMBRES_MOV.length)]); }
       const caras = p.shapeMod.carasColocadas(e);
       const col = G.colocacion(e);
       for (let s = 0; s < 26; s++) {
@@ -329,7 +329,7 @@ test('shape mods con colores: 3D y 2D con los colores de cada cara (y los colore
   for (const p of TODOS) {
     const v = p.vista3D(p.estadoResuelto());
     const { G } = p.shapeMod;
-    const planos = G.planosCuerpo(0);
+    const planos = G.planosCuerpo();
     let conColor = 0;
     v.geometria.pegatinas.forEach((q, k) => {
       if (q.sinPegatina) { assert.equal(q.indice, null); return; }
@@ -443,7 +443,7 @@ test('shape mods: tabla de centros con cuartos de vuelta (algoritmos puros y tod
 test('shape mods: piezas resueltas (o casi) y centros a un cuarto de vuelta: se resuelven sin buscar sin fin', async () => {
   const DETRAS = ['D', 'U2', 'F2', 'D U2', 'B2 F2', "L2 D'", "U' D2", "L2 U' L2 D2"];
   const res = {};
-  for (const p of [...TODOS, await cargarPuzzle('ghost')]) {
+  for (const p of TODOS) {
     p.inicializar();
     const { periodos, centros } = p.shapeMod;
     const K = centros().cuartos();
@@ -456,13 +456,11 @@ test('shape mods: piezas resueltas (o casi) y centros a un cuarto de vuelta: se 
       assert.ok(p.estaResuelto(x), `${p.id} ${e.ct}: ${p.formatear(r.movimientos)}`);
       return r.movimientos.length;
     };
-    // sin la forma de cubo (Ghost: capas alineadas), para poder girar cualquier cara
-    const con = (ct) => { const e = p.clonar(p.estadoResuelto()); e.ct = ct; if (p.id === 'ghost') e.cubo = false; return e; };
-    const extra = p.id === 'ghost' ? 1 : 0; // A'
+    const con = (ct) => { const e = p.clonar(p.estadoResuelto()); e.ct = ct; return e; };
     // R y F en sentidos opuestos: basta el algoritmo de 14 giros (antes, 33 giros tras ~80 s)
     const RF = [0, 1, 3, 0, 0, 0];
     assert.equal(K.coste(RF), 14);
-    assert.equal(probar(con(RF)), 14 + extra);
+    assert.equal(probar(con(RF)), 14);
     // todos los repartos de cuartos de vuelta (Axis: los 31); en los demás, una muestra
     const repartos = [];
     for (let m = 1; m < 64; m++) {

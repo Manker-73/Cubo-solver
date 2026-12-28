@@ -41,13 +41,13 @@ function simplificar(pts) {
 
 /**
  * Las caras de cada pieza tal como se dibujan, en el mismo orden que `G.formas[k].caras`.
- * @param {{ corte: number, posHueco: number[][], planosCuerpo: (ang: number) => { n: V3, d: number, color: number }[],
+ * @param {{ corte: number, posHueco: number[][], planosCuerpo: () => { n: V3, d: number, color: number }[],
  *   formas: { caras: { n: V3, color?: number }[] }[] }} G geometría de crearGeoShapeMod con cuerpo tetraedro
  * @param {number} p cuanto menor, más redondo
  * @returns {{ piezas: CaraDibujo[][], radio: number }}
  */
 export function redondear(G, p) {
-  const c = G.corte, planos = G.planosCuerpo(0);
+  const c = G.corte, planos = G.planosCuerpo();
   /** @param {V3} x punto de la superficie en la dirección de x */
   const aSuperficie = (x) => {
     let s = 0;

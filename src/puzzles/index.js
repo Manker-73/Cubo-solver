@@ -93,24 +93,6 @@ export const REGISTRO = conCategoria('wca', [
       material: { nombre: 'plateado', hex: '#c9ced6' },
     }),
   },
-  {
-    id: 'ghost', nombre: 'Ghost Cube', costeScramble: 900, capacidades: TODAS,
-    crear: async () => {
-      const [{ crearShapeMod }, { cuboInclinado }] = await Promise.all([import('./shapemod.js'), import('./shapemod-geo.js')]);
-      return crearShapeMod({
-        id: 'ghost',
-        nombre: 'Ghost Cube',
-        // mecanismo inclinado y desplazado, y capas de arriba y abajo desfasadas en la forma de cubo (ajuste a una
-        // foto de onexmac/ad, PR #163); planos de corte a 1/3 del semilado (supuesto: proporciones de un 3x3)
-        cortes: {
-          corte: 1 / 3, semilado: 1,
-          ...cuboInclinado([-0.607, 0.484, 0.63], (63.3 * Math.PI) / 180, [0.034, 0.075, -0.038]),
-          desfase: { abajo: (-27.5 * Math.PI) / 180, arriba: (26.7 * Math.PI) / 180 },
-        },
-        material: { nombre: 'plateado', hex: '#c9ced6' },
-      });
-    },
-  },
   // Sesión «Shape Mods con colores»: tres shape mods con los seis colores del 3x3 (cada cara del cuerpo, la de su cara del 3x3). El cuerpo
   // es el cubo girado respecto al mecanismo; los colores y las orientaciones que se ven salen de la geometría.
   // Fuentes y supuestos: DECISIONES.md («Sesión «Shape Mods con colores»»).

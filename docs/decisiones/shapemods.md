@@ -1,5 +1,5 @@
 <!-- índice: Decisiones: shape mods -->
-> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Mirror Blocks, Ghost Cube, Fisher, Windmill, Axis, Mastermorphix y Pyramorphix. Texto movido sin cambios, en orden cronológico.
+> Parte de [DECISIONES.md](../../DECISIONES.md) (índice por áreas). Mirror Blocks, Ghost Cube (quitado el 28/12/2026: última sección), Fisher, Windmill, Axis, Mastermorphix y Pyramorphix. Texto movido sin cambios, en orden cronológico.
 
 # Noche 16: Shape Mods — Mirror Blocks y Ghost Cube (27/11/2026)
 
@@ -251,3 +251,9 @@ las 24, como en la noche 16.)
 - Es **solo el dibujo 3D**: `G.formas` (caras planas) sigue decidiendo qué pieza es cada una, lo que se ve y la validación, así que
   estados, giros, soluciones, enlaces e índices de pintar no cambian. En 2D y en las miniaturas, caras planas: proyectadas, las curvas
   dejaban el contorno con ondas. 3.456 triángulos, ~70 ms la primera vista y ~3 ms las demás (Node). Test: se toca y se pinta cada pegatina.
+- **Ghost Cube, quitado** (decisión de Óscar): sus medidas no son las reales (estaban ajustadas a una foto) y cuesta demasiado identificar
+  las piezas para que el solver sirva. Con él se va lo que solo usaba él: capas desfasadas (`desfase`, `cuboInclinado`), los giros `A` / `A'`,
+  `cubo` en el estado y la marca de la forma. Lo que se cuenta de él más arriba queda como historia; el código, en git (hasta `cddc4f8`).
+  La fase de centros y su restricción se quedan (las usan Axis, Fisher, Windmill y Mastermorphix); sus tests, ahora con el Axis.
+- **Enlaces antiguos**: `#/shapemods/ghost` abre Shape Mods, con o sin `?caso=…`. Un caso de un puzzle que no existe ya no se aplica al que
+  se abre en su lugar (antes se le habría intentado aplicar al Mirror); vale para todas las secciones. Haberlo dejado como último puzzle, o con colores propios, no falla (test).

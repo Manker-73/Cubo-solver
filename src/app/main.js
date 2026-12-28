@@ -1730,7 +1730,8 @@ function aplicarRuta({ navegacion = false } = {}) {
     const valido = !!entrada && entrada.categoria === r.seccion;
     const id = valido ? r.puzzle : (st.p && !entra ? st.p.id : puzzleInicial(r.seccion));
     // ?caso=… (enlaces de los tutoriales): se aplica cuando el puzzle esté elegido
-    leerPendienteRuta(r.consulta || '', id);
+    // (si el puzzle del enlace no existe, o ya no existe, su caso no es de este)
+    leerPendienteRuta((valido || !r.puzzle) && r.consulta || '', id);
     reemplazarURL(hashDe({ seccion: r.seccion, puzzle: id }));
     if (entra || !st.p || st.p.id !== id) seleccionar(id);
     else aplicarPendienteRuta();
@@ -1834,14 +1835,12 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
     resaltarPiezas: (cual, piezas, modo) => { const v = st.v3d[cual]; if (v) v.resaltarPiezas(piezas, modo); },
     estado: () => ({ msScramble: st.scramble ? msGeneracion.get(st.scramble) ?? null : null, seccion: st.seccion, tema: tema.actual(), puzzle: st.p && st.p.id, bloqueos: st.p && st.p.bloqueos ? st.p.bloqueos.length : 0, paso: st.paso, pasoScramble: st.pasoScramble, modo: { ...st.modo }, webgl: st.webgl }),
     editor: () => st.p.clonar(estadoMostrado()),
-    // estado del editor tal como lo da «Colocar piezas» (shape mods: marcas, con el Ghost alineado; noche 16)
+    // estado del editor tal como lo da «Colocar piezas» (shape mods: marcas; noche 16)
     estadoColocar: () => {
       const p = st.p, e = p.clonar(estadoMostrado());
       if (p.jumbling) return p.jumbling.aColores(e); // (Clover con jumbling: los 48 colores, con forma de cubo)
       if (!p.shapeMod) return e;
-      const m = p.shapeMod.aMarcas(e);
-      if (p.shapeMod.posForma >= 0) m[p.shapeMod.posForma] = -1;
-      return m;
+      return p.shapeMod.aMarcas(e);
     },
     resuelto: () => st.p.estaResuelto(estadoMostrado()),
     // puzzles construidos en la página (registro perezoso: en la portada, ninguno) y en cada Worker
