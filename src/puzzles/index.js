@@ -123,9 +123,10 @@ export const REGISTRO = conCategoria('wca', [
   shapeModTetraedro('pyramorphix', 'Pyramorphix', 0, 2, 200),
 ])).concat(conCategoria('siamese', [
   // Siamese Cubes (sesión «Siamese Cubes», 20/12/2026): dos 3x3 que comparten un bloque fijo (siames.js). El cubo B es
-  // el A desplazado en la rejilla (x de L a R, y de D a U, z de F a B).
-  { id: 'siamese3', nombre: 'Siamese 3', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese3', nombre: 'Siamese 3', desplazamiento: [2, 0, 2], costeScramble: 2500 }) },
-  { id: 'siamese6', nombre: 'Siamese 6', costeScramble: 700, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese6', nombre: 'Siamese 6', desplazamiento: [2, 1, 0], costeScramble: 700 }) },
+  // el A desplazado en la rejilla (x de L a R, y de D a U, z de F a B). Colores (U R F D L B): los del Siamese 3 de Óscar; el
+  // bloque lleva la arista verde–roja de A, que es la naranja–azul de B (docs/decisiones/siamese.md).
+  { id: 'siamese3', nombre: 'Siamese 3', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese3', nombre: 'Siamese 3', desplazamiento: [2, 0, 2], colores: ['blanco', 'verde', 'naranja', 'amarillo', 'azul', 'rojo'], costeScramble: 2500 }) },
+  { id: 'siamese6', nombre: 'Siamese 6', costeScramble: 700, capacidades: TODAS, crear: async () => (await import('./siames.js')).crearSiames({ id: 'siamese6', nombre: 'Siamese 6', desplazamiento: [2, 1, 0], colores: ['rojo', 'verde', 'blanco', 'naranja', 'azul', 'amarillo'], costeScramble: 700 }) },
 ])).concat(conCategoria('others', [
   // Others (noche 19): el Clover Cube sin jumbling (cortes esféricos; docs/investigacion-clover.md)
   { id: 'clover', nombre: 'Clover Cube', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./clover.js')).default },

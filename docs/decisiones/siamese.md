@@ -20,7 +20,7 @@
   Siamese 3: A **L, M, F, S**; B **R, M, B, S**. Siamese 6: A **L, M, D**; B **R, M, U**. Más las anchas (Lw, Fw, bRw,
   bBw / Lw, bRw).
 - **Colores**: los dos cubos con el esquema estándar del 3x3 (blanco U, verde F) y la misma orientación; las pegatinas
-  del bloque son las mismas para los dos. Supuesto (sin comprobar con los cubos físicos): ver «Para Óscar».
+  del bloque son las mismas para los dos. ~~Supuesto~~: **no era así**; corregido el 28/12/2026 (al final).
 
 ## Notación
 - Giros del cubo A con las letras de siempre; los del cubo B con una **«b» delante** (`bR` = R del cubo B, `bM'` = M' del
@@ -77,8 +77,8 @@
 - «Colocar piezas»: una sección de la bandeja por cubo y tipo («Esquinas del cubo A»…); las piezas de un cubo no caben en
   los huecos del otro (sale solo de las órbitas). Las que no se mueven se colocan solas.
 
-## Para Óscar (con los dos cubos físicos)
-1. Colores: ¿los dos cubos tienen el esquema estándar con la misma orientación (blanco arriba, verde delante en los dos)?
+## Para Óscar (solo tiene el Siamese 3; lo que falta, en `docs/comprobar-con-fisicos.md`)
+1. ~~Colores~~: respondido el 28/12/2026 (al final).
 2. Siamese 3: ¿con la barra detrás a la derecha del cubo A giran L, M, F, S en A y R, M, B, S en B?
 3. Siamese 6: ¿giran L, M, D en A y R, M, U en B, y el escalón de 5 columnas se ve como en la portada?
 4. Sentido de los giros del cubo B (`bR` como el R normal de B mirándolo de frente) y si la «b» se lee bien.
@@ -87,3 +87,11 @@
 # Sesión «repaso general, parte 2» (23/12/2026)
 - **OTR-1**: cerca del resuelto, la fase 1 más corta puede no tener ninguna fase 2 dentro del tope. Mientras no hay solución, la fase 2
   admite 14 giros, y el tercer intento, 60 en total; con una solución ya encontrada, los topes de siempre.
+
+# Sesión «correcciones con los puzzles reales» (28/12/2026): colores
+- **Óscar solo tiene el Siamese 3.** En el suyo, blanco y amarillo son opuestos en los dos cubos y el bloque es la arista verde–roja de un
+  cubo y la naranja–azul del otro. Con blanco arriba, los dos cubos llevan F naranja, R verde, B rojo, L azul (D amarillo).
+- **Siamese 6**: la misma configuración con el bloque más grande (decisión de Óscar, sin cubo con el que comprobarla): F blanco, B amarillo,
+  U rojo, R verde, D naranja, L azul. El bloque lleva la arista UR de A (verde–roja), que es la DL de B (naranja–azul).
+- `crearSiames` recibe `colores` (nombres de las caras U R F D L B). Solo cambia la paleta; estados, giros y enlaces, iguales. Dos tests:
+  las piezas del bloque en cada cubo y que las ocho esquinas son las del 3x3 (en un espejo, los colores irían en el otro sentido).

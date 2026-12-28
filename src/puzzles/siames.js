@@ -13,6 +13,8 @@
 // siames-solver.js (dos fases). La mitad B es la A girada (y2 en el Siamese 3, z2 en el Siamese 6): se
 // resuelve con las mismas tablas, conjugando el estado por esa rotación.
 //
+// Colores: los del 3x3, con los dos cubos sujetos igual; `colores` dice cuál lleva cada cara (U R F D L B).
+//
 // Notación: los giros del cubo A, como en el 3x3 (L, M, Lw, F2…); los del cubo B, con una «b» delante
 // (bR = R del cubo B, bM' = M' del cubo B). M sigue a L, E a D y S a F, como siempre.
 
@@ -32,7 +34,6 @@ import { crearSolverMitad } from './siames-solver.js';
 const CAPAS = [['L', 'M', 'R'], ['D', 'E', 'U'], ['F', 'S', 'B']];
 // Normal (en la rejilla) de cada cara del 3x3 (orden U R F D L B de nxn.js)
 const NORMAL_REJILLA = [[0, 1, 0], [1, 0, 0], [0, 0, -1], [0, -1, 0], [-1, 0, 0], [0, 0, 1]];
-const NOMBRE_COLOR = ['blanco', 'rojo', 'verde', 'amarillo', 'naranja', 'azul'];
 
 const geo = geometriaNxN(3);
 const RESUELTO54 = /** @type {number[]} */ ([]);
@@ -82,9 +83,16 @@ function rotacionesCubo() {
 }
 
 /**
- * @param {{ id: string, nombre: string, desplazamiento: number[], costeScramble?: number, descripcion?: string }} def
+ * @param {{ id: string, nombre: string, desplazamiento: number[], colores?: string[], costeScramble?: number, descripcion?: string }} def
+ *   colores: color (nombre en PALETA_CUBO) de las caras U R F D L B, iguales en los dos cubos; por defecto, los del 3x3
  */
-export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, descripcion = '' }) {
+export function crearSiames({ id, nombre, desplazamiento, colores = PALETA_CUBO.map((c) => c.nombre), costeScramble = 2500, descripcion = '' }) {
+  const PALETA = colores.map((n) => {
+    const c = PALETA_CUBO.find((x) => x.nombre === n);
+    if (!c) throw new Error(`${nombre}: color desconocido: ${n}`);
+    return { ...c };
+  });
+  if (new Set(colores).size !== 6) throw new Error(`${nombre}: hacen falta seis colores distintos`);
   const d = desplazamiento;
   const desp = [[0, 0, 0], d];
   // ---------- Cubitos y bloque compartido ----------
@@ -246,7 +254,7 @@ export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, 
   const nombresAristas = new Map(aristas.map((pz, k) => [pz.join(), NOMBRES_ARISTAS[k]]));
   const piezasBloque = [0, 1].map((h) => [...esquinas, ...aristas].filter((pz) => enBloque(h, REJ[pz[0]].g)));
   const NOMBRE_CUBO = ['cubo A', 'cubo B'];
-  const textoColores = (/** @type {number[]} */ cs) => cs.map((c) => (c >= 0 ? NOMBRE_COLOR[c] : 'sin pintar')).join('-');
+  const textoColores = (/** @type {number[]} */ cs) => cs.map((c) => (c >= 0 ? PALETA[c].nombre : 'sin pintar')).join('-');
   const nombrePosicion = (/** @type {number[]} */ pz) => nombresEsquinas.get(pz.join()) || nombresAristas.get(pz.join()) || CARAS[Math.floor(pz[0] / 9)];
   const paridad = (/** @type {number[]} */ p) => { let s = 0; const v = new Array(p.length).fill(false); for (let i = 0; i < p.length; i++) { if (v[i]) continue; let j = i, l = 0; while (!v[j]) { v[j] = true; j = p[j]; l++; } s += l - 1; } return s % 2; };
 
@@ -264,7 +272,7 @@ export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, 
     const cuenta = new Array(6).fill(0), debe = new Array(6).fill(0);
     estado.forEach((c) => { cuenta[c]++; });
     resuelto.forEach((c) => { debe[c]++; });
-    for (let c = 0; c < 6; c++) if (cuenta[c] !== debe[c]) errores.push(`Hay ${cuenta[c]} pegatinas de color ${NOMBRE_COLOR[c]} y tiene que haber ${debe[c]}.`);
+    for (let c = 0; c < 6; c++) if (cuenta[c] !== debe[c]) errores.push(`Hay ${cuenta[c]} pegatinas de color ${PALETA[c].nombre} y tiene que haber ${debe[c]}.`);
     if (errores.length) return { valido: false, errores };
     // el bloque compartido no se mueve nunca
     const malBloque = pegBloque.filter((k) => estado[k] !== resuelto[k]);
@@ -459,7 +467,7 @@ export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, 
   const r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
   /** @param {EstadoPegatinas} estado @param {any} [opciones] */
   function renderizar(estado, opciones = {}) {
-    const paleta = opciones.paleta || PALETA_CUBO;
+    const paleta = opciones.paleta || PALETA;
     let svg = svgDePegatinas(pegatinas2D, estado, paleta, { ...opciones, editables: opciones.editables || editables, fondos: tapadas.concat(copias.map((c) => c.poligono)) });
     // el bloque compartido: contorno discontinuo fino encima (sin tapar el color) en las dos redes; en la del cubo B,
     // copias de las pegatinas de A (no se pintan: se editan en la red de A)
@@ -489,7 +497,7 @@ export function crearSiames({ id, nombre, desplazamiento, costeScramble = 2500, 
     id, nombre,
     descripcion: descripcion || `Dos 3x3 que comparten un bloque de ${bloque.size} piezas que no se mueve nunca. ${ayuda}`,
     capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-    paleta: PALETA_CUBO,
+    paleta: PALETA,
     costeScramble,
     estadoResuelto: () => /** @type {EstadoPegatinas} */ (resuelto.slice()),
     aplicarMovimiento: (e, mov) => /** @type {EstadoPegatinas} */ (aplicar(/** @type {number[]} */ (e), mov)),

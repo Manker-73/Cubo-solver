@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cargarPuzzle, REGISTRO } from '../src/puzzles/index.js';
 import { crearSiames } from '../src/puzzles/siames.js';
+import { piezasCubo } from '../src/puzzles/cubo-comun.js';
 import { crearCadena } from '../src/core/schreier.js';
 import { invertir as invertirPerm } from '../src/core/perm.js';
 import { crear3x3Vendado } from '../src/puzzles/vendado.js';
@@ -48,6 +49,38 @@ test('Siamese: giros legales del resuelto (de la geometría) contra lo esperado;
         else assert.throws(() => p.aplicarMovimiento(p.estadoResuelto(), mov), /bloque compartido/, `${p.id}: ${mov}`);
       }
     }
+  }
+});
+
+// Los del Siamese 3 de Óscar (28/12/2026); el Siamese 6 lleva la misma configuración
+test('Siamese: colores: qué piezas lleva el bloque en cada cubo, y el esquema del 3x3 sin espejo', async () => {
+  const { esquinas, aristas } = piezasCubo(3);
+  const cubo = await cargarPuzzle('3x3');
+  const esquema = (paleta) => 'URFDLB'.split('').map((_, f) => paleta[f].nombre);
+  assert.deepEqual(esquema(s3.paleta), ['blanco', 'verde', 'naranja', 'amarillo', 'azul', 'rojo']);
+  assert.deepEqual(esquema(s6.paleta), ['rojo', 'verde', 'blanco', 'naranja', 'azul', 'amarillo']);
+  const orden = (colores) => colores.slice().sort().join('-');
+  for (const p of AMBOS) {
+    const { bloque, desplazamiento } = p.siames;
+    const color = (i) => p.paleta[Math.floor(i / 9)].nombre;
+    // cubito (0–2 en cada eje, z de F a B) de una pieza, por las caras que toca
+    const cubito = (pz) => {
+      const g = [1, 1, 1];
+      for (const i of pz) { const f = Math.floor(i / 9); g[[1, 0, 2, 1, 0, 2][f]] = [2, 2, 0, 0, 0, 2][f]; }
+      return g;
+    };
+    const delBloque = (h, piezas) => piezas.filter((pz) => bloque.includes(cubito(pz).map((v, k) => v + h * desplazamiento[k]).join(','))).map((pz) => orden(pz.map(color)));
+    const ariA = delBloque(0, aristas), ariB = delBloque(1, aristas);
+    assert.ok(ariA.includes(orden(['verde', 'rojo'])), `${p.id}: cubo A: ${ariA}`);
+    assert.ok(ariB.includes(orden(['naranja', 'azul'])), `${p.id}: cubo B: ${ariB}`);
+    assert.equal(ariA.length, p.id === 'siamese3' ? 1 : 3);
+    // las mismas esquinas que un 3x3, con los colores en el mismo sentido (en un espejo, al revés)
+    const giro = (cs) => { const k = cs.indexOf(cs.slice().sort()[0]); return [...cs.slice(k), ...cs.slice(0, k)].join('-'); };
+    const esq = (paleta) => esquinas.map((pz) => giro(pz.map((i) => paleta[Math.floor(i / 9)].nombre))).sort();
+    assert.deepEqual(esq(p.paleta), esq(cubo.paleta), `${p.id}: esquema en espejo`);
+    // y blanco y amarillo, opuestos
+    const n = esquema(p.paleta);
+    assert.equal((n.indexOf('blanco') + 3) % 6, n.indexOf('amarillo'), p.id);
   }
 });
 
