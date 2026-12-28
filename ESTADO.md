@@ -1,4 +1,4 @@
-# Estado del proyecto (24/12/2026)
+# Estado del proyecto (28/12/2026)
 
 Situación actual por áreas. El detalle de cada noche y sesión (qué se hizo, medidas, verificación) está en
 [docs/historial/estado-sesiones.md](docs/historial/estado-sesiones.md), de la más reciente a la más antigua; las
@@ -15,7 +15,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Comprobación pendiente al empezar la próxima sesión
 - La de «soluciones más cortas en 4x4–7x7» (51407859464) terminó bien ✔.
-- Sesión «Mixup Cube 3x3x3» (24/12/2026): completa lanzada sobre el commit 2e00133, por comprobar: 51478379731 (`gh run view 51478379731`).
+- La de «Mixup Cube 3x3x3» (51478379731) terminó bien ✔ (24 min 16 s).
+- En marcha: sesión «correcciones con los puzzles reales» (28/12/2026).
 
 ## Situación por áreas
 
