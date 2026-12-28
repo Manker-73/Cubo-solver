@@ -2,6 +2,29 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «notación con flechas» (28/12/2026)
+
+En Tutoriales, cada giro de la notación se dibuja con la capa que se mueve a color y una flecha con su sentido y su ángulo. Decisiones: `docs/decisiones/aprender-y-tutoriales.md`.
+
+### Hecho
+- `diagrama-giro.js` (un dibujante para todos, sobre `giro3D`) y `giro-palabras.js` (la explicación). Se amplían al tocarlos, también con el teclado.
+- Dibujos por tutorial (antes → ahora): 2x2 9 → 18, 3x3 10 → 28, 4x4 7 → 20, 5x5 7 → 24, 6x6 9 → 32, 7x7 9 → 31, Pyraminx 7 → 13, Skewb 5 → 8, Square-1 5 → 32,
+  Megaminx 7 → 21, FTO 9 → 12, bandaged 0 → 18, cuboides 4 → 17, shape mods 3 → 13, Clover 3 → 7. Total 94 → 294. Bandaged no tenía apartado de notación.
+- Test `tests/notacion.test.mjs`: todo giro usado, dibujado; y cada dibujo, comparado con el modelo, con sabotajes. Regla en la skill `puzzle-nuevo`.
+
+### Medidas (tres vueltas)
+- Square-1 (32 dibujos): los que se ven, 1–20 ms en escritorio y 96–243 ms en móvil simulado (CPU ×4); todos, 55–75 y 440–769 ms. 6x6 (32): 16–56 y 509–590 ms; todos, 75–124 y 1.000–1.125 ms.
+- Clover (7) en móvil simulado: 1,5 s la primera vez (casi todo, construir el puzzle) y ~0,3 s después.
+- `dist/index.html`: 887,8 → 899,5 KB.
+
+### Verificación
+- `test:solo` de tutoriales, humo, tipos y build ✔; sin cambios en las huellas. Chromium: los 15 tutoriales a 360/768/1280, oscuro y claro, sin fallos.
+- `comprobar-diagramas.py` hace las seis combinaciones a la vez (de más de 10 min a ~20 s con `visual`).
+- Completa de la sesión anterior, 52303832796 ✔.
+
+### Pendiente
+- El modelo 3D de los cuboides gira U' 270° en el sentido de U, así que su animación da la vuelta larga. No se ha tocado (el dibujo ya toma el camino corto).
+
 ## Sesión «correcciones con los puzzles reales» (28/12/2026)
 
 Óscar comparó la web con sus puzzles y con vídeos. Decisiones y supuestos: `wca-otros.md`, `siamese.md`, `shapemods.md`, `otros.md` y `cuboides.md`, en `docs/decisiones/`.

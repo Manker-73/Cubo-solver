@@ -1876,9 +1876,22 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
     assert.equal(doc.getElementById('herramienta').hidden, true);
     // tutorial del 3x3
     w.location.hash = '#/tutoriales/3x3';
-    await hasta(() => doc.querySelectorAll('.algoritmo').length > 0 && doc.querySelector('.vista-giro svg'));
+    await hasta(() => doc.querySelectorAll('.algoritmo').length > 0 && doc.querySelector('.dibujo-giro svg'));
     assert.match(doc.title, /3x3/);
     assert.deepEqual([...w.cuboSolver.construidos()], ['3x3'], 'solo el 3x3');
+    // la notación: cada giro con su dibujo, que se amplía al tocarlo y se explica con palabras
+    const dibujo = doc.querySelector('.dibujo-giro[data-giro="R"]'), tarjeta = dibujo.closest('.tarjeta-giro');
+    assert.equal(dibujo.tagName, 'BUTTON');
+    assert.equal(dibujo.getAttribute('aria-label'), 'R: la cara derecha, un cuarto de vuelta en sentido horario. Pulsa para ampliarlo.');
+    assert.equal(tarjeta.querySelector('.giro-largo').hidden, true);
+    dibujo.click();
+    assert.equal(dibujo.getAttribute('aria-expanded'), 'true');
+    assert.match(dibujo.getAttribute('aria-label'), /Pulsa para reducirlo\.$/);
+    assert.equal(tarjeta.querySelector('.giro-largo').hidden, false);
+    assert.equal(tarjeta.querySelector('.giro-largo').textContent, 'La cara derecha, un cuarto de vuelta en sentido horario.');
+    dibujo.click();
+    assert.equal(dibujo.getAttribute('aria-expanded'), 'false');
+    await hasta(() => [...doc.querySelectorAll('.dibujo-giro')].every((d) => d.querySelector('svg')));
     // el Sune (los primeros algoritmos empiezan en el resuelto: su «caso» es el cubo resuelto)
     const sune = [...doc.querySelectorAll('li.algoritmo')].find((li) => li.querySelector('h4, h5, strong, .nombre')?.textContent.trim() === 'Sune') || [...doc.querySelectorAll('li.algoritmo')].find((li) => li.textContent.includes('Sune'));
     const caja = sune.querySelector('.reproductor-tutorial');

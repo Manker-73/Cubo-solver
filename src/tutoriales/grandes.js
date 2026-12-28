@@ -96,7 +96,14 @@ function tutorialGrande(N) {
         `Con w se giran dos capas a la vez: Rw es la cara derecha y la capa de detrás de ella.${N >= 6 ? ' Con un número delante, esas capas: 3Rw gira tres.' : ''}`,
         'x, y y z giran el cubo entero. En los dibujos, el amarillo está arriba.',
       ],
-      giros: ['R', 'Rw', ...(N >= 6 ? ['3Rw'] : []), 'U', 'Uw', ...(N >= 6 ? ['3Uw'] : []), 'F', 'Fw', 'x'],
+      giros: ['R', "R'", 'R2', 'Rw', "Rw'", 'Rw2', ...(N >= 6 ? ['3Rw'] : []), 'U', 'Uw', ...(N >= 6 ? ['3Uw'] : []), 'F', 'Fw', 'x', 'y', 'z'],
+      otros: [{
+        titulo: 'Los demás giros de los algoritmos',
+        plegado: true,
+        giros: ['U2', "Uw'", ...(N === 4 ? ['Uw2'] : []), "F'", 'Dw', "Dw'", 'Lw',
+          ...(N >= 5 ? ["Lw'", 'L', "L'", 'F2', 'B2'] : []),
+          ...(N >= 6 ? ["3Rw'", '3Rw2', '3Lw', "3Lw'", "3Uw'"] : []), ...(N === 6 ? ['3Uw2'] : [])],
+      }],
     },
     partes: [{
       titulo: 'Reducción',

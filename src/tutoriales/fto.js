@@ -21,9 +21,9 @@ export const TUTORIAL_FTO = {
       'Se sujeta con un vértice hacia ti, no con una cara: así se ven cuatro caras a la vez. U es la de arriba, F la de abajo de las cuatro, y R y L las de los lados.',
       'Detrás quedan las otras cuatro: B toca a U, D toca a F, BR toca a R y BL toca a L. Es la forma de sujetarlo del reglamento de la WCA de 2027, que se mezcla con el blanco arriba y el verde delante (F).',
       'Cada letra gira esa cara un tercio de vuelta (120°) en el sentido de las agujas del reloj, mirándola de frente; con \' al revés. No hay giros dobles: dos giros en un sentido son uno en el otro.',
-      'Los dibujos enseñan las cuatro caras de delante (a la izquierda) y las cuatro de detrás, vistas desde atrás (a la derecha).',
+      'Los diagramas de los algoritmos enseñan las cuatro caras de delante (a la izquierda) y las cuatro de detrás, vistas desde atrás (a la derecha).',
     ],
-    giros: ['U', "U'", 'F', 'R', 'L', 'B', 'D', 'BR', 'BL'],
+    giros: ['U', "U'", 'F', "F'", 'R', "R'", 'L', "L'", 'B', 'D', 'BR', 'BL'],
   },
   partes: [{
     titulo: 'Las piezas',

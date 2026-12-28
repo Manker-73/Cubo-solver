@@ -34,8 +34,9 @@ export const TUTORIAL_3x3 = {
   resumen: 'El cubo de siempre. Primero por capas, con cuatro algoritmos cortos; después, la idea de CFOP, el método de los speedcubers.',
   vista: 'z2',
   notacion: {
-    texto: [...NOTACION_CUBO, 'En los dibujos el cubo está con el amarillo arriba y el verde delante, como en el resto del tutorial.'],
-    giros: ['U', "U'", 'U2', 'R', "R'", 'L', 'F', 'D', 'B', 'y'],
+    texto: [...NOTACION_CUBO, 'Con w se giran dos capas a la vez: Rw es la cara derecha y la capa de al lado.', 'En los dibujos el cubo está con el amarillo arriba y el verde delante, como en el resto del tutorial.'],
+    giros: ['R', "R'", 'R2', 'U', "U'", 'U2', 'L', 'F', 'D', 'B', 'Rw', 'x', 'y', 'z'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["L'", 'L2', "F'", 'F2', "D'", "B'", 'B2', "Rw'", 'Rw2', 'Lw', "Lw'", 'Fw', "Fw'", "x'"] }],
   },
   partes: [
     {
@@ -174,7 +175,8 @@ export const TUTORIAL_2x2 = {
   vista: 'z2',
   notacion: {
     texto: [...NOTACION_CUBO, 'Como no hay centros, el color de cada cara lo marca la primera esquina que colocas.'],
-    giros: ['U', "U'", 'U2', 'R', "R'", 'F', 'D', 'L', 'B'],
+    giros: ['R', "R'", 'R2', 'U', "U'", 'U2', 'L', 'F', 'D', 'B', 'x', 'y', 'z'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["F'", 'F2', "D'", 'B2', 'x2'] }],
   },
   partes: [
     {

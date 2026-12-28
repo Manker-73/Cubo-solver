@@ -8,16 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «notación con flechas» (28/12/2026): en marcha.
+> Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida: pendiente · HTML 887,8 → 899,5 KB.
 
 > Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
 
 > Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 866,3 → 886,2 KB.
 
-> Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026): centros por haz y remate con conmutadores: 5x5 118,5 → 106,0 giros, 6x6 261,1 → 229,7 y 7x7 346,7 → 330,2 (24 casos iguales) ✔ · 4x4, sin cambios (53,3) ✔ · móvil simulado: 5x5 y 7x7 más rápidos, 6x6 un 13 % más lento ✔ · `test:solo` de nxn y vendado, humo, tipos y build ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 862,0 → 866,3 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- La completa de «correcciones con los puzzles reales»: 52303832796, sobre `992d8dd` (`gh run view 52303832796`).
+- Nada: la completa de «correcciones con los puzzles reales» (52303832796) terminó bien.
 
 ## Situación por áreas
 
@@ -75,14 +73,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ### Tutoriales
 - **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) (básicos de los 11 puzzles de la WCA) con 174+ algoritmos comprobados sobre el modelo, consejos de bandaged,
-  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis).
+  cuboides, shape mods y Clover, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis), y cada giro que usan, dibujado con su flecha en «Notación» (ampliable y explicado).
 - **Pendiente**: consejos de bandaged
   con un ejemplo de 4x4/5x5.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~886 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~900 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

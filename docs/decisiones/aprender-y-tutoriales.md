@@ -244,3 +244,18 @@
   las frases que dicen qué caso sale o con qué frecuencia, no solo los algoritmos.
 - 2x2 Ortega: los PBL dicen qué pareja hay arriba y abajo (`parejas`), y el caso que faltaba es `x2 R U' R F2 R' U R' x2`.
 - En los diagramas, un volteo se reconoce por las pegatinas y no se dibuja como un giro; el comprobador tenía la misma suposición.
+
+# Sesión «notación con flechas» (28/12/2026)
+- **Un solo dibujante para todos los puzzles**, sobre `vista3D` y `giro3D`: la capa, el eje y el ángulo son los de la animación 3D.
+- **El puzzle, antes del giro**, no a medias: en pequeño, una capa a medio girar mezcla los colores y no dice cuánto falta. A color, lo que se
+  mueve; lo demás, en el gris de los diagramas (se sabe qué se mueve sin mirar la flecha ni distinguir colores).
+- **La flecha recorre el ángulo real** por fuera de la capa; con **144° o más, punta doble** (R2, U2, `/`, el Clover). Debajo, los grados y el
+  sentido. Entre varias alturas y principios se elige el arco que no queda tapado y pasa sobre la propia capa.
+- **La cámara de siempre**, para no cambiar de punto de vista; desde detrás (y se dice) solo si lo que se mueve ocupa menos del 2 % del
+  dibujo: DB en el Clover y alguna cara de abajo del Megaminx.
+- Contraste: la flecha y el halo de los diagramas, que ya se comprueban con todas las paletas y los dos temas (`tests/diseno.test.mjs`).
+- **A la vista, uno de cada tipo**; el resto de los que usan los algoritmos, plegado. En el Square-1 cada (x,y) cuenta como un giro.
+- Se amplían como los diagramas (en su sitio, ocupando la fila), con la explicación en palabras.
+- El modelo de los cuboides describe U' como 270° en el sentido de U: el dibujo toma el camino corto. Lo encontró el test.
+- **Test por otro camino**: se lee la flecha del SVG, se deshace la proyección, se giran las pegatinas a color con el ángulo medido y se compara
+  con `aplicarMovimiento`. Sabotajes: flecha al revés, pieza de menos y giro sin dibujar.

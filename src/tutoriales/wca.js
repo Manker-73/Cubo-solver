@@ -19,7 +19,7 @@ export const TUTORIAL_PYRAMINX = {
       'Se sujeta con una cara delante y otra abajo. U, L, R y B son los vértices de arriba, izquierda, derecha y atrás: cada letra gira las dos capas de ese vértice un tercio de vuelta, en el sentido de las agujas del reloj mirando el vértice desde fuera; con \' al revés.',
       'En minúscula (u, l, r, b) solo gira la punta.',
     ],
-    giros: ['U', "U'", 'L', 'R', 'B', 'u', 'r'],
+    giros: ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'", 'u', "u'", 'l', 'r', 'b'],
   },
   partes: [{
     titulo: 'Por capas',
@@ -58,7 +58,7 @@ export const TUTORIAL_SKEWB = {
       'Cada giro mueve medio cubo alrededor de una esquina, un tercio de vuelta. Con la notación de la WCA, R, U, L y B giran alrededor de las esquinas de abajo a la derecha detrás, arriba a la izquierda detrás, abajo a la izquierda delante y abajo a la izquierda detrás; con \' al revés.',
       'La esquina de arriba a la derecha delante no se mueve nunca: sirve de referencia.',
     ],
-    giros: ['R', "R'", 'U', 'L', 'B'],
+    giros: ['R', "R'", 'U', "U'", 'L', "L'", 'B', "B'"],
   },
   partes: [{
     titulo: 'Por capas',
@@ -101,7 +101,13 @@ export const TUTORIAL_SQUARE1 = {
       '(x,y) gira la capa de arriba x doceavos de vuelta y la de abajo y doceavos (30° cada uno; negativo, al revés). Una esquina ocupa dos doceavos y una arista uno.',
       '/ gira media vuelta la mitad derecha del puzzle. Solo se puede si ninguna pieza atraviesa el corte.',
     ],
-    giros: ['(3,0)', '(0,3)', '(1,0)', '/', '(-3,0)'],
+    giros: ['(3,0)', '(-3,0)', '(6,0)', '(1,0)', '(0,3)', '(0,-3)', '(-3,3)', '/'],
+    otros: [{
+      titulo: 'Los demás giros de los algoritmos',
+      plegado: true,
+      giros: ['(0,2)', '(0,-2)', '(0,5)', '(1,1)', '(2,2)', '(4,4)', '(1,4)', '(4,1)', '(1,-4)', '(1,-5)', '(2,-2)', '(3,-2)', '(3,-4)', '(4,-4)', '(5,2)', '(6,-2)',
+        '(-1,2)', '(-1,3)', '(-1,5)', '(-1,6)', '(-1,-4)', '(-3,4)', '(-3,6)', '(-3,-2)'],
+    }],
   },
   partes: [{
     titulo: 'Principiantes',
@@ -158,7 +164,8 @@ export const TUTORIAL_MEGAMINX = {
       'Una letra gira esa cara una quinta parte de vuelta (72°) en el sentido de las agujas del reloj; con \' al revés; R2 son dos quintos (144°) y R2\', dos al revés.',
       'Los scrambles usan otra notación (R++, D--), que gira medio puzzle: no se usa para resolver.',
     ],
-    giros: ['U', "U'", 'U2', 'R', 'F', 'L', "R2'"],
+    giros: ['R', "R'", 'R2', "R2'", 'U', "U'", 'U2', "U2'", 'F', "F'", 'L', "L'", 'DR', "DR'"],
+    otros: [{ titulo: 'Las demás caras', plegado: true, giros: ['BR', 'BL', 'D', 'DL', 'DBR', 'B', 'DBL'] }],
   },
   partes: [{
     titulo: 'Por capas',

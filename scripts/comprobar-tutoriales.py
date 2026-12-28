@@ -36,7 +36,7 @@ PAGINA = """() => {
     scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     tarjetas: raiz.querySelectorAll('.tarjeta-tutorial').length,
     algoritmos: raiz.querySelectorAll('li.algoritmo').length,
-    dibujos: raiz.querySelectorAll('.vista-giro svg').length,
+    dibujos: raiz.querySelectorAll('.dibujo-giro svg').length,
     pequenos, anchos,
     mono: (() => { const m = raiz.querySelector('li.algoritmo .font-mono, li.algoritmo code'); return m ? getComputedStyle(m).fontFamily : ''; })(),
   };

@@ -55,7 +55,13 @@ e «Interfaz común de un puzzle» en `ARQUITECTURA.md`. Decisiones de familias 
   para un puzzle nuevo, copia el de su sección).
 - Mide el tamaño de `dist/index.html` antes y después.
 
-## 6. Documentación
+## 6. Tutorial (si lo lleva)
+- **Todo giro que usen sus algoritmos, dibujado en `notacion`** (`giros`, a la vista: uno de cada tipo con su contrario y su doble;
+  `otros`: el resto, plegado, o los de otro puzzle). Lo exige `tests/notacion.test.mjs`, que también compara cada dibujo con el modelo.
+- El dibujo sale solo de `giro3D` (`src/tutoriales/diagrama-giro.js`): nada a mano. Solo hay que decir cómo se llaman sus letras en
+  `src/tutoriales/giro-palabras.js` si no son las del cubo.
+
+## 7. Documentación
 - `ESTADO.md`: el área del puzzle (qué hay, limitaciones, pendiente) sin pasar de 12 KB; la sección de la sesión, al
   principio de `docs/historial/estado-sesiones.md`.
 - Decisiones (fuentes, notación, colores, supuestos, lo que no funcionó) al final del fichero de su área en

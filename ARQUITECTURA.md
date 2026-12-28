@@ -236,7 +236,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   `efecto.bloqueAlReves`: los bloques acaban en su sitio, al revés). Los algoritmos salen de
   `src/tutoriales/algoritmos.js` (única fuente; `tests/oll-numeros.test.mjs`: el número de cada OLL contra dos referencias de
   la comunidad; `tests/ultima-capa.test.mjs`: las OLL y PLL cubren todos los casos).
-- `ui.js` pinta el índice (tarjetas por sección) y cada tutorial: notación con un dibujo 2D por giro, etapas numeradas,
+- `ui.js` pinta el índice (tarjetas por sección) y cada tutorial: notación con un dibujo con flecha por giro, etapas numeradas,
   tarjetas de algoritmo (JetBrains Mono, movimientos sin partir) con «Ver en el puzzle» (reproductor 2D en la tarjeta),
   «Abrir en la herramienta» (`?caso=`), tablas plegables
   (`<details>`) para las 57 OLL y las 21 PLL, y las fuentes al pie.
@@ -258,6 +258,10 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   junto a cada algoritmo, lo dibuja al verse (`IntersectionObserver`), lo amplía al tocarlo y gira los cenitales
   («Girar la vista»). Colores: `--color-diagrama-gris/-flecha/-halo` del `@theme`; los del puzzle, `api.paleta(p)`.
   Tests: `tests/diagramas.test.mjs` (área `tutoriales`); Chromium: `scripts/comprobar-diagramas.py`.
+- Notación (sesión «notación con flechas», 28/12/2026): `diagrama-giro.js` — `calcularGiro(p, giro, estado)` saca de `giro3D` la capa, el
+  eje y el ángulo y elige el arco que mejor se ve; `svgGiro(p, datos, { paleta })`. Vale para cualquier puzzle con `vista3D`/`giro3D`.
+  `giro-palabras.js` lo explica (la letra, por familia; cuánto y hacia dónde, del modelo). En los datos, `notacion.giros` (a la vista) y
+  `notacion.otros` (más grupos: plegados o con otro puzzle). Test: `tests/notacion.test.mjs` (cada giro usado, dibujado; dibujo = modelo).
 
 ## Interfaz: portada, cabecera y pie con Tailwind (sesión «portada nueva», 14/12/2026)
 - **Dos hojas de estilo**: `estilos.css` (las herramientas, sin cambios de aspecto) y `tailwind.css` (Tailwind CSS v4,

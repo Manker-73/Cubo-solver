@@ -11,6 +11,8 @@ import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
 import { crearDiagramas, svgDiagrama } from './diagrama.js';
 import { crearDiagramasSquare1, svgDiagramaSquare1 } from './diagrama-square1.js';
 import { calcularShapeMod, svgShapeMod } from './diagrama-shapemod.js';
+import { calcularGiro, svgGiro } from './diagrama-giro.js';
+import { giroEnPalabras } from './giro-palabras.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /** @import { ApiBandaged } from './con-tu-cubo.js' */
@@ -54,6 +56,32 @@ export const DIAGRAMA_GRANDE = 'diagrama flex aspect-square w-full max-w-80 shri
 export const htmlDiagrama = (clave, nombre) => `<button type="button" class="${DIAGRAMA_PEQUENO}" data-diagrama="${esc(clave)}" aria-expanded="false" aria-label="${esc(`Diagrama de ${nombre}`)}: ampliar"></button>`;
 /** Botón «Girar la vista» (solo en los diagramas vistos desde arriba: se enseña al dibujarlos). */
 export const htmlGirar = (/** @type {string} */ clave) => `<button type="button" class="girar-diagrama ${BOTON}" data-girar="${esc(clave)}" hidden>Girar la vista</button>`;
+
+// ---------- Notación (sesión «notación con flechas») ----------
+/** El dibujo de un giro: como los diagramas (al verse, y se amplía al tocarlo); ampliado ocupa su fila, con la explicación. */
+const GIRO_PEQUENO = 'dibujo-giro flex aspect-square w-full cursor-zoom-in items-center justify-center rounded-xl border border-linea bg-lienzo p-1 *:size-full';
+const GIRO_GRANDE = 'dibujo-giro flex aspect-square w-full max-w-80 cursor-zoom-out items-center justify-center rounded-xl border border-linea bg-lienzo p-2 *:size-full';
+const TARJETA_GIRO = 'tarjeta-giro flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-linea bg-superficie p-2 text-center';
+const TARJETA_GIRO_GRANDE = `${TARJETA_GIRO} col-span-full`;
+
+/** @param {string[]} giros @param {string} puzzle */
+const htmlGiros = (giros, puzzle) => `<ul class="notacion mt-4 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">${giros.map((g) => `<li class="${TARJETA_GIRO}">
+    <button type="button" class="${GIRO_PEQUENO}" data-giro="${esc(g)}" data-puzzle="${esc(puzzle)}" aria-expanded="false" aria-label="${esc(`Dibujo de ${g}: ampliar`)}"></button>
+    <span class="font-mono text-base font-medium">${esc(g)}</span><span class="giro-corto min-h-8 text-xs text-tenue"></span><span class="giro-largo text-sm" hidden></span></li>`).join('')}</ul>`;
+
+/** @param {Tutorial} t @param {NonNullable<Tutorial['notacion']>} n */
+function htmlNotacion(t, n) {
+  return `<section class="mt-10 max-w-200" aria-labelledby="t-notacion">
+  <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-notacion">Notación</h2>
+  ${n.texto.map((p) => `<p class="mt-3 mb-0">${esc(p)}</p>`).join('')}
+  <p class="mt-3 mb-0 text-tenue">Cada dibujo es el puzzle antes del giro: a color, lo que se mueve; la flecha, hacia dónde y cuánto (con punta doble, los giros de dos: 144° o más). Toca uno para ampliarlo.</p>
+  ${htmlGiros(n.giros, t.puzzle)}${(n.otros || []).map((o) => (o.plegado ? `<details class="mas-giros mt-4 rounded-2xl border border-linea bg-superficie px-3">
+  <summary class="flex min-h-11 cursor-pointer items-center font-medium">${esc(o.titulo)} <span class="ml-2 font-mono text-sm text-tenue">(${o.giros.length})</span></summary>
+  <div class="pb-3">${htmlGiros(o.giros, o.puzzle || t.puzzle)}</div>
+</details>` : `<h3 class="mt-6 mb-0 font-display text-lg font-bold tracking-tight">${esc(o.titulo)}</h3>
+  ${htmlGiros(o.giros, o.puzzle || t.puzzle)}`)).join('')}
+</section>`;
+}
 
 // ---------- Índice ----------
 /** @param {Tutorial} t */
@@ -125,15 +153,7 @@ function htmlTutorial(t) {
   <div class="mt-1.5 flex flex-wrap gap-2"><a class="abrir-herramienta ${ENLACE_PRINCIPAL}" href="${esc(t.herramienta)}">Abrir ${esc(t.tipo === 'basico' ? `el ${t.nombre}` : 'la herramienta')}</a>${t.conTuCubo ? `<a class="ir-con-tu-cubo ${ENLACE_BOTON}" href="#con-tu-cubo">Con tu cubo</a>` : ''}</div>
 </div>`;
   if (t.conTuCubo) h += htmlConTuCubo();
-  if (t.notacion) {
-    h += `<section class="mt-10 max-w-200" aria-labelledby="t-notacion">
-  <h2 class="m-0 font-display text-2xl font-bold tracking-tight" id="t-notacion">Notación</h2>
-  ${t.notacion.texto.map((p) => `<p class="mt-3 mb-0">${esc(p)}</p>`).join('')}
-  <ul class="notacion mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">${t.notacion.giros.map((g) => `<li class="flex flex-col items-center gap-1 rounded-2xl border border-linea bg-superficie p-2">
-    <div class="vista vista-giro w-full" data-giro="${esc(g)}" role="img" aria-label="${esc(`El puzzle resuelto después de ${g}`)}"></div>
-    <span class="font-mono text-base font-medium">${esc(g)}</span></li>`).join('')}</ul>
-</section>`;
-  }
+  if (t.notacion) h += htmlNotacion(t, t.notacion);
   for (const [ip, parte] of t.partes.entries()) {
     h += `<section class="parte mt-12 max-w-200" aria-labelledby="t-parte-${ip}">
   <h2 class="m-0 font-display text-3xl font-bold tracking-tight" id="t-parte-${ip}">${esc(parte.titulo)}</h2>
@@ -283,19 +303,28 @@ export function mostrarTutoriales(contenedor, id, api) {
   const puzzles = new Map();
   /** @param {string} pid */
   const puzzle = (pid) => { if (!puzzles.has(pid)) puzzles.set(pid, api.cargarPuzzle(pid)); return /** @type {Promise<Puzzle<any>>} */ (puzzles.get(pid)); };
-  // dibujos de la notación (el puzzle del tutorial: se construye al abrir la página)
-  const giros = contenedor.querySelectorAll('.vista-giro');
-  if (giros.length) {
-    puzzle(t.puzzle).then((p) => {
+  /** Dibujo de un giro de la notación. @param {HTMLElement} el */
+  async function pintarGiro(el) {
+    if (el.dataset.pintado) return;
+    el.dataset.pintado = '1';
+    const g = el.dataset.giro || '', pid = el.dataset.puzzle || t.puzzle;
+    const li = /** @type {HTMLElement} */ (el.closest('.tarjeta-giro'));
+    try {
+      const p = await puzzle(pid);
       if (!contenedor.isConnected) return;
-      const b = base(p, t.vista || '');
-      giros.forEach((el) => {
-        const g = /** @type {HTMLElement} */ (el).dataset.giro || '';
-        el.innerHTML = p.renderizar(p.aplicarSecuencia(b, p.parsear(g)));
-        const svg = el.querySelector('svg');
-        if (svg) svg.setAttribute('aria-hidden', 'true');
-      });
-    }).catch(() => {});
+      const datos = calcularGiro(p, g, base(p, pid === t.puzzle ? t.vista || '' : ''));
+      if (!datos) { el.remove(); return; }
+      const { largo, corto } = giroEnPalabras(p.id, g, datos);
+      el.innerHTML = svgGiro(p, datos, { paleta: api.paleta ? api.paleta(p) : p.paleta });
+      const svg = el.querySelector('svg');
+      if (svg) svg.setAttribute('aria-hidden', 'true');
+      el.setAttribute('aria-label', `${g}: ${largo}. Pulsa para ${el.getAttribute('aria-expanded') === 'true' ? 'reducirlo' : 'ampliarlo'}.`);
+      el.title = `${g}: ${largo}`;
+      /** @type {HTMLElement} */ (li.querySelector('.giro-corto')).textContent = corto;
+      /** @type {HTMLElement} */ (li.querySelector('.giro-largo')).textContent = `${largo[0].toUpperCase()}${largo.slice(1)}.`;
+    } catch {
+      el.remove(); // sin dibujo, queda la letra del giro
+    }
   }
   // Diagramas (sesión «diagramas de los algoritmos»): cada uno se calcula y se dibuja cuando se ve (los de las tablas
   // plegadas, al abrirlas); sin IntersectionObserver, todos al momento.
@@ -366,24 +395,32 @@ export function mostrarTutoriales(contenedor, id, api) {
       quitar();
     }
   }
+  /** @param {HTMLElement} el */
+  const pintar = (el) => (el.dataset.giro ? pintarGiro(el) : pintarDiagrama(el));
   const observador = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver((entradas) => {
-      for (const e of entradas) if (e.isIntersecting) { observador?.unobserve(e.target); pintarDiagrama(/** @type {HTMLElement} */ (e.target)); }
+      for (const e of entradas) if (e.isIntersecting) { observador?.unobserve(e.target); pintar(/** @type {HTMLElement} */ (e.target)); }
     }, { rootMargin: '200px 0px' })
     : null;
   /** @param {ParentNode} raiz */
-  const observarDiagramas = (raiz) => raiz.querySelectorAll('.diagrama:not([data-pintado])').forEach((el) => {
-    if (observador) observador.observe(el); else pintarDiagrama(/** @type {HTMLElement} */ (el));
+  const observarDiagramas = (raiz) => raiz.querySelectorAll('.diagrama:not([data-pintado]), .dibujo-giro:not([data-pintado])').forEach((el) => {
+    if (observador) observador.observe(el); else pintar(/** @type {HTMLElement} */ (el));
   });
   observarDiagramas(contenedor);
   diagramasCtc = observarDiagramas;
   contenedor.addEventListener('click', (ev) => {
     const objetivo = /** @type {HTMLElement} */ (ev.target);
-    const dg = /** @type {HTMLElement | null} */ (objetivo.closest('.diagrama'));
+    const dg = /** @type {HTMLElement | null} */ (objetivo.closest('.diagrama, .dibujo-giro'));
     if (dg) {
       const ampliar = dg.getAttribute('aria-expanded') !== 'true';
       dg.setAttribute('aria-expanded', String(ampliar));
-      dg.className = ampliar ? DIAGRAMA_GRANDE : DIAGRAMA_PEQUENO;
+      const li = /** @type {HTMLElement | null} */ (dg.closest('.tarjeta-giro'));
+      if (li) {
+        dg.className = ampliar ? GIRO_GRANDE : GIRO_PEQUENO;
+        li.className = ampliar ? TARJETA_GIRO_GRANDE : TARJETA_GIRO;
+        /** @type {HTMLElement} */ (li.querySelector('.giro-corto')).hidden = ampliar;
+        /** @type {HTMLElement} */ (li.querySelector('.giro-largo')).hidden = !ampliar;
+      } else dg.className = ampliar ? DIAGRAMA_GRANDE : DIAGRAMA_PEQUENO;
       const l = dg.getAttribute('aria-label') || '';
       dg.setAttribute('aria-label', l.replace(/Pulsa para (ampliarlo|reducirlo)\.$/, `Pulsa para ${ampliar ? 'reducirlo' : 'ampliarlo'}.`));
       return;

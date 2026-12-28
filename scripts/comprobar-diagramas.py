@@ -8,9 +8,12 @@
 #   - «Con tu cubo» (la barra UF.UFR): las tarjetas de los algoritmos encontrados con su diagrama;
 #   - capturas de un caso de PLL (T-perm), uno de OLL (OLL 21), un conmutador de bandaged y uno de «Con tu cubo»;
 #   - Square-1: sus 7 algoritmos con su diagrama propio (capas de arriba y de abajo), uno de cerca y ampliado;
+#   - la notación (sesión «notación con flechas»): todos los giros dibujados y con su explicación, y uno ampliado con el
+#     teclado (cabe, conserva el foco); capturas de la sección (diagramas-notacion-*.png);
+#   - tiempo de abrir el Square-1 (el que más giros dibuja) hasta tener los que se ven, y todos con lo plegado abierto;
 #   - tiempo de abrir el tutorial del 3x3 (el que más algoritmos tiene) hasta tener dibujados los diagramas visibles, y
 #     hasta tener los 98 con las tablas abiertas, en escritorio y en móvil con la CPU ×4 (solo esto:
-#     python scripts/comprobar-diagramas.py tiempos).
+#     python scripts/comprobar-diagramas.py tiempos; todo menos esto: visual).
 # Capturas en docs/capturas/diagramas-*.png (no se suben) y resumen en docs/capturas/diagramas.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -28,6 +31,8 @@ ESTADO = """() => {
   const ds = [...raiz.querySelectorAll('.diagrama')];
   return {
     algoritmos: raiz.querySelectorAll('li.algoritmo').length,
+    giros: raiz.querySelectorAll('.dibujo-giro').length,
+    girosMal: [...raiz.querySelectorAll('.tarjeta-giro')].filter((li) => !li.querySelector('.dibujo-giro svg .flecha-giro') || !/^\\S+: .*vuelta.* Pulsa para ampliarlo\\.$/.test(li.querySelector('.dibujo-giro').getAttribute('aria-label')) || !li.querySelector('.giro-corto').textContent || li.scrollWidth > li.clientWidth + 1).map((li) => li.textContent),
     diagramas: ds.length,
     pintados: ds.filter((d) => d.querySelector('svg')).length,
     cenital: raiz.querySelectorAll('.diagrama svg[data-vista="cenital"]').length,
@@ -43,7 +48,7 @@ ESTADO = """() => {
 # (los marca el observador de la app), no un tiempo fijo.
 RECORRER = """async () => {
   const vuelta = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const faltan = () => [...document.querySelectorAll('#tutoriales .diagrama:not([data-pintado])')].some((d) => { const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
+  const faltan = () => [...document.querySelectorAll('#tutoriales .diagrama:not([data-pintado]), #tutoriales .dibujo-giro:not([data-pintado])')].some((d) => { const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
   document.querySelectorAll('#tutoriales details').forEach((d) => { d.open = true; });
   const alto = () => document.documentElement.scrollHeight;
   for (let y = 0; y < alto(); y += Math.max(200, innerHeight * 0.8)) { scrollTo(0, y); await vuelta(); for (let k = 0; k < 200 && faltan(); k++) await vuelta(); }
@@ -53,18 +58,18 @@ RECORRER = """async () => {
 
 async def esperar_pintados(pag):
     """True si todos están dibujados; False si la página ya no hace nada y queda alguno sin dibujar."""
-    return await cumple(pag, "() => [...document.querySelectorAll('#tutoriales .diagrama')].every((d) => d.querySelector('svg'))")
+    return await cumple(pag, "() => [...document.querySelectorAll('#tutoriales .diagrama, #tutoriales .dibujo-giro')].every((d) => d.querySelector('svg'))")
 
 
 async def main():
     solo_tiempos = len(sys.argv) > 1 and sys.argv[1] == 'tiempos'
+    sin_tiempos = len(sys.argv) > 1 and sys.argv[1] == 'visual'
     os.makedirs(OUT, exist_ok=True)
     resumen = {'paginas': [], 'tiempos': [], 'fallos': []}
     async with async_playwright() as pw:
         chrome = os.environ.get('CHROME') or next((c for c in [r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/google-chrome'] if os.path.exists(c)), None)
         nav = await pw.chromium.launch(executable_path=chrome) if chrome else await pw.chromium.launch()
-        for ancho in ([] if solo_tiempos else ANCHOS):
-            for tema in TEMAS:
+        async def combinacion(ancho, tema):
                 ctx = await nav.new_context(viewport={'width': ancho, 'height': 800 if ancho > 400 else 740})
                 await ctx.add_init_script(f"try {{ localStorage.setItem('cubo-solver:tema', '{tema}'); }} catch (e) {{}}")
                 await ctx.route(lambda u: not u.startswith('file:'), lambda r: r.abort())
@@ -79,7 +84,18 @@ async def main():
                     await pag.evaluate(RECORRER)
                     await esperar_pintados(pag)
                     r = await pag.evaluate(ESTADO)
-                    resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'diagramas', 'pintados', 'cenital', 'red', 'square1')}})
+                    resumen['paginas'].append({'pagina': i, 'ancho': ancho, 'tema': tema, **{k: r[k] for k in ('algoritmos', 'diagramas', 'pintados', 'cenital', 'red', 'square1', 'giros')}})
+                    if not r['giros'] or r['girosMal']: resumen['fallos'].append(f'{clave} {i}: notación, {r["giros"]} giros, mal {r["girosMal"][:4]}')
+                    sec = pag.locator('section[aria-labelledby="t-notacion"]')
+                    await sec.screenshot(path=os.path.join(OUT, f'diagramas-notacion-{i}-{clave}.png'))
+                    # ampliar uno con el teclado
+                    b = sec.locator('.dibujo-giro').nth(1)
+                    await b.focus()
+                    await pag.keyboard.press('Enter')
+                    amp = await b.evaluate("(b) => { const li = b.closest('.tarjeta-giro'); return { exp: b.getAttribute('aria-expanded'), w: b.getBoundingClientRect().width, li: li.clientWidth, foco: document.activeElement === b, texto: !li.querySelector('.giro-largo').hidden, scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth } }")
+                    if amp['exp'] != 'true' or amp['w'] > amp['li'] or amp['w'] < 250 or not amp['foco'] or not amp['texto'] or amp['scroll']: resumen['fallos'].append(f'{clave} {i} ampliar un giro: {amp}')
+                    if i == '3x3': await sec.locator('.notacion').first.screenshot(path=os.path.join(OUT, f'diagramas-notacion-ampliado-{clave}.png'))
+                    await pag.keyboard.press('Enter')
                     if r['pintados'] != r['diagramas']: resumen['fallos'].append(f'{clave} {i}: {r["diagramas"] - r["pintados"]} diagramas sin dibujar')
                     if r['diagramas'] != r['algoritmos']: resumen['fallos'].append(f'{clave} {i}: {r["algoritmos"]} algoritmos y {r["diagramas"]} diagramas')
                     if r['sinEtiqueta']: resumen['fallos'].append(f'{clave} {i}: {r["sinEtiqueta"]} diagramas sin descripción')
@@ -142,11 +158,13 @@ async def main():
                 await li.screenshot(path=os.path.join(OUT, f'diagramas-con-tu-cubo-{clave}.png'))
                 if errores: resumen['fallos'].append(f'{clave}: errores de consola {errores[:3]}')
                 await ctx.close()
+        # las seis a la vez, cada una en su contexto; los tiempos, después y solos
+        if not solo_tiempos: await asyncio.gather(*(combinacion(a, t) for a in ANCHOS for t in TEMAS))
         if not solo_tiempos:
             with open(os.path.join(OUT, 'diagramas.json'), 'w', encoding='utf-8') as f:
                 json.dump(resumen, f, ensure_ascii=False, indent=1)
         # tiempos: abrir el 3x3 desde el índice (diagramas visibles) y con las tablas abiertas (los 98)
-        for nombre, ancho, cpu in (('escritorio', 1280, 1), ('movil-cpu4', 360, 4)):
+        for nombre, ancho, cpu in (() if sin_tiempos else (('escritorio', 1280, 1), ('movil-cpu4', 360, 4))):
             ctx = await nav.new_context(viewport={'width': ancho, 'height': 800})
             await ctx.route(lambda u: not u.startswith('file:'), lambda r: r.abort())
             pag = await ctx.new_page()
@@ -158,7 +176,7 @@ async def main():
                 await ir(pag, BASE + '#/tutoriales')
                 await pag.wait_for_selector('.tarjeta-tutorial')
                 t = await pag.evaluate("""async () => {
-                  const espera = async (cond) => { while (!cond()) await new Promise((r) => setTimeout(r, 5)); };
+                  const espera = async (cond) => { for (let k = 0; !cond(); k++) { if (k > 5000) throw new Error('no llega: ' + cond); await new Promise((r) => setTimeout(r, 0)); } }; // (tope en vueltas: un cuelgue es un fallo con nombre)
                   const t0 = performance.now();
                   location.hash = '#/tutoriales/3x3';
                   await espera(() => document.querySelectorAll('#tutoriales li.algoritmo').length > 0);
@@ -169,13 +187,35 @@ async def main():
                   await espera(() => !!primero.querySelector('svg'));
                   const t2 = performance.now();
                   document.querySelectorAll('#tutoriales details').forEach((d) => { d.open = true; });
-                  const alto = document.documentElement.scrollHeight;
-                  for (let y = 0; y < alto; y += innerHeight) { scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); }
+                  // de pantalla en pantalla, al primero que falte (la página puede crecer mientras se dibuja)
+                  for (let falta; (falta = document.querySelector('#tutoriales .diagrama:not([data-pintado])'));) { falta.scrollIntoView(); await espera(() => falta.dataset.pintado); }
                   await espera(() => [...document.querySelectorAll('#tutoriales .diagrama')].every((d) => d.querySelector('svg')));
                   return { pagina: Math.round(t1 - t0), primerDiagrama: Math.round(t2 - t1), todos: Math.round(performance.now() - t1), n: document.querySelectorAll('#tutoriales .diagrama svg').length };
                 }""")
                 medidas.append(t)
             resumen['tiempos'].append({'caso': nombre, 'cpu': cpu, 'medidas': medidas})
+            print(resumen['tiempos'][-1], flush=True)
+            for tut in ('square1', '6x6', 'clover'):
+                medidas = []
+                for vuelta in range(3):
+                    await ir(pag, BASE + '#/tutoriales')
+                    await pag.wait_for_selector('.tarjeta-tutorial')
+                    medidas.append(await pag.evaluate("""async (tut) => {
+                      const espera = async (cond) => { for (let k = 0; !cond(); k++) { if (k > 5000) throw new Error('no llega: ' + cond); await new Promise((r) => setTimeout(r, 0)); } }; // (tope en vueltas: un cuelgue es un fallo con nombre)
+                      const t0 = performance.now();
+                      location.hash = '#/tutoriales/' + tut;
+                      await espera(() => document.querySelectorAll('#tutoriales .dibujo-giro').length > 0);
+                      const ds = [...document.querySelectorAll('#tutoriales .dibujo-giro')];
+                      const visible = (d) => { if (d.closest('details:not([open])')) return false; const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+                      const t1 = performance.now();
+                      document.querySelector('#tutoriales .notacion').scrollIntoView();
+                      await espera(() => ds.filter(visible).every((d) => d.querySelector('svg')));
+                      const t2 = performance.now();
+                      document.querySelectorAll('#tutoriales .mas-giros').forEach((d) => { d.open = true; });
+                      for (const d of ds) { d.scrollIntoView(); await espera(() => d.querySelector('svg')); }
+                      return { pagina: Math.round(t1 - t0), visibles: Math.round(t2 - t1), todos: Math.round(performance.now() - t1), n: ds.length };
+                    }""", tut))
+                resumen['tiempos'].append({'caso': f'notación {tut} {nombre}', 'cpu': cpu, 'medidas': medidas})
             await ctx.close()
         await nav.close()
     with open(os.path.join(OUT, 'diagramas-tiempos.json' if solo_tiempos else 'diagramas.json'), 'w', encoding='utf-8') as f:

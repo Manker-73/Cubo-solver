@@ -32,7 +32,7 @@ export const AREAS = {
   registro: { ficheros: ['registro'], patron: 'registro|interfaz' },
   reparto: { ficheros: ['reparto'], patron: null },
   comprobaciones: { ficheros: ['comprobaciones', 'build'], patron: null },
-  tutoriales: { ficheros: ['tutoriales', 'diagramas', 'tutorial-fto'], patron: 'tutorial|Tutorials|diagrama|consejos de vendados|Con tu cubo' },
+  tutoriales: { ficheros: ['tutoriales', 'diagramas', 'notacion', 'tutorial-fto'], patron: 'tutorial|notación|Tutorials|diagrama|consejos de vendados|Con tu cubo' },
 };
 export const ALIAS = { siameses: 'siamese', siames: 'siamese', tutorials: 'tutoriales', tutorial: 'tutoriales', 'shape-mods': 'shapemods', mirror: 'shapemods', fisher: 'shapemods', windmill: 'shapemods', axis: 'shapemods', mastermorphix: 'shapemods', pyramorphix: 'shapemods', cuboids: 'cuboides', cuboide: 'cuboides', superfloppy: 'cuboides', 'super-floppy': 'cuboides', 'diseño': 'diseno', tema: 'diseno', sq1: 'square1', 'square-1': 'square1', bloqueos: 'vendado', mega: 'megaminx', pyra: 'pyraminx', vista3d: 'vista3d', '3D': '3d', interfaz: 'registro' };
 for (const N of [4, 5, 6, 7]) AREAS[`${N}x${N}`] = { ficheros: ['cubo-grande', 'nxn'], patron: `NxN|${N}x${N}`, tamano: N };

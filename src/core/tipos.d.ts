@@ -897,6 +897,15 @@ export interface ParteTutorial {
   etapas: EtapaTutorial[];
 }
 
+/** Más giros dibujados en la notación, bajo su título. */
+export interface GrupoGiros {
+  titulo: string;
+  giros: string[];
+  /** Puzzle con el que se dibujan, si no es el del tutorial. */
+  puzzle?: string;
+  plegado?: boolean;
+}
+
 export interface Tutorial {
   /** Ruta: #/tutoriales/<id>. */
   id: string;
@@ -909,7 +918,8 @@ export interface Tutorial {
   resumen: string;
   /** Giro del puzzle entero antes de dibujar (z2: el amarillo arriba). */
   vista?: string;
-  notacion?: { texto: string[]; giros: string[] };
+  /** Giros con su dibujo (diagrama-giro.js): entre `giros` y `otros`, todos los que usan los algoritmos (tests/notacion.test.mjs). */
+  notacion?: { texto: string[]; giros: string[]; otros?: GrupoGiros[] };
   partes: ParteTutorial[];
   fuentes: string[];
   /** (sesión «conmutadores y conjugados para tu 3x3 bandaged») Con la sección «Con tu cubo» (src/tutoriales/con-tu-cubo.js). */

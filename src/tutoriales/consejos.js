@@ -24,6 +24,14 @@ export const CONSEJOS_VENDADOS = {
   herramienta: '#/bandaged',
   resumen: 'Piezas pegadas entre sí: hay giros que no se pueden hacer y dependen de dónde estén los bloques. Primero la forma, después los colores. Con ejemplos para una barra 3x1x1 y otros bandaged sencillos, y conmutadores y conjugados buscados para tus bloques.',
   conTuCubo: true,
+  notacion: {
+    texto: [
+      'La del 3x3: U arriba, D abajo, R derecha, L izquierda, F delante y B detrás. La letra sola es un cuarto de vuelta en sentido horario, mirando esa cara de frente; con apóstrofo (R\'), al revés; con un 2 (R2), media vuelta.',
+      'En los dibujos, un 3x3 sin bloques: con los tuyos, algunos giros no se podrán hacer.',
+    ],
+    giros: ['R', "R'", 'R2', 'U', "U'", 'U2', 'L', 'F', 'D', 'B'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["L'", 'L2', "F'", 'F2', "D'", 'D2', "B'", 'B2'] }],
+  },
   partes: [{
     titulo: 'Consejos',
     etapas: [
@@ -184,9 +192,13 @@ export const CONSEJOS_CUBOIDES = {
   notacion: {
     texto: [
       'Como en el cubo: U, D, R, L, F y B. Las caras cuadradas giran cuartos de vuelta (U, U\', U2); las que no lo son, solo media vuelta (R2, F2…). En el Floppy (3x3x1), cada letra ya es la media vuelta.',
-      'En los dibujos, el Domino (3x3x2).',
+      'En los primeros dibujos, el Domino (3x3x2).',
     ],
-    giros: ['U', 'R2', 'F2', 'D'],
+    giros: ['U', "U'", 'U2', 'D', 'R2', 'L2', 'F2', 'B2'],
+    otros: [
+      { titulo: 'En el Floppy (3x3x1)', puzzle: '3x3x1', giros: ['R', 'L', 'F', 'B'] },
+      { titulo: 'En la Tower (2x2x3)', puzzle: '2x2x3', giros: ['U', "U'", 'U2', 'R2', 'F2'] },
+    ],
   },
   partes: [{
     titulo: 'Consejos',
@@ -253,7 +265,8 @@ export const CONSEJOS_SHAPEMODS = {
   resumen: 'Un 3x3 por dentro con otra forma por fuera: los algoritmos del 3x3 sirven, pero hay que reconocer las piezas por su forma y vigilar los centros.',
   notacion: {
     texto: ['La del 3x3: U, D, R, L, F y B, con \' y 2. En los dibujos, el Axis Cube.'],
-    giros: ['R', 'U', 'F'],
+    giros: ['R', "R'", 'U', "U'", 'U2', 'F', 'L', 'D', 'B'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["F'", "L'", "D'", "B'"] }],
   },
   partes: [{
     titulo: 'Consejos',
@@ -320,7 +333,7 @@ export const CONSEJOS_CLOVER = {
     texto: [
       'Cada giro es una media vuelta alrededor de una arista, nombrada por sus dos caras: UF, UR, DB… (sin \' ni 2: media vuelta es igual en los dos sentidos).',
     ],
-    giros: ['UF', 'UR', 'DB'],
+    giros: ['UF', 'UR', 'UB', 'UL', 'FR', 'DF', 'DB'],
   },
   partes: [{
     titulo: 'Consejos',
