@@ -8,16 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «repaso de lo nuevo» (28/12/2026): en marcha (revisar 542fe91..fca769a, confirmar y arreglar).
+> Sesión «repaso de lo nuevo» (28/12/2026): lo añadido desde el 23/12, revisado en cinco áreas ✔ · 12 hallazgos confirmados y arreglados, con su test (8 fallos y 4 huecos de los tests) ✔ · ningún giro anima más de 180° en ningún puzzle ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 899,5 → 900,7 KB.
 
 > Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · HTML 887,8 → 899,5 KB.
 
 > Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
 
-> Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 866,3 → 886,2 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Nada: la completa de «correcciones con los puzzles reales» (52303832796) terminó bien.
+- Suite completa 52326450079 (`gh run view 52326450079`), lanzada sobre ff355c9 («repaso de lo nuevo»).
 
 ## Situación por áreas
 
@@ -82,7 +80,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~900 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~901 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 
