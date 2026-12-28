@@ -412,3 +412,7 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
     que reescribir todas las recursiones); otro Worker para lo siguiente (rehace allí las tablas).
   - Solo se consulta en las búsquedas, nunca al generar tablas: una a medias quedaría para siempre.
 - **«Cancelar» sigue matando el Worker**: así funciona también con `file://` y es inmediato. Sus tablas se rehacen al volver a resolver.
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- **Ctrl+Z solo con la herramienta a la vista**: el editor se conserva al salir, y en la portada o en Tutoriales se deshacía a ciegas.
+- El avance de una búsqueda abandonada no se enseña (con `file://` salía como si fuera el de la siguiente).

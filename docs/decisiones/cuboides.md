@@ -269,3 +269,7 @@ Descartado: nada de lo que señaló.
 - **El 3x3x2 y el 2x2x4 parecen sesgados si se miran los colores por hueco** (15,8 y 19,9 desviaciones en χ²): es solo cómo queda sujeto el
   puzzle, que el scramble deja con los colores de una de sus rotaciones. Con un giro entero al azar, 40.000 scrambles dan 3,0 y 2,2
   desviaciones. `tests/azar.test.mjs` lo hace así.
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- **Los giros con ' son −90°, no 270°** en el modelo 3D de los cuboides y del Super Floppy: el resultado es el mismo y la animación va por el camino
+  corto. `tests/vista3d.test.mjs` recorre todos los puzzles: ningún giro anima más de 180° y acaba en el estado del modelo.

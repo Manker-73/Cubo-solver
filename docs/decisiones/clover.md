@@ -235,3 +235,11 @@ Si falla el 1, el 2 o el 4, están mal los bloqueos y hay que revisar la geometr
 - **«Colocar piezas»** con el cubo deformado no se abre: dice por qué y qué hacer (`colocarPiezas.noDisponible`).
 - **Sabotaje**: sin tramo, sin mirar si los giros se juntan y sin el mínimo de deformación, los tests fallan los tres.
 - Ejemplo: <https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=DL%20DB%20BL%20DL%20DB%20BL%20DL%20DB%20BL%20UF%20FL%20DF%20UB%20UL%20BL%20DL%20DR%20FR%20UL%20UR%20UF%20UL%20FL%20BR%20FR%20UF%20FL-109.47%20DL-109.47%20BL%20DL%2B109.47%20FL%2B109.47%20DB%20FL%2B%20UF-109.47%20FR%20UF%2B109.47%20FL%2B109.47%20DR%2B%20DB-109.47%20DL%20DB%2B109.47%20DR%2B109.47%20BL-109.47%20FR%20UL%2B%20BR%2B%20DF%2B109.47>
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- **Los ángulos raros solo valen desde donde llevan a una parada**: `UF+77.88` desde el resuelto dejaba una postura fuera de las 696 y la app fallaba
+  por dentro (editor roto y, al cambiar de puzzle, el scramble de otro). Ahora `aplicarMovimiento` lo rechaza diciéndolo (`PosturaDesconocida`).
+  «Girar a mano», los scrambles y el solver nunca los daban: solo llegaban escritos en un enlace. Las formas y enlaces de siempre no cambian.
+- **El `+` sin codificar en `?caso=`**: es de la notación si le sigue otro `+`, un espacio (o `%20`), un ángulo o el final; pegado a otro giro sigue siendo
+  un espacio, como en cualquier URL. Los enlaces ya existentes (`%2B`, `%20`) se leen igual.
+- **Cada giro del scramble, en una sola línea**: partido por el guion, `UL-109.47` se leía `UL-`, que es otro giro.

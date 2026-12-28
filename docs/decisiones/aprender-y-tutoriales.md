@@ -256,6 +256,10 @@
 - Contraste: la flecha y el halo de los diagramas, que ya se comprueban con todas las paletas y los dos temas (`tests/diseno.test.mjs`).
 - **A la vista, uno de cada tipo**; el resto de los que usan los algoritmos, plegado. En el Square-1 cada (x,y) cuenta como un giro.
 - Se amplían como los diagramas (en su sitio, ocupando la fila), con la explicación en palabras.
-- El modelo de los cuboides describe U' como 270° en el sentido de U: el dibujo toma el camino corto. Lo encontró el test.
+- El modelo de los cuboides describía U' como 270° en el sentido de U: el dibujo toma el camino corto. Lo encontró el test (corregido en la sesión «repaso de lo nuevo»).
 - **Test por otro camino**: se lee la flecha del SVG, se deshace la proyección, se giran las pegatinas a color con el ángulo medido y se compara
   con `aplicarMovimiento`. Sabotajes: flecha al revés, pieza de menos y giro sin dibujar.
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- **FTO, qué cara va arriba**: mezclado no hay cara blanca. Vale cualquiera de las cuatro con triángulos blancos, verdes, grises o naranjas; con una del otro grupo (12 de
+  las 24 formas de cogerlo) la primera arista amarilla entra volteada y no hay salida. El test lo prueba desde las 24, con los colores leídos del texto.

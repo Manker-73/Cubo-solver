@@ -85,3 +85,37 @@ Por orden de lo que más vale la pena:
 
 Después: **WCA-2** (NxN a uno o dos giros), **TST-8** (tests de «Cancelar» y de los siameses en la app; lo de tocar cosas mientras se
 resuelve ya tiene los suyos, con INT-1, INT-4 e INT-7), **WCA-4** (FTO y Square-1 casi resueltos) y **TST-10** (unos 15 nombres sin uso).
+
+# Segunda parte: lo añadido desde el 23 de diciembre (28/12/2026)
+
+Se revisó solo `git diff 542fe91..fca769a`, por áreas, y cada hallazgo se reprodujo antes de tocar nada. Resultado: **11 hallazgos y uno ya conocido, los 12 confirmados y
+arreglados**; ninguno descartado ni pendiente. Ocho son fallos de la app o de los textos y cuatro, huecos de los tests.
+
+| ID | Hallazgo | Gravedad | Estado | Commit |
+|---|---|---|---|---|
+| CLO-1 | Clover con jumbling: un enlace con `UF+77.88` o `UF+102.12` desde el resuelto da errores internos y deja el editor roto | alta | arreglado | 9f81766 |
+| TUT2-1 | Tutorial del FTO: no dice qué cara va arriba; con 12 de las 24 formas de cogerlo no sale la primera etapa | media-alta | arreglado | bcba316 |
+| CLO-2 | `?caso=UF+` con el `+` sin codificar se lee como UF, media vuelta, sin avisar | media | arreglado | 8eb7d19 |
+| PUZ-1 | Mixup: una arista volteada suelta sale en 8 giros si es la FR y en 10–22 si es otra | media | arreglado | bfa365e |
+| INT2-1 | Clover con jumbling: los giros del scramble se parten por el guion (`UL-` / `109.47`) y se leen como otro | media | arreglado | 65b469f |
+| INT2-2 | Ctrl+Z en la portada o en Tutoriales deshace lo pintado sin que se vea | media | arreglado | 65b469f |
+| GIR-1 | Cuboides (el ya conocido) y también Super Floppy: 32 giros con ' se animan 270° | baja | arreglado | e7ac31a |
+| SOL-1 | El avance de una búsqueda abandonada se enseña como si fuera el de la siguiente | baja | arreglado | c6e9dbb |
+| TST2-1 | Los tests de la notación no ven capas en gris, pies falsos ni nombres de capa cambiados | media | arreglado | f8589b9 |
+| TST2-3 | Nada comprueba que el Clover con jumbling rechace una hoja en el sitio de otra | media | arreglado | 41bbc3d |
+| TST2-2 | Se pueden invertir las reglas escritas del tutorial del FTO sin que falle nada | media-baja | arreglado | bcba316 |
+| TST2-4 | Nada comprueba que un bandaged conserve la secuencia cargada al volver a él | baja | arreglado | 41bbc3d |
+
+## Revisado y sin fallos
+- Miles de estados de Kilominx, Mixup, Mastermorphix, Pyramorphix y Clover con jumbling (al azar, a pocos giros, girados enteros e imposibles), con cada solución aplicada giro a giro.
+- Búsqueda corta en 3x3, Mirror, Fisher, NxN, FTO y Square-1; unos 250 scrambles de 5x5–7x7 con los centros por haz; y cortar la búsqueda en los 31 puzzles.
+- Los puzzles nuevos de principio a fin en Chromium, a 360, 390, 768 y 1280 px, por http y `file://`.
+
+## Sin revisar
+- Firefox, Safari, un móvil de verdad, apaisado y sin WebGL; cancelar muy tarde en las búsquedas más largas.
+- Sabotajes de `cercanos` y de parte de `app.test.mjs`.
+
+## Propuestas (sin hacer)
+1. **Mastermorphix cerca del resuelto**: a 4 giros, 19 de 40 estados salen con 35–40, porque la búsqueda corta con piezas iguales llega a 3. Subirla a 4 o 5.
+2. **Dibujos de la notación que casi no enseñan su capa** (Megaminx D, BL y DBL; Pyraminx `b`): verlos desde detrás a partir de un 10 % de superficie visible, no del 2 %.
+3. **Al ampliar un dibujo de la notación** queda un hueco en su fila y la tarjeta salta abajo: `grid-flow-row-dense`.

@@ -168,3 +168,9 @@ la app. Se ha hecho solo donde el resultado del test dependía de ello (scramble
 - **Código sin uso** (TST-10): fuera 14 nombres; cada uno, buscado en `src`, `tests` y `scripts`. Se quedan `BOTON_ICONO_PRINCIPAL`,
   `BOTON_VELOCIDAD` y `TITULO_PANEL` de `clases.js`: nadie los importa, pero la plantilla copia sus clases y `tests/diseno.test.mjs` las compara.
 - No midas tiempos quitando y poniendo un parche mientras corren tests en el mismo checkout: leen los ficheros a medio cambiar.
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- Las frases del tutorial del FTO que dicen hacia dónde va cada pieza se comparan con el modelo: antes se podían invertir y todo seguía en verde.
+- En la notación se comprueban también el color de lo que se mueve, el pie del dibujo y el nombre de cada capa (frente a la dirección de su eje).
+- Dos huecos más, con su sabotaje: una hoja en el sitio de otra (Clover con jumbling) y la secuencia de un bandaged al volver a él.
+- **No lances a la vez dos ficheros de tests de la app con `dist/` sin construir**: cada uno hace el build y chocan. Antes, `npm run build`.

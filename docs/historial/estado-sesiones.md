@@ -2,6 +2,22 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «repaso de lo nuevo» (28/12/2026)
+
+Repaso de `542fe91..fca769a` en cinco áreas (agentes que solo leían) y arreglo de lo confirmado. Tabla completa y propuestas: `docs/historial/repaso-general.md`, segunda parte.
+
+### Hecho
+- 11 hallazgos y uno ya conocido, los 12 reproducidos y arreglados, cada uno con su test: 8 fallos (CLO-1, CLO-2, TUT2-1, PUZ-1, INT2-1, INT2-2, GIR-1 y SOL-1) y 4 huecos de los tests.
+- El giro de 270° no era solo de los cuboides: también del Super Floppy. 32 giros, ahora a 90° por el camino corto; un test recorre los 31 puzzles.
+- Mixup, una arista volteada suelta: de 10–22 giros a 8 en las 12.
+
+### Verificación
+- Áreas afectadas, humo, tipos y build ✔; sin cambios en las huellas ni en los enlaces. En la última regresión fallaron seis tests de la app por lanzar demasiado a la vez (choques de build
+  y esperas agotadas); repetidos con la máquina tranquila, los seis pasan.
+- Chromium: Clover con jumbling, Mixup, cuboides (3x3x2, 2x2x3, 3x3x5 y Super Floppy), cambios de puzzle y dibujos de la notación, sin fallos.
+- Action rápida 52325216287 ✔ y Pages 52325216242 ✔. Completa lanzada.
+- `dist/index.html`: 899,5 → 900,7 KB.
+
 ## Sesión «notación con flechas» (28/12/2026)
 
 En Tutoriales, cada giro de la notación se dibuja con la capa que se mueve a color y una flecha con su sentido y su ángulo. Decisiones: `docs/decisiones/aprender-y-tutoriales.md`.
@@ -24,7 +40,7 @@ En Tutoriales, cada giro de la notación se dibuja con la capa que se mueve a co
 - Completa de la sesión anterior, 52303832796 ✔.
 
 ### Pendiente
-- El modelo 3D de los cuboides gira U' 270° en el sentido de U, así que su animación da la vuelta larga. No se ha tocado (el dibujo ya toma el camino corto).
+- El modelo 3D de los cuboides gira U' 270° en el sentido de U, así que su animación da la vuelta larga. (Arreglado en la sesión «repaso de lo nuevo».)
 
 ## Sesión «correcciones con los puzzles reales» (28/12/2026)
 

@@ -111,3 +111,7 @@ físico y decidió publicarlo sin beta ni avisos en la web; lo que se dedujo se 
 1. Que ninguna capa se bloquee con las piezas en huecos ajenos o cruzadas.
 2. El ancho de los centros (el 41,4 % del lado de la cara) y que centros y aristas sobresalgan como en la vista 3D.
 3. Los colores (los del 3x3 de la WCA; el de WitEden puede traer otros).
+
+# Sesión «repaso de lo nuevo» (28/12/2026)
+- **Mixup, una arista volteada suelta: 8 giros sea cual sea**. La tabla guarda un arreglo por clase, y voltea una arista concreta (la FR); con las otras
+  once salían de 10 a 22. Con forma de cubo se prueba ese arreglo desde las 48 simetrías y pasan al 3x3 los cuatro que dejan menos pegatinas fuera de su cara.

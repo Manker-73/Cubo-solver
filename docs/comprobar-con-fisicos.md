@@ -16,9 +16,10 @@ coincidieron (23/12/2026); se conserva la numeración de `decisiones/clover.md`.
 | 7 | `UF+ DR+ FR DR- UF-` | Todos los giros se pueden hacer; acaba con forma de cubo, sin resolver, con los colores de la app | [UF+ DR+ FR DR- UF-](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=UF%2B%20DR%2B%20FR%20DR-%20UF-) |
 | 8 | `FR- UL- UF FR+ UL+ UF` | Igual que la 7 | [FR- UL- UF FR+ UL+ UF](https://manker-73.github.io/Cubo-solver/#/otros/clover-jumbling?caso=FR-%20UL-%20UF%20FR%2B%20UL%2B%20UF) |
 
-Y cuatro preguntas:
+Y cinco preguntas:
 - ¿Se bloquea algo que la app dé por libre (topes, clics, piezas de dentro)?
 - ¿Se para también en ángulos raros (31,59°, 38,94°, 77,88°…) con varias aristas a medio girar?
+- Y desde el resuelto, ¿se queda parado UF a 77,88° o a 102,12° de manera que gire otra arista? La app dice que ahí no se alinea nada y rechaza esos giros.
 - ¿Hay una pieza escondida en cada esquina que se mueve con el giro?
 - Un scramble de la app, hecho entero, ¿deja lo mismo que la imagen? ¿Y su solución lo resuelve?
 
