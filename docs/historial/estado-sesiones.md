@@ -2,6 +2,27 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «correcciones con los puzzles reales» (28/12/2026)
+
+Óscar comparó la web con sus puzzles y con vídeos. Decisiones y supuestos: `wca-otros.md`, `siamese.md`, `shapemods.md`, `otros.md` y `cuboides.md`, en `docs/decisiones/`.
+
+### Hecho
+- **Megaminx y Kilominx**: BR azul, L morado, DR crema y B verde claro. Las seis parejas de opuestas y el esquema por defecto de TNoodle coinciden cara a cara.
+- **Siamese 3 y 6**: los colores del cubo de Óscar (el 6, la misma configuración). Tests de las piezas del bloque y de que no es un espejo.
+- **Pyramorphix**: verde y rojo, intercambiados. El Mastermorphix no cambia de colores.
+- **Mastermorphix**: redondeado en 3D, a ojo (foto del de Meffert's; sin medidas publicadas). En 2D sigue con caras planas.
+- **Ghost Cube**: quitado, con el código que solo usaba él. Sus enlaces abren Shape Mods; no falla quien lo tuviera guardado.
+- Lo comprobado por Óscar, apuntado, y una sola lista de lo que falta: `docs/comprobar-con-fisicos.md`.
+- Los scripts de Chromium de los siameses y del Kilominx aceptan `SOLO`. `comprobar-secciones-es.py` esperaba que el FTO no tuviera tutorial.
+
+### Medidas
+- `dist/index.html`: 886,2 → 887,8 KB. Mastermorphix: 3.456 triángulos; ~70 ms la primera vista y ~3 ms las demás (Node).
+
+### Verificación
+- Huellas: solo desaparece la del Ghost. Tests de las áreas tocadas, humo y tipos ✔. El humo encontró el recuento de puzzles del registro sin actualizar (31), y la Action, un test de la vista 3D con los colores antiguos del Megaminx; corregidos los dos.
+- Chromium: siameses, Kilominx, Mastermorphix, Pyramorphix, Megaminx en 3D, colores, tutoriales, rutas y todos los enlaces de la lista nueva; móvil y escritorio, oscuro y claro ✔.
+- Action rápida 52303832239 ✔; Pages 52303832221 ✔; completa lanzada: 52303832796.
+
 ## Sesión «Mixup Cube 3x3x3» (24/12/2026)
 
 Fuentes, decisiones, supuestos y lo que no funcionó: `docs/decisiones/otros.md`.

@@ -8,16 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
+
 > Sesión «Mixup Cube 3x3x3» (24/12/2026): Mixup Cube en Otros, con giros de 45°, 3D, scramble siempre deformado (28,3 giros), validador y solver de cualquier estado (27,4 de media, 30 como mucho en 390) ✔ · las dos cifras de posiciones coinciden con las publicadas y los algoritmos de wikiwiki, también ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 866,3 → 886,2 KB.
 
 > Sesión «soluciones más cortas en 4x4–7x7» (23/12/2026): centros por haz y remate con conmutadores: 5x5 118,5 → 106,0 giros, 6x6 261,1 → 229,7 y 7x7 346,7 → 330,2 (24 casos iguales) ✔ · 4x4, sin cambios (53,3) ✔ · móvil simulado: 5x5 y 7x7 más rápidos, 6x6 un 13 % más lento ✔ · `test:solo` de nxn y vendado, humo, tipos y build ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 862,0 → 866,3 KB.
 
-> Sesión «scramble deformado y tutorial del FTO» (23/12/2026): el scramble del Clover con jumbling acaba siempre deformado (5 giros más; 59,4 de media, solución 58,1) ✔ · reglamento de 2027 (texto final previsto, aún sin publicar en la web): la app ya coincide ✔ · tutorial del FTO, con un robot que lo sigue y llega siempre al resuelto (~205 giros) ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida y Pages ✔ · completa lanzada · HTML 851,8 → 862,0 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- La de «soluciones más cortas en 4x4–7x7» (51407859464) terminó bien ✔.
-- La de «Mixup Cube 3x3x3» (51478379731) terminó bien ✔ (24 min 16 s).
-- En marcha: sesión «correcciones con los puzzles reales» (28/12/2026).
+- La completa de «correcciones con los puzzles reales»: 52303832796, sobre `992d8dd` (`gh run view 52303832796`).
 
 ## Situación por áreas
 
