@@ -2370,6 +2370,16 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   // un caso con un giro bloqueado dice cuál y por qué
   w.location.hash = `#/otros/clover-jumbling?caso=${encodeURIComponent('UF+ UR')}`;
   await hasta(() => /no se puede hacer: UR está bloqueada/.test(ver('mensajes').textContent));
+  // el «+» sin codificar es el de la notación; entre dos giros sigue valiendo como espacio
+  for (const [escrito, leido] of [['UF+', /editor: UF\+$/], ['UF+%20UL+', /editor: UF\+ UL\+$/], ['UF+109.47', /editor: UF\+109\.47$/], ['UF++UL+', /editor: UF\+ UL\+$/], ['UF+UL', /editor: UF UL$/]]) {
+    w.location.hash = `#/otros/clover-jumbling?caso=${escrito}`;
+    await hasta(() => leido.test(ver('mensajes').textContent.trim()));
+  }
+  // un ángulo que la app no admite desde ahí: se dice y el editor no cambia
+  const previo = JSON.stringify(w.cuboSolver.editor());
+  w.location.hash = `#/otros/clover-jumbling?caso=${encodeURIComponent('UF+77.88')}`;
+  await hasta(() => /no se puede hacer: no se puede girar UF\+77\.88/.test(ver('mensajes').textContent));
+  assert.equal(JSON.stringify(w.cuboSolver.editor()), previo);
   // el Clover sin jumbling sigue igual: sin nota ni giros a mano
   [...doc.querySelectorAll('#selector .chip')][0].click();
   await hasta(() => w.cuboSolver.estado().puzzle === 'clover' && !ver('scramble').classList.contains('generando'));

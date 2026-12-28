@@ -1559,7 +1559,8 @@ function pintarEnlaceAlgoritmos() {
 /** Lee ?caso=… de la URL de una herramienta. @param {string} consulta @param {string} id */
 function leerPendienteRuta(consulta, id) {
   if (!consulta) return;
-  const q = new URLSearchParams(consulta);
+  // un «+» sin codificar es de la notación (UF+, UF+109.47, R++) si no va pegado a otro giro; si no, un espacio, como en cualquier URL
+  const q = new URLSearchParams(consulta.replace(/\+(?=\+|%20|\s|&|$|\d+\.\d)/g, '%2B'));
   const caso = q.get('caso');
   if (caso) st.pendienteRuta = { puzzle: id, caso };
 }
