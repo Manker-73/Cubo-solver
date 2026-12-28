@@ -22,6 +22,12 @@ const area = (pts) => {
 };
 const colores = (G, k) => [...new Set(G.formas[k].caras.filter((f) => f.color != null).map((f) => f.color))].sort();
 
+test('Mastermorphix y Pyramorphix: colores (en el Pyramorphix, verde y rojo al revés: comprobado por Óscar, 28/12/2026)', () => {
+  const nombres = (p) => p.paleta.map((c) => c.nombre);
+  assert.deepEqual(nombres(M), ['verde', 'rojo', 'azul', 'amarillo']);
+  assert.deepEqual(nombres(P), ['rojo', 'verde', 'azul', 'amarillo']);
+});
+
 test('Mastermorphix y Pyramorphix: las piezas forman el tetraedro y cada cara es entera y de su color', () => {
   for (const p of TODOS) {
     const { G } = p.shapeMod;

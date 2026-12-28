@@ -109,7 +109,7 @@ En **Bandaged Cubes** (`#/bandaged`) eliges el cubo (3x3, 4x4 o 5x5) y, encima d
 - Solución: Kociemba + una fase de centros (~29 giros de media en el Fisher, ~28 en el Windmill y ~34 en el Axis). Fuentes y supuestos: [docs/decisiones/shapemods.md](docs/decisiones/shapemods.md) («Sesión: Shape Mods con colores»).
 
 ### Shape Mods con forma de tetraedro: Mastermorphix y Pyramorphix
-- **Mastermorphix**, un 3x3 por dentro; **Pyramorphix**, un 2x2. Notación: la del cubo de dentro, con una punta hacia ti, la cara roja a la izquierda, la azul a la derecha y la verde abajo; cada letra gira alrededor de una arista del tetraedro.
+- **Mastermorphix**, un 3x3 por dentro; **Pyramorphix**, un 2x2. Notación: la del cubo de dentro, con una punta hacia ti, la cara azul a la derecha y, en el Mastermorphix, la roja a la izquierda y la verde abajo (en el Pyramorphix, al revés: verde a la izquierda y roja abajo); cada letra gira alrededor de una arista del tetraedro.
 - No se ve el giro de los centros de las caras ni, en el Mastermorphix, cuál es cuál de las tres aristas de un mismo color: «Colocar piezas» las junta. Los seis centros del Mastermorphix (las piezas de dos colores) sí tienen que quedar bien girados.
 - Solución: ~33 giros de media en el Mastermorphix; óptima en el Pyramorphix (9 como mucho). Fuentes y supuestos: [docs/decisiones/shapemods.md](docs/decisiones/shapemods.md) («Sesión «más shape mods»»).
 

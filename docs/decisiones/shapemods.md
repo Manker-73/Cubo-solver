@@ -239,3 +239,8 @@ las 24, como en la noche 16.)
   nodos, 26,8 en 354 ms (hoy ~60) y 21 más largas. La condición era no alargar ni frenar ningún mezclado: siguen idénticos.
 - **Ghost**: con la forma de cubo, U y D se deshacen sin alinear antes (1 giro en vez de 3). Lo vio el test nuevo.
 - Los scrambles no pasan por aquí: con la misma semilla salen iguales.
+
+# Sesión «correcciones con los puzzles reales» (28/12/2026)
+- **Pyramorphix**: en el de Óscar, el verde y el rojo van al revés que en el Mastermorphix. `shapeModTetraedro` recibe el orden de los
+  colores; el Mastermorphix sigue igual. Lo demás del Pyramorphix, scramble incluido, comprobado por Óscar.
+- **Mirror y Fisher**: medidas comprobadas por Óscar con los suyos.
