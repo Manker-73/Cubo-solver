@@ -88,8 +88,8 @@ resuelve ya tiene los suyos, con INT-1, INT-4 e INT-7), **WCA-4** (FTO y Square-
 
 # Segunda parte: lo añadido desde el 23 de diciembre (28/12/2026)
 
-Se revisó solo `git diff 542fe91..fca769a`, por áreas, y cada hallazgo se reprodujo antes de tocar nada. Resultado: **11 hallazgos y uno ya conocido, los 12 confirmados y
-arreglados**; ninguno descartado ni pendiente. Ocho son fallos de la app o de los textos y cuatro, huecos de los tests.
+Se revisó solo `git diff 542fe91..fca769a`, por áreas, y cada hallazgo se reprodujo antes de tocar nada. Resultado: **12 hallazgos y uno ya conocido, los 13 confirmados y
+arreglados**; ninguno descartado ni pendiente. Ocho son fallos de la app o de los textos y cinco, de los tests. TST2-5 lo destapó la Action al cerrar.
 
 | ID | Hallazgo | Gravedad | Estado | Commit |
 |---|---|---|---|---|
@@ -104,6 +104,7 @@ arreglados**; ninguno descartado ni pendiente. Ocho son fallos de la app o de lo
 | TST2-1 | Los tests de la notación no ven capas en gris, pies falsos ni nombres de capa cambiados | media | arreglado | f8589b9 |
 | TST2-3 | Nada comprueba que el Clover con jumbling rechace una hoja en el sitio de otra | media | arreglado | 41bbc3d |
 | TST2-2 | Se pueden invertir las reglas escritas del tutorial del FTO sin que falle nada | media-baja | arreglado | bcba316 |
+| TST2-5 | El test de cortar la búsqueda al dejar un puzzle falla de vez en cuando: si el Siamese 3 al azar sale en menos de 200 ms (8 %), espera para siempre | media | arreglado | 1d7f585 |
 | TST2-4 | Nada comprueba que un bandaged conserve la secuencia cargada al volver a él | baja | arreglado | 41bbc3d |
 
 ## Revisado y sin fallos

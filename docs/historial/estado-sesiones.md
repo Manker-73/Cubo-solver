@@ -7,7 +7,7 @@
 Repaso de `542fe91..fca769a` en cinco áreas (agentes que solo leían) y arreglo de lo confirmado. Tabla completa y propuestas: `docs/historial/repaso-general.md`, segunda parte.
 
 ### Hecho
-- 11 hallazgos y uno ya conocido, los 12 reproducidos y arreglados, cada uno con su test: 8 fallos (CLO-1, CLO-2, TUT2-1, PUZ-1, INT2-1, INT2-2, GIR-1 y SOL-1) y 4 huecos de los tests.
+- 12 hallazgos y uno ya conocido, los 13 reproducidos y arreglados: 8 fallos (CLO-1, CLO-2, TUT2-1, PUZ-1, INT2-1, INT2-2, GIR-1 y SOL-1) y 5 de los tests.
 - El giro de 270° no era solo de los cuboides: también del Super Floppy. 32 giros, ahora a 90° por el camino corto; un test recorre los 31 puzzles.
 - Mixup, una arista volteada suelta: de 10–22 giros a 8 en las 12.
 
@@ -15,7 +15,7 @@ Repaso de `542fe91..fca769a` en cinco áreas (agentes que solo leían) y arreglo
 - Áreas afectadas, humo, tipos y build ✔; sin cambios en las huellas ni en los enlaces. En la última regresión fallaron seis tests de la app por lanzar demasiado a la vez (choques de build
   y esperas agotadas); repetidos con la máquina tranquila, los seis pasan.
 - Chromium: Clover con jumbling, Mixup, cuboides (3x3x2, 2x2x3, 3x3x5 y Super Floppy), cambios de puzzle y dibujos de la notación, sin fallos.
-- Action rápida 52325216287 ✔ y Pages 52325216242 ✔. Completa lanzada.
+- Action rápida 52325216287 ✔ y Pages 52325216242 ✔. La siguiente, 52326449498, falló por un test intermitente (TST2-5), ya arreglado; la última, abajo en `ESTADO.md`.
 - `dist/index.html`: 899,5 → 900,7 KB.
 
 ## Sesión «notación con flechas» (28/12/2026)
