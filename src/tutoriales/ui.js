@@ -13,6 +13,7 @@ import { crearDiagramasSquare1, svgDiagramaSquare1 } from './diagrama-square1.js
 import { calcularShapeMod, svgShapeMod } from './diagrama-shapemod.js';
 import { calcularGiro, svgGiro } from './diagrama-giro.js';
 import { giroEnPalabras } from './giro-palabras.js';
+import { ampliarGiro } from './ampliar-giro.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /** @import { ApiBandaged } from './con-tu-cubo.js' */
@@ -58,16 +59,14 @@ export const htmlDiagrama = (clave, nombre) => `<button type="button" class="${D
 export const htmlGirar = (/** @type {string} */ clave) => `<button type="button" class="girar-diagrama ${BOTON}" data-girar="${esc(clave)}" hidden>Girar la vista</button>`;
 
 // ---------- Notación (sesión «notación con flechas») ----------
-/** El dibujo de un giro: como los diagramas (al verse, y se amplía al tocarlo); ampliado ocupa su fila, con la explicación. */
-const GIRO_PEQUENO = 'dibujo-giro flex aspect-square w-full cursor-zoom-in items-center justify-center rounded-xl border border-linea bg-lienzo p-1 *:size-full';
-const GIRO_GRANDE = 'dibujo-giro flex aspect-square w-full max-w-80 cursor-zoom-out items-center justify-center rounded-xl border border-linea bg-lienzo p-2 *:size-full';
+/** El dibujo de un giro: como los diagramas, al verse. Se amplía al tocarlo, en una hoja encima (ampliar-giro.js). */
+const DIBUJO_GIRO = 'dibujo-giro flex aspect-square w-full cursor-zoom-in items-center justify-center rounded-xl border border-linea bg-lienzo p-1 *:size-full';
 const TARJETA_GIRO = 'tarjeta-giro flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-linea bg-superficie p-2 text-center';
-const TARJETA_GIRO_GRANDE = `${TARJETA_GIRO} col-span-full`;
 
 /** @param {string[]} giros @param {string} puzzle */
 const htmlGiros = (giros, puzzle) => `<ul class="notacion mt-4 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:grid-cols-6">${giros.map((g) => `<li class="${TARJETA_GIRO}">
-    <button type="button" class="${GIRO_PEQUENO}" data-giro="${esc(g)}" data-puzzle="${esc(puzzle)}" aria-expanded="false" aria-label="${esc(`Dibujo de ${g}: ampliar`)}"></button>
-    <span class="font-mono text-base font-medium">${esc(g)}</span><span class="giro-corto min-h-8 text-xs text-tenue"></span><span class="giro-largo text-sm" hidden></span></li>`).join('')}</ul>`;
+    <button type="button" class="${DIBUJO_GIRO}" data-giro="${esc(g)}" data-puzzle="${esc(puzzle)}" aria-haspopup="dialog" aria-label="${esc(`Dibujo de ${g}: ampliar`)}"></button>
+    <span class="font-mono text-base font-medium">${esc(g)}</span><span class="giro-corto min-h-8 text-xs text-tenue"></span></li>`).join('')}</ul>`;
 
 /** @param {Tutorial} t @param {NonNullable<Tutorial['notacion']>} n */
 function htmlNotacion(t, n) {
@@ -318,10 +317,10 @@ export function mostrarTutoriales(contenedor, id, api) {
       el.innerHTML = svgGiro(p, datos, { paleta: api.paleta ? api.paleta(p) : p.paleta });
       const svg = el.querySelector('svg');
       if (svg) svg.setAttribute('aria-hidden', 'true');
-      el.setAttribute('aria-label', `${g}: ${largo}. Pulsa para ${el.getAttribute('aria-expanded') === 'true' ? 'reducirlo' : 'ampliarlo'}.`);
+      el.setAttribute('aria-label', `${g}: ${largo}. Pulsa para ampliarlo.`);
       el.title = `${g}: ${largo}`;
       /** @type {HTMLElement} */ (li.querySelector('.giro-corto')).textContent = corto;
-      /** @type {HTMLElement} */ (li.querySelector('.giro-largo')).textContent = `${largo[0].toUpperCase()}${largo.slice(1)}.`;
+      el.dataset.explicacion = `${largo[0].toUpperCase()}${largo.slice(1)}.`;
     } catch {
       el.remove(); // sin dibujo, queda la letra del giro
     }
@@ -410,17 +409,13 @@ export function mostrarTutoriales(contenedor, id, api) {
   diagramasCtc = observarDiagramas;
   contenedor.addEventListener('click', (ev) => {
     const objetivo = /** @type {HTMLElement} */ (ev.target);
-    const dg = /** @type {HTMLElement | null} */ (objetivo.closest('.diagrama, .dibujo-giro'));
+    const giro = /** @type {HTMLElement | null} */ (objetivo.closest('.dibujo-giro'));
+    if (giro) { if (giro.dataset.explicacion) ampliarGiro(giro, giro.dataset.giro || '', giro.dataset.explicacion); return; }
+    const dg = /** @type {HTMLElement | null} */ (objetivo.closest('.diagrama'));
     if (dg) {
       const ampliar = dg.getAttribute('aria-expanded') !== 'true';
       dg.setAttribute('aria-expanded', String(ampliar));
-      const li = /** @type {HTMLElement | null} */ (dg.closest('.tarjeta-giro'));
-      if (li) {
-        dg.className = ampliar ? GIRO_GRANDE : GIRO_PEQUENO;
-        li.className = ampliar ? TARJETA_GIRO_GRANDE : TARJETA_GIRO;
-        /** @type {HTMLElement} */ (li.querySelector('.giro-corto')).hidden = ampliar;
-        /** @type {HTMLElement} */ (li.querySelector('.giro-largo')).hidden = !ampliar;
-      } else dg.className = ampliar ? DIAGRAMA_GRANDE : DIAGRAMA_PEQUENO;
+      dg.className = ampliar ? DIAGRAMA_GRANDE : DIAGRAMA_PEQUENO;
       const l = dg.getAttribute('aria-label') || '';
       dg.setAttribute('aria-label', l.replace(/Pulsa para (ampliarlo|reducirlo)\.$/, `Pulsa para ${ampliar ? 'reducirlo' : 'ampliarlo'}.`));
       return;

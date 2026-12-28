@@ -99,6 +99,9 @@ main:focus { outline: none; }
 
 /* ---------- Pantallas encima de la página: «Colocar piezas» y «Colores» (el código pone las clases en <html>) ---------- */
 html.colocando, html.colocando body, html.con-hoja, html.con-hoja body { overflow: hidden; }
+/* un dibujo de la notación ampliado: la página, quieta debajo; si tiene barra de scroll que ocupa sitio, se le guarda */
+html.con-dibujo { overflow: hidden; }
+html.con-dibujo.con-barra { scrollbar-gutter: stable; }
 .colocar:fullscreen { width: 100%; height: 100%; }
 .colocar-vistas .colocar-2d svg { width: 100%; height: 100%; max-width: none; max-height: 100%; }
 .colocar .vista svg polygon.pegatina { cursor: pointer; }

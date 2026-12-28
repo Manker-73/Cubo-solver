@@ -1884,17 +1884,31 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
     assert.match(doc.title, /3x3/);
     assert.deepEqual([...w.cuboSolver.construidos()], ['3x3'], 'solo el 3x3');
     // la notación: cada giro con su dibujo, que se amplía al tocarlo y se explica con palabras
-    const dibujo = doc.querySelector('.dibujo-giro[data-giro="R"]'), tarjeta = dibujo.closest('.tarjeta-giro');
+    const dibujo = doc.querySelector('.dibujo-giro[data-giro="R"]');
     assert.equal(dibujo.tagName, 'BUTTON');
     assert.equal(dibujo.getAttribute('aria-label'), 'R: la cara derecha, un cuarto de vuelta en sentido horario. Pulsa para ampliarlo.');
-    assert.equal(tarjeta.querySelector('.giro-largo').hidden, true);
-    dibujo.click();
-    assert.equal(dibujo.getAttribute('aria-expanded'), 'true');
-    assert.match(dibujo.getAttribute('aria-label'), /Pulsa para reducirlo\.$/);
-    assert.equal(tarjeta.querySelector('.giro-largo').hidden, false);
-    assert.equal(tarjeta.querySelector('.giro-largo').textContent, 'La cara derecha, un cuarto de vuelta en sentido horario.');
-    dibujo.click();
-    assert.equal(dibujo.getAttribute('aria-expanded'), 'false');
+    // ampliado, en una hoja encima: su sitio en la página no cambia, y al cerrarla el foco vuelve al dibujo
+    const lista = dibujo.closest('.notacion'), antes = lista.innerHTML, hoja = () => doc.querySelector('.giro-ampliado');
+    const cierres = {
+      boton: () => hoja().querySelector('[data-accion="cerrar"]').click(),
+      escape: () => doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+      fuera: () => hoja().click(),
+      dibujo: () => hoja().querySelector('svg').dispatchEvent(new w.MouseEvent('click', { bubbles: true })),
+    };
+    for (const [como, cerrar] of Object.entries(cierres)) {
+      dibujo.click();
+      assert.equal(doc.querySelectorAll('.giro-ampliado [role="dialog"][aria-modal="true"]').length, 1, como);
+      assert.equal(doc.getElementById('giro-ampliado-titulo').textContent, 'R');
+      assert.equal(doc.getElementById('giro-ampliado-texto').textContent, 'La cara derecha, un cuarto de vuelta en sentido horario.');
+      assert.equal(hoja().querySelector('.dibujo-ampliado').innerHTML, dibujo.innerHTML);
+      assert.equal(doc.activeElement, hoja().querySelector('[data-accion="cerrar"]'), 'el foco entra en la hoja');
+      assert.equal(lista.innerHTML, antes, 'las tarjetas no cambian al ampliar');
+      cerrar();
+      assert.equal(hoja(), null, como);
+      assert.equal(doc.activeElement, dibujo, `${como}: el foco vuelve al dibujo`);
+      assert.equal(lista.innerHTML, antes);
+      assert.equal(doc.documentElement.classList.contains('con-dibujo'), false);
+    }
     await hasta(() => [...doc.querySelectorAll('.dibujo-giro')].every((d) => d.querySelector('svg')));
     // el Sune (los primeros algoritmos empiezan en el resuelto: su «caso» es el cubo resuelto)
     const sune = [...doc.querySelectorAll('li.algoritmo')].find((li) => li.querySelector('h4, h5, strong, .nombre')?.textContent.trim() === 'Sune') || [...doc.querySelectorAll('li.algoritmo')].find((li) => li.textContent.includes('Sune'));

@@ -21,6 +21,7 @@
 @source "./colocar-ui.js";
 @source "./colores-ui.js";
 @source "../tutoriales/ui.js";
+@source "../tutoriales/ampliar-giro.js";
 
 /* Tema: el oscuro es el de siempre por defecto (sin data-theme o con "dark"); el claro, data-theme="light" en <html>
    (tema.js). dark: se aplica a todo lo que no esté en claro. */

@@ -9,7 +9,8 @@
 #   - capturas de un caso de PLL (T-perm), uno de OLL (OLL 21), un conmutador de bandaged y uno de «Con tu cubo»;
 #   - Square-1: sus 7 algoritmos con su diagrama propio (capas de arriba y de abajo), uno de cerca y ampliado;
 #   - la notación (sesión «notación con flechas»): todos los giros dibujados y con su explicación, y uno ampliado con el
-#     teclado (cabe, conserva el foco); capturas de la sección (diagramas-notacion-*.png);
+#     teclado y con el puntero, también en apaisado (cabe, ninguna tarjeta se mueve, y al cerrarlo el foco y la posición
+#     quedan donde estaban); capturas de la sección (diagramas-notacion-*.png);
 #   - tiempo de abrir el Square-1 (el que más giros dibuja) hasta tener los que se ven, y todos con lo plegado abierto;
 #   - tiempo de abrir el tutorial del 3x3 (el que más algoritmos tiene) hasta tener dibujados los diagramas visibles, y
 #     hasta tener los 98 con las tablas abiertas, en escritorio y en móvil con la CPU ×4 (solo esto:
@@ -56,6 +57,49 @@ RECORRER = """async () => {
 }"""
 
 
+# Dónde está cada tarjeta en la pantalla (así cuenta también la posición de la página), para comparar antes, durante y después de ampliar.
+SITIO = """() => ({ tarjetas: [...document.querySelectorAll('#tutoriales .tarjeta-giro')].map((li) => { const r = li.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(' ') })"""
+HOJA = """() => { const h = document.querySelector('.giro-ampliado [role=dialog]'); if (!h) return null;
+  const r = h.getBoundingClientRect(), d = h.querySelector('.dibujo-ampliado').getBoundingClientRect(), c = h.querySelector('[data-accion=cerrar]').getBoundingClientRect(), t = h.querySelector('#giro-ampliado-texto').getBoundingClientRect();
+  const dentro = (q) => q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1;
+  const pisa = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  return { cabe: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && dentro(d) && dentro(c) && dentro(t) && !pisa(c, d) && !pisa(c, t) && !pisa(d, t),
+    dibujo: Math.round(d.width), cuadrado: Math.abs(d.width - d.height) < 2, cerrar: Math.round(Math.min(c.width, c.height)), foco: h.contains(document.activeElement), scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth }; }"""
+
+
+def diferencia(a, b):
+    """Lo primero que cambia entre dos SITIO."""
+    x = next(((p, q) for p, q in zip(a['tarjetas'].split(), b['tarjetas'].split()) if p != q), None)
+    return x
+
+
+async def ampliar(pag, b, clave, fallos, captura=None):
+    """Amplía el dibujo `b` con el teclado y con el puntero, y lo cierra de las cuatro maneras."""
+    await b.scroll_into_view_if_needed()
+    ancho_chico = (await b.bounding_box())['width']
+    for abrir, cerrar in (('teclado', 'Escape'), ('teclado', 'Enter'), ('puntero', 'fuera'), ('puntero', 'dibujo')):
+        antes = await pag.evaluate(SITIO)
+        if abrir == 'teclado':
+            await b.evaluate('(b) => b.focus({ preventScroll: true })')
+            await pag.keyboard.press('Enter')
+        else: await b.click()
+        h, durante = await pag.evaluate(HOJA), await pag.evaluate(SITIO)
+        if not h or not h['cabe'] or not h['cuadrado'] or h['dibujo'] < 1.4 * ancho_chico or h['cerrar'] < 44 or not h['foco'] or h['scroll']: fallos.append(f'{clave} ampliar un giro ({abrir}): {h}, en pequeño {ancho_chico}')
+        if durante != antes: fallos.append(f'{clave} ampliar un giro ({abrir}): algo se mueve: {diferencia(antes, durante)}')
+        if not h: return
+        if captura: await pag.screenshot(path=captura); captura = None
+        # con la rueda no se mueve la página de debajo
+        await pag.mouse.move(3, 3); await pag.mouse.wheel(0, 300); await asentar(pag)
+        if cerrar in ('Escape', 'Enter'): await pag.keyboard.press(cerrar)
+        elif cerrar == 'fuera': await pag.mouse.click(3, 3)
+        else: await pag.locator('.dibujo-ampliado').click()
+        await asentar(pag)
+        if await pag.evaluate(HOJA): fallos.append(f'{clave} ampliar un giro: no se cierra ({cerrar})')
+        despues = await pag.evaluate(SITIO)
+        if despues != antes: fallos.append(f'{clave} ampliar un giro: al cerrar ({cerrar}) no queda donde estaba: {diferencia(antes, despues)}')
+        if not await b.evaluate('(b) => document.activeElement === b'): fallos.append(f'{clave} ampliar un giro: al cerrar ({cerrar}) el foco no vuelve')
+
+
 async def esperar_pintados(pag):
     """True si todos están dibujados; False si la página ya no hace nada y queda alguno sin dibujar."""
     return await cumple(pag, "() => [...document.querySelectorAll('#tutoriales .diagrama, #tutoriales .dibujo-giro')].every((d) => d.querySelector('svg'))")
@@ -89,13 +133,14 @@ async def main():
                     sec = pag.locator('section[aria-labelledby="t-notacion"]')
                     await sec.screenshot(path=os.path.join(OUT, f'diagramas-notacion-{i}-{clave}.png'))
                     # ampliar uno con el teclado
-                    b = sec.locator('.dibujo-giro').nth(1)
-                    await b.focus()
-                    await pag.keyboard.press('Enter')
-                    amp = await b.evaluate("(b) => { const li = b.closest('.tarjeta-giro'); return { exp: b.getAttribute('aria-expanded'), w: b.getBoundingClientRect().width, li: li.clientWidth, foco: document.activeElement === b, texto: !li.querySelector('.giro-largo').hidden, scroll: document.documentElement.scrollWidth > document.documentElement.clientWidth } }")
-                    if amp['exp'] != 'true' or amp['w'] > amp['li'] or amp['w'] < 250 or not amp['foco'] or not amp['texto'] or amp['scroll']: resumen['fallos'].append(f'{clave} {i} ampliar un giro: {amp}')
-                    if i == '3x3': await sec.locator('.notacion').first.screenshot(path=os.path.join(OUT, f'diagramas-notacion-ampliado-{clave}.png'))
-                    await pag.keyboard.press('Enter')
+                    await ampliar(pag, sec.locator('.dibujo-giro').nth(1), f'{clave} {i}', resumen['fallos'], os.path.join(OUT, f'diagramas-notacion-ampliado-{i}-{clave}.png') if i in ('3x3', 'megaminx') else None)
+                    if i in ('3x3', 'megaminx', 'square1'):
+                        # apaisado: un móvil tumbado (o la ventana baja)
+                        await pag.set_viewport_size({'width': {360: 640, 768: 844}.get(ancho, 1024), 'height': {360: 360, 768: 390}.get(ancho, 480)})
+                        await asentar(pag)
+                        await ampliar(pag, sec.locator('.dibujo-giro').nth(1), f'{clave} {i} apaisado', resumen['fallos'], os.path.join(OUT, f'diagramas-notacion-ampliado-{i}-apaisado-{clave}.png'))
+                        await pag.set_viewport_size({'width': ancho, 'height': 800 if ancho > 400 else 740})
+                        await asentar(pag)
                     if r['pintados'] != r['diagramas']: resumen['fallos'].append(f'{clave} {i}: {r["diagramas"] - r["pintados"]} diagramas sin dibujar')
                     if r['diagramas'] != r['algoritmos']: resumen['fallos'].append(f'{clave} {i}: {r["algoritmos"]} algoritmos y {r["diagramas"]} diagramas')
                     if r['sinEtiqueta']: resumen['fallos'].append(f'{clave} {i}: {r["sinEtiqueta"]} diagramas sin descripción')
