@@ -3,6 +3,7 @@
 // depender de WebGL: la escena (src/app/escena3d.js) es la misma que dibuja la app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { todosLosPuzzles } from '../src/puzzles/index.js';
 // (registro perezoso, sesión «carga más rápida»: los puzzles se construyen al pedirlos; aquí, todos)
 const PUZZLES = await todosLosPuzzles();
@@ -80,6 +81,31 @@ for (const p of PUZZLES) {
       }
     }
     assert.ok(comprobados > 0);
+  });
+}
+
+/** Giros que cada puzzle entiende además de los de movimientosDe: los de las huellas y las rotaciones del puzzle entero. */
+const HUELLAS = JSON.parse(readFileSync(new URL('./huellas.json', import.meta.url), 'utf8'));
+
+for (const p of PUZZLES) {
+  test(`3D ${p.nombre}: ningún giro anima más de media vuelta, y acaba en el estado del modelo`, () => {
+    const largos = new Set(), vistos = new Set();
+    const larga = (partes) => partes.some((x) => Math.abs(x.angulo) > Math.PI + 1e-9);
+    const probar = (e, m) => {
+      const r = comprobarGiro3D(p, e, m);
+      assert.equal(r, null, `${p.id}: ${m}: ${r}`);
+      if (larga(p.giro3D(e, m))) largos.add(m);
+      vistos.add(m);
+    };
+    const e0 = p.estadoResuelto();
+    for (const m of new Set([...(movimientosDe(p) || []), ...Object.keys(HUELLAS[p.id]?.giros || {})])) probar(e0, m);
+    // y por el camino de un scramble: los giros que dependen de la forma (Square-1, Super Floppy, Clover con jumbling)
+    let e = e0;
+    for (const m of p.generarScramble(rngConSemilla(23))) { probar(e, m); e = p.aplicarMovimiento(e, m); }
+    const r = p.reorientar3D && p.reorientar3D(e);
+    if (r && larga(r.partes)) largos.add('(reorientar)');
+    assert.ok(vistos.size >= 3, p.id);
+    assert.deepEqual([...largos], []);
   });
 }
 

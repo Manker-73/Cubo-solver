@@ -1,0 +1,19 @@
+{
+  "scrambles": 1000,
+  "longitudMedia": 14.09,
+  "longitudMin": 7,
+  "longitudMax": 19,
+  "msPorScramble": 0.26,
+  "casos": 1000,
+  "fecha": "2026-12-28T14:19:51.217Z",
+  "resueltos": "1000/1000 (100.0%)",
+  "longitudMediaSolucion": 13.99,
+  "longitudMaxSolucion": 19,
+  "msMedioSolucion": 0.16,
+  "msMaxSolucion": 18.8,
+  "msInicializacion": 2195,
+  "scrambleExacto": "5000/5000",
+  "mediaScramble": 13.939,
+  "mediaExacta": 13.9875,
+  "distanciaTV": 0.0137
+}

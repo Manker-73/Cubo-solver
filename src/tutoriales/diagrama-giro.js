@@ -44,7 +44,7 @@ const suma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const unit = (a) => por(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
 const r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 
-/** El mismo giro por el camino corto: el U' de los cuboides es en su modelo 270° en el sentido de U. @param {number} a */
+/** El mismo giro por el camino corto (los puzzles ya lo dan así: tests/vista3d.test.mjs). @param {number} a */
 const porLoCorto = (a) => { const v = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); return Math.abs(Math.abs(v) - Math.PI) < 1e-6 ? Math.sign(a) * Math.PI : v; };
 
 /** @param {{ desde: number[], arriba: number[] }} camara @param {boolean} detras @returns {CamaraGiro} */

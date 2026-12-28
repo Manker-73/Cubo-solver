@@ -440,7 +440,7 @@ export function crearSuperFloppy({ id, nombre, bloqueo }) {
     /** @type {number[]} */
     const pegatinas = [];
     geometria.pegatinas.forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (enCapa(d.lado, p.casilla)) pegatinas.push(k); });
-    return [{ eje: NORMALES[LADOS[d.lado].cara], angulo: -d.k * Math.PI / 2, pegatinas }];
+    return [{ eje: NORMALES[LADOS[d.lado].cara], angulo: (-Math.PI / 2) * (d.k === 3 ? -1 : d.k), pegatinas }];
   }
 
   const ADAPTADOR = definirPuzzle({

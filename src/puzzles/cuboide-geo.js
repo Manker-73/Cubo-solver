@@ -94,7 +94,8 @@ export function crearGeoCuboide(a, b, c) {
   const centros = geo.pegatinas.map((p) => p.centro);
   function anadir(nombre, datos) {
     const eje = unit(esc(datos.e.dir, datos.signo));
-    const ang = (-Math.PI / 2) * datos.vueltas; // horario mirando la cara = ángulo negativo (mano derecha)
+    // horario mirando la cara = ángulo negativo (mano derecha); el inverso, 90° al revés y no 270°: la animación va por lo corto
+    const ang = (-Math.PI / 2) * (datos.vueltas === 3 ? -1 : datos.vueltas);
     const dentro = datos.dentro;
     const perm = permDeGiro(geo.pegatinas, eje, ang, dentro);
     const pegatinas = [];
