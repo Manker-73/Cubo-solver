@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa 52326450079 (`gh run view 52326450079`), lanzada sobre ff355c9 («repaso de lo nuevo»).
+- Suite completa 52328929473 (`gh run view 52328929473`), lanzada sobre 85ab403 («repaso de lo nuevo»).
 
 ## Situación por áreas
 
