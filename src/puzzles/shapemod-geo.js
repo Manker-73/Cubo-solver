@@ -206,12 +206,12 @@ const CARAS_TETRAEDRO = [[1, -1, 1], [-1, 1, 1], [1, 1, -1], [-1, -1, -1]];
 // ---------- el shape mod ----------
 /**
  * @param {{ corte: number, semilado: number, centro: number[], ejes?: number[][], desfase?: { abajo: number, medio?: number, arriba: number }, colores?: boolean,
- *   cuerpo?: 'cubo' | 'tetraedro', mecanismo?: 2 | 3 }} def
+ *   cuerpo?: 'cubo' | 'tetraedro', mecanismo?: 2 | 3, redondeo?: number }} def
  *   corte: distancia c de los planos del mecanismo; semilado: h del cubo exterior; centro: centro del cubo en
  *   el marco del mecanismo; ejes: filas = las tres direcciones de las caras del cubo (en el marco del
  *   mecanismo; por defecto, los ejes del mecanismo); desfase: ángulos (radianes, alrededor de +y) de las capas
  *   de abajo / medio / arriba en la forma de cubo; cuerpo: 'tetraedro' = el inscrito en ese cubo (por defecto, el
- *   cubo); mecanismo: 2 = un 2x2 por dentro (corte 0; solo esquinas).
+ *   cubo); mecanismo: 2 = un 2x2 por dentro (corte 0; solo esquinas); redondeo: solo del dibujo (shapemod-redondeo.js).
  */
 export function crearGeoShapeMod(def) {
   const c = def.corte, h = def.semilado;

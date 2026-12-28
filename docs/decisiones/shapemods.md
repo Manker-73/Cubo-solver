@@ -201,7 +201,7 @@ las 24, como en la noche 16.)
   puntos medios de sus seis aristas; las otras cuatro esquinas, los centros de sus caras. Piezas = las de Wikipedia
   («Pyramorphix»): 4 puntas, 4 centros de cara, 6 piezas de arista y 12 de cara. Pyramorphix: un corte por eje, por el centro (Jaap,
   pyramorf.htm: «each face is divided into 4 smaller triangles»).
-- **Supuesto** (Mastermorphix): caras planas (el de Meffert's es abombado; planos los hay de aficionados, según Wikipedia) y
+- **Supuesto** (Mastermorphix; en 3D, redondeado desde el 28/12/2026, al final): caras planas (el de Meffert's es abombado; planos los hay de aficionados, según Wikipedia) y
   cortes a h/5; ninguna fuente leída da medidas. Con h/3 o más los centros de cara desaparecen. No cambia el grupo.
 - **Supuesto**: colores del Pyraminx en su mismo orden (verde delante-abajo, rojo a la izquierda, azul a la derecha, amarillo en la cara
   opuesta a la punta URF). Notación: la del cubo de dentro, con esa punta hacia quien mira; cada letra gira alrededor de una arista del tetraedro.
@@ -244,3 +244,10 @@ las 24, como en la noche 16.)
 - **Pyramorphix**: en el de Óscar, el verde y el rojo van al revés que en el Mastermorphix. `shapeModTetraedro` recibe el orden de los
   colores; el Mastermorphix sigue igual. Lo demás del Pyramorphix, scramble incluido, comprobado por Óscar.
 - **Mirror y Fisher**: medidas comprobadas por Óscar con los suyos.
+- **Mastermorphix redondeado**: el habitual, y el de Óscar, tiene las esquinas romas. `cortes.redondeo` (3,5) y `shapemod-redondeo.js`: cuerpo
+  Σ max(0, nᵢ·x/d)^3,5 ≤ 1 (el centro de cada cara no se mueve; las aristas entran un 18 % y las puntas un 27 %), con las aristas de color y los
+  cortes en su sitio. **A ojo**, de la foto del de Meffert's en Wikimedia Commons («Master Pyramorphix solved.jpg»; Wikipedia lo llama
+  «pillowed»); ninguna fuente leída da medidas, y las tiendas y twistypuzzles.com no dejaron leer sus páginas.
+- Es **solo el dibujo 3D**: `G.formas` (caras planas) sigue decidiendo qué pieza es cada una, lo que se ve y la validación, así que
+  estados, giros, soluciones, enlaces e índices de pintar no cambian. En 2D y en las miniaturas, caras planas: proyectadas, las curvas
+  dejaban el contorno con ondas. 3.456 triángulos, ~70 ms la primera vista y ~3 ms las demás (Node). Test: se toca y se pinta cada pegatina.

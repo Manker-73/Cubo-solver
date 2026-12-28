@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { cargarPuzzle } from '../src/puzzles/index.js';
 import { crearCadena } from '../src/core/schreier.js';
 import { rngConSemilla, entero } from '../src/core/rng.js';
+import { redondear } from '../src/puzzles/shapemod-redondeo.js';
+import { crearEscena3D } from '../src/app/escena3d.js';
 import { volumen, verticesDe, NOMBRE_HUECO, TIPO_HUECO } from '../src/puzzles/shapemod-geo.js';
 import { probarScrambles, probarSolver, debeRechazar, guardarResultado, casosPor } from './util.mjs';
 
@@ -50,6 +52,58 @@ test('Mastermorphix y Pyramorphix: las piezas forman el tetraedro y cada cara es
     // tetraedro inscrito en el cubo de semilado h: volumen (2h)³/3 y caras equiláteras de lado 2√2·h
     assert.ok(Math.abs(total - (2 * h) ** 3 / 3) < 1e-9, `${p.id}: volumen ${total}`);
     for (const a of areas) assert.ok(Math.abs(a - 2 * Math.sqrt(3) * h * h) < 1e-9, `${p.id}: cara ${a}`);
+  }
+});
+
+test('Mastermorphix: el dibujo 3D es redondeado y solo cambia el dibujo', () => {
+  const { G } = M.shapeMod, planos = G.planosCuerpo(0), c = G.corte;
+  const { piezas, radio } = redondear(G, G.def.redondeo);
+  // sin puntas: el tetraedro plano llega a √3·h
+  assert.ok(radio < 0.85 * Math.sqrt(3) * G.semilado, `radio ${radio}`);
+  const areaDe = (malla) => { let a = 0; const q = malla.posiciones; for (let i = 0; i < q.length; i += 9) a += area([0, 3, 6].map((o) => [q[i + o], q[i + o + 1], q[i + o + 2]])); return a; };
+  G.formas.forEach((F, s) => {
+    assert.equal(piezas[s].length, F.caras.length);
+    F.caras.forEach((f, j) => {
+      const { malla, puntos } = piezas[s][j];
+      assert.equal(!!malla, f.color != null);
+      if (!malla) assert.ok(puntos.length >= 3 && area(puntos) > 1e-3, `${NOMBRE_HUECO[s]}: cara vacía`);
+      const pts = malla ? Array.from({ length: malla.posiciones.length / 3 }, (_, i) => [0, 1, 2].map((k) => malla.posiciones[3 * i + k])) : puntos;
+      if (malla) assert.ok(areaDe(malla) > 0.03, `${NOMBRE_HUECO[s]}: pegatina demasiado pequeña`);
+      else for (const q of pts) assert.ok(Math.abs(punto(f.n, q) - punto(f.n, F.caras[j].pts[0])) < 1e-9, 'la cara de corte sigue en su plano');
+      for (const q of pts) {
+        // dentro de su celda y del tetraedro plano: al girar no se mete en otra pieza
+        G.posHueco[s].forEach((x, a) => assert.ok(x > 0 ? q[a] >= c - 1e-6 : x < 0 ? q[a] <= -c + 1e-6 : Math.abs(q[a]) <= c + 1e-6, `${NOMBRE_HUECO[s]} se sale de su celda`));
+        for (const pl of planos) assert.ok(punto(pl.n, q) <= pl.d + 1e-6);
+      }
+    });
+  });
+  // solo el Mastermorphix lleva mallas (en 2D, las caras planas de siempre)
+  const conMalla = (p) => p.vista3D(p.estadoResuelto()).geometria.pegatinas.filter((q) => q.malla).length;
+  assert.equal(conMalla(M), 40);
+  assert.equal(conMalla(P), 0);
+});
+
+test('Mastermorphix: en 3D se puede tocar y pintar cada pegatina (resuelto y deformado)', () => {
+  const inicio = M.estadoResuelto();
+  for (const e of [inicio, M.aplicarSecuencia(inicio, M.generarScramble(rngConSemilla(4)))]) {
+    const v = M.vista3D(e), escena = crearEscena3D(M.paleta);
+    escena.mostrar(v);
+    const vistas = new Set();
+    v.geometria.pegatinas.forEach((q, k) => {
+      if (!q.malla) return;
+      // desde fuera, hacia puntos de la pegatina: alguno tiene que elegirla a ella
+      const { posiciones: X, normales: N } = q.malla;
+      for (let i = 0; i < X.length; i += 9) {
+        const x = [0, 1, 2].map((a) => (X[i + a] + X[i + 3 + a] + X[i + 6 + a]) / 3), n = [N[i], N[i + 1], N[i + 2]];
+        if (escena.elegir(x.map((y, a) => y + 6 * n[a]), n.map((y) => -y)) === k) { vistas.add(q.indice); break; }
+      }
+    });
+    assert.equal(vistas.size, 40);
+    assert.deepEqual([...vistas].sort((a, b) => a - b), M.pegatinasEditables(e).slice().sort((a, b) => a - b));
+    for (const i of vistas) {
+      const k = v.geometria.pegatinas.findIndex((q) => q.indice === i);
+      assert.equal(M.vista3D(M.pintar(e, i, (v.colores[k] + 1) % 4)).colores[k], (v.colores[k] + 1) % 4);
+    }
   }
 });
 

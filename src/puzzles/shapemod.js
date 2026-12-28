@@ -34,6 +34,7 @@ import {
 import {
   crearGeoShapeMod, CARAS, DIR, CARAS_HUECO, NOMBRE_HUECO, TIPO_HUECO, matRot, mv, mm, ID3, transformar, volumen, mismoPoliedro,
 } from './shapemod-geo.js';
+import { redondear } from './shapemod-redondeo.js';
 import { crearTablaCentros } from './shapemod-centros.js';
 import { crearSolver2 } from './shapemod2-solver.js';
 import { PALETA_CUBO } from './nxn.js';
@@ -734,7 +735,7 @@ export function crearShapeMod(def) {
       let M = c.R;
       if (desfasado && cubo) M = mm(matRot([0, 1, 0], G.angCapa(G.filaY(s))), M);
       const P = transformar(G.formas[c.pieza], M);
-      P.caras.forEach((f, j) => r.push({ puntos: f.pts, normal: f.n, pieza: c.pieza, hueco: s, exterior: f.tipo === 'exterior', j, color: f.color }));
+      P.caras.forEach((f, j) => r.push({ puntos: f.pts, normal: f.n, pieza: c.pieza, hueco: s, exterior: f.tipo === 'exterior', j, color: f.color, M }));
     });
     return r;
   }
@@ -768,6 +769,27 @@ export function crearShapeMod(def) {
     }
     return r;
   }
+  // (Mastermorphix) el dibujo 3D redondeado de cada pieza (en 2D, caras planas: el contorno curvo saldría con ondas); se calcula al dibujar por primera vez
+  const potencia = def.cortes.redondeo || 0;
+  /** @type {ReturnType<typeof redondear> | null} */
+  let redondo = null;
+  const obtenerRedondo = () => (redondo ||= redondear(G, potencia));
+  /** @type {Map<string, ReturnType<typeof redondear>['piezas'][number]>} */
+  const redondoGirado = new Map();
+  /** caras redondeadas de la pieza k girada por M (con caché: solo hay 24 giros) */
+  function carasRedondas(k, M) {
+    const clave = k + '|' + M.map((f) => f.map(Math.round).join()).join();
+    let r = redondoGirado.get(clave);
+    if (!r) {
+      const girar = (a) => { const b = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) b.set(mv(M, [a[i], a[i + 1], a[i + 2]]), i); return b; };
+      r = obtenerRedondo().piezas[k].map((f) => ({
+        puntos: f.puntos && f.puntos.map((q) => mv(M, q)),
+        malla: f.malla && { posiciones: girar(f.malla.posiciones), normales: girar(f.malla.normales), borde: f.malla.borde },
+      }));
+      redondoGirado.set(clave, r);
+    }
+    return r;
+  }
   const centroDe = (pts) => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length, a[2] + p[2] / pts.length], [0, 0, 0]);
   /** cámara: como se sujeta el cubo (con el Ghost Cube, el cubo derecho y el mecanismo inclinado) */
   const ejesCubo = def.cortes.ejes || ID3;
@@ -776,30 +798,34 @@ export function crearShapeMod(def) {
 
   /**
    * indicesPintar (shape mods con colores, puzzle principal): el índice de cada cara de color es el de pintar
-   * (pieza, cara) y las de corte no tienen; si no, las marcas (asignarIndices), como en la noche 16.
+   * (pieza, cara) y las de corte no tienen; si no, las marcas (asignarIndices), como en la noche 16. plano: sin redondear.
    */
-  function geometriaDe(colocaciones, cubo, colorDe, indicesPintar = false) {
+  function geometriaDe(colocaciones, cubo, colorDe, indicesPintar = false, plano = false) {
+    const redonda = potencia && !plano ? (c) => carasRedondas(c.pieza, c.M)[c.j] : null;
     const caras = carasColocadas(colocaciones, cubo);
     // centro: el de la cara, un poco hacia dentro de su pieza (dos caras de corte de piezas vecinas
     // coinciden; así cada una tiene su punto y la comparación de posiciones no las confunde)
     const dentro = 1e-3 * G.radio;
     const indices = indicesPintar ? caras.map((c) => (c.color != null ? idCara(c.pieza, c.j) : null)) : asignarIndices(caras);
     const pegatinas = caras.map((c, k) => ({
-      puntos: c.puntos, normal: c.normal, centro: centroDe(c.puntos).map((x, a) => x - c.normal[a] * dentro), pieza: String(c.hueco), indice: indices[k],
+      // (redondeado: una pegatina curva se dibuja con su malla, y `puntos` sigue siendo su contorno plano)
+      puntos: redonda ? redonda(c).puntos || c.puntos : c.puntos, normal: c.normal, centro: centroDe(c.puntos).map((x, a) => x - c.normal[a] * dentro), pieza: String(c.hueco), indice: indices[k],
       // (con colores) las caras de corte que se ven son plástico: sin pegatina
       ...(conColores && c.color == null ? { sinPegatina: true } : {}),
+      ...(redonda && c.color != null ? { malla: redonda(c).malla } : {}),
     }));
-    const geometria = conColores ? { pegatinas, radio: G.radio * 1.02, camara } : { pegatinas, radio: G.radio * 1.02, camara, material: /** @type {'metal'} */ ('metal') };
+    const geometria = conColores ? { pegatinas, radio: (redonda ? obtenerRedondo().radio : G.radio) * 1.02, camara } : { pegatinas, radio: G.radio * 1.02, camara, material: /** @type {'metal'} */ ('metal') };
     return { geometria, colores: caras.map(colorDe) };
   }
 
-  function vista3D(entrada) {
-    if (Array.isArray(entrada)) return vistaMarcas(entrada);
+  const vista3D = (entrada) => vista(entrada, false);
+  function vista(entrada, plano) {
+    if (Array.isArray(entrada)) return vistaMarcas(entrada, plano);
     const e = entrada;
     if (!conColores) return geometriaDe(G.colocacion(e), !!e.cubo, () => 0);
     const pintura = e.pintura || {};
     // (las caras de corte: un índice fuera de la paleta; se dibujan negras por `sinPegatina`)
-    return geometriaDe(G.colocacion(e), !!e.cubo, (c) => (c.color == null ? PALETA.length : pintura[idCara(c.pieza, c.j)] ?? c.color), true);
+    return geometriaDe(G.colocacion(e), !!e.cubo, (c) => (c.color == null ? PALETA.length : pintura[idCara(c.pieza, c.j)] ?? c.color), true, plano);
   }
 
   function giro3D(e, mov) {
@@ -858,11 +884,11 @@ export function crearShapeMod(def) {
     if (pegDePos[v] !== -1 || offMarca[fi] < 0) return v;
     return offMarca[fi] + ((v - offMarca[fi]) % periodos[fi]);
   }
-  function vistaMarcas(arr) {
+  function vistaMarcas(arr, plano = false) {
     const col = colocacionesMarcas(arr);
     // huecos vacíos: la forma del resuelto, en gris (color −1)
     const conVacios = col.map((c, s) => c || { pieza: s, R: ID3, vacio: true });
-    const v = geometriaDe(conVacios, desfasado && arr[POS_FORMA] === 1, () => 0);
+    const v = geometriaDe(conVacios, desfasado && arr[POS_FORMA] === 1, () => 0, false, plano);
     let k = 0;
     const colores = [];
     const reales = [];
@@ -885,7 +911,7 @@ export function crearShapeMod(def) {
     const hexMaterial = opciones.paleta && opciones.paleta[0] ? opciones.paleta[0].hex : material.hex;
     // con colores: la paleta del puzzle (0–5) o, con marcas («Colocar piezas»), la del adaptador (N_POS + color)
     const paletaRender = opciones.paleta || (Array.isArray(entrada) ? PALETA_ADAPTADOR : PALETA);
-    const v = vista3D(entrada);
+    const v = vista(entrada, true);
     const cam = v.geometria.camara;
     const vistas = [cam.desde, cam.desde.map((x) => -x)];
     const W = 2 * G.radio;
@@ -977,7 +1003,7 @@ export function crearShapeMod(def) {
     invertirMovimiento,
     infoMovimiento: (m) => ({ eje: m[0], clave: m[0] }),
     renderizar,
-    vista3D: vistaMarcas,
+    vista3D: (arr) => vistaMarcas(arr),
     giro3D: () => [],
     validar: (arr) => validar(arr),
     colocarPiezas: {

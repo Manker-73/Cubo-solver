@@ -84,6 +84,7 @@ src/
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
     shapemod-geo.js   shape mods: poliedros convexos, piezas = celda del mecanismo ∩ cuerpo, rotaciones desde el estado, periodos de los centros, encajes
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
+    shapemod-redondeo.js el dibujo 3D redondeado del Mastermorphix (mallas de las pegatinas y caras de corte); solo dibujo
     shapemod2-solver.js shape mods con un 2x2 por dentro (Pyramorphix): distancia de todas las posiciones (BFS) y solución óptima
   tutoriales/     (fto.js: el del FTO; su método, probado en tests/tutorial-fto.test.mjs) sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
     algoritmos.js     OLL, PLL, principiantes, 2x2, Pyraminx, cubos grandes, Skewb, Megaminx y Square-1 (única fuente)

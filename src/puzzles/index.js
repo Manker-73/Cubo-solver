@@ -119,7 +119,7 @@ export const REGISTRO = conCategoria('wca', [
   shapeModGirado('axis', 'Axis Cube', [1, 1, 1], 60, 0.5, 1.5),
   // Sesión «más shape mods»: cuerpo tetraedro. Mastermorphix: un 3x3 por dentro, cortes a 1/5 del semilado (supuesto; con 1/3
   // o más, los centros de las caras desaparecerían); Pyramorphix: un 2x2 (un solo corte por eje, por el centro).
-  shapeModTetraedro('mastermorphix', 'Mastermorphix', 1 / 5, 3, 900),
+  shapeModTetraedro('mastermorphix', 'Mastermorphix', 1 / 5, 3, 900, [0, 1, 2, 3], 3.5),
   // (el Pyramorphix de Óscar lleva el verde y el rojo al revés que el Mastermorphix)
   shapeModTetraedro('pyramorphix', 'Pyramorphix', 0, 2, 200, [1, 0, 2, 3]),
 ])).concat(conCategoria('siamese', [
@@ -163,13 +163,14 @@ function shapeModGirado(id, nombre, eje, grados, corte, semilado) {
  * izquierda, azul a la derecha y amarillo en la cara opuesta a la punta URF).
  * @param {string} id @param {string} nombre @param {number} corte @param {2 | 3} mecanismo @param {number} costeScramble
  * @param {number[]} [orden] color (índice en PALETA_TETRAEDRO) de cada cara, si no es el del Pyraminx
+ * @param {number} [redondeo] puntas y aristas romas, solo en el dibujo (cuanto menor, más; 0 = caras planas)
  */
-function shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble, orden = [0, 1, 2, 3]) {
+function shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble, orden = [0, 1, 2, 3], redondeo = 0) {
   return {
     id, nombre, costeScramble, capacidades: TODAS,
     crear: async () => (await import('./shapemod.js')).crearShapeMod({
       id, nombre, costeScramble,
-      cortes: { corte, semilado: 1, centro: [0, 0, 0], colores: true, cuerpo: 'tetraedro', mecanismo },
+      cortes: { corte, semilado: 1, centro: [0, 0, 0], colores: true, cuerpo: 'tetraedro', mecanismo, redondeo },
       paleta: orden.map((i) => ({ ...PALETA_TETRAEDRO[i] })),
     }),
   };
