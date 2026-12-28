@@ -61,6 +61,11 @@ function comprobarDibujo(p, estado, giro, datos, svg) {
   if (!flechas.length || flechas.length !== datos.flechas.length) return 'faltan flechas';
   // lo que va a color en el SVG es lo que mueve (de lo que se ve)
   for (const m of svg.matchAll(/data-k="(\d+)"( data-mueve="1")?/g)) if (!!m[2] !== datos.mueve.has(Number(m[1]))) return `la pegatina ${m[1]} no va como toca`;
+  // y a color de verdad: cada pegatina que se mueve, con el suyo
+  for (const m of svg.matchAll(/ (fill|style)="([^"]*)"[^>]*data-k="(\d+)" data-mueve="1"/g)) {
+    const k = Number(m[3]);
+    if (!datos.foto.geometria.pegatinas[k].sinPegatina && m[2] !== p.paleta[datos.foto.colores[k]].hex) return `la pegatina ${k} se mueve y no va con su color`;
+  }
   let e = distinto(p, estado);
   // (Mixup: la forma del dibujo sale de los colores; con pegatinas distintas sería otra)
   if (p.vista3D(e).geometria.pegatinas.length !== datos.foto.geometria.pegatinas.length) e = estado;
@@ -85,6 +90,8 @@ function esperado(id, giro) {
   return [{ horario: !giro.endsWith("'") }];
 }
 
+/** Hacia dónde cae cada palabra de los nombres de las capas: eje y signo. */
+const DONDE = /** @type {const} */ ([[/arriba/, 1, 1], [/abajo/, 1, -1], [/derecha/, 0, 1], [/izquierda/, 0, -1], [/delante/, 2, 1], [/detrás/, 2, -1]]);
 const cuenta = {};
 for (const t of TUTORIALES) {
   test(`tutorial ${t.id}: cada giro que usan sus algoritmos está dibujado en la notación`, async () => {
@@ -99,7 +106,7 @@ for (const t of TUTORIALES) {
     for (const { giros, puzzle } of gruposDe(t)) {
       const p = await cargarPuzzle(puzzle);
       const base = puzzle === t.puzzle && t.vista ? p.aplicarSecuencia(p.estadoResuelto(), p.parsear(t.vista)) : p.estadoResuelto();
-      const vistos = new Map();
+      const vistos = new Map(), dichos = new Map();
       for (const g of giros) {
         const datos = calcularGiro(p, g, base);
         const svg = svgGiro(p, datos);
@@ -111,7 +118,18 @@ for (const t of TUTORIALES) {
         // punta doble: 144° o más
         if ((svg.match(/data-doble/g) || []).length !== datos.flechas.filter((f) => Math.abs(f.angulo) > 2.5).length) fallos.push(`${puzzle} ${g}: punta doble`);
         // el texto dice el sentido que dice la notación
-        const { largo } = giroEnPalabras(p.id, g, datos);
+        const { largo, corto } = giroEnPalabras(p.id, g, datos);
+        const cortas = corto.replace(', visto desde detrás', '').split(', ');
+        datos.flechas.forEach((f, i) => {
+          // el pie del dibujo: los grados y el sentido de su flecha
+          const grados = Math.round(Math.abs(f.angulo) * 180 / Math.PI), sentido = grados === 180 || /^[xyz]/.test(g) ? '' : f.angulo < 0 ? ' horario' : ' antihorario';
+          if (cortas[i].replace(/^(arriba|abajo) /, '') !== `${grados}°${sentido}`) fallos.push(`${puzzle} ${g}: al pie «${corto}»`);
+          // y el nombre de la capa, hacia donde está de verdad
+          const capa = largo.split('; ')[i].split(/, (?:un|dos|tres|cinco|media)/)[0];
+          if (DONDE.some(([palabra, k, signo]) => palabra.test(capa) && f.eje[k] * signo < 0.05)) fallos.push(`${puzzle} ${g}: «${capa}» y está en ${f.eje.map((x) => x.toFixed(2))}`);
+        });
+        if (dichos.has(largo)) fallos.push(`${puzzle} ${g}: se explica igual que ${dichos.get(largo)}`);
+        dichos.set(largo, g);
         const partes = largo.replace(' (dibujado desde detrás)', '').split('; ');
         esperado(p.id, g).forEach((x, i) => {
           const cubo = /^[xyz]/.test(g);
