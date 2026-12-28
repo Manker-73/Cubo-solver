@@ -8,7 +8,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida: pendiente · HTML 887,8 → 899,5 KB.
+> Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · HTML 887,8 → 899,5 KB.
 
 > Sesión «correcciones con los puzzles reales» (28/12/2026): colores del Megaminx, Kilominx, Siamese 3, Siamese 6 y Pyramorphix ✔ · Mastermorphix redondeado en 3D, a ojo ✔ · Ghost Cube quitado (sus enlaces llevan a Shape Mods) ✔ · lista única de lo que falta por mirar con los físicos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 886,2 → 887,8 KB.
 

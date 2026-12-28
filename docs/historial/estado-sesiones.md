@@ -20,6 +20,7 @@ En Tutoriales, cada giro de la notación se dibuja con la capa que se mueve a co
 ### Verificación
 - `test:solo` de tutoriales, humo, tipos y build ✔; sin cambios en las huellas. Chromium: los 15 tutoriales a 360/768/1280, oscuro y claro, sin fallos.
 - `comprobar-diagramas.py` hace las seis combinaciones a la vez (de más de 10 min a ~20 s con `visual`).
+- Action rápida 52311362667 ✔; Pages 52311362642 ✔. Sin completa: no se tocaron solvers ni modelos.
 - Completa de la sesión anterior, 52303832796 ✔.
 
 ### Pendiente
