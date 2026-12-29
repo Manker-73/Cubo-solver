@@ -119,6 +119,8 @@ export const REGISTRO = conCategoria('wca', [
   { id: 'kilominx', nombre: 'Kilominx', costeScramble: 1800, capacidades: TODAS, crear: async () => (await import('./kilominx.js')).default },
   // (sesión «Mixup Cube», 24/12/2026) un 3x3 con las capas del medio también a 45°; docs/decisiones/otros.md
   { id: 'mixup', nombre: 'Mixup Cube', costeScramble: 2300, capacidades: TODAS, crear: async () => (await import('./mixup.js')).default },
+  // (sesión «Time Machine», 29/12/2026) un 2x2 con un dial de 12 sectores en cada cara; docs/decisiones/otros.md
+  { id: 'time-machine', nombre: 'Time Machine', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./time-machine.js')).default },
 ]));
 
 /**
