@@ -5,7 +5,7 @@
 //   v.mostrar(vista3D)                    // estado sin animación
 //   await v.animar(partes, { ms, desde, hasta })   // giro animado (fracción desde → hasta)
 //   v.terminar()                          // acaba ya la animación en curso
-//   v.resaltar(indices, 'brillo' | 'transparencia'); v.resaltarPiezas(claves)
+//   v.resaltar(indices, 'brillo' | 'transparencia' | 'marca'); v.resaltarPiezas(claves)
 //   v.vistaInicial(); v.estadisticas(); v.destruir()
 
 import { crearEscena3D } from './escena3d.js';
@@ -38,9 +38,11 @@ void main() {
   v_alfa = 1.0;
   if (u_hayRes > 0.5) {
     if (a_res < 0.5) {
-      if (u_modo < 0.5) { c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), 0.7) * 0.45; }
+      if (u_modo > 1.5) { c *= 0.85; }
+      else if (u_modo < 0.5) { c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), 0.7) * 0.45; }
       else { v_alfa = 0.16; }
-    } else { c = min(c * 1.12 + 0.04, 1.0); }
+    } else if (u_modo > 1.5) { c = mix(c, vec3(1.0, 0.2, 0.85), step(0.2, a_col.g)); } // «marca»: un hueco por decir, sin apagar lo demás
+    else { c = min(c * 1.12 + 0.04, 1.0); }
   }
   v_col = c;
 }`;
@@ -174,7 +176,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(prog);
     // proyección: el puzzle (radio r) cabe con margen
-    const r = (escena.geometria.radio || 1.8) + escena.separacion;
+    const r = (escena.geometria.radio || 1.8) + escena.separacion * 0.6; // (separadas, las piezas no llenan la esfera: se aprovecha el sitio)
     const asp = w / h;
     const dist = (r * 1.08) / Math.sin(FOV / 2) / Math.min(1, asp);
     const f = 1 / Math.tan(FOV / 2), cerca = Math.max(0.01, dist - r * 2), lejos = dist + r * 2;
@@ -195,7 +197,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     gl.uniform1f(loc.u_hayRes, res ? 1 : 0);
     gl.uniform1f(loc.u_sep, escena.separacion);
     gl.uniform1f(loc.u_metal, escena.geometria.material === 'metal' ? 1 : 0);
-    gl.uniform1f(loc.u_modo, res && res.modo === 'transparencia' ? 1 : 0);
+    gl.uniform1f(loc.u_modo, res && res.modo === 'transparencia' ? 1 : res && res.modo === 'marca' ? 2 : 0);
     gl.disable(gl.BLEND); gl.depthMask(true);
     gl.uniform1f(loc.u_pasada, 0);
     gl.drawArrays(gl.TRIANGLES, 0, nVert);

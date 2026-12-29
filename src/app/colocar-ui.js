@@ -177,12 +177,15 @@ export function abrirColocar(doc, op) {
     if (r) r.call(raiz).catch(() => { /* sin permiso: se queda la capa fija */ });
   } catch { /* */ }
 
+  // (en 2D no se ve la forma: con el modo guiado, solo 3D si la hay)
+  if (G && op.webgl) $('colocar-modo').style.display = 'none';
   // (con el puzzle separado se ven y se tocan las piezas de dentro)
   const cajaSeparar = doc.createElement('div');
   cajaSeparar.hidden = true;
   $('colocar-3d').after(cajaSeparar);
   const separar = G ? crearControlSeparar(doc, cajaSeparar, { valor: SEPARACION, alCambiar: (valor, ms) => { if (v3d) v3d.separar(valor, { ms }); } }) : null;
-  if (separar) cajaSeparar.classList.add('mt-1', 'shrink-0');
+  if (separar) cajaSeparar.classList.add('shrink-0');
+  if (G) { const x = $('colocar-3d').querySelector('.pista-3d'); if (x) x.classList.add('max-[420px]:hidden'); }
 
   /** @type {ReturnType<typeof crearVista3D> | null} */
   let v3d = null;
@@ -388,7 +391,7 @@ export function abrirColocar(doc, op) {
       if (primera && separar) v3d.separar(separar.valor);
       if (res) {
         const set = new Set(res);
-        v3d.resaltar(vista.geometria.pegatinas.map((q, k) => (q.indice != null && set.has(q.indice) ? k : -1)).filter((k) => k >= 0), 'brillo');
+        v3d.resaltar(vista.geometria.pegatinas.map((q, k) => (q.indice != null && set.has(q.indice) ? k : -1)).filter((k) => k >= 0), G && res.every((i) => colores[i] < 0) ? 'marca' : 'brillo');
       } else v3d.resaltar(null);
       return;
     }

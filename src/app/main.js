@@ -3,7 +3,7 @@
 // (tablas, scrambles de estado aleatorio, validación y búsquedas) va a un Web
 // Worker a través de motor.js, con el hilo principal como alternativa.
 
-import { REGISTRO, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, entradaDe, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
+import { REGISTRO, OCULTOS, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, entradaDe, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
 import { crearMotor } from './motor.js';
 import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
@@ -1089,7 +1089,7 @@ function pintarGirosManuales(apagado) {
     b.setAttribute('aria-label', `Girar ${g.mov}${g.motivo ? ' (bloqueado)' : ''}`);
     b.disabled = apagado;
     // (Puppet Cube V2) bloqueado solo en ese sentido: se puede tocar, y dice qué choca
-    if (g.motivo) { b.className = C.GIRO_BLOQUEADO; b.title = g.motivo; b.setAttribute('aria-disabled', 'true'); }
+    if (g.motivo) { b.className = C.GIRO_BLOQUEADO; b.title = g.motivo; }
     b.addEventListener('click', () => { if (g.motivo) $('giros-texto').textContent = T(g.motivo); else girarAMano(g.mov); });
     giros.appendChild(b);
   }
@@ -1207,7 +1207,12 @@ function pintarEditor() {
       if (st.seleccion != null) {
         const sel = vista.geometria.pegatinas.find((q) => q.indice === st.seleccion);
         v.resaltar(sel ? vista.geometria.pegatinas.map((q, k) => (q.pieza === sel.pieza ? k : -1)).filter((k) => k >= 0) : null);
-      } else if (preguntaALaVista(mostrado)) v.resaltar(vista.geometria.pegatinas.flatMap((q, k) => (q.indice === st.pregunta.pegatina ? [k] : [])));
+      } else if (preguntaALaVista(mostrado)) {
+        const k = vista.geometria.pegatinas.findIndex((q) => q.indice === st.pregunta.pegatina);
+        v.resaltar([k], 'marca');
+        // (la primera vez, se gira la vista si la pegatina queda detrás o debajo)
+        if (!st.pregunta.mirada) { st.pregunta.mirada = true; v.mirar(vista.geometria.pegatinas[k].normal.map((x) => x || 1), { ms: menosMovimiento() ? 0 : 350 }); }
+      }
       else if (v.escena.resaltado && v._resalteEditor) v.resaltar(null);
       v._resalteEditor = st.seleccion != null || preguntaALaVista(mostrado);
     }
