@@ -205,7 +205,7 @@ export function crearTablaDentro() {
 export const PRESUPUESTO_DENTRO = { HOJAS: 200_000, MEJORAR: 1_500_000 };
 /** @param {Gasto} gasto @param {number} de cuántos, para el progreso */
 function contar(gasto, de) {
-  if ((++gasto.nodos & 32767) !== 0) return;
+  if ((++gasto.nodos & 4095) !== 0) return;
   siCancelada();
   if (gasto.alProgreso) gasto.alProgreso(gasto.nodos / (gasto.nodos + de));
 }

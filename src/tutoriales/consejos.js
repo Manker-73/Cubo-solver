@@ -413,18 +413,11 @@ export const CONSEJOS_TIME_MACHINE = {
         ],
       },
       {
-        titulo: 'Sujeta la capa del medio',
+        titulo: 'El orden recomendado',
         texto: [
-          'Al girar R, L, U, D, F o B, las esquinas agrandadas rozan la capa del medio de al lado y a veces se la llevan. Sujétala con los dedos mientras giras la cara.',
-          'Al revés no pasa: M, E y S giran sin mover ninguna esquina.',
-        ],
-      },
-      {
-        titulo: 'Fase 1: las esquinas',
-        texto: [
-          'Olvida las aristas y los centros y piensa solo en las ocho esquinas, como en un 2x2: hay que devolver cada bloque a su rincón hasta que vuelva a ser un cubo. Bastan los giros de cara.',
-          'Si en esta fase se arrastra una capa del medio, no importa: no cambia ninguna esquina.',
-          'No coloques antes las aristas: al mover los bloques se mezcla otra vez todo lo de dentro.',
+          'Primero las esquinas, con el método que ya uses para el 2x2 y sin mirar los diales. Después, los diales.',
+          'Así cada color de dial ya tiene su cara: la de sus esquinas. Girar un dial no mueve las esquinas, y una capa que se gira y se deshace, tampoco.',
+          'Completa los diales de uno en uno; mientras quedan varios por hacer, intercambia muchos sectores a la vez. Cuando cinco están completos, el sexto también lo está.',
         ],
       },
       {
@@ -583,11 +576,18 @@ export const CONSEJOS_PUPPET_V2 = {
         ],
       },
       {
-        titulo: 'El orden recomendado',
+        titulo: 'Sujeta la capa del medio',
         texto: [
-          'Primero, la forma. Olvida las aristas y los centros y piensa solo en las ocho esquinas, como en un 2x2: hay que devolver cada bloque a su rincón hasta que vuelva a ser un cubo.',
-          'Después, las aristas y los centros. Con el cubo recuperado se mueven con M, E y S y algún giro de cara que se deshace, sin perder la forma.',
-          'Al revés no sirve: al recolocar las esquinas se mezcla otra vez todo lo de dentro.',
+          'Al girar una cara, las esquinas agrandadas rozan la capa del medio de al lado y a veces se la llevan. Sujétala con los dedos mientras giras.',
+          'Al revés no pasa: M, E y S giran sin mover ninguna esquina.',
+        ],
+      },
+      {
+        titulo: 'Fase 1: las esquinas',
+        texto: [
+          'Olvida las aristas y los centros y piensa solo en las ocho esquinas, como en un 2x2: hay que devolver cada bloque a su rincón hasta que vuelva a ser un cubo. Bastan los giros de cara.',
+          'Si en esta fase se arrastra una capa del medio, no importa: no cambia ninguna esquina.',
+          'No coloques antes las aristas: al mover los bloques se mezcla otra vez todo lo de dentro.',
         ],
       },
       {

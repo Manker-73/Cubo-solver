@@ -9,6 +9,7 @@ import { elegir, entero, rngConSemilla } from '../src/core/rng.js';
 import { ordenGrupo } from '../src/core/grupo.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { crearEscena3D } from '../src/app/escena3d.js';
+import { CONSEJOS_PUPPET_V2 } from '../src/tutoriales/consejos.js';
 import { consejosVisibles, TUTORIALES_CONSEJOS } from '../src/app/secciones.js';
 import { ARISTAS, CAPAS, CENTROS, ESQUINAS, UNIDADES, bloqueo, leerGiro, nombreGiro, permDe, tapadas } from '../src/puzzles/puppet-geo.js';
 import { N_FORMAS, ROT_CENTROS, alMarco, MARCO_INICIAL, aGiros, desdeMarco, distanciaForma, medidas, repartoFormas, resolverMarco } from '../src/puzzles/puppet-solver.js';
@@ -390,4 +391,9 @@ test('Puppet: la nota, la notación y cada capa se explican; el eje de cada capa
   assert.match(p.leyendaNotacion().texto, /U2'/);
   for (const c of TODAS) assert.ok(CAPAS[c]);
   assert.match(p.descripcion, /sujeta la capa del medio/);
+});
+
+test('Puppet: los consejos van en el orden de las dos fases, con el aviso de sujetar la capa del medio', () => {
+  const titulos = CONSEJOS_PUPPET_V2.partes[0].etapas.map((x) => x.titulo), orden = ['Sujeta la capa del medio', 'Fase 1: las esquinas', 'La parada: mira lo de dentro', 'Fase 2: aristas y centros'].map((x) => titulos.indexOf(x));
+  assert.ok(orden[0] >= 0 && orden.every((x, i) => !i || x > orden[i - 1]), titulos.join(' / '));
 });
