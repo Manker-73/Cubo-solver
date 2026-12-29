@@ -7,6 +7,9 @@ import { probarCercanos, casosPor } from './util.mjs';
 import { REGISTRO, OCULTOS, cargarPuzzle } from '../src/puzzles/index.js';
 
 const HUELLAS = JSON.parse(fs.readFileSync(new URL('./huellas.json', import.meta.url), 'utf8'));
+// (el Puppet va en dos fases a propósito: tras B M no vale deshacer M y luego B; primero B', con las esquinas, y después M dentro de B; con dos
+// caras antes de la capa del medio, hasta 13 giros en 400 casos)
+const MAXIMOS = /** @type {Record<string, number[]>} */ ({ 'puppet-v2': [1, 4, 14] });
 const CASOS_CERCA = casosPor(60, 12, 'CASOS_CERCA');
 
 for (const { id, nombre } of [...REGISTRO, ...OCULTOS]) {
@@ -16,7 +19,7 @@ for (const { id, nombre } of [...REGISTRO, ...OCULTOS]) {
     // en los cuboides, los giros que cuenta su solver (en el 3x3x5, M2 son dos: R2 L2); en los demás, los de sus huellas
     // sin las rotaciones del puzzle entero
     const giros = p.cuboide ? p.cuboide.G.busqueda : Object.keys(HUELLAS[id].giros).filter((g) => !/^[xyz]['2]*$/.test(g));
-    const max = probarCercanos(p, { giros, casos: CASOS_CERCA });
+    const max = probarCercanos(p, { giros, casos: CASOS_CERCA, maximos: MAXIMOS[id] });
     console.log(`  [cercanos] ${id}: ${max.join(', ')}`);
   });
 }

@@ -386,7 +386,7 @@ export function resolverEsquinas(s, { alProgreso, soloEsquinas = false } = {}) {
       const d = Math.min(HONDO + 1, faltanCubo(pila[n]));
       vistas++;
       if (hojas[d].length < (d > HONDO ? 3000 : 40)) hojas[d].push({ camino: camino.slice(), e: pila[n].slice(), centros });
-      return vistas >= PRESUPUESTO_DENTRO.HOJAS || !d;
+      return vistas >= PRESUPUESTO_DENTRO.HOJAS;
     }
     for (let eje = 0; eje < 3; eje++) {
       const libres = legales(forma, eje);
