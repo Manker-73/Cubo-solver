@@ -8,7 +8,7 @@
 #    Capturas en docs/capturas/fto-*.jpg y resultados en docs/capturas/fto-resultados.json.
 import asyncio, functools, http.server, json, os, threading, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, esperar, caja_de, cumple, fotogramas, ir, solucion
+from esperas import HERRAMIENTA_LISTA, esperar, caja_de, cumple, fotogramas, ir, solucion, velocidad
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(RAIZ, 'dist/index.html') + '#/'
@@ -89,9 +89,7 @@ async def recorrido(b, disp, tema, opts, errores):
     fila['movs'] = await pg.locator('#movs li').count()
     fila['fases'] = await pg.evaluate("[...document.querySelectorAll('#fases *')].map(x => x.textContent).filter(Boolean).slice(0, 3)")
     assert await pg.locator('#vista3d-editor canvas').is_visible(), 'la solución no se reproduce en 3D'
-    for _ in range(4):
-        if (await pg.locator('#r-velocidad').text_content()).strip() == '×8': break
-        await pg.click('#r-velocidad')
+    await velocidad(pg, '#r-velocidad', 8)
     await pg.click('#r-play')
     await fotogramas(pg, 30)
     await pg.locator('#panel-resolver').screenshot(path=f'{OUT}/fto-{disp}-{tema}-solucion.jpg', quality=82)

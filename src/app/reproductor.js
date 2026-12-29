@@ -11,7 +11,9 @@
 //   vista()          vista 3D activa o null (2D)
 //   puzzle()         puzzle actual (vista3D)
 //   alCambiar()      redibujar (texto del paso, lista, 2D...)
-//   ms()             duración de un giro animado; pausa() entre pasos al reproducir
+//   ms()             duración de un giro animado; pausa() y pausa3D(), entre pasos al reproducir (en 2D y en 3D)
+
+import { crearPausa } from './velocidad-ui.js';
 
 export function crearReproductor(o) {
   let reproduciendo = false;
@@ -19,7 +21,7 @@ export function crearReproductor(o) {
   let gen = 0;             // cambia al saltar o parar: las tareas viejas no hacen nada
   let cola = Promise.resolve();
   let pendientes = 0;
-  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pausa = crearPausa(() => (o.vista() ? o.pausa3D() : o.pausa()));
 
   async function animarTransicion(v, k, haciaAtras, ms) {
     const p = o.puzzle();
@@ -98,10 +100,16 @@ export function crearReproductor(o) {
         while (sigo() && o.leer() < o.total()) {
           await mover(1);
           if (!sigo()) break;
-          await esperar(o.vista() ? o.pausa3D() : o.pausa());
+          await pausa.esperar();
         }
         if (sigo()) { reproduciendo = false; o.alCambiar(); }
       })();
+    },
+    /** Ha cambiado la velocidad: el giro y la pausa en marcha siguen desde donde están, a la nueva. */
+    reajustar() {
+      const v = pendientes > 0 ? o.vista() : null;
+      if (v) v.cambiarDuracion(o.ms());
+      pausa.reajustar();
     },
     /** Promesa que se cumple cuando acaban las animaciones encoladas (tests). */
     esperar: () => cola,

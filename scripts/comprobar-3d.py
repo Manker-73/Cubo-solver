@@ -7,7 +7,7 @@
 # docs/capturas/ y falla si hay errores en la consola.
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, caja_de, asentar, cumple, esperar, fotogramas, ir, solucion
+from esperas import HERRAMIENTA_LISTA, caja_de, asentar, cumple, esperar, fotogramas, ir, solucion, velocidad
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: la app abre en la portada; las herramientas están en #/wca (WCA Puzzles).
@@ -23,12 +23,6 @@ CONFIGS = [
 
 async def texto(pg, sel):
     return (await pg.locator(sel).text_content()) or ''
-
-async def velocidad(pg, boton, objetivo):
-    for _ in range(4):
-        if (await texto(pg, boton)).strip() == f'×{objetivo}':
-            return
-        await pg.click(boton)
 
 async def esperar_texto(pg, sel, patron):
     await pg.wait_for_function(f"(document.querySelector({json.dumps(sel)}).textContent || '').includes({json.dumps(patron)})")

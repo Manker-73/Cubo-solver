@@ -20,8 +20,11 @@ export const BOTON_PEQUENO = 'boton pequeno inline-flex min-h-11 items-center ju
 export const BOTON_ICONO = 'boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue';
 /** El botón de reproducir de la solución: cuadrado y azul. */
 export const BOTON_ICONO_PRINCIPAL = 'boton icono principal inline-flex size-11 items-center justify-center rounded-xl border border-acento bg-acento text-lg leading-none text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover';
-/** Velocidad de reproducción (×1, ×2…): cuadrado, en mono. */
-export const BOTON_VELOCIDAD = 'boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
+/** Velocidad de reproducción (×0,25, ×1…): cuadrado, en mono y con la letra justa para que quepa la más larga. */
+export const BOTON_VELOCIDAD = 'boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-xs font-medium text-tinta transition-colors enabled:hover:bg-realce';
+/** La lista de velocidades, debajo de la barra de los controles (o encima: data-encima), y cada una; la actual, en azul. */
+export const LISTA_VELOCIDAD = 'lista-velocidad absolute top-full left-0 z-20 mt-1.5 grid w-full max-w-74 grid-cols-4 gap-1 rounded-xl border border-borde bg-superficie p-1.5 shadow-lg data-[encima=true]:top-auto data-[encima=true]:bottom-full data-[encima=true]:mt-0 data-[encima=true]:mb-1.5';
+export const OPCION_VELOCIDAD = 'inline-flex min-h-11 items-center justify-center rounded-lg font-mono text-sm font-medium text-tinta transition-colors hover:bg-realce aria-checked:bg-acento aria-checked:text-acento-tinta';
 /** Botón de texto (Copiar, Editar, Borrar…): solo el texto en el color de acento. */
 export const BOTON_TEXTO = 'boton-texto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-acento-texto enabled:hover:underline disabled:cursor-not-allowed disabled:text-tenue';
 

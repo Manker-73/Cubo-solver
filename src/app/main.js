@@ -7,6 +7,7 @@ import { REGISTRO, OCULTOS, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, entradaDe, e
 import { crearMotor } from './motor.js';
 import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
+import { crearListaVelocidad } from './velocidad-ui.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
 import { bloquesDesdeFirma } from '../puzzles/nxn-bloqueos.js';
@@ -150,6 +151,17 @@ function cambiarVendado(url) {
   st.bloqueos = st.bloqueosPor[st.vendado] || leerBloqueosGuardados(st.vendado);
 }
 const ms3D = () => 420 / st.velocidad;
+/** Las listas de velocidades del scramble (s) y de la solución (r): la misma velocidad en los dos. */
+let listasVelocidad = null;
+/** Lo que esté girando (también a mano) y las pausas siguen desde donde están, a la nueva velocidad. */
+function cambiarVelocidad(v) {
+  st.velocidad = v;
+  repSol.reajustar();
+  repScr.reajustar();
+  if (st.v3d.editor) st.v3d.editor.cambiarDuracion(ms3D());
+  listasVelocidad.s.pintar();
+  listasVelocidad.r.pintar();
+}
 const ocupado = () => !!st.ocupado;
 /** El estado que se estaba resolviendo ya no es el que se ve: su respuesta no se mostrará, y el Worker la corta en cuanto puede (sin perder las tablas) para no hacer esperar a lo siguiente. */
 function soltarBusqueda() {
@@ -282,7 +294,7 @@ function pintarPrevia() {
   $('paso-scramble').textContent = !n ? '' : k >= n ? `Scramble aplicado (${n} mov.)` : k === 0 ? `Resuelto · 0/${n}` : `${k}/${n} · ${st.scramble[k - 1]}`;
   $('s-play').textContent = repScr.reproduciendo ? '❚❚' : '▶';
   $('s-play').setAttribute('aria-label', repScr.reproduciendo ? 'Pausar el scramble' : 'Reproducir el scramble');
-  $('s-velocidad').textContent = `×${st.velocidad}`;
+  if (listasVelocidad) listasVelocidad.s.pintar();
   for (const b of ['s-inicio', 's-atras', 's-play', 's-adelante', 's-fin']) $(b).disabled = !n;
   pintarModos();
 }
@@ -1408,7 +1420,7 @@ function faseDelPaso(k) {
 
 function pintarSolucion() {
   const caja = $('solucion');
-  if (!st.sol) { caja.hidden = true; return; }
+  if (!st.sol) { caja.hidden = true; if (listasVelocidad) listasVelocidad.r.cerrar(); return; }
   caja.hidden = false;
   const n = st.sol.movimientos.length;
   const largo = st.p.describirLongitud ? st.p.describirLongitud(st.sol.movimientos) : `${n} movimiento${n === 1 ? '' : 's'}`;
@@ -1468,7 +1480,7 @@ function pintarSolucion() {
   $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? (st.sol.pregunta ? `Mira la pegatina marcada (${n}/${n})` : `Resuelto (${n}/${n})`) : `Paso ${st.paso}/${n}${txtFase}`;
   $('r-play').textContent = repSol.reproduciendo ? '❚❚' : '▶';
   $('r-play').setAttribute('aria-label', repSol.reproduciendo ? 'Pausar' : 'Reproducir');
-  $('r-velocidad').textContent = `×${st.velocidad}`;
+  if (listasVelocidad) listasVelocidad.r.pintar();
 }
 
 /** Resumen de una solución del cubo vendado: estrategia, fases y comparación sin bloqueos. */
@@ -1888,13 +1900,8 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   $('r-adelante').addEventListener('click', () => { repSol.parar(); repSol.adelante(); });
   $('r-fin').addEventListener('click', () => repSol.irA(Infinity));
   $('r-play').addEventListener('click', () => { if (st.sol) repSol.alternar(); });
-  const cambiarVelocidad = () => {
-    st.velocidad = st.velocidad >= 8 ? 1 : st.velocidad * 2;
-    pintarSolucion();
-    pintarPrevia();
-  };
-  $('r-velocidad').addEventListener('click', cambiarVelocidad);
-  $('s-velocidad').addEventListener('click', cambiarVelocidad);
+  const lista = (boton, marco) => crearListaVelocidad({ boton: $(boton), marco: $(marco), leer: () => st.velocidad, elegir: cambiarVelocidad });
+  listasVelocidad = { s: lista('s-velocidad', 'rep-scramble'), r: lista('r-velocidad', 'rep-solucion') };
   $('s-inicio').addEventListener('click', () => repScr.irA(0));
   $('s-atras').addEventListener('click', () => { repScr.parar(); repScr.atras(); });
   $('s-adelante').addEventListener('click', () => { repScr.parar(); repScr.adelante(); });

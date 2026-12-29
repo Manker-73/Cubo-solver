@@ -34,7 +34,7 @@
 #   - sin errores en consola ni scroll horizontal. Capturas en docs/capturas/bandaged-orden-*.jpg.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir, solucion, acaba
+from esperas import caja_de, asentar, cumple, esperar, fotogramas, ir, solucion, acaba, velocidad
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Noche 11: el cubo vendado es su propia sección, Bandaged Cubes (#/bandaged), sin selector de puzzle.
@@ -80,8 +80,7 @@ async def resolver_y_reproducir(pg, modo3d, fallos, clave):
         await esperar_scramble(pg)
     if err: fallos.append(f"{clave}: {err} (scramble: {await pg.inner_text('#scramble')})"); return None
     await pg.click('#r-inicio')
-    while (await pg.inner_text('#r-velocidad')) != '×8':
-        await pg.click('#r-velocidad')
+    await velocidad(pg, '#r-velocidad', 8)
     await pg.click('#r-play')
     await fotogramas(pg, 30)
     d = await pg.evaluate(INFO)

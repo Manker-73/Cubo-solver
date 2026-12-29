@@ -15,7 +15,7 @@
 # Capturas en docs/capturas/diseno-*.jpg y resumen en docs/capturas/diseno.json.
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-from esperas import asentar, cumple, ir, solucion
+from esperas import asentar, cumple, ir, solucion, velocidad
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file://' + os.path.join(RAIZ, 'dist/index.html')
@@ -136,10 +136,7 @@ async def resolver_y_reproducir(pg, nombre, fallos):
     if err:
         fallos.append(f'{nombre}: {err}')
         return
-    for _ in range(4):
-        if await pg.text_content('#r-velocidad') == '×8':
-            break
-        await pg.click('#r-velocidad')
+    await velocidad(pg, '#r-velocidad', 8)
     await pg.click('#r-play')
     await pg.wait_for_function("() => /Resuelto/.test(document.getElementById('paso').textContent)")
     if not await pg.evaluate('window.cuboSolver.resuelto()'):

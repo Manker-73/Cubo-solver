@@ -10,6 +10,7 @@
 #   caja_de(pg, loc)       la caja de un elemento, cuando ya se ve
 #   solucion(pg)           tras «Resolver», hasta que hay solución o error (si al solver le falta tiempo, se repite)
 #   acaba(pg)              tras «Reproducir»: si llega a «Resuelto» o se queda parado
+#   velocidad(pg, boton, v)  elige una velocidad ('8', '0,25') en la lista del botón (#r-velocidad o #s-velocidad)
 #   ir(pg, url) / ir_hash  navegar y esperar a que la app haya atendido el cambio de ruta: con goto() a otro hash del mismo
 #                          documento, lo de la página anterior sigue ahí un momento y una condición puede cumplirse con ello
 # TOPE solo evita que un cuelgue de verdad deje el script esperando para siempre; no es un plazo: ninguna espera normal se
@@ -92,6 +93,11 @@ async def acaba(pg, quietas=1500):
         if (paso() !== antes) { antes = paso(); k = 0; }
       }
       return false; }""" % _VUELTA, quietas)
+
+
+async def velocidad(pg, boton, v):
+    await pg.click(boton)
+    await pg.locator('.lista-velocidad button').get_by_text(f'×{v}', exact=True).click()
 
 
 async def caja_de(pg, loc):

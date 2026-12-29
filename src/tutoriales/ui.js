@@ -14,6 +14,8 @@ import { calcularShapeMod, svgShapeMod } from './diagrama-shapemod.js';
 import { calcularGiro, svgGiro } from './diagrama-giro.js';
 import { giroEnPalabras } from './giro-palabras.js';
 import { ampliarGiro } from './ampliar-giro.js';
+import { BOTON_VELOCIDAD } from '../app/clases.js';
+import { crearListaVelocidad, crearPausa } from '../app/velocidad-ui.js';
 
 /** @import { Tutorial, AlgoritmoTutorial, EtapaTutorial, Puzzle, Movimiento } from '../core/tipos.js' */
 /** @import { ApiBandaged } from './con-tu-cubo.js' */
@@ -214,22 +216,37 @@ function montarReproductor(caja, p, a, vista, herramienta, dibujo = p) {
   const estados = [e0];
   for (const m of movs) estados.push(p.aplicarMovimiento(estados[estados.length - 1], m));
   let k = 0;
-  /** @type {ReturnType<typeof setInterval> | null} */
-  let reloj = null;
+  let velocidad = 1;
+  let turno = 0; // el de la reproducción en marcha (0: parado); el bucle de una anterior no sigue
+  let ultimo = 0;
+  const pausa = crearPausa(() => 700 / velocidad);
   caja.innerHTML = `<div class="vista vista-reproductor rounded-2xl bg-lienzo p-2"></div>
 <p class="paso m-0 text-sm text-tenue tabular-nums" aria-live="polite"></p>
 <p class="movs m-0 flex flex-wrap gap-1 font-mono text-sm">${movs.map((m, i) => `<span data-i="${i}" class="${MOV}">${esc(m)}</span>`).join('')}</p>
-<div class="flex flex-wrap items-center gap-2">
+<div class="controles relative flex flex-wrap items-center gap-2">
   <button type="button" class="${BOTON_ICONO}" data-acc="inicio" aria-label="Al principio">⏮</button>
   <button type="button" class="${BOTON_ICONO}" data-acc="atras" aria-label="Paso anterior">◀</button>
   <button type="button" class="${BOTON}" data-acc="play">Reproducir</button>
   <button type="button" class="${BOTON_ICONO}" data-acc="adelante" aria-label="Paso siguiente">▶</button>
+  <button type="button" class="${BOTON_VELOCIDAD}"></button>
   ${herramienta ? `<a class="abrir-caso ${ENLACE_BOTON}" href="${esc(enlaceCaso(herramienta, p, a, vista, movs))}">Abrir en la herramienta</a>` : ''}
 </div>`;
   const vistaEl = /** @type {HTMLElement} */ (caja.querySelector('.vista-reproductor'));
   const pasoEl = /** @type {HTMLElement} */ (caja.querySelector('.paso'));
   const play = /** @type {HTMLButtonElement} */ (caja.querySelector('[data-acc="play"]'));
-  const parar = () => { if (reloj) clearInterval(reloj); reloj = null; play.textContent = 'Reproducir'; };
+  const parar = () => { turno = 0; play.textContent = 'Reproducir'; };
+  const boton = /** @type {HTMLElement} */ (caja.querySelector('.velocidad'));
+  crearListaVelocidad({ boton, marco: /** @type {HTMLElement} */ (caja.querySelector('.controles')), leer: () => velocidad, elegir: (v) => { velocidad = v; pausa.reajustar(); } });
+  async function reproducir() {
+    const mio = turno = ++ultimo;
+    for (;;) {
+      await pausa.esperar();
+      if (turno !== mio) return;
+      if (k >= movs.length || !caja.isConnected) { parar(); return; }
+      k++;
+      pintar();
+    }
+  }
   function pintar() {
     vistaEl.innerHTML = dibujo.renderizar(estados[k]);
     const svg = vistaEl.querySelector('svg');
@@ -250,10 +267,10 @@ function montarReproductor(caja, p, a, vista, herramienta, dibujo = p) {
     if (!b) return;
     const acc = /** @type {HTMLElement} */ (b).dataset.acc;
     if (acc === 'play') {
-      if (reloj) { parar(); return; }
+      if (turno) { parar(); return; }
       if (k === movs.length) k = 0;
       play.textContent = 'Pausa';
-      reloj = setInterval(() => { if (k >= movs.length || !caja.isConnected) { parar(); return; } k++; pintar(); }, 700);
+      reproducir();
       pintar();
       return;
     }

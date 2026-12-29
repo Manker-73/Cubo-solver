@@ -348,8 +348,11 @@ test('app: cubos grandes (4x4 y 5x5): vistas, rellenar cara, fases y reproducci�
     assert.ok(doc.querySelector('#fases .fase.actual'));
     // los movimientos tienen la clase de su fase
     assert.ok(doc.querySelector('#movs li.f-centros') && doc.querySelector('#movs li.f-aristas') && doc.querySelector('#movs li.f-3x3'));
-    // velocidad: ×1 → ×2 → ×4 → ×8 → ×1
-    for (const v of ['×2', '×4', '×8', '×1']) { doc.getElementById('r-velocidad').click(); assert.equal(doc.getElementById('r-velocidad').textContent, v); }
+    // velocidad: cada una de la lista, en los dos botones a la vez
+    for (const v of ['×0,25', '×0,5', '×0,75', '×2', '×4', '×8', '×1']) {
+      elegirVelocidad(doc, 'r-velocidad', v);
+      assert.deepEqual(['r-velocidad', 's-velocidad'].map((x) => doc.getElementById(x).textContent), [v, v]);
+    }
     // reproducir paso a paso hasta el final
     const n = doc.querySelectorAll('#movs li').length;
     for (let i = 0; i < n; i++) doc.getElementById('r-adelante').click();
@@ -1409,10 +1412,52 @@ test('app: tema oscuro por defecto aunque el sistema esté en claro; el botón l
   w.close();
 });
 
+/** Abre la lista del botón y toca una velocidad. */
+function elegirVelocidad(doc, id, v) {
+  doc.getElementById(id).click();
+  [...doc.querySelectorAll('.lista-velocidad button')].find((b) => b.textContent === v).click();
+}
+
+test('app: lista de velocidades (siete, la actual marcada; teclado, Escape y tocar fuera)', async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/wca/2x2' });
+  if (!ctx) return;
+  const { w, doc, errores } = ctx;
+  const b = doc.getElementById('s-velocidad');
+  const lista = () => doc.querySelector('.lista-velocidad'), foco = () => doc.activeElement.textContent;
+  const tecla = (key) => doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  assert.equal(b.textContent, '×1', 'se abre en ×1');
+  assert.equal(b.getAttribute('aria-expanded'), 'false');
+  b.click();
+  assert.equal(b.getAttribute('aria-expanded'), 'true');
+  assert.equal(lista().getAttribute('role'), 'menu');
+  const ops = [...lista().querySelectorAll('[role="menuitemradio"]')];
+  assert.deepEqual(ops.map((x) => x.textContent), ['×0,25', '×0,5', '×0,75', '×1', '×2', '×4', '×8']);
+  assert.deepEqual(ops.filter((x) => x.getAttribute('aria-checked') === 'true').map((x) => x.textContent), ['×1']);
+  assert.equal(foco(), '×1');
+  tecla('ArrowLeft'); assert.equal(foco(), '×0,75');
+  tecla('Home'); assert.equal(foco(), '×0,25');
+  tecla('ArrowLeft'); assert.equal(foco(), '×8', 'da la vuelta');
+  tecla('Escape');
+  assert.equal(lista(), null);
+  assert.equal(doc.activeElement, b, 'Escape devuelve el foco al botón');
+  assert.equal(b.textContent, '×1', 'Escape no cambia la velocidad');
+  b.click();
+  doc.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+  assert.equal(lista(), null, 'tocar fuera cierra');
+  b.click(); b.click();
+  assert.equal(lista(), null, 'el propio botón cierra');
+  elegirVelocidad(doc, 's-velocidad', '×0,25');
+  assert.equal(lista(), null, 'elegir cierra');
+  assert.equal(doc.activeElement, b);
+  assert.equal(b.textContent, '×0,25');
+  assert.deepEqual(errores, []);
+  w.close();
+});
+
 async function reproducirHastaElFinal(ctx, nombre) {
   const { doc, hasta, w } = ctx;
   // velocidad ×8 y play: avanza solo hasta "Resuelto"
-  while (doc.getElementById('r-velocidad').textContent !== '×8') doc.getElementById('r-velocidad').click();
+  elegirVelocidad(doc, 'r-velocidad', '×8');
   doc.getElementById('r-play').click();
   await hasta(() => /Resuelto/.test(doc.getElementById('paso').textContent), 60000);
   assert.equal(w.cuboSolver.resuelto(), true, `${nombre}: la reproducción deja el puzzle resuelto`);

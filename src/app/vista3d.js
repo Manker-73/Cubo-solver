@@ -124,7 +124,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
   let pedido = false, destruida = false, perdido = false;
   let animVista = null; // { t0, ms, de, eje, angulo }: la vista girando sola (mirar)
   let animSep = null; // { t0, ms, desde, hasta }: piezas separándose o juntándose
-  let anim = null; // { t0, ms, desde, hasta, resolver, partes }
+  let anim = null; // { t0, ms, desde, hasta, resolver, partes, f }: f, la fracción del último fotograma
   const tiemposFrame = [];
   let ultimoFrame = 0;
 
@@ -149,7 +149,10 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     pedido = false;
     if (destruida || perdido || !escena.geometria) return;
     if (anim) {
-      const f = Math.min(1, (ahora - anim.t0) / anim.ms);
+      // (cambiarDuracion: se sigue desde la fracción que se veía)
+      if (anim.nueva) { anim.t0 = (anim.ahora ?? ahora) - anim.f * anim.nueva; anim.ms = anim.nueva; anim.nueva = 0; }
+      const f = Math.max(anim.f, Math.min(1, (ahora - anim.t0) / anim.ms));
+      anim.f = f; anim.ahora = ahora;
       const e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; // suavizado
       escena.giro(anim.partes, anim.desde + (anim.hasta - anim.desde) * e);
       if (ultimoFrame) tiemposFrame.push(ahora - ultimoFrame);
@@ -298,10 +301,12 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
       if (!partes.length || ms <= 0) { escena.giro(partes, hasta); pedir(); return Promise.resolve(); }
       return new Promise((resolver) => {
         escena.giro(partes, desde);
-        anim = { t0: performance.now(), ms, desde, hasta, resolver, partes };
+        anim = { t0: performance.now(), ms, desde, hasta, resolver, partes, f: 0, nueva: 0 };
         pedir();
       });
     },
+    /** El giro en marcha pasa a durar `ms` en total: sigue desde donde está, sin saltos. */
+    cambiarDuracion(ms) { if (anim && ms > 0) anim.nueva = ms; },
     get animando() { return !!anim; },
     terminar() {
       if (!anim) return;

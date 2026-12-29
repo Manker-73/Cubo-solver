@@ -378,3 +378,42 @@ test('reproductor: pausar y reproducir enseguida no deja dos bucles (un paso por
   await micro();
   assert.equal(paso - antes, 5, 'en pausa no avanza');
 });
+
+test('reproductor: al cambiar la velocidad, la pausa y el giro en marcha siguen desde donde están', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let ahora = 0, velocidad = 0.25, paso = 0;
+  t.mock.method(performance, 'now', () => ahora);
+  const pasar = async (ms) => { ahora += ms; t.mock.timers.tick(ms); for (let i = 0; i < 20; i++) await null; };
+  const opciones = { total: () => 50, leer: () => paso, fijar: (k) => { paso = k; }, transicion: () => [], estadoEn: () => null, vista: () => null, puzzle: () => null, alCambiar() {}, ms: () => 420 / velocidad, pausa: () => 550 / velocidad, pausa3D: () => 100 / velocidad };
+  const rep = crearReproductor(opciones);
+  rep.alternar();
+  await pasar(0);
+  assert.equal(paso, 1);
+  await pasar(1100); // la mitad de los 2200 ms de ×0,25
+  velocidad = 1;
+  rep.reajustar();
+  await pasar(274);
+  assert.equal(paso, 1, 'falta la mitad de la pausa, ahora de 550 ms');
+  await pasar(1);
+  assert.equal(paso, 2);
+  await pasar(549);
+  assert.equal(paso, 2);
+  await pasar(1);
+  assert.equal(paso, 3, 'la siguiente, entera a la nueva velocidad');
+  rep.parar();
+  // en 3D, el giro en marcha: se avisa a la vista de lo que dura ahora (con nada en marcha, no)
+  const duraciones = [];
+  let acabar = () => {};
+  const vista = { mostrar() {}, terminar() {}, cambiarDuracion: (ms) => duraciones.push(ms), animar: () => new Promise((r) => { acabar = r; }) };
+  const rep3D = crearReproductor({ ...opciones, vista: () => vista, puzzle: () => ({ vista3D: () => null }), transicion: () => [{ antes: null, partes: [{}] }] });
+  rep3D.reajustar();
+  assert.deepEqual(duraciones, []);
+  rep3D.adelante();
+  await pasar(0);
+  velocidad = 0.5;
+  rep3D.reajustar();
+  assert.deepEqual(duraciones, [840]);
+  acabar();
+  await pasar(0);
+  assert.equal(paso, 4);
+});
