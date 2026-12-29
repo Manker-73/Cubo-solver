@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «Puppet Cube V2» (29/12/2026): un 3x3 con siete esquinas agrandadas, en Shape Mods, **oculto** (solo por su enlace) ✔ · bloqueos según el sentido, iguales que en un modelo aparte ✔ · scramble de estado aleatorio y solución (~22 giros, ~1,5 s) ✔ · vista separada y «Colocar piezas» guiado, con piezas sin ver ✔ · consejos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida de la rama ✔ · completa lanzada · HTML 949,4 → 993,2 KB.
+> Sesión «Puppet Cube V2» (29/12/2026): un 3x3 con siete esquinas agrandadas, en Shape Mods, **oculto** (solo por su enlace) ✔ · bloqueos según el sentido, iguales que en un modelo aparte ✔ · scramble de estado aleatorio y solución (~22 giros, ~1,5 s) ✔ · vista separada y «Colocar piezas» guiado, con piezas sin ver ✔ · consejos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 949,4 → 993,2 KB.
 
 > Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 933,4 → 949,4 KB.
 
 > Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 906,4 → 933,4 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Rápida, Pages y completa de la sesión «Puppet Cube V2»: por apuntar.
+- Completa 52528960962 (dc45862, sesión «Puppet Cube V2»): lanzada; comprobar cómo acabó.
 
 ## Situación por áreas
 

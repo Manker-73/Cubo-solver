@@ -26,7 +26,7 @@ Un 3x3 con siete de sus ocho esquinas agrandadas (MoYu), **oculto**: `#/shapemod
 - Chromium a 360/768/1280, oscuro y claro, metiendo un cubo mezclado como lo haría una persona (39 toques y 7 preguntas); los 18 tutoriales y sus diagramas, sin errores ni scroll horizontal.
 - La completa 52505874463, de la sesión anterior ✔.
 - `dist/index.html`: 949,4 → 993,2 KB (en Pages, de ellos, 145 KB de tutoriales van aparte).
-- Action rápida 52524411563 (rama) ✔. En `main`, y la completa: en `ESTADO.md`.
+- Action rápida 52524411563 (rama) y 52528935333 (`main`) ✔; Pages 52528935015 ✔. Completa 52528960962, lanzada.
 
 ### Pendiente
 - Que Óscar lo compare con el suyo (`docs/comprobar-con-fisicos.md`) y decida cuándo se publica. Confirmar el diseñador.
