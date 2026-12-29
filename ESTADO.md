@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 906,4 → 933,4 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa 52528960962 (dc45862, sesión «Puppet Cube V2»): lanzada; comprobar cómo acabó.
+- Nada pendiente: la completa 52528960962 (dc45862, sesión «Puppet Cube V2») acabó bien ✔.
 
 ## Situación por áreas
 
