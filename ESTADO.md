@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · @@LINEA@@ · HTML 933,4 → 949,4 KB.
+> Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 933,4 → 949,4 KB.
 
 > Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 906,4 → 933,4 KB.
 
 > Sesión «remates del repaso» (28/12/2026): Mastermorphix óptimo hasta 7 giros del resuelto (a 4, de 28,9 de media a 4) ✔ · los giros de la notación que casi no enseñan su capa, desde detrás o desde abajo, con un umbral medido ✔ · ampliar un dibujo no mueve nada ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 900,7 → 906,4 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- @@COMPLETA@@
+- Completa 52505874463 (5839655, sesión «Skewb + 2x2 (SuperZ)»), lanzada: comprobar cómo acabó.
 
 ## Situación por áreas
 

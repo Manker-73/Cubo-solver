@@ -25,7 +25,7 @@ Un cubo que gira como un 2x2 y como un Skewb, en `#/otros/skewb-2x2`. Fuentes, d
 - Tests propios (15), de las áreas y de la app, humo y tipos ✔. Huellas: solo se añade la suya (los 34 giros).
 - **Sabotaje** (deshecho): `URF` y `URF'` cambiados; fallan las huellas y el test de notación.
 - Chromium a 360/768/1280, oscuro y claro: herramienta, los 17 tutoriales y sus diagramas, sin errores ni scroll horizontal.
-- @@ACTIONS@@
+- Action rápida 52504351442 (rama) y 52505860587 (`main`) ✔; Pages 52505860550 ✔. Completa 52505874463, lanzada. La de la Time Machine, 52424087498 ✔.
 - `dist/index.html`: 933,4 → 949,4 KB.
 
 ## Sesión «Time Machine» (29/12/2026)
