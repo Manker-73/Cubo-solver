@@ -122,6 +122,13 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   resuelve), `crearArreglos` (paridades y centros con forma de cubo) y `simplificar` (quita los giros del cubo entero).
 - **Interfaz**: `girosManuales` sin capas bloqueadas y `textoGirosManuales`; se pinta también deformado, en 3D (`pegatinasEditables(estado)`).
 
+### Puppet Cube V2 (cómo está hecho, sesión «Puppet Cube V2», 29/12/2026)
+- **Estado**: los 54 colores del 3x3 de dentro (−1, no se sabe); la forma sale de las esquinas (`puppet-geo.js`: `bloqueo(e, capa, cuartos)` da las dos piezas que chocan; `tapadas`, lo que no se ve).
+- **Solver** (`puppet-solver.js`): marco fijo a la esquina pequeña (`alMarco` / `desdeMarco`), `crearFormas` (distancia exacta), lazos y `resolverMarco`; `aGiros` les pone nombre y sentido.
+- **Con piezas sin ver** (`puppet-parcial.js`): `analizar` (cuántos repartos y qué colores), `porDecir` y `hastaVer`. `resolver` devuelve `pregunta` y la app la hace.
+- **Para otros puzzles**: `GiroManual.giros[].motivo` (un sentido bloqueado, tachado, con su porqué), `Geometria3D.separable` (vista separada; el control, en `separar-ui.js`), `colocarPiezas.guiado` y `ResolverOk.pregunta`.
+- **Oculto**: los tests genéricos recorren también `OCULTOS` (`todosConOcultos` de `tests/util.mjs`); `consejosVisibles` deja sus consejos fuera de la lista.
+
 ### Skewb 2x2 (SuperZ) (cómo está hecho, sesión «Skewb + 2x2 (SuperZ)», 29/12/2026)
 - **Estado** (`skewb-2x2-geo.js`): 48 colores; 0–23, las pegatinas de esquina en el orden del 2x2, y 24 + q, el triángulo de centro junto a la pegatina q. Los polígonos salen de `construirPegatinas`
   con los siete planos y se reordenan antes de `crearGeoPuzzle`.

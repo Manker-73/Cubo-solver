@@ -2,6 +2,35 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Puppet Cube V2» (29/12/2026)
+
+Un 3x3 con siete de sus ocho esquinas agrandadas (MoYu), **oculto**: `#/shapemods/puppet-v2`. Fuentes y decisiones: `docs/decisiones/shapemods.md`.
+
+### Hecho
+- **Modelo**: bloqueos que dependen del sentido; 474.264 formas (máximo 21 giros, 9 a uno) y 5,58·10¹⁸ posiciones.
+- **Medidas** (45 estados al azar, cuatro procesos a la vez):
+
+  | | Media | Máximo | Tiempo medio | Peor |
+  |---|--:|--:|--:|--:|
+  | Scramble (estado aleatorio) | 21,8 giros | 27 | 1,4 s | 6,8 s |
+  | Solución | 21,8 giros | 27 | 1,6 s | 6,8 s |
+
+  Tablas: 2,1 s y 15,7 MB. A 1, 2 y 3 giros del resuelto, soluciones de 1, 2 y 3. Con el cubo formado y lo de dentro mezclado: 27,9 giros de media y hasta 12,5 s.
+- **Interfaz**: vista separada (también en la normal y con el reproductor parado), girar a mano con los sentidos que chocan tachados y su motivo, «Colocar piezas» guiado y preguntas al resolver con piezas sin ver.
+- **Consejos** (`#/tutoriales/puppet-v2`), enlazados solo desde su página: seis algoritmos con diagrama y 19 giros dibujados.
+
+### Verificación
+- Lo comprobado por Óscar con el suyo, en tests; los giros libres, iguales que en un modelo aparte (3.600 estados).
+- Tests propios, de las áreas y de la app, humo y tipos ✔. Huellas: solo se añade la suya (36 giros).
+- **Sabotaje** (deshecho): M, E y S al revés (fallan las huellas y los tests propios) y los bloqueos con el sentido cambiado (los tests propios).
+- Chromium a 360/768/1280, oscuro y claro, metiendo un cubo mezclado como lo haría una persona (39 toques y 7 preguntas); los 18 tutoriales y sus diagramas, sin errores ni scroll horizontal.
+- La completa 52505874463, de la sesión anterior ✔.
+- `dist/index.html`: 949,4 → 993,2 KB (en Pages, de ellos, 145 KB de tutoriales van aparte).
+- Action rápida 52524411563 (rama) ✔. En `main`, y la completa: en `ESTADO.md`.
+
+### Pendiente
+- Que Óscar lo compare con el suyo (`docs/comprobar-con-fisicos.md`) y decida cuándo se publica. Confirmar el diseñador.
+
 ## Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026)
 
 Un cubo que gira como un 2x2 y como un Skewb, en `#/otros/skewb-2x2`. Fuentes, deducciones y decisiones: `docs/decisiones/otros.md`.

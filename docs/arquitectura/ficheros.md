@@ -92,6 +92,11 @@ src/
     shapemod-centros.js shape mods: algoritmos puros de centros (buscados y comprobados) y Dijkstra de la fase de centros
     shapemod-redondeo.js el dibujo 3D redondeado del Mastermorphix (mallas de las pegatinas y caras de corte); solo dibujo
     shapemod2-solver.js shape mods con un 2x2 por dentro (Pyramorphix): distancia de todas las posiciones (BFS) y solución óptima
+    puppet-v2.js     Puppet Cube V2 (oculto): validador, scramble de estado aleatorio, girar a mano por sentidos, colocar guiado y preguntas
+    puppet-geo.js    Puppet: unidades de cada esquina, giros y bloqueos según el sentido
+    puppet-solver.js Puppet: formas alcanzables, tabla de lazos y búsqueda
+    puppet-parcial.js Puppet: repartos posibles con piezas que no se ven y giros hasta que asoman
+    puppet-vista.js  Puppet: vista 3D, junta y separada, y miniaturas de las piezas
   tutoriales/     (fto.js: el del FTO; su método, probado en tests/tutorial-fto.test.mjs) sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)
     algoritmos.js     OLL, PLL, principiantes, 2x2, Pyraminx, cubos grandes, Skewb, Megaminx y Square-1 (única fuente)
   app/            interfaz
@@ -110,6 +115,7 @@ src/
     reproductor.js  reproductor de una secuencia (scramble o solución): pasos animados, atrás, play/pausa
     bloqueos-ui.js  sección "Bloqueos": grupos tocando piezas (2D/3D), ejemplos, guardar, URL, firmas
     colocar-ui.js   «Colocar piezas» en pantalla completa: puzzle vacío (2D/3D), bandeja, Girar / Siguiente posición / Quitar, validación en vivo
+    separar-ui.js   control para juntar y separar las piezas en 3D
 tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
   humo.test.mjs   prueba de humo de cada puzzle del registro, huellas de los giros y vendado
@@ -120,6 +126,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   colocar.test.mjs  colocar piezas: ida y vuelta (WCA, vendados y cuboides), rechazos y piezas iguales
   shapemods.test.mjs shape mods: geometría (encajan y forman el cubo, forma y volumen tras giros, medidas del Mirror), centros visibles, grupo, forma de cubo, rechazos, scrambles exactos, solver reorientado, 3x3 de WCA sin cambios
   shapemods-tetraedro.test.mjs Mastermorphix y Pyramorphix: geometría, piezas iguales, cifras publicadas, rechazos, pintar, scrambles exactos y solver
+  puppet-v2.test.mjs Puppet Cube V2: bloqueos comprobados por Óscar y contra otro modelo (puppet-modelo.json), formas, grupo, validador, scramble, solver, piezas sin ver y vista separada
   kociemba-referencia.json  40 scrambles y soluciones del 3x3 de antes de los ganchos de kociemba.js (noche 16)
   cuboides-base.test.mjs    cuboides grandes: piezas iguales, restricciones que se ven, rechazos, coordenadas de las fases
   cuboide-2x2x4.test.mjs, cuboide-3x3x4.test.mjs, cuboide-3x3x5.test.mjs  grupo, solver, scramble y validador de cada uno
@@ -166,6 +173,7 @@ scripts/
   comprobar-colocar.py   «Colocar piezas» en Chromium real (WCA y Bandaged 3x3/4x4; PUZZLES=cuboids; escritorio/móvil, oscuro/claro, 2D/3D)
   comprobar-cuboides.py  Cuboids en Chromium real: portada → cada cuboide → scramble → resolver → reproducir (360/768/1280, 12 combinaciones, 4 a la vez; CUBOIDES=…)
   comprobar-shapemods.py Shape Mods en Chromium real: scramble, resolver, a mitad de giro, colocar (8 combinaciones, capturas)
+  comprobar-puppet-v2.py Puppet Cube V2 en Chromium real: oculto, vista separada, sentidos bloqueados, resolver y meter un cubo mezclado con preguntas
   bfs-cuboide.mjs        BFS completo del 3x3x2 (406.425.600 posiciones, un byte cada una): número de Dios y distribución
   comprobar-analisis.py  análisis del 5x5 difícil en Chromium real: fase, progreso, cancelar, resolver, reabrir el enlace
   medir-analisis.py      tiempo del análisis de varias configuraciones, CPU ×1 y ×4 (y de un build anterior, para comparar)

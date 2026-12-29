@@ -267,3 +267,25 @@ las 24, como en la noche 16.)
   toda solución se comprueba antes de darla.
 - La tabla se hace en `inicializar`, con las de Kociemba. A 5 giros serían 622.000 aspectos y ~5 s: no compensa.
 - A 8 giros o más vuelve a ~33 giros de media.
+
+# Sesión «Puppet Cube V2» (29/12/2026): un 3x3 con siete esquinas agrandadas, oculto
+Id `puppet-v2`, en `OCULTOS`: solo por su enlace (`#/shapemods/puppet-v2`). Publicarlo es mover su entrada a `REGISTRO` (y quitar los tests que dicen que está oculto).
+- **Fuentes**: geometría y bloqueos, de Óscar (fotos y el suyo en la mano). Fabricante, MoYu (MeiLong), 2020. Diseñador **sin confirmar**: solo una tienda dice Guan Yang; la página lo cuenta así.
+  Método, con palabras propias: V. Nardozza, «Solving Rubik's Cubes», viXra 2201.0038v3, sección 11. Los algoritmos de los consejos se buscaron y comprobaron en el modelo.
+- **Bloqueos por sentido**: solo chocan las partes que sobresalen, a la altura de la capa del medio, durante el giro. Cada bloque ocupa casillas de un anillo de 16 y una tabla dice en qué
+  arco choca cada pareja (holgura 0,06, supuesta). Coincide con un modelo aparte (cuadrados que giran de 2 en 2 grados) en 3.600 estados guardados (`tests/puppet-modelo.json`) y otros 3.000.
+  El motor de bandaged no vale: allí un bloqueo no depende del sentido.
+- **Tras `U F`**, D también queda con un solo sentido (igual que U: girar una capa o la contraria es lo mismo para los bloques). La lista de Óscar no la nombra; está en sus comprobaciones.
+- **Notación**: `R2` es media vuelta horaria y `R2'`, antihoraria. Se escribe `R2` cuando valen las dos.
+- **Posiciones**: 474.264 formas (de 7!·3⁶ = 3.674.160; máximo 21 giros) × 24·12!·2¹⁰ repartos de aristas y centros (Schreier–Sims) = 5,58·10¹⁸.
+- **Solver**: caminos al cubo de menor a mayor (tabla exacta de formas) y, al acabar cada uno, una tabla de *lazos* (1,15 M secuencias de hasta 8 giros que vuelven al cubo, con 12 simetrías). Gana la suma más corta.
+  Tablas: 15,7 MB y ~2,1 s en este PC (~8,4 s con CPU ×4, calculado). Presupuesto: 2 M de nodos para acortar; sin solución aún, sigue hasta dar con ella.
+  - No funcionó: encadenar dos lazos (los cortos son casi todos de M, E y S, y lento). Sin el lazo vacío en la tabla, un caso a 6 giros tardaba 79 s.
+  - **Con la forma cerca del cubo** (sobre todo, cubo ya formado y lo de dentro mezclado) los caminos se parecen y aciertan menos: hasta 100 M de nodos. Tras 4 M sin nada, se aleja cuatro giros
+    y sigue desde ahí. Más larga (27,9 de media con el cubo formado, 35 la más larga vista), pero en 30 M de nodos como mucho.
+- **Scramble**: forma y reparto sorteados por igual, nunca con forma de cubo, y la solución al revés.
+- **Lo que no se ve**: con las esquinas puestas se cuentan los repartos que encajan (sin enumerarlos) y qué colores admite cada pegatina. Dos repartos distintos nunca se resuelven con los mismos giros, así que
+  no hay solución que valga para todos: se lleva al usuario por el camino más corto hasta que asoma algo, y se pregunta (6,6 preguntas de media, 9 como mucho en 60 casos).
+- **Vista separada**: genérica (`Geometria3D.separable`, `desplazar` y `encoger` en las caras). Las esquinas se alejan en diagonal unidas a su hueco por una varilla; lo tapado se dibuja más pequeño.
+  Al reproducir se junta sola. En «Colocar piezas» se abre separada, y lo que se pregunta se marca en rosa sin apagar lo demás.
+- **`colocarPiezas.guiado`** (esquinas, colores que se ven, «no lo veo»), también genérico: el puzzle dice qué falta y la app lo pide.

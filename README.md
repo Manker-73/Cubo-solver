@@ -162,7 +162,7 @@ node --max-old-space-size=4096 scripts/bfs-cuboide.mjs   # BFS completo del 3x3x
   npm run test:solo -- 4x4          # el fichero de cubos grandes solo con el 4x4 (TAMANOS=4)
   ```
 
-  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `kilominx`, `mixup`, `time-machine`, `skewb-2x2`, `vendado` (o `bloqueos`), `algoritmos`, `colocar`, `tutoriales`, `3d`, `app`, `colores`, `comprobaciones`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, vista 3D, registro, app, colocar), los tests cuyo nombre la menciona.
+  Áreas: `2x2`, `3x3`, `4x4`–`7x7`, `nxn`, `diseno` (o `tema`), `pyraminx`, `skewb`, `square1` (o `sq1`), `megaminx`, `fto`, `cuboides` (o `cuboids`), `shapemods`, `siamese`, `clover`, `kilominx`, `mixup`, `time-machine`, `skewb-2x2`, `puppet-v2`, `vendado` (o `bloqueos`), `algoritmos`, `colocar`, `tutoriales`, `3d`, `app`, `colores`, `comprobaciones`, `humo`, `registro`, `reparto`. Cada área ejecuta sus ficheros enteros y, en los compartidos (humo, vista 3D, registro, app, colocar), los tests cuyo nombre la menciona.
 
   Sin áreas (`npm run test:solo`), las deduce de los ficheros cambiados respecto a `origin/main` (commits sin subir, cambios sin commitear y ficheros nuevos; reglas en `scripts/areas.mjs`). Si ha cambiado algo común (`src/core`, el registro…), lo dice y propone qué lanzar.
 - Variables: `HILOS=n` (hilos de los tests largos), `CASOS_NXN`, `CASOS_MEGA`, `CASOS_BLOQUEOS` (casos de esos tests), `TAMANOS=4,5` (cubos grandes), `BLOQUEOS=pareja,cab` (configuraciones vendadas).
