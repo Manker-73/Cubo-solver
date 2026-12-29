@@ -290,7 +290,7 @@ export function crearTablas() {
       if (!lb || !unaDeCada.has(f)) continue;
       // (con las dos mitades del mismo coste, b y a al revés es el mismo lazo al revés)
       for (let i = 0; i < la.length && t.lazos < MAX_LAZOS; i++) for (let j = A === B ? i : 0; j < lb.length; j++) {
-        if (eje(la[i]) !== eje(lb[j])) meterLazo(la[i], lb[j]); // (acabando en el mismo eje se juntan: es uno más corto)
+        if (c === 0 || eje(la[i]) !== eje(lb[j])) meterLazo(la[i], lb[j]); // (acabando en el mismo eje se juntan: es uno más corto; el vacío, sí: es acabar justo al recuperar el cubo)
       }
     }
   }
@@ -355,22 +355,25 @@ function enTabla(e, desde, c) {
   for (let i = mezclar(hx); huella[i]; i = (i + 1) & (CASILLAS - 1)) if (huella[i] === r && extra[i] === s) return true;
   return false;
 }
+/** Mitades miradas por partirLazo desde que empezó la última búsqueda (para los tests). */
+let miradas = 0;
 /**
  * Las dos mitades del lazo más corto que da ese reparto (a y luego b al revés), o null si era una coincidencia de huellas:
  * para cada b, la mitad a tiene que ser el reparto con b detrás.
- * @param {ArrayLike<number>} e aristas @param {number} c centros @returns {{ a: number, b: number, coste: number } | null}
+ * @param {ArrayLike<number>} e aristas @param {number} c centros @param {number} tope giros que puede tener (sin mirar los más largos: cerca del cubo hay miles de coincidencias) @returns {{ a: number, b: number, coste: number } | null}
  */
-function partirLazo(e, c) {
+function partirLazo(e, c, tope) {
   const { m, producto } = /** @type {NonNullable<typeof T>} */ (T);
   /** @type {{ a: number, b: number, coste: number } | null} */
   let mejor = null;
   for (let b = 0; b < m.n; b++) {
-    if (mejor && m.coste[b] * 2 > mejor.coste) break;
+    if (m.coste[b] * 2 > tope) break;
+    miradas++;
     const cen = producto[c * 24 + m.cen[b]] * VISTAS;
     let x = H.ca[cen], y = H.cb[cen];
     for (let k = 0; k < 12; k++) { const v = m.ar[b * 12 + k], z = (k * 24 + (e[v >> 1] ^ (v & 1))) * VISTAS; x ^= H.a[z]; y ^= H.b[z]; }
     const a = casillaMitad(m, x, y, m.forma[b]);
-    if (a >= 0 && (!mejor || m.coste[a] + m.coste[b] < mejor.coste)) mejor = { a, b, coste: m.coste[a] + m.coste[b] };
+    if (a >= 0 && m.coste[a] + m.coste[b] <= tope) { mejor = { a, b, coste: m.coste[a] + m.coste[b] }; tope = mejor.coste - 1; }
   }
   return mejor;
 }
@@ -509,7 +512,7 @@ export const PRESUPUESTO = { nodos: 2_000_000 };
  * Pasos del marco que resuelven ese estado, los menos que encuentra con el presupuesto.
  * @param {{ forma: number, aristas: Uint8Array, centros: number }} s
  * @param {{ nodos?: number, alProgreso?: (f: number) => void }} [opciones]
- * @returns {{ pasos: Paso[], corte: number, nodos: number, giros: number }} corte: pasos hasta recuperar el cubo
+ * @returns {{ pasos: Paso[], corte: number, nodos: number, miradas: number, giros: number }} corte: pasos hasta recuperar el cubo
  */
 export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso } = {}) {
   crearTablas();
@@ -518,13 +521,14 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
   const HONDO = 64, ar = new Uint8Array(HONDO * 12), cam = new Uint8Array(HONDO);
   ar.set(s.aristas, 0);
   let nodos = 0, mejor = Infinity, agotado = false;
+  miradas = 0;
   /** @type {number[]} */
   let camino = [];
   let lazo = { a: 0, b: 0, coste: 0 };
   /** Un camino que acaba en el cubo: si su reparto es de un lazo, es una solución. @param {number} n @param {number} c @param {Uint8Array} e */
   function llegar(n, c, e) {
-    const l = partirLazo(e, c);
-    if (l && n + l.coste < mejor) { mejor = n + l.coste; lazo = l; camino = [...cam.subarray(0, n)]; }
+    const l = partirLazo(e, c, Math.min(2 * HONDURA, mejor - 1 - n));
+    if (l) { mejor = n + l.coste; lazo = l; camino = [...cam.subarray(0, n)]; }
   }
   /**
    * @param {number} n profundidad (giros) @param {number} forma @param {number} c centros
@@ -567,7 +571,7 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
   const pasos = aPasos([...camino, ...vuelta]);
   let corte = aPasos(camino).length;
   corte = Math.min(corte, pasos.length);
-  return { pasos, corte, nodos, giros: largo(pasos) };
+  return { pasos, corte, nodos, miradas, giros: largo(pasos) };
 }
 /** Los pasos al revés (los del scramble). @param {Paso[]} pasos @returns {Paso[]} */
 export const alReves = (pasos) => pasos.slice().reverse().map(({ eje, k, m }) => ({ eje, k: (4 - k) % 4, m: (4 - m) % 4 }));

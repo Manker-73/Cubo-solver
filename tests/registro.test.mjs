@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { todosLosPuzzles, REGISTRO, BANDAGED, cargarPuzzle, puzzleCargado, puzzlesConstruidos, existePuzzle } from '../src/puzzles/index.js';
+import { todosLosPuzzles, REGISTRO, OCULTOS, BANDAGED, cargarPuzzle, puzzleCargado, puzzlesConstruidos, existePuzzle } from '../src/puzzles/index.js';
 import { definirPuzzle } from '../src/core/puzzle.js';
 import { rngConSemilla } from '../src/core/rng.js';
 
@@ -117,19 +117,21 @@ const EXTRAS = {
   'time-machine': ['timeMachine'],
   // Skewb 2x2: geometría (rotaciones y permutaciones) y scramble con el estado, para los tests
   'skewb-2x2': ['geo', 'superZ'],
+  // Puppet Cube V2: scramble con el estado, repartos posibles, distancia de la forma, para los tests
+  'puppet-v2': ['puppet'],
 };
 /** Campos de `p` que no son de la interfaz ni están permitidos. */
 const camposDesconocidos = (p, extras = EXTRAS[p.id] || []) => Object.keys(p).filter((k) => !CAMPOS_INTERFAZ.has(k) && !extras.includes(k));
 
-test('registro: cada campo de cada puzzle es de la interfaz común (o un campo propio permitido)', () => {
+test('registro: cada campo de cada puzzle es de la interfaz común (o un campo propio permitido)', async () => {
   // la lectura de tipos.d.ts encuentra los campos de las dos tablas de ARQUITECTURA.md
   for (const k of ['id', 'paleta', 'estadoResuelto', 'renderizar', 'validar', 'resolver', 'leyendaNotacion', 'vista3D', 'soporteBloqueos', 'aplicarSecuencia', 'invertir', 'categoria']) {
     assert.ok(CAMPOS_INTERFAZ.has(k), k);
   }
-  for (const p of PUZZLES) assert.deepEqual(camposDesconocidos(p), [], `${p.nombre}: campos que no son de la interfaz (¿mal escritos?)`);
+  for (const p of [...PUZZLES, ...await Promise.all(OCULTOS.map((e) => cargarPuzzle(e.id)))]) assert.deepEqual(camposDesconocidos(p), [], `${p.nombre}: campos que no son de la interfaz (¿mal escritos?)`);
   // y no sobran permitidos: si un puzzle deja de tener un campo propio, se quita de la lista
   for (const [id, extras] of Object.entries(EXTRAS)) {
-    const p = PUZZLES.find((x) => x.id === id);
+    const p = await cargarPuzzle(id);
     assert.ok(p, id);
     for (const k of extras) assert.ok(k in p, `${id}: "${k}" ya no existe`);
   }

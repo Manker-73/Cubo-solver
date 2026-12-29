@@ -1,0 +1,485 @@
+{
+"que": "Giros libres segun un modelo aparte (celdas sueltas que giran de 2 en 2 grados). Cada paseo: sus giros y, antes de cada uno, 24 bits en hexadecimal: U R F D L B, cada una con 90, 180, -90 y -180.",
+"paseos": [
+[
+"R2' F' M2' S U2 U R2 L2' M2 L2 L2' L L' U' D' L B F' F2' E2' D B2 B' F' B F' F2' F' U' S'",
+"ffffff8f28f2f88f88f88f88f88f88ffffffff8ff88f88f8ff8ff8ff8ff88f88f8ff8ff88f88f8ff8ff8ffffffffaffa2ff2fff0ff0ff2ff2f80f80f80f80f20f20f02f02f0af0af02f02fa0fa0f20f20f02f02fa0fa0fc00c00"
+],
+[
+"R D2 U2 R L' L L2' U2 U' F' U R' R' U' E2 U2' U2' D2 F2' D' M L2 D2 L' R' R2' F2' L R L2'",
+"ffffffffcffcf88f88ffcffc2f82f8cffcff2f82f8fffffff82f82fcffcf8ff8ff2f22f22f22f2ff2ff2fffffffffffff03f03fffffff03f0320c20c8f08f08f08f0cf0cf03f03f02f22f20f20f20f30f30fc0fc0f80f88f08f0"
+],
+[
+"F' M B F2 D L' B' R2' L2 U R' E' R2 L2' S2 B2 R' R2 R2 L2 R2' M2' U' R2' R L2 L' U L2' D2'",
+"fffffff3ff3ff3ff3fffffff82f82f22f22f08a08acfccfcffffffcfccfcaf0af00ff0ff0ff0ff0f20f20ff0ff0ff0ff0ff0ff2ff2ff0f80f82ff2ff0f80f82ff2ff2ff2ff8f88f88f88f88f88f88f88f88f88f82f82f8ff0ff0"
+],
+[
+"R2 R2 L' U2' U2 U2' D' R' B B' F' U2 B2 L' U R' B' F' M2' B' U2' B' F L M' R R2' L2 L2' U'",
+"ffffff8f28f2ffffffff3ff3f22f22ff3ff3f22f22f2ff2f88f88f88f88f88f88ff8ff8fffcffc823823f80f80fa0fa00cf0cf03f03fc0fc0fc0fc0f30f30fc02c020a80a80c20c23a03a03a03a0f30f302c02c0f30f302c02c0"
+],
+[
+"U2 R' U R' F' R2 L2' E L L' E2' R F R' F' U L2' R' R' R2' L2 S' L S R2 L' U' D2 B' R",
+"fffffff28f2888f88f2a02a00c20c20c80c80300300c80c80c80c8aa0aa00c80c80c80c80aa0aa023023082082c08c08af0af0ff0ff0ff2ff2af0af0ff0ff0af0af0af0af02ff2ff2ff2ff0f80f8ff0ff0f80f80f8ff8fffffff"
+],
+[
+"D U2 U' U2' R2' U' R U B' D' D F U' E2' L' B2 F' F B2' B2' R2' B U2 B B' U' U M B2 U'",
+"ffffffffcffcf3ff3ff82f82ffffff2f82f888f88fa20a203f33f3f0af0af80f80f0af0af33f33ff3ff3ff3ff30ff0ff03f03f20f20f03f03f0ff0ff03f03f0cf0cfc0fc0f30c30cf0af0a30c30ca82a8230c30c30c30cf03f03"
+],
+[
+"L2' L2' U' D2' S2' B D L S U' R' B2' U' E2 U' R U' F' B2' B2 R R' B F2 B B B U' L D",
+"ffffff8f28f2ffffffff3ff3fcffcffcffcf8cf8cf288288a20a20a20a20cf0cf0cffcfff8ff8fff0ff0ff0ff0f82f8222222280f80f08f08f20f20f08f08f32032008f08f08f08f0ff0ff08f08f08f08f20f20f8f08f08f08f0"
+],
+[
+"B' F2' U' R' F2' L U' L' E D R2' R2 R2' R L2' S2 B' D' D2' D' F2 F' U D2' L' D2 U2 D2 M D'",
+"ffffff3ff3fffcffcfff8ff8ffffff08f08fa20a20cf8cf88ff8ff8ff8ff2ff2ff2fa2fa2ff2ff2fa2fa2ff2ff2fa2fa2fa2faf0cf0cf0ff0ff08f08f0cf0ca03a03f2af2afa2fa2ff2ff2ff0ff0fa0fa0ff0ff0fa0fa0fa0fa0"
+],
+[
+"R2' E2' L2 D2 D2' R2 B' S' D2' R2' L' L' E2 U2 R F' B2 R2 B' F' F2' B' L2' M' R2 B2' B B' U2' B2",
+"ffffff8f28f28f28f2fffffff28f28ffffff8f28f2f88f88f88f88ffffff2f22f20ff0fffffffffffffff88f8802a02a20c20c3f33f3fffffff0ff0f08f08fffffff0ff0ff0f30f30f30f30ff0fff8ff8f80f80ff8ff8ffccfcc"
+],
+[
+"M2 U U D2 D U2' B L L2 D' B2' F2' S2' R' D2' D' B2 B2' F F2' L2' D E2 D U U2' U2' R' D2 F2",
+"fffffffffffffcffcff28f28ffffffffcffcf3ff3f2ff2ffffffff2f22f283f83fcffcff83f83f83f83ffaffafff8ff8ffffff2ff2fffffffff0ff0fffffffff0ff0f80f80f80f80f00f00f20f20f08f08f20f20f82f82f0ff0f"
+],
+[
+"M U B B2' F U F' F2 B' F2 F' B U R B' F B2' U2' F2 F' S' B2 B2' B R B2' B2' L' L F'",
+"fffffffffffffcffcfc8fc8f8ff8ffcffcffa8fa8fa8fa8ff8ff8f8af8af8af8af8ff8ffa8fa8f38238222322320a20a22322330c30cc0fc0f80f80f80f80f80f80fc0fc0f80f80f08f08f02f02f20f20f02f02ff80f8002f02f"
+],
+[
+"F R U U' M' D U F2' F U' E2' L' F' F B' B R2 F' R R2' L' F F2' B2 F2' B' L' R R L2",
+"ffffffcffcffcf8cf8a80a80cf8cf8cf8cf8a08a083833832fc2fcf0af0afa0fa0fa0fa00c20c20f80f80c20c2f08f080c20c2832832af8af8af8af8af8af88ff8ff80f80fffffff80f80fffffff2ff2ffff2ff2ff2ff2ff2ff2"
+],
+[
+"R2' B' B R' F2 B2' L' D2' D' B2 F' B' F2' F2 B D D' R R' R2 B2' D2' D U2 U S2' U L S D'",
+"ffffff8f28f28f88f88f28f2ffcffc823823ffcffcfffffff28f28fcffcf88f88f8cf8cfcffcff88f88fcffcff8cf8cf2882888cf8cf0a80a88cf8cf833833f2cf2cf08f08f82f82fc0fc0f80f80f80f80f82f82f20f20f20f20"
+],
+[
+"F L' U U2' U' U U' U D B2' L2 L2' D S2' R B' L2' B2' F R2' F F B2' L2 D F2 B2 R2 R2' D2",
+"ffffffcffcffff8ff8f88f88fffffff8ff8ffffffff8ff8ffffffff8ff8f8cf8cf8338338cf8cf28828828828802a02a0fc0fc0ff0ff02f02ff3ff3f0cc0cc08a08a0830830cc0ccf3ff3fffffff08f08fffffff0fc0fcffffff"
+],
+[
+"F2' F2' D2' R' M2 U2 U2' L B R' D2 R F2 R2' R' R2 E' U' F2 D2 D2' B' B2 D' D2' B R2' L' R2' E2'",
+"ffffff28f28ffffffff28f28f88f88f88f88fffffff88f8882f82ff3ff3ffa2fa2fa2fa2f3ff3f2ff2ff2f22f22ff2ff2f22f22f22f280f80ff0ff0ff0af0af0ff0fa0fa0ff8ff8ff88f88ff8ff80f20f20f20f23f03f03f03f0"
+],
+[
+"F' M U' D F' D2 D' L L2' R F F' L' L2 D' R2' L2 D2 L2 U' F B R2' E2' L2' F' F D2' U2' E'",
+"fffffff3ff3ff3ff3ff32f32ff3ff3f2af2af2af2afa2fa2f3ff3f0c20c22af2afa2fa2f2af2af2c02c0f3ff3fff0ff02f02f0ff0ff0ff0ff02f02f083f83ff3ff3fffffffcf0cf0cf0cf0fffffff3ff3ffffffff20f20ffffff"
+],
+[
+"R2 R B' F B2' B F2 L2 D D2 U' D2 U2 U2' D2' D' R2 R2' U' R' D2' L' L U D2 R2 L F' D2 F'",
+"ffffff8f28f23ff3ff23f23ff3ff3f22f22f32f32f2ff2ffff2ff2f0cf0cf0ff0ff08f08f2ff2ff08f08f2ff2ff08f08fc0fc0230230fc0fc0ff2ff2fffffff20f20a80a80f20f20f3ff3fff0ff02f02f00f20f2f08f08f0ff0f"
+],
+[
+"U2' B S S F' E' R B B' L2 L' F L2 R2' F' F2' B' M' U L R2' L2' E' L' U B S2' R' F2 L",
+"fffffff28f28f22f22f22f22f22f222f82f82f82f83ff3ff2ff2ff3ff3ffffcffcfffffffcffcf832832fcffcfffffff82f82fcffcffcffcffaf8af8ff8ff8af8af8ff8ff8ff8ff8af8af832832822222222222228f28f28f28f"
+],
+[
+"R' F2' E F2' R L L2' R B B U M L2' L F2 B D' U2 D2 F2' B2' F S D2' D D' D2' D U2 D",
+"ffffff3ff3ff22f22f22f22f3ff3ffffffffcffcffff3ff3fffffffcffcf82f82f2f22f22f22f2ffffffaffaffa8fa8ff8ff8ff0ff0ff00f00f0ff0ff0ff0ff0ff0ff0ff0ff0ff0ff00f00f02f02f00f00f0ff0ff0ff0ff02f02"
+],
+[
+"D2 D2' B2' F2 U2' D2' U2 U2 R2' L R2 L2 U B2' F2' U' L2' R U' U F2 B2' B F2 L2 L2 L D E2 L'",
+"fffffff28f28ffffff28f28ffffffff28f28fffffff28f28ffffff8f28f2ff3ff3cffcffff3ff3f2ff2f2ff2fff2ff2ff3ff3f2c82c82af2af80a80a2af2af2af2af2af2af2af2af2ff2ffff8ff82ff2ffffffffffffffffffff"
+],
+[
+"R S2 B L F' L' R D F' U U2' R2' D' U U2 B' B R' R U' D D' S D' U2' S2 M' U D2' U'",
+"ffffffffcffcffcffcf8af8a02a02a02c02cf80f80c20c20a02a02af8af8328328cffcffff3ff3f23f23f3ff3ff22f22288288f22f22282282f22f22ff2ff2f22f22ff2ff2ff2ff2ff3ff3f22f22f22f22f22f22f32f32f2ff2f"
+],
+[
+"R' L2 U2 U D2' L2 R2' U' B B2 B' E R2 L' F' D E D2 D2 D' E B D2 U' D2' L' R2' U F2' F2",
+"ffffff3ff3ffffcffcf88f88f8ff8ffc8fc8338338fc8fc8fcffcf28f28fffffff3ff3ff3ff3ff2f22f2ff2ff2f88f88f88f88f88f88f8ff8ff88f88f88f88f88f88ff2ff2f23f23f22f22ff3ff32f82f8fffffffcffcf88f88f"
+],
+[
+"D2 D' D U' B' F2 B' F' L2' D' M' U D2 D2' F B2' U B S' D2 L F B' S2 F F' R' F' B U",
+"fffffff28f28ffcffcf28f28fcffcff8ff8f8cf8cffcffcf8ff8ffff8ff8f03f03f03f03f8ff8ff02f02f8ff8fffffff88f88f2fc2fcffaffaffaffaf8af8a22822803203222822822822830230222822808f08f8ff8ff80f80f"
+],
+[
+"B U2 U L F B2 B F' S2' F2' B2' F2 F' F F' F2 B' L' B' F2' F2' F' D2 B B' D2' E2 D R' U2'",
+"fffffffcffcff88f88f8ff8f22f22ff2ff2f22f22f22f22f22f22f22f22f2ff2ff22f22f2ff2ff22f22f2ff2ff22f22ff2ff2ff2ff2f88f88f8ff8ff0af0af8ff8fff0ff0fff8ff8fa2fa2ff8ff8f0ff0ff0ff0fffffff3ff3ff"
+],
+[
+"L2 R' L L R2 M D2 U R U U' L2' D F F B' L F' R' F' B2' F2' M F F' U2' D' S R E'",
+"ffffff8f28f2ffcffc2f82f83ff3ffffcffcffcffcf88f88ff8ff88f88f82fc2fc8f88f8ffffffffcffc8fa8fa803803f8af8a222222f28f2888f88ff8ff8fa0fa0ff8ff8ff8ff8f88f88ff8ff8ff88f88f88f88f88f8802a02a"
+],
+[
+"R' L' B L' U' F' B' U2' D2' U2' D2' M2' D2 L2' D' B' B' F B' F' R R' B2 B2 L2' D' D2' D' U2' U2",
+"ffffff3ff3ff2f82f8f22f22a80a80ccfccfcffcfffffffff30f30fffffff30f30fffffffffffff30f302c02c080f80f08f08fc0fc0f80f80f0cf0cf0ff0ffff0ff00ff0ff08f08f0ff0ffffffffff3ff3f2ff2ffffffff23f23"
+],
+[
+"L F2' B' L2 L2' F2' F M2' U L U' D R E B' M D' E2' R' D' D' D2 S2 M2 L E2 L' R L' R",
+"ffffffcffcff88f88f8cf8cf8338338cf8cff8ff8ffcffcffcffcff82f8222f22f80a80a2f22f22ff2ff2ff2ff22f22f22f22f822822822822f80f80f0cf0cff0ff0f80f80f80f80f80f80228228228228f80f8082282208f08f"
+],
+[
+"B L2 D S' L' F' F E2 L B' L' D U' D2 B2' D L B2' B2 L D' S2 D E' L' L2 F F2 F2' B'",
+"fffffffcffcf832832222222222222082082808808082082082082222222f28f28f80f80f00f00f08f08f0ff0fa0fa0f3f03f00ff0fff3ff3f0ff0ff3f03f0a0fa0fa0fa0f3f03f03f03f00ff0ff0ff0ff20f20fffffff20f20f"
+],
+[
+"D L2' L' R' D F F' U' B2 B2' U R2' D' B M2' R2 L' R L2' U2' B' B' F2' B B2 B F D' D2' F",
+"ffffffffcffc8f88f8cf8cf8cffcffaf8af80a20a2af8af8cffcff88f88fcffcffaf8af8af8af8cffcff8cf8cf8cf8cf8338338a08a0338338fc8fc8fffffff2ff2f82f82fffffff8ff8fff2ff2ffffffff8ff8ff88f88ffcffc"
+],
+[
+"U' U2' B B F U2 D2' E2' R D2 U D2 R2' B' R' E' U U' B' B E R S2 B F2 F F2 U2' U2' S2",
+"ffffffff3ff3fcffcfc8fc8f88f88ff8ff8fff8ff8f8ff8ff8ff8ff22f22ff2ff2f22f22ff2ff23ff3ff02f02f8828828828822a02a0882882f88f8888288288288202f02f02f02f3ff3ff2cf2cf20f20ff0ff0ff08f08f0ff0f"
+],
+[
+"M2' D2' U U2 B2' M' F2 U' U2' B' D2' S R2 R2 B2' F2 S D2' D R2 F B2' F F' B2 S2 F' L L' F",
+"fffffffffffff28f28ff3ff3fcffcf88f88f88f88ffcffcffffffff82f82f88f88ffffffffffff2f22f2ffffff80f80ffffffffffffff88f88ffaffa2fa2fa0f30f302c02c2fa2fa02c02c0f30f30f30f32fa2fa2ff2ff2fa2fa"
+],
+[
+"L2' L2 D' B F M2 R' U B U' E U2 D' U2' L2' L' F2 S' L' L' B' U2 D2 D2 B D' B' R D D'",
+"ffffff8f28f2fffffff3ff3f2ff2ff22f22f22f22f88288220a20af23f23f22f22f22f22f22f22f32f32ff2ff2affaffffffff03f03f03f03f0a20a20c20c2f08f08f0ff0ff08f08f0ff0ff0ff0ff3ff3f38f38ff20f20f20f20"
+],
+[
+"D' R2' M2' B' F B' R R' U M' L2' L' L' R L' R2 L' D L' R' L2' L2' M B2' B2 F2' L E D' R",
+"fffffff3ff3f8c28c28c28c2888888c82c828888888208208888882f82f82f82f82f82f80fa0fa2f82f8af0af08f28f28f28f2af0af03f03f00f00f00ff0ff0f30f30ff0ff0ff0ff0cf0cf0ff0ff0cf0cf2a02a02a02a0882882"
+],
+[
+"F2 L M F2 B2 F' B2' U2' B' L' U' B2 B' R2 D' U' D' R' L' M2' R D L F2' F2 U D' R2' R R'",
+"ffffff28f28f22f22f22f22fffffff22f22faffafff2ff2ff22f22228228a80a80ccfccff8ff8f8cf8cff30f30f02f02f0ff0ff30f300ac0ac0c80c80c80c8ca0ca0a8fa8ff2ff2f8ff8fff2ff2ffa0fa0ff2ff28ff8ffaf0af0"
+],
+[
+"F' L2' L2 D L' L M2 L U F2 B2' B' R' D2 D B' B2 E U2' U2 U2' B U' D U2' U F' B L2 F'",
+"fffffff3ff3f2c82c8f3ff3fff2ff22f22f2ff2ff2ff2ff2fffffff0ff0f20f20ff0ff0f02f02ff80f80ff0ff0f8ff8ff8ff8ff8ff8ff8ff8ff0af0af8ff8ff0af0af03f03f20f20f30f30f20f20f02f02f08f080f20f20ff0ff"
+],
+[
+"E' B2' R F' L2' B U' U L' U M2 E' U2 D2' S U U D2' D B2 F R2 D2' U' D2 D2' U2 D' U' D",
+"ffffffffffff28f28f22f22faffaffaf8af8222222822822222222f80f80f80f80f80f80f80f80fcffcff80f80f80f80ff0ff0fcffcff80f80f0ff0f30f30f3ff3ffff2ff2f82f82ff0ff0f20f20ff0ff0f20f20f28f28f0ff0f"
+],
+[
+"B2' F' M R B2 D B2' B2 R' D B F' F D' F' L F' D' B B' U2' R' D2 F' S2' U2 M D2 B' B2",
+"ffffff28f28fcffcffcffcff8fc8fc83383322322320c20c223223f82f82f08f082022020f80f82022028028020f80f80ff0fff2ff2ff0ff0fc0fc0ff0ff0ff2af2af8ff8ff8ff8ff0ff0ff0ff0ff0ff0ff0ff0ff0ff0fa0fa0f"
+],
+[
+"B2 F2' U2 U2' L R' E2' U R2 R2' R D U F F' U' M' U2' U U2 D' D2 U' D2' D2 L L2' L F F'",
+"ffffff28f28ffffffff28f28ffffffffcffcfffffffffffffcffcf238238fcffcffa8fa8ff8ff8f8af8a823823f8af8aff8ff8ff8ff8fa8fa8f8af8af8af8af8ff8ff8af8afa8fa8fa8fa8fa8fa8238238fcffcffa8fa8282282"
+],
+[
+"F R2' R' D U' B U M2' R D' F D B S2 B' S' B B2' U' F2 E2' D2 B2' S D U' L2' R' L' R",
+"ffffffcffcff8f88f8cf8cf8a08a08c8fc8f88f88f288288288288a20a20c0ac0a80380320a20a02302302302320a20a20a20a02302320c20c80c80cf23f23f23f23f2ff2f80f80f80f80f2302308f08f0ff2ff28f08f00f80f8"
+],
+[
+"U2' U R' R L F2 U2' U' U2 B2 F2 U2 D' L' F' S R R' B M' F' F2' D2' U2' U' R2' U2' D2 L' L2'",
+"fffffff28f28ff3ff32f32f3ff3ff32ff2fff2ff2ff08f08f0cf0cf0ff0f20f20ff0ff0ff0cf0cf2ff2f38f38f0cf0cf0cf0cf8a08a00cf0cf83f83f83f83fc0fc0ff0ff0ff00f00f0ff0fff0ff03f03f0cc0cc03f03f00ff0ff"
+],
+[
+"R' U' D' U2 L2 B' D R' L2 R2' E' L L D2 S' U2' D2' U2' R' R U2' F' L F2' R' B S' U' U2' L",
+"ffffff3ff3ffaf2af2c28c283ff3ff2f22f28288282a02a0acfacff32f32acfacfacfacf0a20a2f32f32ff2ff2ff2ff2f32f32ff2ff2f32f322a02a0f32f32ff2ff2f88f8802f02f02f02f088088f02f02f02f02f80f80f8ff8f"
+],
+[
+"L2 L S2 R' L' R2' B2' F' B' L' F2' F2 F2' B' U' U F' F' B2 B R' L2 B' B U2' U' B' F2 F2 R2'",
+"ffffff8f28f2ff3ff3ff3ff32f82f8ffcffc3ff3ff22f22ff2ff2ff3ff3f2af2af2af2af2af2af2af2af2af2af8c28c22af2afa2fa2f2ff2ff2af2af2af2af8c28c2f3ff3f32f32ff3ff3ff2cf2cf0ff0f83f83fcffcff83f83f"
+],
+[
+"L2 D B L' R' L2 D' U2 U2 B' S' E D U' D U' D D2' M2' U E D E2' S' U2' L' D' R L2 R2",
+"ffffff8f28f222f22f2ff2ff2f22f22f22f2ff2ff2f22f22fffffff22f22a08a08a08a08a08a08380380a80a80308308a08a08380380ccfccfccfccfa80a80a80a80308308308308308308cfccfcffcffcff0ff02f02f03ff3ff"
+],
+[
+"F2' M2 F R2' L2 E2' B2 R R' F' B2' R' D F' F F2 U' B B' D L B B2 B2' F F' D' R E2' U2",
+"ffffff28f28f28f28ff3ff3f2c82c8f3ff3ff3ff3fcffcffcf8cf8cffcffffffff82f82ff88f88faffaff2ff2ffaffaf2af2af8888880f20f28888882fa2fa2ff2fff0ff0f00f00ff0ff0f80f80ff0ff0ffc0fc0fa8fa8fa8fa8"
+],
+[
+"L R2' U2' R' L F' F' F2' R' L U2 B2' B R' F B2' F B U F' B R' D2' S2 U U U' D' F R",
+"ffffffcffcffff3ff3f22f2228828822f22ff2ff2f3ff3ff22f22f882882f22f22ff3ff328c28cf2af2a08a08a08308308c08c08a08a80380320f20f0af0af02f02f380380c80c80c80c80a08a08380380a08a08c08c08882882"
+],
+[
+"B2' U' F2' R' U2 D L2 S2' R B' M R' F B2' S' F F' B2 M2 U2 D2 R B U B2' F2 D2 U D2' E",
+"ffffff28f28f88f88fffffffff3ff3f03f03ff0ff00f00f00f00f00f20f20380380380380aa0aaf83f83a0ca0ca0ca0c0aa0aaa0ca0cf83f83f83f83f8ff8ff83f8302f02ff0ff0ff03f0302c02cf03f03ff3ff3ff0ff0ff0ff0"
+],
+[
+"R L2 E2 L2 R R' R' L' B' U' B' E2 F2 F2' F B S F' F' F U D' L R' S2' E' R' L R L'",
+"ffffffffcffc3ff3ff3ff3ffffcffc8f28f2ffcffcffffffff3ff32fa2fa80a80a80c80c80c80c80380380c80c08a08a08308308308380a80a08c08c80a80a2fa2fa8a08a00380380a80a80a80a80a80a80c80c88a08a0830830"
+],
+[
+"U2 U R2 D' F D S R' R' L' U' U L M2' D L' D' L R2' L L2 U B' D' D D F U' U' D'",
+"fffffff28f28ff3ff32f22f2828828a02a023f23f23f23f22f22f2ff2ff22f22f28828822f22f2ff2ff2ff2ff2ffffff2ff2ff8fa8fa8fa8fa8fa8fa8fa8fa8fa8fa2ff2fff0ff0ff20f20f0ff0ff08f08f02f02ff0ff0f20f20"
+],
+[
+"U2' L' D' D' U2 U2' L2 R' R2 M L2' L' L2' F F' L2' D' M2' F' B' F' F F2 R2 R' R2 R2' F2' B' U2'",
+"fffffff28f28f88f88ff8ff8fffffff88f88ffffff8f08f0affaffff0ff0ff0ff0affaffffffff0f80f80a20a20f80f8fffffff3ff3ff3ff3f0ff0ff30f30ff0ff0f30f30f3ff3ffff0ff0ffffff2f22f2ffffff80f80ffaffaf"
+],
+[
+"D' R' L' M2' L2 S S2' F B2' F2 R2 R2' L R2' L' L D R L2' U' L' D' D' U U2 L2' F B' U2' D2'",
+"fffffff3ff3f2af2af2c82c82c82c8f3ff3ff3ff3ff3ff3fffffff28f28fffffff8f28f2ffffffcffcffff3ff38f28f2ff3ff3ff2ff2ffffff2f22f28f08f0ff8ff8fc8fc8fcffcff8cf8cffffff0ff0ff20f20ff0ff0fffffff"
+],
+[
+"F' D B' R2' F L2 L2' B U2 L' F2 F2 F2' F' D R B' D' U L L B' R' R' L2 L' L' B D' D2",
+"fffffff3ff3fff2ff28f88f88ff8ffffffff0f80f8ffffffcffcff32832808f08f08f08f08f08f08f08fa0fa0f38238222a22a20c20c8c08c02c02c02a22a20320320380380a80a80c80c80380388a08a00c80c8a02a02c20c20"
+],
+[
+"L' U L2' B' R2' L2' L' B2 F2 B' S2' F2 S' B2' B' B2 L E2' B' D B2' E2' U2' D2' D F' F2' R F D2'",
+"ffffffff3ff3ff2ff22ff2ff0ff0ff0f20f20ff0ff0ff0ff0cf0cf0ff0ff0cf0cf0cf0cf0ff0ff0ff0ff0cf0cf0cf0cf0ff0ff0ff0ff0ff0ff80f80f203203f0cf0cf0cf0cffcffcf0cf0cf0ff0f2ff2ff08f08f82f82ff0ff0f"
+],
+[
+"L2' U L' B2' L R' U2 D2' B M' U B' D D' L2' U' R2' F F' L' M R2' L R2' B D D B2' U' L",
+"ffffff8f28f22f22f2affaffa8fa8f222222f8af8affaffaf8af8a803803803803232232f38f38fa0fa0f38f382c02c08f08f00f80f80f20f20f80f80ff0ff0ff0ff0fa0fa8f08f00f80f8f02f02f02f02f03f0330c30ca80a80"
+],
+[
+"U2 F L2 D U2 L2' L B' S R2 U D' F2' L U2 U2' D' M L' D R' L R R' M U U' M2' R2' R",
+"fffffff28f282f22f2fffffffcffcfff0ff02f02f00f20f20c80c80c80c88308302f02f080380308c08cf20f20f08f08f20f20f20f20f20f208888882f82f8ff0ff08f28f20f20f28f28f28f28f22302308f28f28f28f2ff2ff2"
+],
+[
+"R2 D S2' L D' U M2' D2' B' B L' D D' U' D D B R2 L M2' R2 S2' S L2' M2 R L2 R F2' F2",
+"ffffff8f28f22f22f22f22f2ff2ff2f22f22f2ff2ff2ff2ff22f22228228f22f22a80a80380380a80a80c08c08a08a083083080f20f28f28f20ff0ff0ff0ff0fa0fa0fa0fa0fa0fa0ff0ff0ff0ff2f02f02f82f80ff0ff0af0af"
+],
+[
+"R R' D U2 B2 F2' D2 F F F' L R' R2' R2' R2 D' B F2' L2 R2 E R R2 U' B' B R2 F' M' R",
+"ffffffffcffcffffffffcffcf3ff3f22f22ff3ff3fffcffc8fa8fa2832838fa8fa8ff8ffaf8af8af8af8af8af8af8af8cffcff08f08f0ff0ff0f20f20ff0ff0ff0ff2fc2fc3ff3ffaf2af2828828af2af2af2af20a80a80a80a8"
+],
+[
+"D' D R2' R2' S L' D2' U' D U R' L B2 L' U B L2 L2 D U' B F U' R B2 D2' U' D' L' L",
+"fffffff3ff3fffffff8f28f2ffffffffffffff3ff3f22f22ff2ff2f22f22f32f322a02a023f23ff2ff2ff88f88f88f88ff2ff23f33f3ff2ff2fffffff2ff2f23f23f33f33faf0af00ff0fffffffffa0fa0ff8ff8ffffffffffff"
+],
+[
+"F F2 D2 U R2' R B' S F F' B L' B2 U' D2' B' U F' L' L B R2 F2' E2' L' D R2' U2 L2 U'",
+"ffffffcffcfff3ff3ff22f22f32f32cc2cc20a20a2828828828828a02a028288280a20a22cc2ccf83f83f03f03f82f82f08f08f0af0a02c02cc80c8002c02c0fa0fa0ff0ff0af0af0af0af8c08c02f02f0ff8ff8fc8fc8230230"
+],
+[
+"U2 L' E L F R2' D M D2 B2 B2' F' B L R2' D B2 D' R' R' F F2' R2 R' R' D L' D R D'",
+"fffffff28f28f88f88f88f88f28f282f22f2ffffffffcffcffcffcf0ff0f20f20ff0ff0f02f02f0ff0ffffffff8f88f820c20c2032038f08f08f08f08ff8ffffffff8cf8cf8308308a08a08cf8cf22822888f88f2a02a0230230"
+],
+[
+"D2 D2' S' F B' D2' D2 B F2 U2' L' L U2' B2 L2 R2 B2 D' U' U2' D' F' R' D U' U R' B U D",
+"fffffff28f28ffffffffffffcffcfffffffff82f82ffffffcffcfff3ff3ff22f22282282f22f22f3ff3fcffcff8f88f8cffcfff3ff3ff23f23f22f22ff3ff3f32f32228228a80a80338338a08a083383380af0aff0ff0ff08f08"
+],
+[
+"U' U' U2' F R R2' F' D2 D2' S' F2' R B2 L' B D2 D2' F2 B L2 L2 F' L B B' F2' B' L' L R2'",
+"ffffffff3ff3f28f28ffffffcffcffcf8cf88ff8fffffffff08f08ffffffffffff88f88f02f02f0ff0ff0ff0ffc0fc0f302302c0fc0ff0ff0f0ff0ff0f00f00ff0ff0ff0ff0ff0ff0ff0ff0ff0ff0cf0cf0ff0ff0ff0ff0ff0ff"
+],
+[
+"F' S' R2' L L' U' B L L' R U' S2 F' D2' B' D U2 F' L' R' S2' B' D E S D' U' D2 D D2'",
+"fffffff3ff3ff3ff3f2c82c8fa2fa22c82c888888808208202202208208222022080a80a80a80af8cf8cfcffcfffffffff0ff0f3ff3f23f23f3a03a00c20c20c20c2f08f08f08f08f08f08f08f08f08f08f08f08f80f80f80f80"
+],
+[
+"D B D F M2 D2 D2' U R' F2 E B' L' E2 U2 U2' D2 R' R D' U' S' U2 B' L' B2 F' M2 D L",
+"ffffffffcffcf8af8aff8ff8f22f22f22f22f22f22f22f22f22f22f8ff8fa8fa8fa8fa8f8af8affc0fc0fc0fc0ff0ff0fc0fc0ff0ff02f82f8ff0ff0f0cf0cf0cf0cf0cf0cf0ff0f82f82f08c08c0f30f380a80a80a80a2a02a0"
+],
+[
+"D2' E2' D R2' F' L D B' L L2' D L F2' F B2 L' M2 U2' U' U2' M' B F2 F' F' U2' D2' U R F",
+"fffffff28f28f28f28f3ff3f8c28c28888888208202022020a80a803f03ffc8fc8f8ff8f22f22f2ff2fff2ff2f22f22ff80f80f80f80ff0ff0f0af0af8ff8ff8ff8ff8ff8f88f88f8af8aff8ff8fffaffaf8ff8ffa0fa0038038"
+],
+[
+"D2' U2' F' F2 B2 F2' B2 R2 L U2' B' R2 R' R L' U U' U D' S D D' B B2' F2 B' B' D B F2",
+"fffffff28f28ffffff3ff3fffcffcf3ff3fffcffcf3ff3ff2f22f23f23f2cc2cc28c88c80380380a80a80380388a08a02f22f28a08a02f22f280a80a80a80a2f22f280a80a08308388c88c08308380a80a88c88c28f28f20f20f"
+],
+[
+"B2 S' F' F2 D2' U2 U' U' U2' F2' E2' F2 U2 U' L2 B' U U2 U2 D2 F2 F2' F2 F B E' R2' L L2' B",
+"ffffff28f28f28f28fcffcfff3ff3ff22f22f3ff3ff23f23f22f22f3ff3fcffcffcffcfff3ff3ff22f22ff2ff22ff2fff0ff0ff00f00f0ff0ff00f00f0ff0fc0fc0ff0ff0fc0fc0fc0fc0f0ff0ff0ff0ff0f00f00f20f20ff0ff"
+],
+[
+"B2' B B' L M' S2' U' R' B' E U2 D' D2 B' L R' D' D M2 D' U2 L L2 L' D U' U U' F F'",
+"ffffff28f28f3ff3ff28f28ff22f22f22f22f22f22faffaffc2fc2ff8ff8ff8ff8f20f20f0ff0ff03f0308a08af28f28a80a80c80c80a80a80a80a80c80c803f03f0ff8ff82f02f0ff0ff0f0ff0ff0ff0ff0ff0ff0ff0f20f20f"
+],
+[
+"B2 L D2' U2 D2 F2' S2' U L2 E2 U' B2' M' D' D2 U R D2 U2' D' B2' F R2' B2 R' U' E' D U2 B'",
+"ffffff28f28ff22f22fffffff22f22ffffff88f88f88f88f2f82f82f82f82f82f880f80ff0ff0ff0ff0ff0af0af8ff8ffa0fa0f30f30f30f30f30f30f0ff0f3ff3ffffffff0ff0ff02f02ff80f80f80f80f80f80f08f08f0ff0f"
+],
+[
+"D2' D2' S D2 R' D2 R2' D R' R2 S D2' D D E2 U2' L' F2 B2' B2 S F2' B2 B2' L U F' U F2 D2'",
+"fffffff28f28fffffffffffff28f28f88f88ffffff8f08f02a02a0fc0fc0330330330330c20c20a20a20330330330330c20c2008c08c00300308c08c00300300300308c08c00300308c08cc20c20a02a02a28a2830f30f30f30f"
+],
+[
+"F2 D' D R U2 B D2 L2 F R' F L' F' D' D2' U' D2 D2 L2 S2' L B F' D U' B B' D' D2' D'",
+"ffffff28f28f88f88f28f28ff22f22fffffffcffcffc0fc0038038032032aafaafaafaaffcffcff0ff0fff0ff0f80f80ff0ff0f80f80ff0ff0cf0cf0cf0cf08f88f8822822f88f88ff0ff0f88f88f82f82f88f88f0cf0cf0ff0f"
+],
+[
+"R2 R B2 F2 F' F' R' B' R2' B2 R F B2 R2 L L' L2 R' R L' R R L2 B' M' F' F L2 R' B",
+"ffffff8f28f23ff3ff22f22f3ff3ff32f32f22f22f8828828f88f88ff8ff0af0af03f03f03f03f0ff0ff0f00f00ff0ff0f00f00ff0ffff0ff00ff0ff0ff0ffff0ff00f80f80ff0ff8ff8ff8ff8ff30f30f8ff8ffff8ff8ffffff"
+],
+[
+"R' F2 B2 F2 R' R F2 F2 F' R2 S2' R R R2 B' R' D' D' L2' L' R L2' R2' L' L S2 F R S F2'",
+"ffffff3ff3ff22f22f3ff3ff22f22f88288222f22f3ff3ff22f22f2ff2ffff2ff2ff2ff22f22f22ff2ffff2ff2f38f38faffaff88f88ff8ff88f88f88f88f88f88f88ff8ff8f88f88f88f88f88f88f88f888288202f02f02f02f"
+],
+[
+"B2 B2 B2 F2 R2 R2' D D' R2' L2 D U L F' L2' R' F2 B L2 B B B2' L R2' L' B' F' F2 D L2'",
+"ffffff28f28fffffff28f28fffffff8f28f2fffffffcffcfffffff8f28f2ffffffffcffcf82f8222f22faffaffaf8af88ff8ff02f02f0ff0ff0ff0ff8ff8ff00f00f0ff0ffff3ff30f30f30ff0ff20f20f00f00ff0ff0ff30f30"
+],
+[
+"L2' L' B2 D F D' U R' R D E F2' F2 B2' U' L' R M' F' L' B E2' B' E U2 U2 D' R2' R' U",
+"ffffff8f28f2cffcff88f88f288288a02a02ca0ca0a20a20882882a20a2032f32f32f32f32f32f32f32f32f32fa20a2088288202a02a02a02a0ac0acfc8fc8822822822822fc8fc8fc8fc8f8ff8ffc8fc8ffcffc0ff0ffcf0cf0"
+],
+[
+"R B2 E' E' F' F D D' B' F F' U D2' L U' D R F' R' M2' L L' D2' D2 D R2' L2' D2 L R2'",
+"ffffffffcffc8238238238238238238fa8fa823823222222823823f8af8a283283f8af8af8ff8ff8af8a328328af0af0382382322322228228f82f82f82f82822822f82f82f82f82f82f82ff0ff0af0af0ff0ff0fa0fa0038038"
+],
+[
+"D2 U U2 R2 L2' U' U2' U2' B' F' F2' U2 F U' L L2 B2' B2 F' B' F2' B2' B U' D' U2 D2 L2 R' D'",
+"fffffff28f28ff3ff3fcffcf238238fcffcffffffff82f82fffffff3ff3f28f28ffffffff28f28f22f22ffaffa8ff8ff8ff8ff02f02f8ff8fff0ff0f20f20ff8ff8f20f20ff0ff0ff0ff0fff0ff0ff0ff0ff0ff00f00f0ff8ff8"
+],
+[
+"B2 B L' F2' R2 D2' L' F2' B' F2' F' F2 M F' D F' F B' L' R2' L' B F' U2 F B' L' M' R D",
+"ffffff28f28f3ff3ff2f32f32cc2ccf38f38f20f2008f08f00f00f20f20ff0ff0f00f00f80f80f80f80ff0ff0ff02f02f88f88f02f028f88f88f88f88f88f88f88f80f20f2f88f88f88f88f02f028f88f88f88f88f88f88f88f8"
+],
+[
+"R' L2 L2 D' M2 B2' F2 U' B' U U' F S' U U' R F' E' B' U' L B2 R' R R R' B2 B B L'",
+"ffffff3ff3ffffcffc3ff3ffa2fa2fa2fa2fa2fa2fa2fa2fc82c8288888828f28f8888888c28c28c28c220f20f8c28c22af2af2ff2ff2ff2ffa2fa2fc82c8202f02f0ff0ffaf0af00ff0ffff0ff00ff0ff02f02f0ff0ff0ff0ff"
+],
+[
+"L2' E' D F F2 B' F2' F2' U' U R2 L2' R2 L D2 F' B' E2' B2 B2 B' R' R2 D D2' L2' U' D2 B R",
+"ffffff8f28f28f28f222f22ff2ff2faffaffffffff22f22ffffffff0ff0fffffff0f20f2ffffff0f20f2ffaffaf8ff8f0af0af80f80f80f80f8ff8ff80f80f8ff8ffff8ff8ff8ff8f08f08ff0ff0ffffffff2ff2faffafaafaaf"
+],
+[
+"L2' L U2 E' F' R' L L' D2 U' D' B M2 B' E' D2' B2 E D' E L' L R' R U' D2 R2' D' L' U2",
+"ffffff8f28f2ff3ff3f22f22f22f22228228f80f80822822f80f80fc0fc0ff0ff0f08f08282282282282f08f08f08f08f0cf0c303303303303a20a20a20a20a80a80a20a2008a08aa20a20c20c20330330fc0fc0ff0ff0ffffff"
+],
+[
+"R2 M L2 D' D' D2 F2 B' B F U' B' L' B B F2' F2 L B' M' B2 D' U2' R R F2 F2 S B2' B'",
+"ffffff8f28f28f28f2ffffffff3ff3f28f28ffffff28f28fcffcff28f28f3ff3ffa2fa2ff2ff2f88f88f88f88f88f88f88f88f88f88ff2ff2f00f00f00f00ff0ff0ff0cf0cffcffc8f88f80ff0ff02f02f0ff0ff0ff0ff02f02f"
+],
+[
+"B F' D' D D S2 B' L2' R' R2' B U2' D2' F2' R2 L2 R2' L' B2' F' F2 F2 S U F F' U B2' F D'",
+"fffffffcffcfffffffff3ff3fffffffcffcffcffcf8ff8ffff8ff88f88f8fffffff2ff2ff28f28f2ff2f3ff3ff2f02f03ff3ff2f02f00ff0ff08f08fcffcff80f80fcffcffcffcffa2fa2f2af2afa2fa2f30330320c20c20a20a"
+],
+[
+"U2 B B' D2' U' L2 L2 R2' L2 F2' F U2' U2' D2 L' S' M2 U' L D B' R' F' D' B2 L' L D R2' E'",
+"fffffff28f28f22f22f28f28ffffffff3ff32f22f2ff3ff32f22f2ff3ff382c82cf2af2af2af2af2af2af2af2a28828828828828828888888882882820a20a0ac0ac8cf8cffcffcfffffff83f83f0af0af83f83f2f02f0ff0ff0"
+],
+[
+"E D' D D' M2 D2 U2 U2 R U E U' B2 B' F B2' D U' D L L' D2 M L2 B' R D' B' B2' S2",
+"fffffffffffff3ff3ffffffff3ff3ff3ff3fffcffcf3ff3fffcffc8fc8fc2882882882888fc8fc83383308a08a383383f8cf8cf88f88fc8fc8f88f88828828f88f88fcffcffcffcf8328320f80f8af0af0c0fc0fc2fc2f80f80f"
+],
+[
+"R' R2' U2 D2' R2' L L' M' F D' R2' D' R2 S L' R' F2' D' B' F2' U' D2 R F R D' B2' F' S2 U'",
+"ffffff3ff3ffffcffcf88f88ffcffc3ff3ffffffff3ff3ff3ff3ff2ff2ff8f88f8ff8ff8fc0fc08308308308308a08a00cf0cffffffff3ff3f20f20ff0ff0ff08f08ffcffccf8cf808208222022080f80ffffffff0ff0ff0ff0f"
+],
+[
+"R2' R2 D2' U2' B2 F2 B R U2 R2' M2' B' B2' S D D F R' U B B' F L2' R L' L L L' L M2",
+"ffffff8f28f2fffffff28f28ffffff28f28fffffffcffcffcf8cf83383382cf2cf2cf2cf82f82fc0fc0fc0fc0fa0fa0f308308022022f80f80f08f08302302f08f080320322c02c00a00a00c20c20a00a02302300a00a0230230"
+],
+[
+"S U2' D2 B' F' F' B2' B2 B2' B2 R2 B D F F' S2 L' L F2 F' S2' F2' F U' U B2 U' U' B F2'",
+"fffffffffffff28f28fffffff3ff3f82f82fcffcfff3ff3fcffcfff3ff3fcffcff8f88f882282222f22f2ff2ff22f22f22f22f08a08a22f22ff2ff2f2ff2ff2ff2ff22f22f22f22f82282222f22ff2ff2ff22f22f0af0a003003"
+],
+[
+"U2' U2' L2 L2 F' B2 B2 D2 F' U' F U' U2 D2' L' B' B R R' F2 R2 M2' R' R2 L2 D2 U2' U2' U' E2",
+"fffffff28f28ffffff8f28f2fffffff3ff3fcffcfff3ff3ff22f222882888f88f8a02a02c30c30320320c30c300af0af28f28f0af0af03c03c0af0af2ff2ff2fa2fa2fa2faff2ff2af2af2ff2ff2fa0fa0ff2ff2fa0fa0fa0fa0"
+],
+[
+"R D' U2 U2 U2' U' R2 L' R' M B' U D' R' R U2 M D2 U2 D2 B B' F S' B' L' F' D' F2 D",
+"ffffffffcffcf8ff8ffc8fc8f8ff8ffc8fc8fcffcf8328328af8affcffcffcffcff8ff8ff88f88ff8ff88f88f8ff8ff8f8ff8ff8ff8fff8ff8f8ff8fff8ff8f22f22ff8ff82f22f22f22f2ff8ff8ffffff3ff3ffa8fa8fa8fa8f"
+],
+[
+"L2 F' R2 L2 L2' B' U' D' U' F U D' U2 E' U2 U2' D2 L' B S2 U R' F2' S B' D S' D' U2 R",
+"ffffff8f28f28f88f8ffffff8f88f8fffffff0ff0ff02f02f80f80f08f08f02f02f20f20f20f20f00f00f00f00f20f20f00f00f20f2008f08f80f80f80f80f2ff2ffffffff88f88f88f88ff8ff8fffcffcffcffcf8ff8ffc8fc8"
+],
+[
+"U2' U' D2' U2 F2' B' B2 S' F2' F' R L2 R L' U2' S U B2' F2 F2' B2' F2 F2 L2' L2 B2' S2' F' B' U'",
+"fffffff28f28fcffcfff3ff3fcffcf88f88f8cf8cff8ff8ff8ff8f8cf8cfcffcff8f28f2ffffffcffcfffffffff82f82f82f82f3ff3f22f22ff3ff3f22f22ff3ff3f22f22ff3ff3f8c28c2f3ff3f22f22f22f22ff2ff2f3ff3ff"
+],
+[
+"R2' R2' R' F' U' D' D2 U' D' L' U U' R S2 D B2 D2 U2 D2' L U2' U' E B' B' U F' U U' D",
+"ffffff8f28f2ffffff3ff3ff32f32fa02a02cc2cc23f23f2a20a20c2cc2c88c88c2f82f888c88cc2cc2cc2cc2ca0fa0ff8ff8ff8af8af8ff8ff8af8af2ff2ff0af0af0ff0ff0ff0f82f82fa0fa0f30a30af0cf0cf0cf0cf0cf0c"
+],
+[
+"F2 R D' U' R D F' F S2 B F2 L' L' F' B B' E2' B U' D2' D2 B2 R2' D D' L2 F' D R' D",
+"ffffff28f28ff22f22faffafffffffffcffcf0ff0ff2ff2ff0ff0ff0ff0f08f08f2ff2ffff2ff22ff2ff00f00ff2ff2f00f00f00f00ff2ff2ff2ff2ff2ff2ff2ff2f8ff8ff8fa8fa2832838fa8fa8ff8ffffffffffaffaffffff"
+],
+[
+"F2' R B' S' U U2' L2 F L2 D' F B2 R2 L2' F2 F2 L2 B B' L F S L' M2 R2 B' U2' B B' U",
+"ffffff28f28ff22f22a08a08a08a08308308cfccfcffffff2ff2ff2f22f280f80f0af0af8ff8ff8fa8fa8ff8ff0af0af8ff8ff8fa8fa0830838fa8fa8f88f80a20a20a20a20c20c20c20c2232232338338c2fc2fc0fc0fc2fc2f"
+],
+[
+"L2 L D2' U' R2' U' R2' F2' B2' R2' R2 B2 B L F2 U U U' L E R' L E2 R' U' L2' D' L B' F'",
+"ffffff8f28f2ff3ff3f22f22ff2ff22ff2ff8f38f3cffcfff0ff0fcffcff8f38f3cffcfff0ff0fffffffffffffc8fc8fa80a80380380a80a8022222222222208a08a222222222222a80a80cf8cf8ffffffff3ff30ff0ff30f30f"
+],
+[
+"R2 E2 D L U D U2' U' U' F' D' D R' B D2' R R2' L2 M' L2' B B' R D2 B2' D2 U' L F B'",
+"ffffff8f28f28f28f22f22f2ff2ff2f22f22f22f22f2ff2ff22f22f22f2222822880a80a22822808f08f38f38fcf8cf8cf8cf88f88f8cf8cf8cf8cf88f88f80f20f28f88f8cf8cf838f38ffcffcfff8ff8fc8fc80a80a8a02a02"
+],
+[
+"U2' D2 L2' R' B2 B' F' F R2 F2' B2 L2' L2 B' U' D2 B2 D' F' L' L S B S R2 E R' B F2' B",
+"fffffff28f28ffffff8f28f2cffcff88f88f8cf8cffcffcf8cf8cf833833f2cf2c8338338cf8cf833833f0af0af0af0af0ff0fa0fa0fc02c020280283803800280280280280c20c20c20c20300300300300af0aff0ff0f80f80f"
+],
+[
+"B2' F2' R2 R D' B' B' B F' B2 B2' S' U' F B' D2 M2 D' U' L F2' B2' R' F L U R L2' R U2",
+"ffffff28f28fffffff8f28f2ff3ff3f23f2320a20ac2cc2c20a20a2cc2cc2f32f32cc2cc2cc2cc8c88c88f28f2c88c88380380380380a08a08c88c8882f82f82f82f82f82fc88c88cc2cc2fa0fa0fa0fa00380382c82c8fa0fa0"
+],
+[
+"R2' R R2' D2 D' R2 S2' F L' D2 R B' E' B' D' R2 L2' L E' L2' L2 B' B' F F L2 R R' F U",
+"ffffff8f28f23ff3ffffcffcf88f88fc8fc8338338338338322322f82f82f82f8222322302a02a02a02a20c20c8f08f08f28f28f08f00ff0ff0ff0ff0fa0fa0ff0ff0ff0ff0cf0cff0ff0f0ff0ff0fa0fa8f08f00fa0fac03c03"
+],
+[
+"L' B' L E2 S' F' U U' U F' R R2' M L2 S' R' B' U2 U' U2' U' D' F F U' U2 U2' B F2' F2'",
+"ffffffff3ff32fa2faaf2af2af2af2af2af2c28c28a0fa0fc28c28a0fa0f0af0af83f83fcc2cc2cc2cc283f83f83f83f0af0aff0ff0ff0af0aff0ff0f20f20f0af0af0ff0f08f08fa0fa0fc0fc0f30c30cc0fc0f0cf0cf0cf0cf"
+],
+[
+"B U U2 U F L' D' R' F U L2 L' F2' F2 R R L U' F D' D U2' D2' D2' F2' U E L' S2' F'",
+"fffffffcffcffc8fc8f8ff8ffcffcf82f82ff88f88ff8ff88f88f88828822f02f0ff0ff00f30f30cc0cc0f30f30ff0ff0ff0ff2f02f0828828f02f02f0af0af02f02f0ff0ff02f02f0ff0fa0fa0f3a03a03a03a00cf0cf0cf0cf"
+],
+[
+"R2' U R' R F' R M2 R' D D2' B2 F2' D' U2' B' U' B2' E L U2' D' M2 F2' B' F2 E2 U' M' R' L",
+"ffffff8f28f222f22fa80a8022f22ffaffaff30f30f30f30faffaff8ff8ff8ff8f20f20ff8ff8ff8af8affaffa2fc2fc8ff8fff8ff8ff8ff8ff22f22ff2ff2f2ff2ff2ff2f3ff3ff32f32fffffffffffffff8ff8ff8ff8ff8ff8"
+],
+[
+"F2' S2' F2 D D U2 B' D' F2' M' F F M' D' D2 L' R L' R' R U2' S2' D' F' L2 B U D2' U D2'",
+"ffffff28f28f28f28fffffffffcffcf28f28fffffff3ff3ff23f23c2cc2cc2cc2c02a02af23f23f23f23f22f22f3ff3f2af2aff3ff3ffa2fa22c82c8fa2fa2fa2fa2fa2fa2fa2fa22c82c8038038f02f02ff0ff0f00f00f02f02"
+],
+[
+"B2 L U2' U' U U2' D' B' R2' L2 B2 U' R2' L2 L2' S L2 L' M2 U2' R L' L2' F2 R R' L' L2 R' R'",
+"ffffff28f28ff22f22ffffffff2ff2fffffff22f22ffaffa2fc2fc3ff3ff2fc2fcf03f03f30f300c00c0f30f300c00c00c00c0f30f30fa0fa0fa0fa0ff0ff00f00f00ff0ff0fc0fc0a30a30330330a30a33c03c03303303a03a0"
+],
+[
+"F' F2' R2' L2' D B' F2 M D U D2' U' R2' M S L F2' R' U' R M L2' R2 R' M2' S2 L' L L' L2",
+"fffffff3ff3fcffcff8f88f8cffcffa8fa8fa8fa8ff8ff8ff8ff8ff80f80f2ff2fff8ff8ffffffff0ff0ff0ff0ff0ff0ffffffa2fa2f2802808a08a00300300300300c00c00300308a08a08a08a08a08a00c00c08a08a00c00c0"
+],
+[
+"L2' U B' R' U2 F' D2' L D' U' S U' D' U U' U2' U' U2' R' D U' E2' D F2' D2' B F' L' U2' D2'",
+"ffffff8f28f22f22f20a80a8fccfccffffff3ff3ffc82c82f20f20f0af0af02f02f02f02f0ff0ff20f20ff0ff0f20f20f20f20ff0ff0fa0fa08c28c223023082c82c82c82c203203f8cf8cf8cf8c02a02a8fc8fcff8ff8f2ff2f"
+],
+[
+"B' F2' U F2 U' U R E2' B' E2' B S U' E M U' D2 B' R2 D' L2 F2 B D' U U2' U2' L2 R2 F",
+"ffffff3ff3fffcffcff8cf8c383383a0fa0f383383322322322322f28f28f28f28322322322322a20a20a20a20a20a20c20c203223222f82f82f82f88f08f08ff8fff2ff2fffffffff2ff2fffffff20f20ffffffaf0af0ffffff"
+],
+[
+"U L2 F R' R F' U' F2' B' U' R R2 R2' L2' R' R M' B F E2 L' M L D R' U2' D' D2 D2' U'",
+"fffffffcffcf23823822222228028022222223823880f80ff0ff0fa0fa0fcf0cf00f80f82fc2fc0f80f82fc2fc8f28f22fc2fc2fc2fcf0af0a8338338338338a08a08a08a0833833223223f82f82f82f82f80f80f80f80f80f80"
+],
+[
+"U2' U' U2' R2 R L2 R2' R2 E' L2 L2' D2 U2' L S2' F' F R' R2 L2 M' R2 U2' D2 F' E2' R' B D2 D",
+"fffffff28f28fcffcfff3ff32f22f22f32f3ff2ff22f32f3ff2ff2ff2ff22f32f3ff2ff2f2ff2fff2ff22f22f22f22f22282282f22f22ff2ff3f23f22ff2ff2ff2ff3f23f2cc2cc23f23f222822822822808a08af03f03f0ff0f"
+],
+[
+"M D2' D' U' D2 B' U' D' D2 L U2 U D B' F U E2 M' L F' R M2' D' U2' L2 L' R2' R R2 F'",
+"fffffffffffff28f28ffcffcfffffff82f82f88f88ff8ff8fffffff88f88f28f28fffffffcffcff82f828f88f88f28f22f22f22f22f22f22f2ff2ff2f88f88f20f20f20f20fa0fa0ff0ff0af0af0af0af0ff8ff80ff0ff0fa0fa"
+],
+[
+"F2 B' U U2' L R2' D' D2' S2 D' L2' E' R2' F' D2' R R' D B' D' L2 U R2 B B' R2' L R' L R",
+"ffffff28f28ffcffcff8cf8cff8ff88f88f8ffffffff0ff0fcffcffcffcfffffff8f88f88f88f8ffffff3ff3ffc88c88828828c88c88a8fa8fa8fa8fcc0cc08308302f02f00f80f8f82f820f80f82f02f00ff0ff0f20f2ff0ff0"
+],
+[
+"L2 L2' D' D2' L' U R' D' B2' U L2' R2 U' D F' D' U' R M R' D F' F2 F2 F2 M U' B' B2' S2",
+"ffffff8f28f2fffffff3ff3fffcffc8ff8ff2f22f22f22f280f80f80f80f2f02f0ff0ff02f02f08f08f020f20ff0ff0fff2ff2f80f80220220220220f80f80f2ff2f2ff2ff23f23f2ff2ff23f23f23f23f80f80f80f80f00f00f"
+],
+[
+"B R2 B' L2' F' L R' L L2' L U U2 D2' S B2 F D L R' B2' R L2' R L L R L2 L2 R' B",
+"fffffffcffcf8328320f80f80ff0ff0ff0ff2ff2ffff0ff0ff2ff2af0af0ff0ff0f0ff0ff0ff0ff0ff0ff0ff0f80f80fa0fa0f3803802202200830830fc0fc8f08f0cf2cf20fc0fc0f80f82f82f8cf2cf28f08f0cf2cf22f82f8"
+],
+[
+"F2' B U' D F2' R' R B2' L2' D' U' L R' B M2 U2 L2 R R2 R' D R2 L' U' R2 U' D2' R R' F'",
+"ffffff28f28f3ff3ffa2fa2f3ff3ff22f22f28828822f22f3ff3ffffcffcff8ff8f88f8882882888f88ff8ff8ff8ff8fff8ff82f02f03f03f0ff0ff0ff8ff8ffffff2f32f32ff2ff8f08f0ff0ff0f08f08ffffffff0ff0ffffff"
+],
+[
+"F' U' U2' E D' R' U R2 U2 U U' D B2' L2 R2' L' S' R D2' U S F D' M' D2 B2 F' B B' L2",
+"fffffff3ff3ff32f32f2ff2ff2ff2fff3ff38f28f22f22f2fffffff20f20ffaffaf20f20faffaf8ff8ff8f08f08ff8ff0fa0fa0fa0faff8ff8faffaffffffffffffffffffff2ff2ff2ff2fffcffc0830838fa8fa8038038fa8fa"
+],
+[
+"F' U B R2 L2 B U F2 B2' F B' B2 L' F' L' U D' L' F2 L2 F2' B F D2' U2' F F D L2 L'",
+"fffffff3ff3ff2ff2fffffffcf8cf8fffffff2ff2ff0cf0c203203f0cf0c02a02a0fc0fc0230232832830aa0aafc2fc2fa0fa0f2cf2c08f08f2ff2ff2ff2ff08f08f00f00ff2ff2ff2ff2ff2ff2ff0ff0f80f80f2f02f00f20f2"
+],
+[
+"R2 L M' D' F' M2' D' D F R' U' E B' B2 B' D F L' B' B D' F' L U F' D' B' S S2' F'",
+"ffffff8f28f2ff3ff3ff3ff3f23f2320a20a20a20a82882820a20af23f2328228280a80a80a80a80c80cf03f0380a80a2282283f23f22f22f22882882f22f28228220a80a8a30a3032f32f2ff2ff80f80f80f80f80f80f80f80f"
+],
+[
+"D' U' U' D2' U' U' D2 B2 F2' R2' L F' F' R R' B2 B2 F2 B B F2 B2 F D2 D' L2' D' D D' U'",
+"fffffff3ff3ff82f82ffcffcf3ff3ff82f82ffcffcf3ff3f22f22ff3ff3f8c28c22af2aff2ff2f2af2aff3ff3f2af2af2af2af2af2af2af2af2af2af2af2af2af2af2af2aff2ff2fff8ff8ffffffff0ff0f02f02ff0ff0f02f02"
+],
+[
+"U' B2' B F D' B' S2' R' L U D2' F2 F2' B R2' F2' B D B2 F B2 F2 M2 U' R L2 B U' U M2",
+"ffffffff3ff382c82c2fa2faff3ff3f23f2302a02a02a02a882882a20a2032f32fc2cc2c8f38f3c2cc2c0fa0fa8ff8ff8af8afa8fa8f30f30ff0ff0f20f20ff0ff0f20f20f20f20f8f08f00f80f80f80f8f02f02f20f20f02f02"
+],
+[
+"B2 F B' F2 L B R2 L2' B2 D2' U2' M' B2 R2 F2' B U' U D2 B' B2' U' R L2 R2 L B U2' L F",
+"ffffff28f28ff3ff3f82f82fffffffcffcff8cf8cf8338338cf8cff8ff8fff8ff8f8ff8ff8ff8f8cf8cf833833f2cf2cf0af0af0af0af0af0af2ff2f2ff2ff2af2af8ff8ff8f08f0ffffff8f08f0affafffaffafff8ff8cf8cf8"
+]
+]
+}

@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { todosLosPuzzles } from '../src/puzzles/index.js';
+import { todosConOcultos } from './util.mjs';
 // (registro perezoso, sesión «carga más rápida»: los puzzles se construyen al pedirlos; aquí, todos)
-const PUZZLES = await todosLosPuzzles();
+const PUZZLES = await todosConOcultos();
 const obtenerPuzzle = (id) => PUZZLES.find((p) => p.id === id);
 import { comprobarGiro3D, compararFotos, pegatinasDePiezas } from '../src/core/modelo3d.js';
 import { crearEscena3D } from '../src/app/escena3d.js';
@@ -72,7 +72,9 @@ for (const p of PUZZLES) {
           // (Super Floppy: los giros que deja la forma)
           const legales = p.shapeMod ? GIROS_SHAPEMOD : p.superFloppy ? p.superFloppy.movimientos.filter((x) => p.sePuedeGirar(e, x))
             // (Clover con jumbling: los de las aristas que no están bloqueadas, con todos sus ángulos)
-            : p.jumbling ? p.girosManuales(e).flatMap((c) => c.giros.map((g) => g.mov)) : null;
+            : p.jumbling ? p.girosManuales(e).flatMap((c) => c.giros.map((g) => g.mov))
+            // (Puppet: los sentidos que no chocan)
+            : p.puppet ? p.girosManuales(e).flatMap((c) => c.giros.filter((g) => !g.motivo).map((g) => g.mov)) : null;
           const m = legales ? legales[entero(rng, legales.length)] : movSquare1(p, e, rng);
           const r = comprobarGiro3D(p, e, m);
           assert.equal(r, null, `${p.id}: ${m}: ${r}`);
@@ -304,7 +306,7 @@ test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', ()
     // (noche 19) Clover: 24 pétalos + 12 hojas + el plástico de los cortes entre piezas de dentro sin pegatinas
     clover: 37,
     'clover-jumbling': 45, // con las 8 esquinas escondidas
-    kilominx: 20, mixup: 26, 'time-machine': 80, 'skewb-2x2': 32,
+    kilominx: 20, mixup: 26, 'time-machine': 80, 'skewb-2x2': 32, 'puppet-v2': 26,
     // (sesión «Siamese Cubes») 26 + 26 cubitos menos los compartidos, contados una vez, y menos los del bloque que no se
     // ven (el del medio de la barra del Siamese 3; los dos del medio del bloque de 3x2 del Siamese 6)
     siamese3: 48, siamese6: 44 };

@@ -572,7 +572,7 @@ export const CONSEJOS_PUPPET_V2 = {
           'Mira la capa que quieres girar de frente y busca los huecos en el borde de la capa del medio. El bloque puede avanzar hasta el primer bloque de la otra capa; si justo a su lado ya hay uno, hacia ahí no gira.',
           'Prueba sin fuerza. Si nota un tope, no es que esté duro: es que va hacia el otro lado.',
           'Girar una capa o girar la contraria cambia la forma igual. Si R solo puede ir en sentido horario, L también.',
-          'Casi siempre queda libre el giro que deshace el último. En «Girar a mano», los sentidos que chocan salen tachados; al tocarlos se dice con qué bloque.',
+          'El giro que deshace el último siempre está libre. En «Girar a mano», los sentidos que chocan salen tachados; al tocarlos se dice con qué bloque.',
         ],
       },
       {

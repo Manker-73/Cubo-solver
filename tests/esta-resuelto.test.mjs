@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from './trozos.mjs';
 import { rngConSemilla, entero, elegir } from '../src/core/rng.js';
-import { REGISTRO, BANDAGED, cargarPuzzle } from '../src/puzzles/index.js';
+import { REGISTRO, OCULTOS, BANDAGED, cargarPuzzle } from '../src/puzzles/index.js';
 import { puzzleConBloqueos } from '../src/core/bloqueos.js';
 
 const HUELLAS = JSON.parse(fs.readFileSync(new URL('./huellas.json', import.meta.url), 'utf8'));
@@ -85,7 +85,7 @@ const ROTACIONES = {
   '2x2': 24, '3x3': 24, '4x4': 24, '5x5': 24, '6x6': 24, '7x7': 24, skewb: 24, fto: 24, pyraminx: 12, megaminx: 60, kilominx: 60, mixup: 24, 'time-machine': 24, 'skewb-2x2': 24,
   '3x3x1': 8, '3x3x2': 8, '2x2x3': 8, '2x2x4': 8, '3x3x4': 8, '3x3x5': 8,
 };
-const SIN_ROTACIONES = ['square1', 'superfloppy', 'superfloppy-imitacion', 'mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix', 'siamese3', 'siamese6', 'clover', 'clover-jumbling'];
+const SIN_ROTACIONES = ['square1', 'superfloppy', 'superfloppy-imitacion', 'mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix', 'siamese3', 'siamese6', 'clover', 'clover-jumbling', 'puppet-v2'];
 
 const esRotacion = (g) => /^[xyz]['2]*$/.test(g);
 /** Aplica un giro, o null si está bloqueado. */
@@ -136,7 +136,7 @@ function* tocarPiezas(e) {
   }
 }
 
-for (const { id, nombre } of REGISTRO) {
+for (const { id, nombre } of [...REGISTRO, ...OCULTOS]) {
   test(`estaResuelto: ${nombre}, igual que mirando el puzzle`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id);
     const juez = crearJuez(p), resuelto = p.estadoResuelto();

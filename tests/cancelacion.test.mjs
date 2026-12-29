@@ -2,14 +2,14 @@
 // cualquier punto y el solver, con las mismas tablas, da después la misma solución que si no se hubiera cortado.
 import { test } from './trozos.mjs';
 import assert from 'node:assert/strict';
-import { REGISTRO, cargarPuzzle } from '../src/puzzles/index.js';
+import { REGISTRO, OCULTOS, cargarPuzzle } from '../src/puzzles/index.js';
 import { conCancelacion, siCancelada, BusquedaCancelada } from '../src/core/cancelacion.js';
 import { crearMotor } from '../src/app/motor.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { conRelojDeTrabajo } from './util.mjs';
 
 // Los que pueden tardar: su búsqueda tiene que consultar la señal (los demás acaban antes de la primera consulta)
-const LARGOS = ['4x4', '5x5', '3x3x4', '3x3x5', 'siamese3', 'siamese6', 'kilominx', 'clover', 'clover-jumbling', 'mixup', 'time-machine', 'skewb-2x2', 'megaminx', 'fto', 'mirror'];
+const LARGOS = ['4x4', '5x5', '3x3x4', '3x3x5', 'siamese3', 'siamese6', 'kilominx', 'clover', 'clover-jumbling', 'mixup', 'time-machine', 'skewb-2x2', 'megaminx', 'fto', 'mirror', 'puppet-v2'];
 
 test('cancelación: sin consulta no hace nada; con ella, se corta cuando deja de interesar y no queda puesta', () => {
   siCancelada();
@@ -28,7 +28,7 @@ test('cancelación: sin consulta no hace nada; con ella, se corta cuando deja de
   });
 });
 
-for (const { id, nombre } of REGISTRO) {
+for (const { id, nombre } of [...REGISTRO, ...OCULTOS]) {
   if (id === '6x6' || id === '7x7') continue; // (el mismo código que el 5x5, y cuatro soluciones suyas tardan mucho)
   test(`cancelación: ${nombre}, cortado en varios puntos, resuelve luego igual`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id);

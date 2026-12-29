@@ -13,9 +13,9 @@ import { casosPor, guardarResultado } from './util.mjs';
 import { rngConSemilla } from '../src/core/rng.js';
 import { crearModeloColocar, crearSesionColocar } from '../src/core/colocar.js';
 import { puzzleConBloqueos } from '../src/core/bloqueos.js';
-import { todosLosPuzzles } from '../src/puzzles/index.js';
+import { todosConOcultos } from './util.mjs';
 // (registro perezoso, sesión «carga más rápida»: los puzzles se construyen al pedirlos; aquí, todos)
-const PUZZLES = await todosLosPuzzles();
+const PUZZLES = await todosConOcultos();
 import cubo3 from '../src/puzzles/cubo3.js';
 import { crearCuboGrande } from '../src/puzzles/cubo-grande.js';
 import { crearCuboConIdentidad } from '../src/puzzles/nxn-identidad.js';
@@ -253,6 +253,8 @@ const MODELOS_ESPERADOS = {
   'time-machine': { piezas: 80, solas: 1 },
   // Skewb 2x2 (SuperZ): 8 esquinas (la DBL, fija) y 24 triángulos
   'skewb-2x2': { piezas: 32, solas: 1 },
+  // Puppet Cube V2: el 3x3 de dentro, con los centros sueltos (se mueven con M, E y S)
+  'puppet-v2': { piezas: 26, solas: 0 },
   // (sesión «Siamese Cubes») las piezas que se ven de los dos cubos; solas, las que no se mueven: las pegatinas que se
   // ven del bloque (Siamese 3: las 2 puntas de la barra; Siamese 6: 4) y, en el Siamese 6, los centros L de A y R de B
   siamese3: { piezas: 48, solas: 2 }, siamese6: { piezas: 44, solas: 6 },

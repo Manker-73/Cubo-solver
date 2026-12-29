@@ -2440,6 +2440,76 @@ test('app: Skewb 2x2 (SuperZ): nota, notación, girar a mano una cara y una esqu
   assert.deepEqual(errores, []);
 });
 
+test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con su motivo, colocar guiado con piezas sin ver, y preguntas hasta resolverlo', { timeout: 3600000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/puppet-v2' });
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id), p = await cargarPuzzle('puppet-v2');
+  assert.equal(w.cuboSolver.estado().puzzle, 'puppet-v2');
+  // ni en el selector, ni en la portada, ni en la lista de Tutoriales
+  assert.doesNotMatch(ver('selector').textContent, /Puppet/);
+  assert.doesNotMatch(ver('secciones-disponibles').textContent, /Puppet/);
+  assert.match(ver('nota-puzzle').textContent, /^En pruebas: .*MoYu/);
+  assert.ok(doc.querySelector('#herramienta a[href="#/tutoriales/puppet-v2"]'));
+  // girar a mano: tras U, R solo en horario; el otro sentido dice qué choca y no gira
+  const boton = (capa, giro) => { ver('giros-capas').querySelector(`[data-capa="${capa}"]`).click(); return [...ver('giros-angulos').children].find((b) => b.dataset.giro === giro); };
+  const editor = () => [...w.cuboSolver.editor()];
+  ver('resetear').click();
+  boton('U', 'U').click();
+  const u = editor();
+  assert.deepEqual(u, p.aplicarMovimiento(p.estadoResuelto(), 'U'));
+  boton('R', "R'").click();
+  assert.match(ver('giros-texto').textContent, /R no puede dar un cuarto en sentido antihorario: .* choca con /);
+  assert.deepEqual(editor(), u);
+  boton('R', 'R2').click();
+  assert.deepEqual(editor(), p.aplicarMovimiento(u, 'R2'));
+  // colocar piezas, con un cubo mezclado en la mano: las esquinas y los colores que se ven
+  const { tapadas } = await import('../src/puzzles/puppet-geo.js');
+  let real = p.aplicarSecuencia(p.estadoResuelto(), ["L'", 'D', 'M', 'E']);
+  ver('colocar-piezas').click();
+  const c = w.cuboSolver.colocar();
+  assert.ok(c.guiado);
+  for (let k = 0; k < 7; k++) {
+    const s = c.seleccion(), suyos = c.modelo.pegatinasHueco(s.h).map((i) => real[i]);
+    const g = c.modelo.grupos.findIndex((x) => [...x.colores].sort().join() === suyos.slice().sort().join());
+    doc.querySelector(`#colocar-contexto button[data-grupo="${g}"]`).click();
+    for (let v = 0; v < 3 && c.modelo.pegatinasHueco(s.h).some((i) => c.sesion.estado()[i] !== real[i]); v++) ver('colocar-girar').click();
+    if (!ver('colocar-otra').disabled) ver('colocar-otra').click();
+  }
+  for (let k = 0; k < 40; k++) {
+    const s = c.seleccion();
+    if (!s || s.tipo !== 'pegatina') break;
+    assert.ok(!tapadas(real).has(s.i), 'solo pide lo que se ve');
+    doc.querySelector(`#colocar-contexto button[data-color="${real[s.i]}"]`).click();
+  }
+  assert.ok(c.guiado.analisis().posibles > 1);
+  await hasta(() => !ver('colocar-aplicar').disabled); // (lo valida el Worker)
+  ver('colocar-aplicar').click();
+  ver('resolver').click();
+  for (let k = 0; ; k++) {
+    assert.ok(k < 15);
+    await hasta(() => !ver('resolver').disabled && (doc.querySelector('#mensajes .pregunta:not([data-vieja])') || !ver('solucion').hidden), 600000);
+    assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, ver('mensajes').textContent);
+    const q = doc.querySelector('#mensajes .pregunta:not([data-vieja])');
+    const movs = ver('solucion').hidden ? [] : [...doc.querySelectorAll('#movs li')].map((x) => x.textContent);
+    real = p.aplicarSecuencia(real, movs);
+    if (!q) break;
+    // el color de verdad de la pegatina por la que pregunta (la dice con palabras)
+    const texto = ver('mensajes').textContent, cara = /por la cara ([URFDLB])|de la cara ([URFDLB])/.exec(texto), letras = /arista ([URFDLB]{2})/.exec(texto);
+    const { ARISTAS, CENTROS } = await import('../src/puzzles/puppet-geo.js'), f = 'URFDLB'.indexOf(cara[1] || cara[2]);
+    const i = letras ? ARISTAS.find((a) => a.map((x) => 'URFDLB'[Math.floor(x / 9)]).join('') === letras[1]).find((x) => Math.floor(x / 9) === f) : CENTROS[f];
+    q.dataset.vieja = '1';
+    q.querySelector(`button[data-color="${real[i]}"]`).click();
+  }
+  assert.ok(p.estaResuelto(real), 'el cubo de la mano acaba resuelto');
+  // la lista de Tutoriales no los enseña; su enlace, sí
+  w.location.hash = '#/tutoriales';
+  await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
+  assert.doesNotMatch(ver('tutoriales').textContent, /Puppet/);
+  w.location.hash = '#/tutoriales/puppet-v2';
+  await hasta(() => /viXra/i.test(ver('tutoriales').textContent));
+  assert.deepEqual(errores, []);
+});
+
 test('app: Clover con jumbling: en la portada y en el selector, con su nota, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
   const caso = encodeURIComponent('UF+ BL+ UL');
   const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });

@@ -196,5 +196,11 @@
   "total": "43f9f589671ac3ea",
   "giros": { "B": "29bc31ea7f221672", "B'": "89034d697d09ac04", "B2": "05868597b71ee97b", "D": "73002a843bb09e5f", "D'": "357493af838e3770", "D2": "928ec09abdb75d26", "DBL": "2fb842e99285bd0e", "DBL'": "376eeea0c63bdc2a", "DFR": "5c71338c837c0bd7", "DFR'": "c203e0f29c4c54b1", "DLF": "2b8817f0a0e95d62", "DLF'": "430bdd9d27b78aac", "DRB": "6ac581ad045c7182", "DRB'": "0fe59b2b17279ca9", "F": "1d99318563c19207", "F'": "536e9969bdce39cc", "F2": "79138f09fef7532b", "L": "d181ce5b2fc4d30b", "L'": "3f1141cbfdc70329", "L2": "4360ddc65b2ce896", "R": "a46ef3ae3dc06893", "R'": "831ce2a91c3936b6", "R2": "d411c3fb9e5f07c6", "U": "c15cfd0dd33b1767", "U'": "28f32122d3a0fc4f", "U2": "d0e13caa5651f470", "UBR": "2fc8e4930f95d5ef", "UBR'": "7fc19bf429f92298", "UFL": "5f20f1ec7f059a1a", "UFL'": "4a77cc739748398d", "ULB": "732e32e07bfb4c14", "ULB'": "5bdf1b8901b93aad", "URF": "3ef108bf9bf90c11", "URF'": "2cc71e966c30d68c"
   }
+ },
+ "puppet-v2": {
+  "secuencia": [ "S'", "D'", "S'", "D", "E2", "R'", "E2", "M", "F2", "L'", "D", "F", "R2", "F", "M", "U2", "L", "B'", "D", "L", "M2" ],
+  "total": "009e571a65320dd2",
+  "giros": { "B": "a508ca056aec792d", "B'": "aa5e337b8ac5b951", "B2": "ac36b2320b06826e", "B2'": "ac36b2320b06826e", "D": "87bc0d888966b88d", "D'": "372aef1d0458bb3f", "D2": "85de0089f86b89ab", "D2'": "85de0089f86b89ab", "E": "242f394999b86fb0", "E'": "40568105adf8f186", "E2": "ff0fa2ffe3fb1dfc", "E2'": "ff0fa2ffe3fb1dfc", "F": "46d979ee2e2b1850", "F'": "13efb393be71424e", "F2": "b9460b6a783f7f81", "F2'": "b9460b6a783f7f81", "L": "10869244ba926e40", "L'": "ea243522e096b24b", "L2": "16b6bb90e4fab1f4", "L2'": "16b6bb90e4fab1f4", "M": "02a5cc602aecc1b3", "M'": "c55502397561b517", "M2": "f6114b81ad539685", "M2'": "f6114b81ad539685", "R": "054eedbfe6536ef3", "R'": "468cff3de210e8b2", "R2": "7bf9f3d5f65f9887", "R2'": "7bf9f3d5f65f9887", "S": "9d74d1c17c6f4873", "S'": "7f45b7c71b423119", "S2": "2f466b21bd320f7c", "S2'": "2f466b21bd320f7c", "U": "5c4e3231c96336a3", "U'": "63c1adb414ed891f", "U2": "0c52c48e0b7e2c5f", "U2'": "0c52c48e0b7e2c5f"
+  }
  }
 }

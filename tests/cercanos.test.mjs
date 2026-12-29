@@ -4,12 +4,12 @@
 import fs from 'node:fs';
 import { test } from './trozos.mjs';
 import { probarCercanos, casosPor } from './util.mjs';
-import { REGISTRO, cargarPuzzle } from '../src/puzzles/index.js';
+import { REGISTRO, OCULTOS, cargarPuzzle } from '../src/puzzles/index.js';
 
 const HUELLAS = JSON.parse(fs.readFileSync(new URL('./huellas.json', import.meta.url), 'utf8'));
 const CASOS_CERCA = casosPor(60, 12, 'CASOS_CERCA');
 
-for (const { id, nombre } of REGISTRO) {
+for (const { id, nombre } of [...REGISTRO, ...OCULTOS]) {
   test(`cerca del resuelto: ${nombre}, a 1, 2 y 3 giros, solución corta`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id);
     p.inicializar();

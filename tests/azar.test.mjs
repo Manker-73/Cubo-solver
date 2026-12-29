@@ -165,6 +165,25 @@ test('azar: Skewb 2x2 (SuperZ), reparto de los scrambles', { timeout: 3600000 },
   comprobarEstados(p, generar(N, (rng) => aplicarPerm(p.estadoAleatorio(rng), elegir(sujetar, p.geo.rotaciones))));
 });
 
+test('azar: Puppet Cube V2, reparto de los scrambles', { timeout: 3600000 }, async () => {
+  // (que el scramble deja ese estado, en puppet-v2.test.mjs) No se llega a todas las posturas de las esquinas, así que lo esperado se
+  // cuenta en todas las formas a las que sí; las aristas y los centros, por igual
+  const p = await cargarPuzzle('puppet-v2');
+  const { N_FORMAS, desdeMarco, distanciaForma } = await import('../src/puzzles/puppet-solver.js');
+  const { ARISTAS, CENTROS, ESQUINAS } = await import('../src/puzzles/puppet-geo.js');
+  const nada = ARISTAS.map((_, i) => i * 2), formas = [];
+  for (let f = 0; f < N_FORMAS; f++) if (distanciaForma(f) >= 0) formas.push(f);
+  const en = (sitios) => (e) => sitios.map((i) => e[i]).join();
+  const estados = generar(N, p.estadoAleatorio), base = formas.map((f) => desdeMarco(f, nada, 0));
+  for (const h of ESQUINAS.slice(1)) assert.ok(desviacion(contar(estados.map(en(h))), contar(base.map(en(h)))) < Z, `esquina ${h}`);
+  const lejos = (e) => p.puppet.distancia(e);
+  assert.ok(desviacion(contar(estados.map(lejos).filter((d) => d >= 9 && d <= 18)), contar(formas.map(distanciaForma).filter((d) => d >= 9 && d <= 18))) < Z, 'distancia de la forma');
+  for (const h of ARISTAS) assert.ok(desviacion(contar(estados.map(en(h))), new Map(ARISTAS.flatMap(([a, b]) => [[`${Math.floor(a / 9)},${Math.floor(b / 9)}`, 1], [`${Math.floor(b / 9)},${Math.floor(a / 9)}`, 1]]))) < Z, `arista ${h}`);
+  const centros = contar(estados.map(en(CENTROS)));
+  assert.equal(centros.size, 24);
+  assert.ok(desviacion(centros, new Map([...centros.keys()].map((k) => [k, 1]))) < Z, 'centros');
+});
+
 for (const id of ['siamese3', 'siamese6']) {
   test(`azar: Siamese (${id}), reparto de los scrambles`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id), S = p.siames, base = p.estadoResuelto();

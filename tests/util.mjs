@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { rngConSemilla } from '../src/core/rng.js';
 import { aplicarPerm } from '../src/core/perm.js';
+import { OCULTOS, cargarPuzzle, todosLosPuzzles } from '../src/puzzles/index.js';
 
 export const CASOS = parseInt(process.env.CASOS || '1000', 10);
 
@@ -31,6 +32,9 @@ const DIR_COMPLETO = path.join(path.dirname(fileURLToPath(import.meta.url)), 're
 // Las ejecuciones con menos casos no pisan los resultados de la suite completa (que se
 // citan en ESTADO.md): van a un directorio ignorado por git. GUARDAR=1 fuerza lo contrario.
 const DIR = COMPLETO || process.env.GUARDAR === '1' ? DIR_COMPLETO : path.join(DIR_COMPLETO, '..', '.resultados-parciales');
+
+/** Todos los puzzles, también los que están ocultos (en pruebas): se prueban como los demás. */
+export const todosConOcultos = async () => [...await todosLosPuzzles(), ...await Promise.all(OCULTOS.map((e) => cargarPuzzle(e.id)))];
 
 /** Guarda métricas de un test en tests/resultados/<nombre>.json (para ESTADO.md). */
 export function guardarResultado(nombre, datos) {

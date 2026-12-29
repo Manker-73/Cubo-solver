@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { raiz, ficherosDeTests, sePuedePartir, leerTiempos, repartir, crearTrozos, comprobarInformes } from '../scripts/reparto.mjs';
 import { AREAS, COMUN, COMPARTIDOS, areasDeFichero, deducirAreas } from '../scripts/areas.mjs';
-import { REGISTRO } from '../src/puzzles/index.js';
+import { REGISTRO, OCULTOS } from '../src/puzzles/index.js';
 
 const enDisco = fs.readdirSync(path.join(raiz, 'tests')).filter((f) => f.endsWith('.test.mjs')).sort();
 const partibles = enDisco.filter((f) => sePuedePartir(f));
@@ -150,7 +150,7 @@ test('areas: al cambiar un tutorial se prueba su página, y al cambiar un puzzle
     assert.ok(suyos.length && suyos.every((n) => casa('tutoriales', n)), inicio);
   }
   const deId = { fto: 'fto', clover: 'clover', 'clover-jumbling': 'clover' };
-  for (const { id, nombre, categoria } of REGISTRO) {
+  for (const { id, nombre, categoria } of [...REGISTRO, ...OCULTOS]) {
     const area = AREAS[id] ? id : deId[id] ?? { shapemods: 'shapemods', siamese: 'siamese', cuboids: 'cuboides', cuboides: 'cuboides' }[categoria];
     assert.ok(area, `${id} (${categoria}): sin área`);
     assert.ok(casa(area, `colocar: modelo de cada puzzle, ${nombre} (tipos y piezas fijas colocadas solas)`), `${id}: test:solo ${area} no prueba «Colocar piezas»`);
