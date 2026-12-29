@@ -5,7 +5,7 @@
 //
 // Un −1 es «no lo sé». Dos repartos distintos no se resuelven nunca con los mismos giros (con las esquinas puestas, cada estado
 // es una permutación distinta y unos giros dados solo deshacen una), así que si quedan varios hay que mirar: lo que se busca
-// es el camino más corto hasta que asome algo que no se sabe.
+// es el camino más corto hasta que asome algo que no se sabe. Con el cubo formado, solo con M, E y S, que no arrastran nada.
 
 import { aplicarPerm } from '../core/perm.js';
 import { ARISTAS, CENTROS, ESQUINAS, bloqueo, nombreGiro, permDe, tapadas } from './puppet-geo.js';
@@ -25,8 +25,8 @@ const MANERAS = ARISTAS.flatMap((f) => [[cara(f[0]), cara(f[1])], [cara(f[1]), c
 const BITS = Uint8Array.from({ length: 4096 }, (_, m) => { let n = 0; for (; m; m &= m - 1) n++; return n; });
 
 /**
- * @typedef {{ posibles: number, colores: number[][], estado: EstadoPegatinas }} Analisis
- *   posibles: repartos que encajan; colores: los que puede tener cada pegatina de arista o centro; estado: con lo que solo admite uno, puesto
+ * @typedef {{ posibles: number, colores: number[][], cuantos: number[][], estado: EstadoPegatinas }} Analisis
+ *   posibles: repartos que encajan; colores: los que puede tener cada pegatina de arista o centro; cuantos: en cuántos repartos tiene cada color; estado: con lo que solo admite uno, puesto
  */
 /**
  * Con las ocho esquinas puestas, los repartos de aristas y centros que encajan con lo que se sabe.
@@ -34,6 +34,7 @@ const BITS = Uint8Array.from({ length: 4096 }, (_, m) => { let n = 0; for (; m; 
  */
 export function analizar(e) {
   const colores = e.map(() => /** @type {number[]} */ ([]));
+  const cuantos = e.map(() => [0, 0, 0, 0, 0, 0]);
   const esquinasImpares = impar(esquinasDe(e));
   const rot = ROT_CENTROS.map((_, r) => r).filter((r) => CENTROS.every((i, k) => !(e[i] >= 0) || e[i] === ROT_CENTROS[r][k]));
   const caben = ARISTAS.map(([a, b]) => MANERAS.flatMap(([x, y], v) => ((!(e[a] >= 0) || e[a] === x) && (!(e[b] >= 0) || e[b] === y) ? [v] : [])));
@@ -60,14 +61,19 @@ export function analizar(e) {
       const d = detras[tras(m, s, v)];
       if (!d) continue;
       n += d;
-      ARISTAS[BITS[m]].forEach((i, k) => { if (!colores[i].includes(MANERAS[v][k])) colores[i].push(MANERAS[v][k]); });
+      ARISTAS[BITS[m]].forEach((i, k) => { cuantos[i][MANERAS[v][k]] += adelante[m * 4 + s] * d; if (!colores[i].includes(MANERAS[v][k])) colores[i].push(MANERAS[v][k]); });
     }
     detras[m * 4 + s] = n;
   }
-  for (const r of rot) if (adelante[4095 * 4 + (ROT_IMPAR[r] !== esquinasImpares ? 2 : 0)]) CENTROS.forEach((i, k) => { if (!colores[i].includes(ROT_CENTROS[r][k])) colores[i].push(ROT_CENTROS[r][k]); });
+  for (const r of rot) {
+    const n = adelante[4095 * 4 + (ROT_IMPAR[r] !== esquinasImpares ? 2 : 0)];
+    if (n) CENTROS.forEach((i, k) => { const c = ROT_CENTROS[r][k]; cuantos[i][c] += n; if (!colores[i].includes(c)) colores[i].push(c); });
+  }
   colores.forEach((l) => l.sort((a, b) => a - b));
-  return { posibles, colores, estado: e.map((c, i) => (!(c >= 0) && colores[i].length === 1 ? colores[i][0] : c)) };
+  return { posibles, colores, cuantos, estado: e.map((c, i) => (!(c >= 0) && colores[i].length === 1 ? colores[i][0] : c)) };
 }
+/** Cuánto aclara preguntar por una pegatina: repartos que quedarían de media (menos es mejor). @param {number[]} cuantos */
+export const quedarian = (cuantos) => { const n = cuantos.reduce((a, b) => a + b, 0); return cuantos.reduce((a, b) => a + (b * b) / n, 0); };
 /** Pegatinas de aristas y centros que se ven con el cubo junto y aún no se saben, en el orden de las caras. @param {EstadoPegatinas} e */
 export function porDecir(e) {
   const t = tapadas(e), l = [...CENTROS, ...ARISTAS.flat()].filter((i) => !t.has(i) && !(e[i] >= 0));
@@ -75,9 +81,9 @@ export function porDecir(e) {
 }
 /**
  * Los giros más cortos (todos posibles) hasta que asome algo que no se sabe; entre los igual de cortos, los que más enseñan.
- * @param {EstadoPegatinas} e con lo deducible ya puesto @returns {{ movimientos: Movimiento[], estado: EstadoPegatinas, pegatinas: number[] }}
+ * @param {EstadoPegatinas} e con lo deducible ya puesto @param {string} [capas] las que se pueden girar @returns {{ movimientos: Movimiento[], estado: EstadoPegatinas, pegatinas: number[] }}
  */
-export function hastaVer(e) {
+export function hastaVer(e, capas = 'MESURFDLB') {
   let capa = [{ movimientos: /** @type {Movimiento[]} */ ([]), estado: e }];
   const vistas = new Set([e.join()]);
   while (capa.length) {
@@ -86,7 +92,7 @@ export function hastaVer(e) {
     if (mejor) return mejor;
     /** @type {typeof capa} */
     const sig = [];
-    for (const x of capa) for (const c of 'MESURFDLB') for (const q of [1, -1, 2, -2]) {
+    for (const x of capa) for (const c of capas) for (const q of [1, -1, 2, -2]) {
       if (q === -2 && !bloqueo(x.estado, c, 2)) continue;
       if (bloqueo(x.estado, c, q)) continue;
       const mov = nombreGiro(c, q), estado = aplicarPerm(x.estado, permDe(mov)), k = estado.join();

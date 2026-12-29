@@ -13,7 +13,8 @@ import { ARISTAS, CAPAS, CENTROS, ESQUINAS, ORDEN_CAPAS, SITIO_ESQUINA, bloqueo,
 import {
   MARCO_INICIAL, N_FORMAS, ROT_CENTROS, aGiros, alMarco, alReves, crearTablas, desdeMarco, distanciaForma, leerArista, resolverMarco, tablasListas,
 } from './puppet-solver.js';
-import { analizar, esquinasDe, hastaVer, impar, porDecir } from './puppet-parcial.js';
+import { analizar, esquinasDe, hastaVer, impar, porDecir, quedarian } from './puppet-parcial.js';
+import { crearTablaDentro, tablaDentroLista, resolverDentro, resolverEsquinas } from './puppet-dentro.js';
 import { giro3D, miniatura, vista3D } from './puppet-vista.js';
 
 /** @import { EstadoPegatinas, GiroManual, Movimiento, OpcionesRender, OpcionesResolver, ResultadoResolver, Rng, Validacion } from '../core/tipos.js' */
@@ -111,24 +112,34 @@ function validar(e) {
 }
 
 // ---------- solver y scramble ----------
-/** @param {EstadoPegatinas} e @param {OpcionesResolver} [op] @returns {ResultadoResolver} */
+/**
+ * En dos fases: las esquinas, solo con giros de cara (da igual que se arrastre una capa del medio), y, con el cubo formado, las aristas y
+ * los centros con los menos giros de cara. Entre las dos se para a comprobar lo de dentro (`parada`).
+ * @param {EstadoPegatinas} e @param {OpcionesResolver} [op] @returns {ResultadoResolver}
+ */
 function resolver(e, op = {}) {
-  const t0 = performance.now(), v = validar(e);
+  const t0 = performance.now(), v = validar(e), ms = () => performance.now() - t0;
   if (!v.valido) return { ok: false, errores: v.errores };
-  const a = analizar(e);
-  if (a.posibles > 1) {
-    // de lo que asoma, se pregunta por lo que más puede variar
-    const r = hastaVer(a.estado), { colores } = analizar(r.estado);
-    const pegatina = r.pegatinas.reduce((x, y) => (colores[y].length > colores[x].length ? y : x));
-    return { ok: true, movimientos: r.movimientos, fases: null, ms: performance.now() - t0, pregunta: { pegatina, colores: colores[pegatina], posibles: a.posibles, lugar: lugar(pegatina) } };
+  const a = analizar(e), sabido = a.posibles === 1;
+  // (de lo que no se sabe, en el marco va cualquier cosa: solo cuentan las esquinas)
+  const s = sabido ? alMarco(a.estado) : { ...alMarco(e), aristas: Uint8Array.from(ARISTAS, (_, k) => k * 2), centros: 0 };
+  if (s.forma !== 0) {
+    const { pasos, dentro } = resolverEsquinas(s, { alProgreso: op.alProgreso, soloEsquinas: !sabido });
+    const movimientos = aGiros(s.forma, [...pasos, ...(dentro ? dentro.pasos : [])], s.marco), en = pasos.length;
+    if (!movimientos) throw new Error('Puppet: giro bloqueado en la solución.');
+    const fases = [{ nombre: 'Esquinas', grupo: 'geometria', inicio: 0, fin: en }];
+    if (movimientos.length > en) fases.push({ nombre: 'Aristas y centros', grupo: 'permutacion', inicio: en, fin: movimientos.length });
+    return { ok: true, movimientos, fases, ms: ms(), parada: { en, faltan: !sabido } };
   }
-  const s = alMarco(a.estado);
-  const { pasos, corte } = resolverMarco(s, { ...(typeof op.nodos === 'number' ? { nodos: op.nodos } : {}), alProgreso: op.alProgreso });
-  const movimientos = aGiros(s.forma, pasos, s.marco), hasta = aGiros(s.forma, pasos.slice(0, corte), s.marco);
-  if (!movimientos || !hasta) throw new Error('Puppet: giro bloqueado en la solución.');
-  const fin = hasta.length, n = movimientos.length;
-  const fases = [{ nombre: 'Volver al cubo', grupo: 'geometria', inicio: 0, fin }, { nombre: 'Aristas y centros', grupo: 'permutacion', inicio: fin, fin: n }].filter((f) => f.fin > f.inicio);
-  return { ok: true, movimientos, fases, ms: performance.now() - t0 };
+  if (!sabido) {
+    // con el cubo formado, solo M, E y S; de lo que asoma, se pregunta por lo que más aclara
+    const r = hastaVer(a.estado, 'MES'), { colores, cuantos } = analizar(r.estado);
+    const pegatina = r.pegatinas.reduce((x, y) => (quedarian(cuantos[y]) < quedarian(cuantos[x]) ? y : x));
+    return { ok: true, movimientos: r.movimientos, fases: null, ms: ms(), pregunta: { pegatina, colores: colores[pegatina], posibles: a.posibles, lugar: lugar(pegatina) } };
+  }
+  const { pasos } = resolverDentro(s, { alProgreso: op.alProgreso }), movimientos = aGiros(0, pasos, s.marco);
+  if (!movimientos) throw new Error('Puppet: giro bloqueado en la solución.');
+  return { ok: true, movimientos, fases: movimientos.length ? [{ nombre: 'Aristas y centros', grupo: 'permutacion', inicio: 0, fin: movimientos.length }] : null, ms: ms() };
 }
 /** Un estado de los posibles (con la esquina pequeña en URF), todos con la misma probabilidad. @param {Rng} rng @param {boolean} [deformado] */
 function azarMarco(rng, deformado = false) {
@@ -154,7 +165,7 @@ export default definirPuzzle({
   nombre: 'Puppet Cube V2',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
   nota: 'Un 3x3 con siete de sus ocho esquinas agrandadas, de MoYu (2020): resuelto parece un cubo de 4x4x4 y mezclado, casi nada. Los bloques chocan entre ellos a mitad de giro, así que muchas veces una capa solo gira hacia un lado: R2 es media vuelta en sentido horario y R2\', en sentido antihorario.',
-  descripcion: 'Una solución corta (unos 21 giros) con cada giro en el sentido en que se puede: primero vuelve a la forma de cubo y, por el camino, va colocando aristas y centros. Si hay piezas que no se ven, te lleva hasta donde asoman y pregunta.',
+  descripcion: 'Dos fases, unos 23 giros. Primero las esquinas, solo con giros de cara; para empezar basta con decir cómo están ellas. Con el cubo formado, comprueba lo de dentro y sigue con las aristas y los centros, casi todo con M, E y S. Al girar una cara, sujeta la capa del medio: las esquinas la arrastran.',
   tipoScramble: 'estado aleatorio: acaba siempre deformado, sin giros bloqueados',
   scrambleSolo3D: true,
   costeScramble: 3500,
@@ -197,16 +208,17 @@ export default definirPuzzle({
         const errores = erroresEsquinas(e);
         if (errores.length) return { errores: ESQUINAS.flat().some((i) => !(e[i] >= 0)) ? [] : errores, posibles: 0, colores: null, estado: e, porDecir: [] };
         const a = analizar(e);
-        return { errores: a.posibles ? [] : erroresDentro(e), posibles: a.posibles, colores: a.colores, estado: a.estado, porDecir: a.posibles ? porDecir(a.estado) : [] };
+        return { errores: a.posibles ? [] : erroresDentro(e), posibles: a.posibles, colores: a.colores, estado: a.estado, porDecir: a.posibles ? porDecir(a.estado) : [], basta: a.posibles > 1 && alMarco(e).forma !== 0 };
       },
     },
   },
   inicializar() {
-    const t0 = performance.now(), yaEstaba = tablasListas();
+    const t0 = performance.now(), yaEstaba = tablasListas() && tablaDentroLista();
     crearTablas();
+    crearTablaDentro();
     return { ms: performance.now() - t0, yaEstaba };
   },
-  estaInicializado: tablasListas,
+  estaInicializado: () => tablasListas() && tablaDentroLista(),
   validar,
   resolver,
   estadoAleatorio: (/** @type {Rng} */ rng) => { const s = azarMarco(rng); return desdeMarco(s.forma, s.aristas, s.centros); },

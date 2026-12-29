@@ -41,7 +41,9 @@ const LINEA = { error: 'error m-0 font-medium text-error', ok: 'ok m-0 font-medi
  *   alCambiarModo?: (modo: '2d' | '3d') => void,
  *   paleta?: ColorPaleta[],
  *   renombrar?: (texto: string) => string,
+ *   inicial?: { estado: EstadoPegatinas, corregir: boolean } | null,
  * }} OpcionesColocar
+ *   inicial (modo guiado): las esquinas ya puestas y, de lo demás, lo que se ve; corregir: el usuario cambia lo que no coincida.
  *   paleta y renombrar (sesión «colores personalizados»): colores con los que se dibuja y nombres de
  *   color del usuario en los textos; solo presentación.
  * @typedef {{ tipo: 'hueco', h: number } | { tipo: 'grupo', g: number } | { tipo: 'bloque', b: number } | { tipo: 'pegatina', i: number } | null} Seleccion
@@ -83,7 +85,14 @@ export function abrirColocar(doc, op) {
   /** Qué deshace cada «Deshacer»: un cambio de la sesión (null) o los colores que había. @type {Array<{ dichas: Map<number, number>, sinVer: Set<number> } | null>} */
   let pasos = [];
   /** Lo colocado más los colores dichos (sin una pegatina, para volver a elegirla). @param {number} [sin] */
-  const estadoG = (sin = -1) => S.estado().map((c, i) => (c >= 0 ? c : i !== sin ? dichas.get(i) ?? -1 : -1));
+  const estadoG = (sin = -1) => sin < 0 && sinCambios() ? /** @type {NonNullable<typeof op.inicial>} */ (op.inicial).estado : S.estado().map((c, i) => (c >= 0 ? c : i !== sin ? dichas.get(i) ?? -1 : -1));
+  /** (corrigiendo) Los colores con los que se abrió: si no se cambia ninguno, vale el estado entero, también lo que no se ve. */
+  let deInicio = '';
+  const huellaDichas = () => [...S.estado(), '', ...S.estado().map((_, i) => dichas.get(i) ?? -1)].join();
+  const sinCambios = () => !!op.inicial && op.inicial.corregir && deInicio !== '' && huellaDichas() === deInicio;
+  /** Con las esquinas ya se puede empezar; true si aun así se quiere decir lo demás. */
+  let quiereMas = false;
+  const basta = () => esquinasPuestas() && !quiereMas && !!analizarG().basta;
   /** @type {{ clave: string, a: import('../core/tipos.js').AnalisisGuiado } | null} */
   let analisis = null;
   function analizarG() {
@@ -101,13 +110,14 @@ export function abrirColocar(doc, op) {
   function siguienteG() {
     const h = M.piezas.find((x) => x.pegatinas.length === 3 && !S.colocada(x.id));
     if (h) { sel = { tipo: 'hueco', h: h.id }; verHueco(h.id); return; }
-    const l = porPreguntar();
+    const l = basta() ? [] : porPreguntar();
     sel = l.length ? { tipo: 'pegatina', i: l[0] } : null;
     if (l.length) verPegatina(l[0]);
   }
   /** @param {number} i @param {number | null} c null: no la veo */
   function decir(i, c) {
     pasos.push({ dichas: new Map(dichas), sinVer: new Set(sinVer) });
+    quiereMas = true;
     if (c === null) { sinVer.add(i); dichas.delete(i); } else { dichas.set(i, c); sinVer.delete(i); }
     aviso = null;
     siguienteG();
@@ -310,9 +320,32 @@ export function abrirColocar(doc, op) {
     pintar();
   }
   function deshacerSesion() { accion(() => { if (!S.deshacer()) throw new Error('No hay nada que deshacer.'); }); }
-  function vaciar() { sel = null; dichas = new Map(); sinVer = new Set(); accion(() => S.vaciar()); if (G) { pasos = []; empezarG(); } }
-  /** Pone la pieza de referencia y elige el primer hueco. */
+  function vaciar() {
+    // (con las esquinas ya puestas desde la solución, solo los colores)
+    if (G && op.inicial) { pasos.push({ dichas: new Map(dichas), sinVer: new Set(sinVer) }); dichas = new Map(); sinVer = new Set(); aviso = null; siguienteG(); pintar(); comprobar(); return; }
+    quiereMas = false;
+    sel = null; dichas = new Map(); sinVer = new Set(); accion(() => S.vaciar());
+    if (G) { pasos = []; empezarG(); }
+  }
+  /** Pone la pieza de referencia (o todas las esquinas y lo que se ve de `inicial`) y elige el primer hueco. */
   function empezarG() {
+    if (op.inicial) {
+      const e = op.inicial.estado, solo = e.map(() => -1);
+      for (const x of M.piezas) {
+        if (x.pegatinas.length !== 3) continue;
+        const suyos = x.pegatinas.map((i) => e[i]), clave = suyos.slice().sort().join();
+        S.colocar(x.id, M.grupos.findIndex((g) => g.colores.slice().sort().join() === clave));
+        for (let v = 0; v < 3 && x.pegatinas.some((i) => S.estado()[i] !== e[i]); v++) S.girar(x.id);
+        x.pegatinas.forEach((i) => { solo[i] = e[i]; });
+      }
+      for (const i of /** @type {NonNullable<typeof G>} */ (G).analizar(solo).porDecir) if (e[i] >= 0) dichas.set(i, e[i]);
+      deInicio = huellaDichas();
+      pasos = [];
+      siguienteG();
+      pintar();
+      comprobar();
+      return;
+    }
     const h = M.huecoDePegatina[/** @type {NonNullable<typeof G>} */ (G).primera[0]];
     S.colocar(h, M.piezas[h].grupo);
     pasos = [];
@@ -429,7 +462,8 @@ export function abrirColocar(doc, op) {
   function pintarGuia(cont, ayuda) {
     const g = /** @type {NonNullable<typeof G>} */ (G);
     if (sel && sel.tipo === 'pegatina') {
-      const i = sel.i, colores = (g.analizar(estadoG(i)).colores || [])[i] || [];
+      // (corrigiendo, lo demás puede estar aún mal: se ofrecen todos)
+      const i = sel.i, colores = op.inicial && op.inicial.corregir ? paleta.map((_, c) => c) : (g.analizar(estadoG(i)).colores || [])[i] || [];
       ayuda.textContent = R(`¿De qué color es ${g.lugar(i)}? Es la marcada.`);
       const fila = doc.createElement('div');
       fila.className = 'colocar-colores flex flex-wrap gap-2';
@@ -458,6 +492,15 @@ export function abrirColocar(doc, op) {
     if (sel) return false;
     const a = esquinasPuestas() ? analizarG() : null;
     if (!a || a.errores.length) return false;
+    if (basta()) {
+      ayuda.textContent = 'Con las esquinas basta para la primera fase. Las aristas y los centros se piden después, con el cubo ya formado, que es cuando mejor se ven.';
+      const b = doc.createElement('button');
+      b.type = 'button'; b.className = BOTON; b.id = 'colocar-mas'; b.textContent = 'Ponerlos ya';
+      b.addEventListener('click', () => { quiereMas = true; siguienteG(); pintar(); });
+      cont.appendChild(b);
+      return true;
+    }
+    if (op.inicial && op.inicial.corregir) { ayuda.textContent = 'Toca cada pegatina que no sea como en tu cubo y di su color. Las esquinas ya están.'; return true; }
     ayuda.textContent = a.posibles === 1 ? 'Ya se sabe dónde está cada pieza.' : porPreguntar().length ? 'Toca una pegatina gris que se vea en tu cubo y di su color.' : 'Lo que queda en gris no se ve en tu cubo. Si sabes alguna, tócala; si no, déjala así.';
     return true;
   }
@@ -520,7 +563,7 @@ export function abrirColocar(doc, op) {
       fila.appendChild(b);
     };
     const n = S.disposiciones(h);
-    if (G) boton('colocar-otra', 'Siguiente →', !esquinasPuestas() || porPreguntar().length > 0, () => { aviso = null; siguienteG(); pintar(); }, 'Pasar a lo siguiente que falta');
+    if (G) boton('colocar-otra', 'Siguiente →', !esquinasPuestas() || basta() || porPreguntar().length > 0, () => { aviso = null; siguienteG(); pintar(); }, 'Pasar a lo siguiente que falta');
     boton('colocar-girar', 'Girar', n > 1, girar, enBloque ? 'Otra orientación del bloque que pasa por este hueco' : 'Otra orientación de la pieza');
     if (enBloque) boton('colocar-siguiente', 'Siguiente posición', S.posicionesBloque(c.bloque) > 1, siguiente, 'Otra posición en la que cabe el bloque entero');
     // una pieza fija sin alternativa (centro del 3x3) volvería sola a su sitio: no se quita
@@ -596,6 +639,7 @@ export function abrirColocar(doc, op) {
   function faltanG() {
     const n = M.piezas.filter((x) => x.pegatinas.length === 3 && !S.colocada(x.id)).length;
     if (n) return `${n === 1 ? 'Falta 1 esquina' : `Faltan ${n} esquinas`}`;
+    if (basta()) return 'Listo';
     const c = porPreguntar().length;
     return c ? `${c === 1 ? 'Falta 1 color' : `Faltan ${c} colores`} a la vista` : 'Listo';
   }
@@ -614,9 +658,10 @@ export function abrirColocar(doc, op) {
     if (G) {
       const a = analizarG();
       for (const e of a.errores) lineas.push({ tipo: 'error', texto: e });
-      if (listo() && r === 'valido' && a.posibles > 1) {
+      if (listo() && r === 'valido' && basta()) lineas.push({ tipo: 'ok', texto: 'Las esquinas están bien. Pulsa «Aplicar y salir» y luego «Resolver».' });
+      else if (listo() && r === 'valido' && a.posibles > 1) {
         const n = porPreguntar().length;
-        lineas.push({ tipo: n ? 'info' : 'ok', texto: `Con lo que has puesto, tu cubo puede estar de ${a.posibles.toLocaleString('es-ES')} maneras. ${n ? 'Di también los colores que se ven y quedarán menos.' : 'Pulsa «Aplicar y salir» y «Resolver»: te llevará hasta donde asome lo que falta y te preguntará.'}` });
+        lineas.push({ tipo: n ? 'info' : 'ok', texto: `Con lo que has puesto, tu cubo puede estar de ${a.posibles.toLocaleString('es-ES')} maneras. ${n ? 'Di también los colores que se ven y quedarán menos.' : 'Pulsa «Aplicar y salir» y sigue la solución: donde asome lo que falta, te preguntará.'}` });
       }
     }
     if (listo() && !(G && r === 'valido' && analizarG().posibles > 1)) {
@@ -699,7 +744,7 @@ export function abrirColocar(doc, op) {
 
   pintar();
   accion(() => { /* colocar solas las piezas fijas (centros del 3x3…) */ });
-  if (G) { empezarG(); aviso = G.instrucciones; tipoAviso = 'info'; pintarEstado(); }
+  if (G) { empezarG(); if (!op.inicial) { aviso = G.instrucciones; tipoAviso = 'info'; } pintarEstado(); }
   /** @type {HTMLElement} */ ($('colocar-titulo')).focus({ preventScroll: true });
 
   return {

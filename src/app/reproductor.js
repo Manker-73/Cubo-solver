@@ -10,6 +10,7 @@
 //   estadoEn(k)      estado del paso k (para mostrarlo al final de cada animación)
 //   vista()          vista 3D activa o null (2D)
 //   puzzle()         puzzle actual (vista3D)
+//   pararEn(k)       (opcional) al reproducir, pararse en ese paso (se sigue pulsando otra vez)
 //   alCambiar()      redibujar (texto del paso, lista, 2D...)
 //   ms()             duración de un giro animado; pausa() y pausa3D(), entre pasos al reproducir (en 2D y en 3D)
 
@@ -99,7 +100,7 @@ export function crearReproductor(o) {
       (async () => {
         while (sigo() && o.leer() < o.total()) {
           await mover(1);
-          if (!sigo()) break;
+          if (!sigo() || (o.pararEn && o.pararEn(o.leer()))) break;
           await pausa.esperar();
         }
         if (sigo()) { reproduciendo = false; o.alCambiar(); }

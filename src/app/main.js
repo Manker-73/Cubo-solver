@@ -275,6 +275,8 @@ const repSol = crearReproductor({
   transicion: (k) => { const antes = estadoSolucionEn(k); return [{ antes, partes: st.p.giro3D(antes, st.sol.movimientos[k]) }]; },
   vista: () => (st.sol ? vista3D('editor') : null),
   puzzle: () => st.p,
+  // (Puppet Cube V2) entre las dos fases, a comprobar lo de dentro
+  pararEn: (k) => !!st.sol && !!st.sol.parada && !st.sol.parada.vista && k === st.sol.parada.en,
   alCambiar: () => pintarEditor(),
   ms: ms3D,
   pausa: () => 550 / st.velocidad,
@@ -388,7 +390,8 @@ function pintarBotonesEditor() {
   pintarGirosManuales(no);
   pintarBotonColocar();
 }
-function abrirEditorColocar() {
+/** @param {{ estado: number[], corregir: boolean } | null} [inicial] (Puppet Cube V2) con lo que ya se sabe puesto; al aplicar, se resuelve */
+function abrirEditorColocar(inicial = null) {
   const p = st.p;
   // shape mods (noche 16): se colocan piezas sobre un puzzle adaptador (estado = marcas) y al aplicar se
   // convierte al estado por piezas del puzzle
@@ -409,6 +412,7 @@ function abrirEditorColocar() {
     renombrar: T,
     bloques,
     rotaciones,
+    inicial,
     webgl: st.webgl,
     modo: st.modo.edicion,
     alCambiarModo: (m) => { st.modo.edicion = m; guardarModos(); },
@@ -424,10 +428,11 @@ function abrirEditorColocar() {
       st.editorCargado = null;
       limpiarMensajes();
       if (v.resultado === 'sin-comprobar') mensaje('aviso', 'Estado introducido sin comprobar del todo: puedes intentar resolverlo.');
-      else if (p.colocarPiezas.guiado && estado.some((c) => c < 0)) mensaje('ok', 'Estado introducido: hay piezas que no se ven. Pulsa «Resolver» y te llevará hasta donde asoman.');
+      else if (p.colocarPiezas.guiado && estado.some((c) => c < 0)) mensaje('ok', 'Estado introducido: pulsa «Resolver». Lo que aún no se sabe se preguntará cuando haga falta.');
       else mensaje('ok', 'Estado introducido y válido: pulsa «Resolver».');
       pintarEditor();
       $('resolver').focus({ preventScroll: true });
+      if (inicial) resolver();
     },
     alCerrar: () => { editorColocar = null; },
   });
@@ -1188,6 +1193,40 @@ function preguntar(p, { pregunta, movimientos }, base) {
   m.appendChild(fila);
 }
 
+/**
+ * (Puppet Cube V2) La solución va en dos fases, con una parada entre ellas: las esquinas arrastran las capas del medio, así que con el
+ * cubo formado se mira si lo de dentro coincide con el dibujo y, si no (o si no se había dicho), se corrige y se sigue desde ahí.
+ */
+function pintarParada() {
+  const x = st.sol && st.sol.parada;
+  if (!x) return;
+  if (st.paso > x.en) x.vista = true;
+  const toca = st.paso < x.en ? 'fase1' : x.vista ? 'fase2' : 'parada';
+  if (x.dicho === toca) return;
+  x.dicho = toca;
+  limpiarMensajes();
+  const n = st.sol.movimientos.length;
+  if (toca === 'fase1') { mensaje('ok', `Fase 1 de 2, las esquinas: ${x.en} ${x.en === 1 ? 'giro' : 'giros'} de cara. Al girar cada una, sujeta la capa del medio para que no se vaya con ella. Si aun así se mueve, sigue: se corrige al final de la fase.`); return; }
+  if (toca === 'fase2') {
+    const medios = st.sol.movimientos.slice(x.en).filter((m) => /^[MES]/.test(m)).length, caras = n - x.en - medios;
+    mensaje('ok', `Fase 2 de 2, aristas y centros: ${caras} ${caras === 1 ? 'giro' : 'giros'} de cara y ${medios} de M, E y S. En los de cara, sujeta bien la capa del medio.`);
+    return;
+  }
+  const m = mensaje('info', x.faltan ? 'Ya tienes el cubo. Ahora di de qué color son las aristas y los centros que ves.' : 'Ya tienes el cubo. ¿Coincide lo de dentro? Compara las aristas y los centros con el dibujo: si se ha arrastrado una capa del medio, no serán iguales.');
+  m.classList.add('parada');
+  const fila = document.createElement('div');
+  fila.className = 'mt-2 flex flex-wrap gap-2';
+  const boton = (id, texto, alPulsar) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = C.BOTON_PEQUENO; b.id = id; b.textContent = texto;
+    b.addEventListener('click', alPulsar);
+    fila.appendChild(b);
+  };
+  if (!x.faltan && n > x.en) boton('parada-si', 'Sí, coincide', () => { x.vista = true; pintarParada(); });
+  boton('parada-no', x.faltan ? 'Poner aristas y centros' : 'No, corregirlo', () => { if (!ocupado()) abrirEditorColocar({ estado: estadoMostrado(), corregir: !x.faltan }); });
+  m.appendChild(fila);
+}
+
 function pintarEditor() {
   const p = st.p;
   pintarBotonesEditor();
@@ -1390,10 +1429,11 @@ async function resolver() {
       mensaje('ok', 'El puzzle ya está resuelto.');
       return;
     }
-    st.sol = { movimientos: r.movimientos, base: estado, ms: r.ms, fases: r.fases || null, pregunta: !!r.pregunta, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
+    st.sol = { movimientos: r.movimientos, base: estado, ms: r.ms, fases: r.fases || null, pregunta: !!r.pregunta, parada: r.parada ? { ...r.parada, vista: false, dicho: '' } : null, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
     st.paso = 0;
     pintarVistas();
-    if (!r.pregunta) mensaje('ok', 'Estado válido. Sigue la solución paso a paso con los controles.');
+    if (r.parada) pintarParada();
+    else if (!r.pregunta) mensaje('ok', 'Estado válido. Sigue la solución paso a paso con los controles.');
   } catch (err) {
     if (!vigente()) return;
     limpiarMensajes();
@@ -1464,7 +1504,8 @@ function pintarSolucion() {
   ubicarMensajes();
   if (!st.sol) { caja.hidden = true; if (listasVelocidad) listasVelocidad.r.cerrar(); return; }
   caja.hidden = false;
-  const n = st.sol.movimientos.length;
+  if (st.sol.parada && !ocupado()) pintarParada();
+  const n = st.sol.movimientos.length, alCubo = !!st.sol.parada && st.sol.parada.en === n && st.sol.parada.faltan;
   const largo = st.p.describirLongitud ? st.p.describirLongitud(st.sol.movimientos) : `${n} movimiento${n === 1 ? '' : 's'}`;
   if (st.sol.vendado) $('sol-resumen').textContent = resumenVendado(largo);
   else $('sol-resumen').textContent = `${largo} · ${Math.max(1, Math.round(st.sol.ms))} ms`;
@@ -1519,9 +1560,9 @@ function pintarSolucion() {
     if (top < ol.scrollTop || top > ol.scrollTop + ol.clientHeight - li.offsetHeight) ol.scrollTop = Math.max(0, top - ol.clientHeight / 2);
   }
   const txtFase = actual && st.paso > 0 && st.paso < n ? ` · ${nombreFase(actual.nombre)}` : '';
-  $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? (st.sol.pregunta ? `Mira la pegatina marcada (${n}/${n})` : `Resuelto (${n}/${n})`) : `Paso ${st.paso}/${n}${txtFase}`;
+  $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? (st.sol.pregunta ? `Mira la pegatina marcada (${n}/${n})` : alCubo ? `Cubo formado (${n}/${n})` : `Resuelto (${n}/${n})`) : `Paso ${st.paso}/${n}${txtFase}`;
   // el giro que toca (el que se está haciendo, si se está girando) y los que vienen
-  $('giro-actual').textContent = st.sol.movimientos[st.paso] ?? (st.sol.pregunta ? 'Mira la marca' : 'Resuelto');
+  $('giro-actual').textContent = st.sol.movimientos[st.paso] ?? (st.sol.pregunta ? 'Mira la marca' : alCubo ? 'Cubo formado' : 'Resuelto');
   $('giros-siguientes').replaceChildren(...st.sol.movimientos.slice(st.paso + 1, st.paso + 13).map((m) => { const s = document.createElement('span'); s.textContent = m; return s; }));
   $('r-play').textContent = repSol.reproduciendo ? '❚❚' : '▶';
   $('r-play').setAttribute('aria-label', repSol.reproduciendo ? 'Pausar' : 'Reproducir');
@@ -1937,13 +1978,13 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
     pintarEditor();
   });
   $('resolver').addEventListener('click', resolver);
-  $('colocar-piezas').addEventListener('click', abrirEditorColocar);
+  $('colocar-piezas').addEventListener('click', () => abrirEditorColocar());
   $('colores').addEventListener('click', abrirPanelColores);
 
   $('r-inicio').addEventListener('click', () => repSol.irA(0));
   $('r-atras').addEventListener('click', () => { repSol.parar(); repSol.atras(); });
   $('r-adelante').addEventListener('click', () => { repSol.parar(); repSol.adelante(); });
-  $('r-fin').addEventListener('click', () => repSol.irA(Infinity));
+  $('r-fin').addEventListener('click', () => { const x = st.sol && st.sol.parada; repSol.irA(x && !x.vista && st.paso < x.en ? x.en : Infinity); });
   $('r-play').addEventListener('click', () => { if (st.sol) repSol.alternar(); });
   const lista = (boton, marco) => crearListaVelocidad({ boton: $(boton), marco: $(marco), leer: () => st.velocidad, elegir: cambiarVelocidad });
   listasVelocidad = { s: lista('s-velocidad', 'rep-scramble'), r: lista('r-velocidad', 'rep-solucion') };

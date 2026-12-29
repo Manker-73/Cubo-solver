@@ -413,11 +413,18 @@ export const CONSEJOS_TIME_MACHINE = {
         ],
       },
       {
-        titulo: 'El orden recomendado',
+        titulo: 'Sujeta la capa del medio',
         texto: [
-          'Primero las esquinas, con el método que ya uses para el 2x2 y sin mirar los diales. Después, los diales.',
-          'Así cada color de dial ya tiene su cara: la de sus esquinas. Girar un dial no mueve las esquinas, y una capa que se gira y se deshace, tampoco.',
-          'Completa los diales de uno en uno; mientras quedan varios por hacer, intercambia muchos sectores a la vez. Cuando cinco están completos, el sexto también lo está.',
+          'Al girar R, L, U, D, F o B, las esquinas agrandadas rozan la capa del medio de al lado y a veces se la llevan. Sujétala con los dedos mientras giras la cara.',
+          'Al revés no pasa: M, E y S giran sin mover ninguna esquina.',
+        ],
+      },
+      {
+        titulo: 'Fase 1: las esquinas',
+        texto: [
+          'Olvida las aristas y los centros y piensa solo en las ocho esquinas, como en un 2x2: hay que devolver cada bloque a su rincón hasta que vuelva a ser un cubo. Bastan los giros de cara.',
+          'Si en esta fase se arrastra una capa del medio, no importa: no cambia ninguna esquina.',
+          'No coloques antes las aristas: al mover los bloques se mezcla otra vez todo lo de dentro.',
         ],
       },
       {
@@ -546,7 +553,7 @@ export const CONSEJOS_PUPPET_V2 = {
   tipo: 'consejos',
   puzzle: 'puppet-v2',
   herramienta: '#/shapemods/puppet-v2',
-  resumen: 'Un 3x3 con siete esquinas agrandadas que chocan entre ellas: primero, como un 2x2 hasta recuperar el cubo; después, aristas y centros con las capas del medio.',
+  resumen: 'Un 3x3 con siete esquinas agrandadas que chocan entre ellas: primero las esquinas, como en un 2x2, hasta recuperar el cubo; después, aristas y centros, casi todo con las capas del medio.',
   notacion: {
     texto: [
       'La del 3x3 de dentro, con la esquina pequeña arriba, delante y a la derecha: U, D, R, L, F y B, y las capas del medio, M (gira como L), E (como D) y S (como F).',
@@ -584,7 +591,7 @@ export const CONSEJOS_PUPPET_V2 = {
         ],
       },
       {
-        titulo: 'Con forma de cubo, pero con bloques cambiados',
+        titulo: 'Fase 1: con forma de cubo, pero con bloques cambiados',
         texto: [
           'Los tres bloques de 2x2 son iguales de forma, y los tres en L también. Puedes tener un cubo perfecto con dos cambiados de sitio: se ve porque los colores de una cara no casan.',
           'Estos algoritmos cambian dos bloques y vuelven a dejar el cubo. Mueven también aristas, así que úsalos antes de ocuparte de ellas.',
@@ -595,8 +602,16 @@ export const CONSEJOS_PUPPET_V2 = {
         ],
       },
       {
-        titulo: 'Aristas y centros',
+        titulo: 'La parada: mira lo de dentro',
         texto: [
+          'Con el cubo formado y todas las esquinas en su sitio, compara las aristas y los centros con el dibujo de la solución. Si alguna capa se arrastró por el camino, no coincidirán.',
+          'En ese caso pulsa «No, corregirlo» y cambia los colores que no sean iguales: la segunda fase se calcula desde lo que tienes. Solo quedan tapadas tres aristas y tres centros; si hacen falta, te preguntará tras girar M, E o S.',
+        ],
+      },
+      {
+        titulo: 'Fase 2: aristas y centros',
+        texto: [
+          'Con el cubo formado, las aristas y los centros se mueven con M, E y S y algún giro de cara que se deshace. Gira una sola cara cada vez y devuélvela a su sitio antes de tocar otra: así nunca se bloquea nada.',
           'En un cubo entero hay tres aristas y tres centros que no se ven, así que conviene ir asomándolos con M, E y S. Lleva primero los centros a sus colores y después las aristas del bloque más grande; al final quedan las de la capa de la esquina pequeña.',
           'Los cuatro algoritmos mueven solo tres aristas de arriba. Para usarlos con otras, súbelas antes con capas del medio, haz el algoritmo y deshaz esos giros en orden contrario. También puedes sujetar el cubo con otra cara arriba.',
           'Con las esquinas en su sitio, nunca quedan dos aristas cambiadas ni una sola volteada: si lo parece, mira los centros.',
@@ -614,6 +629,7 @@ export const CONSEJOS_PUPPET_V2 = {
           'Forzar un giro bloqueado: los bloques pueden saltar y el cubo queda en una forma a la que no se llega girando.',
           'Colocar aristas antes de tener el cubo: se pierden en cuanto muevas un bloque.',
           'Buscar una pieza que no asoma. Si no la encuentras, está debajo de un bloque: gira una capa del medio.',
+          'Seguir la segunda fase tras arrastrar una capa: lo que queda ya no vale. Vuelve a meter lo que ves y resuelve otra vez.',
         ],
       },
     ],

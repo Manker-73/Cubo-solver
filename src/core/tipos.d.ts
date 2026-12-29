@@ -103,6 +103,11 @@ export interface ResolverOk {
    * hacerlos), y hay que decir de qué color es. `posibles`: estados que encajan con lo que se sabe.
    */
   pregunta?: { pegatina: number; colores: number[]; posibles: number; lugar: string };
+  /**
+   * (Puppet Cube V2) Tras `en` giros hay que pararse a mirar si lo de dentro coincide con lo dibujado. `faltan`: no se sabía cómo estaba, así
+   * que la solución acaba ahí y hay que decirlo para seguir.
+   */
+  parada?: { en: number; faltan: boolean };
 }
 
 export interface ResolverError {
@@ -434,6 +439,8 @@ export interface AnalisisGuiado {
   estado: EstadoPegatinas;
   /** Pegatinas que se ven por fuera y aún no se saben. */
   porDecir: number[];
+  /** Con lo puesto ya se puede empezar a resolver: lo demás se pide más adelante. */
+  basta?: boolean;
 }
 
 export interface PiezaColocar {

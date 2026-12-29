@@ -11,7 +11,8 @@ import { aplicarPerm } from '../src/core/perm.js';
 import { crearEscena3D } from '../src/app/escena3d.js';
 import { consejosVisibles, TUTORIALES_CONSEJOS } from '../src/app/secciones.js';
 import { ARISTAS, CAPAS, CENTROS, ESQUINAS, UNIDADES, bloqueo, leerGiro, nombreGiro, permDe, tapadas } from '../src/puzzles/puppet-geo.js';
-import { N_FORMAS, ROT_CENTROS, alMarco, desdeMarco, distanciaForma, medidas, repartoFormas, resolverMarco } from '../src/puzzles/puppet-solver.js';
+import { N_FORMAS, ROT_CENTROS, alMarco, MARCO_INICIAL, aGiros, desdeMarco, distanciaForma, medidas, repartoFormas, resolverMarco } from '../src/puzzles/puppet-solver.js';
+import { HONDO, medidasDentro, resolverDentro } from '../src/puzzles/puppet-dentro.js';
 import { probarScrambles, debeRechazar, guardarResultado, casosPor, conRelojLento } from './util.mjs';
 
 const p = await cargarPuzzle('puppet-v2');
@@ -114,13 +115,19 @@ test('Puppet: con las esquinas en su sitio, las aristas y los centros se mueven 
   assert.equal(ordenGrupo(perms), 24n * 479001600n * 1024n);
 });
 
+const esMedio = (m) => 'MES'.includes(m[0]), esquinasBien = (e) => p.puppet.distancia(e) === 0;
+/** Giros de cara y de M, E y S. */
+const cuenta = (l) => { const medios = l.filter(esMedio).length; return { caras: l.length - medios, medios }; };
+/** Lo de la fase 2: desde el cubo, nunca más de una capa fuera de su sitio. */
+const unaCapa = (e, movs) => movs.reduce((x, m) => { const y = p.aplicarMovimiento(x, m); assert.ok(p.puppet.distancia(y) <= 1, 'una sola capa girada'); return y; }, e);
+
 /** Aplica giro a giro: aplicarMovimiento lanza si alguno está bloqueado en su sentido. */
 const seguir = (e, movs, que) => movs.reduce((x, m) => { const { capa, cuartos } = leerGiro(m); assert.equal(bloqueo(x, capa, cuartos), null, `${que}: ${m} bloqueado en ${movs.join(' ')}`); return p.aplicarMovimiento(x, m); }, e);
 
 test('Puppet: scrambles y soluciones, giro a giro y sin ninguno bloqueado; el scramble deja el estado sorteado, siempre deformado', { timeout: 3600000 }, () => {
   p.inicializar();
-  assert.ok(medidas().mb < 20, 'tablas de menos de 20 MB');
-  const rng = rngConSemilla(9), n = casosPor(100, 10), s = [], r = [];
+  assert.ok(medidas().mb + medidasDentro().mb < 20, 'tablas de menos de 20 MB');
+  const rng = rngConSemilla(9), n = casosPor(100, 10), s = [], r = [], r1 = [], c2 = [], m2 = [];
   for (let k = 0; k < n; k++) {
     const { estado, movimientos } = p.puppet.scrambleDetallado(rng);
     const e = seguir(e0, movimientos, 'scramble');
@@ -132,20 +139,29 @@ test('Puppet: scrambles y soluciones, giro a giro y sin ninguno bloqueado; el sc
     assert.ok(sol.ok);
     assert.ok(p.estaResuelto(seguir(e, sol.movimientos, 'solución')));
     assert.ok(sol.fases.every((f, i) => f.inicio === (i ? sol.fases[i - 1].fin : 0)) && sol.fases.at(-1).fin === sol.movimientos.length);
-    s.push(movimientos.length); r.push(sol.movimientos.length);
+    // fase 1: los giros justos, todos de cara, y acaba en cubo; fase 2: una sola capa fuera de su sitio cada vez
+    const { en, faltan } = sol.parada, fase1 = sol.movimientos.slice(0, en), fase2 = sol.movimientos.slice(en), cubo = p.aplicarSecuencia(e, fase1);
+    assert.equal(faltan, false);
+    assert.equal(en, p.puppet.distancia(e));
+    assert.ok(!fase1.some(esMedio) && esquinasBien(cubo));
+    unaCapa(cubo, fase2);
+    const c = cuenta(fase2);
+    s.push(movimientos.length); r.push(sol.movimientos.length); r1.push(en); c2.push(c.caras); m2.push(c.medios);
   }
   const media = (l) => +(l.reduce((a, b) => a + b, 0) / l.length).toFixed(1);
-  guardarResultado('puppet-v2', { n, scramble: { media: media(s), max: Math.max(...s) }, solucion: { media: media(r), max: Math.max(...r) } });
+  guardarResultado('puppet-v2', { n, scramble: { media: media(s), max: Math.max(...s) }, solucion: { media: media(r), max: Math.max(...r) }, fase1: { media: media(r1), max: Math.max(...r1) }, fase2: { caras: media(c2), carasMax: Math.max(...c2), medios: media(m2), mediosMax: Math.max(...m2) } });
+  assert.ok(Math.max(...c2) <= 9 && media(c2) < 7, `${c2}`);
   assert.ok(Math.max(...s, ...r) <= 45);
   probarScrambles(p, 1, 2);
 });
 
-test('Puppet: cerca del cubo, con capas del medio movidas, da enseguida una solución de no más giros que la mezcla', { timeout: 3600000 }, () => {
+test('Puppet: cerca del cubo, el buscador de los scrambles acaba enseguida y con no más giros que la mezcla', { timeout: 3600000 }, () => {
   // (sin el lazo vacío en la tabla, L' D M E S2 M tardaba más de un minuto)
   const rng = rngConSemilla(12), probar = (movs) => {
-    const e = p.aplicarSecuencia(e0, movs), { nodos, miradas } = resolverMarco(alMarco(e)), r = p.resolver(e);
-    assert.ok(p.estaResuelto(seguir(e, r.movimientos, 'cerca')));
-    assert.ok(r.movimientos.length <= movs.length, `${movs.join(' ')}: ${r.movimientos.join(' ')}`);
+    const e = p.aplicarSecuencia(e0, movs), s = alMarco(e), { nodos, miradas, pasos } = resolverMarco(s), l = aGiros(s.forma, pasos, s.marco);
+    assert.ok(p.estaResuelto(seguir(e, l, 'cerca')));
+    assert.ok(l.length <= movs.length, `${movs.join(' ')}: ${l.join(' ')}`);
+    assert.ok(p.estaResuelto(seguir(e, p.resolver(e).movimientos, 'cerca, en dos fases')));
     assert.ok(nodos < 3e6 && miradas < 6e6, `${movs.join(' ')}: ${nodos} nodos y ${miradas} mitades`);
   };
   for (const s of ["L' D M E S2 M", "U M E' S M2 U'", 'M E S', 'U']) probar(p.parsear(s));
@@ -157,17 +173,79 @@ test('Puppet: cerca del cubo, con capas del medio movidas, da enseguida una solu
   }
 });
 
-test('Puppet: con el cubo ya formado y lo de dentro mezclado (o casi), no se eterniza: se aleja y sigue desde ahí', { timeout: 3600000 }, () => {
-  // (sin alejarse, hasta 100 millones de nodos)
+/** Un cubo formado con lo de dentro al azar. */
+function dentroAlAzar(rng) {
+  for (;;) { const a = alMarco(p.estadoAleatorio(rng)), e = desdeMarco(0, a.aristas, a.centros); if (p.puppet.analizar(e).posibles) return e; }
+}
+test('Puppet: con el cubo formado y lo de dentro mezclado, pocos nodos, una sola capa fuera de su sitio y pocos giros de cara', { timeout: 3600000 }, () => {
   const rng = rngConSemilla(7);
-  for (let k = 0; k < casosPor(12, 2); k++) {
-    let e;
-    do { const a = alMarco(p.estadoAleatorio(rng)); e = desdeMarco(alMarco(k % 2 ? ap("U R2 F") : e0).forma, a.aristas, a.centros); } while (!p.puppet.analizar(e).posibles);
-    const { nodos } = resolverMarco(alMarco(e)), r = p.resolver(e);
-    assert.ok(nodos < 6e7, `${nodos} nodos`);
+  for (let k = 0; k < casosPor(40, 6); k++) {
+    const e = dentroAlAzar(rng), { nodos, caras, medios } = resolverDentro(alMarco(e)), r = p.resolver(e);
+    assert.ok(nodos < 8e6, `${nodos} nodos`);
+    assert.equal(r.parada, undefined, 'sin parada: ya está en la fase 2');
     assert.ok(p.estaResuelto(seguir(e, r.movimientos, 'lo de dentro')));
-    assert.ok(r.movimientos.length <= 45);
+    unaCapa(e, r.movimientos);
+    assert.deepEqual(cuenta(r.movimientos), { caras, medios });
+    assert.ok(caras <= 9 && medios <= 20);
   }
+});
+
+test('Puppet: la fase 2 nunca lleva más giros de cara que un camino conocido, ni más de M, E y S con los mismos', { timeout: 3600000 }, () => {
+  // idas y vueltas con una sola capa fuera de su sitio: el estado se arregla con ellas al revés
+  const rng = rngConSemilla(21);
+  let justos = 0;
+  for (let k = 0; k < casosPor(300, 60); k++) {
+    const n = 2 + (k % (HONDO + 1)), l = [];
+    let capa = '', girada = 0;
+    const medios = () => { for (let q = entero(rng, 3); q > 0; q--) l.push(elegir(rng, [...'MES']) + elegir(rng, ['', "'", '2'])); };
+    for (let i = 0; i < n; i++) {
+      medios();
+      if (!girada) capa = elegir(rng, CARAS);
+      // al último cuarto se vuelve al cubo; si la capa ya está en casa y solo queda uno, no hay ida y vuelta: se acaba
+      if (!girada && i === n - 1) break;
+      const hasta = i === n - 1 ? 0 : elegir(rng, [0, 1, 2, 3].filter((x) => x !== girada));
+      l.push(capa + ['', '', '2', "'"][(hasta - girada + 4) % 4]); girada = hasta;
+    }
+    medios();
+    const e = seguir(e0, l, 'ida y vuelta');
+    assert.ok(esquinasBien(e));
+    const s = alMarco(e), r = resolverDentro(s), suya = cuenta(l), giros = aGiros(0, r.pasos, s.marco);
+    assert.ok(p.estaResuelto(seguir(e, giros, 'fase 2')));
+    assert.ok(r.caras <= suya.caras, `${l.join(' ')}: ${giros.join(' ')}`);
+    if (r.caras === suya.caras) { justos++; assert.ok(r.medios <= suya.medios, `${l.join(' ')}: ${giros.join(' ')}`); }
+  }
+  assert.ok(justos > 5);
+});
+
+test('Puppet: con capas del medio arrastradas en la fase 1 se acaba igual en el cubo, y corrigiendo lo de dentro se llega al resuelto', { timeout: 3600000 }, () => {
+  const rng = rngConSemilla(31);
+  let arrastres = 0, distintos = 0;
+  for (let k = 0; k < casosPor(60, 10); k++) {
+    const e = p.estadoAleatorio(rng), sol = p.resolver(e);
+    if (!sol.parada) continue;
+    const { en } = sol.parada;
+    let real = e;
+    for (const m of sol.movimientos.slice(0, en)) {
+      real = seguir(real, [m], 'fase 1');
+      if (entero(rng, 4) === 0) { real = p.aplicarMovimiento(real, { R: 'M', L: 'M', U: 'E', D: 'E', F: 'S', B: 'S' }[m[0]] + elegir(rng, ['', "'", '2'])); arrastres++; }
+    }
+    assert.ok(esquinasBien(real), 'el cubo se forma igual');
+    if (real.join() !== p.aplicarSecuencia(e, sol.movimientos.slice(0, en)).join()) distintos++;
+    // corrige lo que ve (lo tapado, sin saber) y sigue; lo que falta se pregunta girando solo M, E y S
+    let visto2 = visto(real);
+    for (let q = 0; ; q++) {
+      assert.ok(q < 12);
+      const r = p.resolver(visto2);
+      assert.ok(r.ok && !r.parada);
+      real = seguir(real, r.movimientos, 'fase 2');
+      if (!r.pregunta) break;
+      assert.ok(r.movimientos.every(esMedio), 'para mirar, solo M, E y S');
+      visto2 = p.aplicarSecuencia(p.puppet.analizar(visto2).estado, r.movimientos);
+      visto2[r.pregunta.pegatina] = real[r.pregunta.pegatina];
+    }
+    assert.ok(p.estaResuelto(real));
+  }
+  assert.ok(arrastres > 5 && distintos > 3);
 });
 
 test('Puppet: la solución no depende del reloj', { timeout: 3600000 }, () => {
@@ -239,11 +317,25 @@ test('Puppet: con piezas sin ver, cuenta los repartos posibles igual que probán
   assert.deepEqual(p.puppet.analizar(falta), { ...p.puppet.analizar(falta), posibles: 1, estado: e0 });
 });
 
-test('Puppet: con lo que se ve por fuera, «Resolver» lleva hasta donde asoma cada pieza, pregunta y acaba resolviendo', { timeout: 3600000 }, () => {
+test('Puppet: con lo que se ve por fuera, o solo con las esquinas, primero la fase 1; en la parada se dice lo que se ve, y lo demás se pregunta', { timeout: 3600000 }, () => {
   p.inicializar();
   const rng = rngConSemilla(6), n = casosPor(12, 3);
   for (let k = 0; k < n; k++) {
-    let real = p.estadoAleatorio(rng), e = visto(real), preguntas = 0;
+    let real = p.estadoAleatorio(rng), preguntas = 0;
+    let e = k % 2 ? visto(real) : real.map((c, i) => (ESQUINAS.flat().includes(i) ? c : -1));
+    if (!esquinasBien(real)) {
+      const r = p.resolver(e);
+      assert.deepEqual(r.parada, { en: p.puppet.distancia(real), faltan: true });
+      assert.equal(r.movimientos.length, r.parada.en);
+      assert.ok(!r.movimientos.some(esMedio));
+      real = seguir(real, r.movimientos, 'fase 1, sin saber lo de dentro');
+      assert.ok(esquinasBien(real));
+      // con el cubo formado solo quedan tapados tres centros y tres aristas
+      const t = tapadas(real);
+      assert.equal(CENTROS.filter((i) => t.has(i)).length, 3);
+      assert.equal(ARISTAS.filter((a) => a.every((i) => t.has(i))).length, 3);
+      e = visto(real);
+    }
     for (;;) {
       const r = p.resolver(e);
       assert.ok(r.ok);
@@ -265,6 +357,7 @@ test('Puppet: con lo que se ve por fuera, «Resolver» lleva hasta donde asoma c
   const e = p.estadoAleatorio(rng), g = p.colocarPiezas.guiado, soloEsquinas = e.map((c, i) => (ESQUINAS.flat().includes(i) ? c : -1));
   assert.deepEqual(g.analizar(e0.map(() => -1)).errores, []);
   const a = g.analizar(soloEsquinas), t = tapadas(e);
+  assert.equal(a.basta, true, 'con las esquinas ya se puede empezar');
   assert.ok(a.porDecir.length > 5 && a.porDecir.every((i) => !t.has(i)));
   assert.deepEqual(g.analizar(visto(e)).porDecir, []);
 });
@@ -292,5 +385,5 @@ test('Puppet: vista separada: cada esquina se aleja en diagonal de su hueco y la
 test('Puppet: la nota, la notación y cada capa se explican; el eje de cada capa es el suyo', () => {
   assert.match(p.leyendaNotacion().texto, /U2'/);
   for (const c of TODAS) assert.ok(CAPAS[c]);
-  assert.match(p.descripcion, /pregunta/);
+  assert.match(p.descripcion, /sujeta la capa del medio/);
 });

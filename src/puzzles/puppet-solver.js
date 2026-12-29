@@ -63,7 +63,7 @@ function efecto(capa, k) {
  * Los 27 giros del marco: 9 por eje. tipo 0 = la lejana, 1 = la cercana (en el marco giran la lejana y la del medio), 2 = la del
  * medio; k = 1, 2 o 3 cuartos. La cercana, vista desde su cara, gira k cuartos en el mismo sentido que la lejana desde la suya.
  */
-const OPS = (() => {
+export const OPS = (() => {
   /** @type {Array<{ eje: number, tipo: number, k: number, de: Uint8Array, rot: Uint8Array }>} */
   const l = [];
   for (let eje = 0; eje < 3; eje++) for (let tipo = 0; tipo < 3; tipo++) for (let k = 1; k < 4; k++) {
@@ -76,9 +76,9 @@ const OPS = (() => {
   }
   return l;
 })();
-const op = (/** @type {number} */ eje, /** @type {number} */ tipo, /** @type {number} */ k) => eje * 9 + tipo * 3 + k - 1;
+export const op = (/** @type {number} */ eje, /** @type {number} */ tipo, /** @type {number} */ k) => eje * 9 + tipo * 3 + k - 1;
 /** El contrario de cada giro. */
-const INVERSO = OPS.map((o) => op(o.eje, o.tipo, 4 - o.k));
+export const INVERSO = OPS.map((o) => op(o.eje, o.tipo, 4 - o.k));
 
 /**
  * Huellas de un reparto. El resuelto se ve igual desde 12 sitios: las 6 simetrías que dejan URF donde está (3 giros alrededor
@@ -137,7 +137,7 @@ export function legales(forma, eje) {
     | ((GOLPEAN[1024 + q] | GOLPEAN[1024 + w]) & lejos ? 0 : 4) | ((GOLPEAN[1536 + q] | GOLPEAN[1536 + w]) & lejos ? 0 : 8);
 }
 /** ¿Se puede girar k cuartos (1, 2, 3 = antihorario) con esos giros libres? @param {number} libres @param {number} k */
-const puede = (libres, k) => (k === 1 ? libres & 1 : k === 2 ? libres & 10 : libres & 4) !== 0;
+export const puede = (libres, k) => (k === 1 ? libres & 1 : k === 2 ? libres & 10 : libres & 4) !== 0;
 
 export function crearFormas() {
   if (F) return F;
@@ -190,7 +190,7 @@ export function crearFormas() {
   return F;
 }
 /** @param {number} forma @param {number} eje @param {number} k */
-function mover(forma, eje, k) {
+export function mover(forma, eje, k) {
   const { perm, ori } = /** @type {NonNullable<typeof F>} */ (F), g = eje * 3 + k - 1;
   return perm[((forma / N_ORI) | 0) * 9 + g] * N_ORI + ori[(forma % N_ORI) * 9 + g];
 }
@@ -444,7 +444,7 @@ export function desdeMarco(forma, aristas, centros) {
 
 /** Un paso: en un eje, cuánto gira la capa lejana (k) y cuánto la del medio (m) respecto a la de URF. @typedef {{ eje: number, k: number, m: number }} Paso */
 /** Junta los giros seguidos del mismo eje. @param {number[]} ops @returns {Paso[]} */
-function aPasos(ops) {
+export function aPasos(ops) {
   /** @type {Paso[]} */
   const r = [];
   for (const g of ops) {
