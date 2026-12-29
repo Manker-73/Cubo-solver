@@ -535,7 +535,7 @@ export const CONSEJOS_SKEWB_2X2 = {
   fuentes: [
     'Nombre y versiones: museo de TwistyPuzzles.com («Super Z (Skewb + 2x2x2)»), su foro y Rob\'s Puzzle Page. En serie, LimCube.',
     'Notación de las esquinas: de esta web; no se ha encontrado una de la comunidad.',
-    'Ciclo de tres centros buscado con el modelo de la app: no hay ninguno de menos de 10 giros que deje las esquinas quietas.',
+    'Ciclo de tres centros buscado con el modelo de la app: no hay ninguno de menos de 10 giros que mueva solo tres.',
   ],
 };
 

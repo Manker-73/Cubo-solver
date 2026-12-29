@@ -100,7 +100,7 @@ const girosManuales = () => CARAS.map((/** @type {string} */ c) => ({
   nombre: `Cara ${c}`,
   giros: [[c, '↻ 90°'], [c + '2', '180°'], [c + "'", '↺ 90°']].map(([mov, t]) => ({ mov, etiqueta: `${mov} · ${t}` })),
 })).concat(NOMBRES_ESQUINAS.map((c) => ({
-  nombre: `Esquina ${c}`,
+  nombre: c,
   giros: [[c, '↻ 120°'], [c + "'", '↺ 120°']].map(([mov, t]) => ({ mov, etiqueta: `${mov} · ${t}` })),
 })));
 

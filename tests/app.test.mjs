@@ -2410,6 +2410,36 @@ test('app: Time Machine: rellenar diales con la herramienta puesta, corregir un 
   assert.deepEqual(errores, []);
 });
 
+test('app: Skewb 2x2 (SuperZ): nota, notación, girar a mano una cara y una esquina, una cara ampliada y colocar triángulos seguidos', { timeout: 600000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/otros/skewb-2x2' });
+  const { w, doc, errores } = ctx;
+  const ver = (id) => doc.getElementById(id), p = await cargarPuzzle('skewb-2x2');
+  assert.equal(w.cuboSolver.estado().puzzle, 'skewb-2x2');
+  assert.match(ver('nota-puzzle').textContent, /Yaroslavskiy.*LimCube/);
+  assert.ok(doc.querySelector('a[href="#/tutoriales/skewb-2x2"]'));
+  // girar a mano: 6 caras y 8 esquinas
+  assert.equal(ver('giros-capas').children.length, 14);
+  let e = p.estadoResuelto();
+  ver('resetear').click();
+  for (const [capa, giro] of [['Cara R', 'R'], ['URF', "URF'"], ['DLF', 'DLF']]) {
+    ver('giros-capas').querySelector(`[data-capa="${capa}"]`).click();
+    [...ver('giros-angulos').children].find((b) => b.dataset.giro === giro).click();
+    e = p.aplicarMovimiento(e, giro);
+    assert.deepEqual([...w.cuboSolver.editor()], e, giro);
+  }
+  // una cara sola: sus 8 triángulos
+  ver('vistas-editor').querySelector('[data-vista="F"]').click();
+  assert.equal(ver('vista-editor').querySelectorAll('[data-i]').length, 8);
+  // colocar piezas: el color sigue elegido para el triángulo siguiente
+  ver('colocar-piezas').click();
+  const c = w.cuboSolver.colocar(), g = c.modelo.grupos.find((x) => x.piezas.length === 4).id;
+  c.elegirGrupo(g);
+  for (const i of [24, 25, 34]) c.tocar(i);
+  assert.equal(c.sesion.restantes(g), 1);
+  ver('colocar-cancelar').click();
+  assert.deepEqual(errores, []);
+});
+
 test('app: Clover con jumbling: en la portada y en el selector, con su nota, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
   const caso = encodeURIComponent('UF+ BL+ UL');
   const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });
