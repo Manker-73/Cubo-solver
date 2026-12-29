@@ -84,6 +84,8 @@ export function textosHTML(s) {
 export const NOMBRES_ANTIGUOS = /\b(Tutorials|Cuboids|Others)\b/;
 /** «vendado», «vendada», «vendados», «vendadas» (y «Vendado…»). */
 export const VENDADO = /vendad[oa]s?/i;
+/** El Skewb 2x2 se llama así en la web (el otro nombre, solo en docs/decisiones/otros.md, como dato de las fuentes). */
+export const SUPERZ = /super[\s-]?z\b/i;
 
 /** Textos visibles que no deberían estar: [{ fichero, linea, texto }]. */
 export function textosProhibidos() {
@@ -94,7 +96,7 @@ export function textosProhibidos() {
     const s = fs.readFileSync(f, 'utf8');
     const lista = f.endsWith('.html') ? textosHTML(s) : cadenasJS(s);
     for (const { texto, linea } of lista) {
-      if (NOMBRES_ANTIGUOS.test(texto) || (VENDADO.test(texto) && /\s/.test(texto.replace(/\$\{[^}]*\}/g, 'x')))) malos.push({ fichero: path.relative(raiz, f).replace(/\\/g, '/'), linea, texto: texto.slice(0, 140) });
+      if (NOMBRES_ANTIGUOS.test(texto) || SUPERZ.test(texto) || (VENDADO.test(texto) && /\s/.test(texto.replace(/\$\{[^}]*\}/g, 'x')))) malos.push({ fichero: path.relative(raiz, f).replace(/\\/g, '/'), linea, texto: texto.slice(0, 140) });
     }
   }
   return malos;

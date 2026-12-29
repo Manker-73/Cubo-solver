@@ -1,5 +1,5 @@
 // @ts-check
-// Skewb 2x2 (SuperZ): solver (docs/decisiones/otros.md).
+// Skewb 2x2: solver (docs/decisiones/otros.md).
 //
 // Cada cara tiene cuatro cuartos y en cada cuarto hay una pegatina de esquina y un triángulo de centro. Un giro de cara lleva los
 // cuartos enteros; un giro de esquina solo separa seis triángulos de su pegatina (dos ciclos de tres). Así que resolver es

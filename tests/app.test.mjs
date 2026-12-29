@@ -1243,7 +1243,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*Time Machine.*Skewb 2x2 \(SuperZ\).*más pronto/);
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*Time Machine.*Skewb 2x2.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
@@ -2455,7 +2455,7 @@ test('app: Time Machine: rellenar diales con la herramienta puesta, corregir un 
   assert.deepEqual(errores, []);
 });
 
-test('app: Skewb 2x2 (SuperZ): nota, notación, girar a mano una cara y una esquina, una cara ampliada y colocar triángulos seguidos', { timeout: 600000 }, async (t) => {
+test('app: Skewb 2x2: nota, notación, girar a mano una cara y una esquina, una cara ampliada y colocar triángulos seguidos', { timeout: 600000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/otros/skewb-2x2' });
   const { w, doc, errores } = ctx;
   const ver = (id) => doc.getElementById(id), p = await cargarPuzzle('skewb-2x2');
@@ -2565,8 +2565,8 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.match(ver('nota-puzzle').textContent, /^Jumbling: .*no se puede pintar.*Girar a mano/);
   assert.doesNotMatch(ver('herramienta').textContent, /\bbeta\b/i);
   // en el selector, en la portada y como puzzle recordado de la sección
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2 (SuperZ)']);
-  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2 (SuperZ)', 'más pronto']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
+  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2', 'más pronto']);
   assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), 'clover-jumbling');
   // el caso del enlace está en el editor
   assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);

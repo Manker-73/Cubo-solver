@@ -1,5 +1,5 @@
 // @ts-check
-// Skewb 2x2 (SuperZ) (#/otros/skewb-2x2; docs/decisiones/otros.md): un cubo que gira a la vez como un 2x2 (caras, 90°) y como un
+// Skewb 2x2 (#/otros/skewb-2x2; docs/decisiones/otros.md): un cubo que gira a la vez como un 2x2 (caras, 90°) y como un
 // Skewb (alrededor de las esquinas, 120°). Geometría y notación: skewb-2x2-geo.js; solver: skewb-2x2-solver.js.
 //
 // Es un grupo (ningún giro se bloquea) de orden 7!·3⁷·24!/2 con la esquina DBL fija: las esquinas en cualquier colocación y con
@@ -106,9 +106,9 @@ const girosManuales = () => CARAS.map((/** @type {string} */ c) => ({
 
 export default definirPuzzle({
   id: 'skewb-2x2',
-  nombre: 'Skewb 2x2 (SuperZ)',
+  nombre: 'Skewb 2x2',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  nota: 'Un cubo que gira a la vez como un 2x2 (las caras, 90°) y como un Skewb (alrededor de las esquinas, 120°). Ningún giro se bloquea ni cambia su forma. El nombre SuperZ es de la versión de Vladimir Yaroslavskiy (2012), con modelo 3D de Evgeniy Grigoriev; la primera idea que llegó a funcionar es de Adam G. Cowan (2009). En serie lo fabrica LimCube. No es la WonderZ, que solo deja hacer giros de Skewb con ciertas esquinas juntas.',
+  nota: 'Un cubo que gira a la vez como un 2x2 (las caras, 90°) y como un Skewb (alrededor de las esquinas, 120°). Ningún giro se bloquea ni cambia su forma. La versión de hoy es de Vladimir Yaroslavskiy (2012), con modelo 3D de Evgeniy Grigoriev; la primera idea que llegó a funcionar es de Adam G. Cowan (2009). En serie lo fabrica LimCube. No es la WonderZ, que solo deja hacer giros de Skewb con ciertas esquinas juntas.',
   descripcion: 'Junta cada triángulo de centro con una esquina de su color mezclando los dos tipos de giro, y acaba como un 2x2. No es óptima, salvo a 7 giros o menos del resuelto.',
   tipoScramble: 'estado aleatorio',
   costeScramble: 1500,

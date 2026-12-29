@@ -95,7 +95,7 @@ Con las piezas DFL, DL y DBL pegadas (vale con cinta): la barra de abajo a la iz
 
 Y los [consejos de los bandaged](https://manker-73.github.io/Cubo-solver/#/tutoriales/bandaged): ¿se entienden con el puzzle en la mano?
 
-## Skewb 2x2 (SuperZ)
+## Skewb 2x2
 Resuelto, con blanco arriba, verde delante y rojo a la derecha. Vale con un vídeo en el que se vean estos giros. `URF` es la esquina de arriba a la derecha delante.
 
 | # | Giros desde el resuelto | Qué debe verse | Enlace |

@@ -1,5 +1,5 @@
 // @ts-check
-// Skewb 2x2 (SuperZ) (#/otros/skewb-2x2; docs/decisiones/otros.md): geometría, giros y notación.
+// Skewb 2x2 (#/otros/skewb-2x2; docs/decisiones/otros.md): geometría, giros y notación.
 //
 // Un cubo cortado por siete planos que pasan por el centro: los tres del 2x2 y los cuatro del Skewb. Cada cara queda con un
 // rombo partido en cuatro triángulos y otros cuatro triángulos en las esquinas. Todos los giros son rotaciones del cubo que

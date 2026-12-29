@@ -82,7 +82,7 @@ src/
     time-machine.js     Time Machine: validador, scramble de estado aleatorio, girar a mano, «Rellenar dial» y colocar piezas
     time-machine-geo.js Time Machine: 24 pegatinas de esquina y 72 sectores, giros de capa y de dial, red 2D y vista 3D
     time-machine-solver.js Time Machine: tabla de esquinas, búsqueda en haz y óptima cerca del resuelto
-    skewb-2x2.js        Skewb 2x2 (SuperZ): validador, scramble de estado aleatorio, leyenda, girar a mano y colocar piezas
+    skewb-2x2.js        Skewb 2x2: validador, scramble de estado aleatorio, leyenda, girar a mano y colocar piezas
     skewb-2x2-geo.js    Skewb 2x2: siete cortes, orden de las 48 pegatinas, giros y notación
     skewb-2x2-solver.js Skewb 2x2: búsqueda en haz (cuartos juntos) y final con la tabla del 2x2
     siames.js       SIAMESE CUBES (sesión «Siamese Cubes»): crearSiames({ id, nombre, desplazamiento }) = dos 3x3 con un bloque compartido fijo; giros legales desde la geometría, notación «b» del cubo B, validador por mitades, 3D (eje en el centro de cada cubo) y dos redes 2D

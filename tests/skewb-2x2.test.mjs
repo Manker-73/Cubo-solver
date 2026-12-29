@@ -1,4 +1,4 @@
-// Skewb 2x2 (SuperZ): geometría (32 piezas, los siete planos vuelven a sí mismos), giros comparados con el 2x2 y el Skewb de la
+// Skewb 2x2: geometría (32 piezas, los siete planos vuelven a sí mismos), giros comparados con el 2x2 y el Skewb de la
 // web, grupo con Schreier–Sims, notación, validador con estados imposibles, scrambles de estado aleatorio, solver (cada
 // solución aplicada giro a giro), óptimas cerca del resuelto, «Colocar piezas» y lo que dicen los consejos.
 import { test } from 'node:test';
@@ -23,14 +23,14 @@ const fact = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; 
 const ap = (texto, e = e0) => p.aplicarSecuencia(e, p.parsear(texto));
 const alAzar = (rng, n, giros = TODOS) => Array.from({ length: n }, () => elegir(rng, giros));
 
-test('SuperZ: registro (Otros), nota con sus autores y 34 giros', () => {
+test('Skewb 2x2: registro (Otros), nota con sus autores y 34 giros', () => {
   assert.equal(REGISTRO.find((e) => e.id === 'skewb-2x2').categoria, 'others');
   assert.match(p.nota, /Yaroslavskiy.*Grigoriev.*Adam G\. Cowan.*LimCube/);
   assert.deepEqual(Object.keys(geo.perms).sort(), TODOS.slice().sort());
   assert.deepEqual(p.girosManuales().flatMap((g) => g.giros.map((x) => x.mov)).sort(), TODOS.slice().sort());
 });
 
-test('SuperZ: 8 esquinas y 24 triángulos, y todo giro lleva los siete planos sobre sí mismos (nunca hay bloqueos)', () => {
+test('Skewb 2x2: 8 esquinas y 24 triángulos, y todo giro lleva los siete planos sobre sí mismos (nunca hay bloqueos)', () => {
   assert.equal(e0.length, 48);
   const piezas = new Map();
   for (const q of p.vista3D(e0).geometria.pegatinas) piezas.set(q.pieza, (piezas.get(q.pieza) || 0) + 1);
@@ -49,7 +49,7 @@ test('SuperZ: 8 esquinas y 24 triángulos, y todo giro lleva los siete planos so
   }
 });
 
-test('SuperZ: con giros de cara, las esquinas son las de un 2x2 y cada triángulo sigue junto a su esquina', () => {
+test('Skewb 2x2: con giros de cara, las esquinas son las de un 2x2 y cada triángulo sigue junto a su esquina', () => {
   const rng = rngConSemilla(3);
   for (let i = 0; i < 80; i++) {
     const movs = i < DE_CARA.length ? [DE_CARA[i]] : alAzar(rng, 25, DE_CARA), e = p.aplicarSecuencia(e0, movs);
@@ -58,7 +58,7 @@ test('SuperZ: con giros de cara, las esquinas son las de un 2x2 y cada triángul
   }
 });
 
-test('SuperZ: con giros de esquina es el Skewb de la web, con los rombos enteros', () => {
+test('Skewb 2x2: con giros de esquina es el Skewb de la web, con los rombos enteros', () => {
   const WCA = { DRB: 'R', ULB: 'U', DLF: 'L', DBL: 'B' }, cerca = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6;
   // cada pegatina del Skewb, con las de aquí: el triángulo de esquina del mismo sitio o los cuatro del rombo de su cara
   const casa = skewb.geo.pegatinas.map((s) => {
@@ -76,7 +76,7 @@ test('SuperZ: con giros de esquina es el Skewb de la web, con los rombos enteros
   for (const m of DE_ESQUINA) { const e = ap(m).slice(24); e.forEach((c, q) => assert.equal(c, e[q & ~3], m)); }
 });
 
-test('SuperZ: notación: horario mirando la cara o la esquina, letras en cualquier orden e inversos', () => {
+test('Skewb 2x2: notación: horario mirando la cara o la esquina, letras en cualquier orden e inversos', () => {
   const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   for (const m of TODOS) {
     const P = p.aplicarMovimiento(ident, m), { eje } = geo.giros3D[m];
@@ -99,7 +99,7 @@ test('SuperZ: notación: horario mirando la cara o la esquina, letras en cualqui
   assert.equal(p.buscarRedundancia(['U', 'URF', 'U', 'UFL']), null);
 });
 
-test('SuperZ: grupo = 7!·3⁷·24!/2 (Schreier–Sims, DBL fija) y 7!·3⁷·24!/(4!)⁶ posiciones', () => {
+test('Skewb 2x2: grupo = 7!·3⁷·24!/2 (Schreier–Sims, DBL fija) y 7!·3⁷·24!/(4!)⁶ posiciones', () => {
   const perm = (m) => invertir(p.aplicarMovimiento(ident, m));
   const gens = GIROS.filter((m) => /^[A-Z]+$/.test(m)).map(perm);
   assert.equal(gens.length, 7);
@@ -122,7 +122,7 @@ test('SuperZ: grupo = 7!·3⁷·24!/2 (Schreier–Sims, DBL fija) y 7!·3⁷·24
   assert.equal(posiciones, 35786361061884232800000n);
 });
 
-test('SuperZ: resuelto en las 24 orientaciones, y el mismo solver desde cualquiera', () => {
+test('Skewb 2x2: resuelto en las 24 orientaciones, y el mismo solver desde cualquiera', () => {
   assert.equal(geo.rotaciones.length, 24);
   const e = p.estadoAleatorio(rngConSemilla(5)), sol = p.resolver(e).movimientos;
   geo.rotaciones.forEach((P, i) => {
@@ -138,7 +138,7 @@ test('SuperZ: resuelto en las 24 orientaciones, y el mismo solver desde cualquie
   assert.equal(p.estaResuelto([...ap('U').slice(0, 24), ...e0.slice(24)]), false);
 });
 
-test('SuperZ: validador (estados imposibles, cada uno con su mensaje) y lo que parece imposible y no lo es', () => {
+test('Skewb 2x2: validador (estados imposibles, cada uno con su mensaje) y lo que parece imposible y no lo es', () => {
   const base = p.aplicarSecuencia(e0, alAzar(rngConSemilla(6), 40));
   assert.ok(p.validar(base).valido);
   const con = (cambios, e = base) => { const r = e.slice(); for (const [i, c] of cambios) r[i] = c; return r; };
@@ -164,7 +164,7 @@ test('SuperZ: validador (estados imposibles, cada uno con su mensaje) y lo que p
   }
 });
 
-test('SuperZ: scrambles de estado aleatorio (exactos, sin redundancias, con giros de los dos tipos)', { timeout: 1200000 }, () => {
+test('Skewb 2x2: scrambles de estado aleatorio (exactos, sin redundancias, con giros de los dos tipos)', { timeout: 1200000 }, () => {
   p.inicializar();
   const r = probarScrambles(p, 1, casosPor(100, 12));
   assert.ok(r.longitudMedia <= 28 && r.longitudMax <= 34, JSON.stringify(r));
@@ -177,19 +177,19 @@ test('SuperZ: scrambles de estado aleatorio (exactos, sin redundancias, con giro
   guardarResultado('skewb-2x2', { scrambles: r });
 });
 
-test('SuperZ: solver, cada solución aplicada giro a giro, en cualquier orientación', { timeout: 1200000 }, () => {
+test('Skewb 2x2: solver, cada solución aplicada giro a giro, en cualquier orientación', { timeout: 1200000 }, () => {
   const solver = probarSolver(p, { n: casosPor(100, 8), topes: { media: 27, max: 32 }, transformar: (e, i) => aplicarPerm(e, geo.rotaciones[(i * 7) % 24]) });
   guardarResultado('skewb-2x2', { solver });
 });
 
-test('SuperZ: el resultado no depende del reloj, y el progreso crece hasta el final', () => {
+test('Skewb 2x2: el resultado no depende del reloj, y el progreso crece hasta el final', () => {
   const e = p.estadoAleatorio(rngConSemilla(11)), pasos = [];
   const a = p.resolver(e, { alProgreso: (f) => pasos.push(f) }), b = conRelojLento(() => p.resolver(e));
   assert.deepEqual(a.movimientos, b.movimientos);
   assert.ok(pasos.length > 10 && pasos.every((x, i) => x >= 0 && x <= 1 && (!i || x >= pasos[i - 1])));
 });
 
-test('SuperZ: a 7 giros o menos, la solución más corta', () => {
+test('Skewb 2x2: a 7 giros o menos, la solución más corta', () => {
   assert.equal(RADIO + ALCANCE, 7);
   assert.deepEqual(p.resolver(e0).movimientos, []);
   // distancia exacta hasta 2 giros con los 34 giros, sin contar cómo se sujeta
@@ -209,7 +209,7 @@ test('SuperZ: a 7 giros o menos, la solución más corta', () => {
   assert.ok(PRESUPUESTO.anchoScramble < PRESUPUESTO.ancho);
 });
 
-test('SuperZ: Colocar piezas: 7 esquinas y 6 grupos de 4 triángulos iguales; ida y vuelta', () => {
+test('Skewb 2x2: Colocar piezas: 7 esquinas y 6 grupos de 4 triángulos iguales; ida y vuelta', () => {
   const M = crearModeloColocar(p), S = crearSesionColocar(M);
   assert.equal(S.autoRellenar().length, 1, 'la esquina DBL, sola');
   assert.deepEqual(M.grupos.map((g) => g.piezas.length).sort((a, b) => a - b), [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4]);
@@ -226,7 +226,7 @@ test('SuperZ: Colocar piezas: 7 esquinas y 6 grupos de 4 triángulos iguales; id
   assert.deepEqual(S.estado(), e);
 });
 
-test('SuperZ: los ciclos de los consejos mueven los triángulos que dicen, y nada más', () => {
+test('Skewb 2x2: los ciclos de los consejos mueven los triángulos que dicen, y nada más', () => {
   const nombre = (i) => { const { cara, centro: c } = geo.pegatinas[i]; return `${CARAS[cara]}:${c[1] > 0 ? 'U' : 'D'}${c[2] > 0 ? 'F' : 'B'}${c[0] > 0 ? 'R' : 'L'}`; };
   const mueve = (alg) => ap(alg, ident).flatMap((x, i) => (x === i ? [] : [`${nombre(x)}>${nombre(i)}`])).sort();
   assert.deepEqual(mueve("U F' DFR' U UBR F' U UBR U' DFR'"), ['F:DFR>U:UFR', 'R:DFR>F:DFR', 'U:UFR>R:DFR']);
@@ -234,7 +234,7 @@ test('SuperZ: los ciclos de los consejos mueven los triángulos que dicen, y nad
   assert.deepEqual(mueve("F' U2 F DFR U R2 U' DFR'"), ['B:DBR>F:UFL', 'F:UFL>B:DBR', 'R:UBR>U:UFR', 'U:UFR>R:UBR']);
 });
 
-test('SuperZ: una esquina girada se arregla con un giro alrededor de ella: queda un 2x2 normal', () => {
+test('Skewb 2x2: una esquina girada se arregla con un giro alrededor de ella: queda un 2x2 normal', () => {
   const pegs = p.vista3D(e0).geometria.pegatinas;
   for (const [n, c] of [['URF', [1, 1, 1]], ['UFL', [-1, 1, 1]], ['DRB', [1, -1, -1]]]) for (const g of [n, n + "'"]) {
     const l = pegs.filter((q) => q.indice < 24 && q.centro.every((x, k) => x * c[k] > 0)).map((q) => q.indice), e = e0.slice(0, 24), t = p.aplicarMovimiento(ident, p.invertirMovimiento(g));

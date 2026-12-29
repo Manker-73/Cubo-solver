@@ -364,7 +364,7 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
   assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, false);
   // (noche 19) Others: el Clover Cube, el Kilominx y más pronto
-  assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2 (SuperZ)']);
+  assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
   assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);
   assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
   assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');
@@ -445,9 +445,10 @@ test('diseño: los enlaces antiguos del modo Aprender llevan a Tutoriales', () =
 
 // Ningún texto visible (cadenas de src/ con prosa, texto de plantilla.html, la cabecera que escribe el build) dice
 // «vendado/a/os/as» ni usa los nombres de antes de las secciones (Tutorials, Cuboids, Others).
-test('diseño: ningún texto visible con «vendado» ni con los nombres antiguos en inglés', async () => {
-  const { textosProhibidos, cadenasJS, textosHTML } = await import('./textos-visibles.mjs');
+test('diseño: ningún texto visible con «vendado», con «SuperZ» ni con los nombres antiguos en inglés', async () => {
+  const { textosProhibidos, cadenasJS, textosHTML, SUPERZ } = await import('./textos-visibles.mjs');
   assert.deepEqual(textosProhibidos(), []);
+  assert.ok(['Skewb 2x2 (SuperZ)', 'el Super Z', 'super-z'].every((x) => SUPERZ.test(x)) && !SUPERZ.test('Super Floppy'));
   // el detector los encuentra (que no pase por no mirar)
   const malos = (lista) => lista.filter(({ texto }) => /vendad[oa]s?/i.test(texto) && /\s/.test(texto) || /\b(Tutorials|Cuboids|Others)\b/.test(texto)).length;
   assert.equal(malos(cadenasJS("// un comentario vendado\nconst a = 'vendado'; const b = `En el ${n} vendado`; const c = \"Abrir Cuboids\"; /* Others */")), 2);

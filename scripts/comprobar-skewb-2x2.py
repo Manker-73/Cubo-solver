@@ -1,4 +1,4 @@
-# Comprobación en Chromium real de el Skewb 2x2 (SuperZ) (Python + Playwright + Chrome).
+# Comprobación en Chromium real de el Skewb 2x2 (Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-skewb-2x2.py
 # 360, 768 y 1280 px × oscuro / claro (a 360, táctil y CPU ×4):
 #   - está en la portada y en el selector, con su nota y el enlace a sus consejos; tiempo hasta el primer scramble (tablas);
@@ -54,7 +54,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     datos = {}
     await ir(pg, BASE + '#/')
     chips = await pg.evaluate("""[...document.querySelectorAll('article[data-seccion="others"] ul li')].map((x) => x.textContent)""")
-    if 'Skewb 2x2 (SuperZ)' not in chips: fallos.append(f'{clave}: portada: {chips}')
+    if 'Skewb 2x2' not in chips: fallos.append(f'{clave}: portada: {chips}')
     if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal (portada)')
     await pg.locator('article[data-seccion="others"]').scroll_into_view_if_needed()
     await asentar(pg)

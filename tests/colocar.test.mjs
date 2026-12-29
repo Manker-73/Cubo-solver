@@ -251,7 +251,7 @@ const MODELOS_ESPERADOS = {
   mixup: { piezas: 26, solas: 0 },
   // Time Machine: 8 esquinas (la DBL, fija) y 72 sectores
   'time-machine': { piezas: 80, solas: 1 },
-  // Skewb 2x2 (SuperZ): 8 esquinas (la DBL, fija) y 24 triángulos
+  // Skewb 2x2: 8 esquinas (la DBL, fija) y 24 triángulos
   'skewb-2x2': { piezas: 32, solas: 1 },
   // Puppet Cube V2: el 3x3 de dentro, con los centros sueltos (se mueven con M, E y S)
   'puppet-v2': { piezas: 26, solas: 0 },

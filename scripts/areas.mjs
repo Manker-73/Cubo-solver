@@ -21,7 +21,7 @@ export const AREAS = {
   kilominx: { ficheros: ['kilominx'], patron: 'Kilominx' },
   mixup: { ficheros: ['mixup'], patron: 'Mixup' },
   'time-machine': { ficheros: ['time-machine'], patron: 'Time Machine' },
-  'skewb-2x2': { ficheros: ['skewb-2x2'], patron: 'SuperZ' },
+  'skewb-2x2': { ficheros: ['skewb-2x2'], patron: 'Skewb 2x2' },
   colocar: { ficheros: ['colocar'], patron: 'colocar|Colocar' },
   '3d': { ficheros: ['vista3d'], patron: '3D' },
   app: { ficheros: ['app', 'diseno', 'colores'], patron: null },
