@@ -122,6 +122,13 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   resuelve), `crearArreglos` (paridades y centros con forma de cubo) y `simplificar` (quita los giros del cubo entero).
 - **Interfaz**: `girosManuales` sin capas bloqueadas y `textoGirosManuales`; se pinta también deformado, en 3D (`pegatinasEditables(estado)`).
 
+### Time Machine (cómo está hecho, sesión «Time Machine», 29/12/2026)
+- **Estado** (`time-machine-geo.js`): 96 colores, las 24 pegatinas de un 2x2 y 24 + cara·12 + k para el sector k (en sentido horario desde arriba de la cara en la red).
+- **Solver** (`time-machine-solver.js`): `crearTablas` (distancia de las esquinas), `buscarHaz` (giros compuestos, por clases de esquinas) y `buscarCerca` (óptima hasta 5 giros).
+  La DBL no se mueve: `normalizar` cambia los colores para que esté en su sitio, y así vale cualquier orientación.
+- **Para puzzles con muchas piezas iguales**: `herramientas[].mantener` (la herramienta sigue puesta al elegir color) y `colocarPiezas.repetir` (el grupo sigue elegido).
+  `Pegatina3D.encima`: una pegatina sobre otra, para los dibujos de la notación.
+
 ### Siamese Cubes (cómo está hecho, sesión «Siamese Cubes», 20/12/2026)
 - **Geometría** (`crearSiames`): los 27 cubitos de A y los de B = A + `desplazamiento`; la unión, el bloque (intersección)
   y las pegatinas que se ven (una cara tapada por un cubito de la unión no es pegatina; las del bloque, una vez). `mapa[h][i]`

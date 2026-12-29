@@ -115,3 +115,52 @@ físico y decidió publicarlo sin beta ni avisos en la web; lo que se dedujo se 
 # Sesión «repaso de lo nuevo» (28/12/2026)
 - **Mixup, una arista volteada suelta: 8 giros sea cual sea**. La tabla guarda un arreglo por clase, y voltea una arista concreta (la FR); con las otras
   once salían de 10 a 22. Con forma de cubo se prueba ese arreglo desde las 48 simetrías y pasan al 3x3 los cuatro que dejan menos pegatinas fuera de su cara.
+
+# Sesión «Time Machine» (29/12/2026)
+Un 2x2 con un dial de 12 sectores en cada cara, de Li Chung Man (SmaZ). Se hace la versión **sin números**.
+
+## Fuentes y qué confirma cada una
+- **TwistyPuzzles, pkey=2354** (por archive.org): «A 2x2x2 with 6 rings with 12 segments each», de Li Chung Man, en serie por LeFun. Año **2009** (primero «Pipe Connector»);
+  la colección de Jim Storer (archive.org) dice «Designed by Li Chung Man, sold by SMAZ, 2012»: 2009 es el diseño y 2012 la venta.
+- **Que no se bloquea**: pkey=1864, «has 12 segments per circle and therefore does not behave bandaged».
+- **Colores**: Storer, «yellow opposite white, blue opposite green, red opposite orange»; en las fotos de TheCubicle, el mismo reparto que un 3x3 de la WCA.
+- **Cortes**: en esas fotos, dos de los 12 cortes de cada dial coinciden con la cruz del 2x2 y el disco del centro es de las cuatro esquinas.
+- **Notación de los diales** (wikiwiki.jp, «Time Machine 2012»): letra minúscula de la cara, número de sectores y apóstrofo. **La página no se pudo abrir** (rechaza la
+  lectura automática): sale de los extractos del buscador.
+- **Deducido, sin fuente**: el ancho del dial (de 0,5 a 0,92 de media cara) y lo que sobresale (0,3), a ojo sobre las fotos.
+
+## Posiciones
+- Schreier–Sims con la DBL fija: orden 7!·3⁶·72!, el producto entero. **No hay paridades**: un paso de dial es un ciclo de 12 (impar) y no toca las esquinas.
+- Con los 12 sectores de cada color iguales: 3.674.160 · 72!/(12!)⁶ = **18.626.538.786.765.444.207.944.714.576.335.954.792.135.560.242.193.561.600.000** (1,86·10⁵⁸). La hipótesis
+  de partida era correcta.
+- Cifra publicada de esta versión: **no se ha encontrado**. Para la de números, una ficha de MakerWorld (solo por el buscador) da 2,24·10¹⁰⁹; 3.674.160·72! es 2,25·10¹¹⁰: las mismas
+  cifras con un factor 10 de diferencia, probablemente una errata suya; sin confirmar.
+
+## Notación
+- Capas en mayúscula y diales en minúscula: `u`, `u3'`, `u6`. En la web los giros anchos se escriben con w, así que no se confunden. `u1` y `u6'` se leen, y se guardan `u` y `u6`.
+
+## Solver
+- **Una sola búsqueda en haz para esquinas y diales**, por número de giros. Un paso es un giro de capa con los cuatro diales de alrededor recolocados (12⁴ maneras, con poda) o
+  un `X d X'`. Valor de un estado: cambios de color en cada dial, sectores fuera de su cara y distancia exacta de las esquinas (tabla del 2x2).
+- Cada capa toca cuatro diales, así que se arreglan varios colores a la vez. 60 estados: **65,3 giros de media, máximo 74**; ~4,3 s en un portátil (algún caso, 15).
+- **Lo que no funcionó**: (1) sin repartir el haz por la distancia de las esquinas, se quedaba con los diales casi hechos y las esquinas mal; ahora hay nueve clases.
+  (2) Evaluar cada pareja aplicándola costaba 8 ms por nodo; con sumas acumuladas de los cambios de color, 1,3–2,4.
+- Anchura 36: doblarla quita unos dos giros y dobla el tiempo. Todo el trabajo va en nodos; si el haz se agota, hasta tres intentos más, más anchos.
+- **A 5 giros o menos, óptima**: encuentro a mitad de camino (2 desde el resuelto, 3 desde el estado).
+- **CPU ×4** (tiempo del escritorio × 4, no medido en un móvil): tablas ~3 s y 3,7 MB, scramble ~9 s, solución ~17 s con progreso y «Cancelar».
+
+## Scramble
+- **Estado aleatorio exacto** (χ², `tests/azar.test.mjs`): el mismo solver con anchura 12, al revés. 68,3 giros de media, de 60 a 75; ~2,4 s. Unos 70 giros a mano son muchos, pero
+  con giros al azar harían falta bastantes capas para que se repartieran 72 sectores, y no serían exactos.
+
+## Interfaz
+- **Pintar**: «Rellenar dial» se queda puesta al elegir color (`mantener`): 13 toques para los seis diales, y después los sectores sueltos. Tocarla otra vez la quita. En el móvil, la
+  red deja sectores de 14 px: para corregir están las vistas de una cara.
+- **«Colocar piezas», sí**: con tantas piezas iguales la bandeja es corta (7 esquinas y 6 colores con su contador), y evita esquinas imposibles. Para que no sean dos toques por
+  sector, el color sigue elegido (`colocarPiezas.repetir`). Para los diales es más rápido pintar.
+- El validador no tiene nada más que comprobar en los diales que 12 sectores de cada color.
+- Dibujos de la notación: el dial va en el plano de la cara (`encima`: se pinta después de las esquinas).
+
+## Conmutador de los consejos
+- Buscado entre los `[X d X', e]`: `U f U' r U f' U' r'` hace **dos intercambios** (F8–R8 y R1–R2) y nada más. Si R1 y R2 son del mismo color, solo se ve un sector de cada dial cambiado.
+- Orden recomendado (esquinas y después diales): el de la comunidad, por los extractos del buscador (wikiwiki.jp y un vídeo).

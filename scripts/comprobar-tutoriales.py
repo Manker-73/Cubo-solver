@@ -1,7 +1,7 @@
 # Comprobación en Chromium real de la sección Tutorials (sesión «Tutorials»; opcional: Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-tutoriales.py
 # A 360, 768 y 1280 px, en tema oscuro y claro, sin red:
-#   - índice (#/tutoriales): las 15 tarjetas, sin puzzles construidos;
+#   - índice (#/tutoriales): una tarjeta por tutorial, sin puzzles construidos;
 #   - cada tutorial y cada página de consejos: algoritmos, dibujos de la notación, sin scroll horizontal, objetivos
 #     ≥ 44 px, ningún algoritmo más ancho que su tarjeta y sin errores en consola;
 #   - consejos de vendados: todos los «Ver» con sus bloques, capturas de la barra, la pareja y las dos barras, y un
@@ -63,7 +63,7 @@ async def main():
                 r = await pag.evaluate(PAGINA)
                 construidos = await pag.evaluate('() => [...window.cuboSolver.construidos()]')
                 clave = f'{ancho}-{tema}'
-                if r['tarjetas'] != 15: resumen['fallos'].append(f'{clave} índice: {r["tarjetas"]} tarjetas')
+                if r['tarjetas'] != len(IDS): resumen['fallos'].append(f'{clave} índice: {r["tarjetas"]} tarjetas')
                 if construidos: resumen['fallos'].append(f'{clave} índice: construye {construidos}')
                 if r['scroll']: resumen['fallos'].append(f'{clave} índice: scroll horizontal')
                 if r['pequenos']: resumen['fallos'].append(f'{clave} índice: pequeños {r["pequenos"]}')

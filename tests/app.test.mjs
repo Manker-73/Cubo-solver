@@ -2375,6 +2375,41 @@ test('app: enlaces con un % suelto y bloques estropeados en el navegador: la app
   assert.deepEqual(tut.errores, []);
 });
 
+test('app: Time Machine: rellenar diales con la herramienta puesta, corregir un sector, girar un dial a mano y colocar sectores seguidos', { timeout: 600000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/otros/time-machine' });
+  const { w, doc, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  assert.equal(w.cuboSolver.estado().puzzle, 'time-machine');
+  assert.match(ver('nota-puzzle').textContent, /Li Chung Man \(SmaZ\)/);
+  const color = (k) => ver('paleta').children[k], herramienta = () => ver('paleta').querySelector('[data-herramienta="dial"]');
+  const tocar = (i) => ver('vista-editor').querySelector(`[data-i="${i}"]`).dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const puesta = () => herramienta().getAttribute('aria-checked') === 'true';
+  // la herramienta sigue puesta al elegir color: dos toques por dial
+  herramienta().click();
+  for (let f = 0; f < 6; f++) { color(5 - f).click(); assert.ok(puesta()); tocar(24 + 12 * f + 3); }
+  assert.deepEqual([...w.cuboSolver.editor()].slice(24), Array.from({ length: 72 }, (_, i) => 5 - Math.floor(i / 12)));
+  // tocarla otra vez vuelve a pintar de uno en uno, con el último color
+  herramienta().click();
+  assert.equal(puesta(), false);
+  assert.equal(color(0).getAttribute('aria-checked'), 'true');
+  tocar(30);
+  assert.equal(w.cuboSolver.editor()[30], 0);
+  assert.equal(w.cuboSolver.editor()[31], 5);
+  // girar un dial a mano lo corre un sector
+  assert.equal(ver('giros-capas').children.length, 12);
+  ver('giros-capas').querySelector('[data-capa="Dial u"]').click();
+  [...ver('giros-angulos').children].find((b) => b.dataset.giro === 'u').click();
+  assert.equal(w.cuboSolver.editor()[31], 0);
+  // colocar piezas: el color sigue elegido para el sector siguiente
+  ver('colocar-piezas').click();
+  const c = w.cuboSolver.colocar(), g = c.modelo.grupos.find((x) => x.piezas.length === 12).id;
+  c.elegirGrupo(g);
+  for (const i of [30, 31, 50]) c.tocar(i);
+  assert.equal(c.sesion.restantes(g), 9);
+  ver('colocar-cancelar').click();
+  assert.deepEqual(errores, []);
+});
+
 test('app: Clover con jumbling: en la portada y en el selector, con su nota, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
   const caso = encodeURIComponent('UF+ BL+ UL');
   const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });
