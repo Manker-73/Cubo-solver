@@ -2,6 +2,32 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026)
+
+Un cubo que gira como un 2x2 y como un Skewb, en `#/otros/skewb-2x2`. Fuentes, deducciones y decisiones: `docs/decisiones/otros.md`.
+
+### Hecho
+- **Modelo**: 48 colores, 34 giros sin bloqueos; grupo 7!·3⁷·24!/2 (Schreier–Sims), 3,58·10²² posiciones. Una sola esquina girada es posible.
+- **Medidas** (100 estados, cuatro procesos a la vez):
+
+  | | Media | Máximo | Tiempo medio |
+  |---|--:|--:|--:|
+  | Scramble (estado aleatorio) | 25,8 giros | 29 | 0,35 s |
+  | Solución | 24,9 giros | 27 | 1,04 s (1,2 s el peor) |
+
+  Tablas: ~0,7 s. A 7 giros o menos del resuelto, óptima.
+- **Interfaz**: notación de tres letras con los nombres en la red, girar a mano, una cara ampliada, «Colocar piezas» y 3D.
+- **Consejos** (`#/tutoriales/skewb-2x2`): qué cambia, el orden, la esquina girada y el ciclo de tres centros (10 giros), con diagramas y 22 giros dibujados.
+- La **Time Machine**, comparada por Óscar con la suya: coincide.
+
+### Verificación
+- Contraste: con giros de cara, las esquinas son las del 2x2 de la web; con giros de esquina, es su Skewb con los rombos enteros (80 secuencias cada uno).
+- Tests propios (15), de las áreas y de la app, humo y tipos ✔. Huellas: solo se añade la suya (los 34 giros).
+- **Sabotaje** (deshecho): `URF` y `URF'` cambiados; fallan las huellas y el test de notación.
+- Chromium a 360/768/1280, oscuro y claro: herramienta, los 17 tutoriales y sus diagramas, sin errores ni scroll horizontal.
+- @@ACTIONS@@
+- `dist/index.html`: 933,4 → 949,4 KB.
+
 ## Sesión «Time Machine» (29/12/2026)
 
 Un 2x2 con un dial de 12 sectores en cada cara (Li Chung Man, SmaZ), versión sin números, en `#/otros/time-machine`. Fuentes, deducciones y decisiones: `docs/decisiones/otros.md`.

@@ -82,6 +82,9 @@ src/
     time-machine.js     Time Machine: validador, scramble de estado aleatorio, girar a mano, «Rellenar dial» y colocar piezas
     time-machine-geo.js Time Machine: 24 pegatinas de esquina y 72 sectores, giros de capa y de dial, red 2D y vista 3D
     time-machine-solver.js Time Machine: tabla de esquinas, búsqueda en haz y óptima cerca del resuelto
+    skewb-2x2.js        Skewb 2x2 (SuperZ): validador, scramble de estado aleatorio, leyenda, girar a mano y colocar piezas
+    skewb-2x2-geo.js    Skewb 2x2: siete cortes, orden de las 48 pegatinas, giros y notación
+    skewb-2x2-solver.js Skewb 2x2: búsqueda en haz (cuartos juntos) y final con la tabla del 2x2
     siames.js       SIAMESE CUBES (sesión «Siamese Cubes»): crearSiames({ id, nombre, desplazamiento }) = dos 3x3 con un bloque compartido fijo; giros legales desde la geometría, notación «b» del cubo B, validador por mitades, 3D (eje en el centro de cada cubo) y dos redes 2D
     siames-solver.js Siamese: solver en dos fases de una mitad (H1 = cuartos de un eje + medias vueltas), coordenadas genéricas y tablas de cierre, presupuesto de nodos
     shapemod.js     SHAPE MODS (noche 16): crearShapeMod({ id, nombre, cortes }) = puzzle completo (estado por piezas de kociemba.js + centros que se ven; marcas; validador; solver; 3D y 2D; adaptador de «Colocar piezas»)
@@ -126,6 +129,7 @@ tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   clover-jumbling.test.mjs Clover con jumbling: geometría exacta, bloqueos conocidos, grupo 24!·2¹¹, solver giro a giro, colocar, registro
   mixup.test.mjs    Mixup: cortes y huecos, grupo (cifras publicadas), algoritmos de wikiwiki, tabla de formas, paridades, solver, scramble y validador
   time-machine.test.mjs  Time Machine: giros, notación, grupo, validador, scramble, solver, óptimas cerca, colocar y conmutador
+  skewb-2x2.test.mjs     Skewb 2x2: geometría, contraste con el 2x2 y el Skewb, grupo, validador, scramble, solver y consejos
   kilominx.test.mjs Kilominx: frente a las esquinas del Megaminx, grupo (Jaap), orientación libre, validador, scrambles exactos y solver (400 casos), colocar
   comprobaciones.test.mjs ningún script de Chromium depende de la velocidad de la máquina (esperas y plazos)
   super-floppy.test.mjs Super Floppy: giros y bloqueos, BFS frente a la tabla de Jaap, scrambles exactos y uniformes, solver óptimo con cada giro legal, rechazos, 3D

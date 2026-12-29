@@ -122,6 +122,12 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
   resuelve), `crearArreglos` (paridades y centros con forma de cubo) y `simplificar` (quita los giros del cubo entero).
 - **Interfaz**: `girosManuales` sin capas bloqueadas y `textoGirosManuales`; se pinta también deformado, en 3D (`pegatinasEditables(estado)`).
 
+### Skewb 2x2 (SuperZ) (cómo está hecho, sesión «Skewb + 2x2 (SuperZ)», 29/12/2026)
+- **Estado** (`skewb-2x2-geo.js`): 48 colores; 0–23, las pegatinas de esquina en el orden del 2x2, y 24 + q, el triángulo de centro junto a la pegatina q. Los polígonos salen de `construirPegatinas`
+  con los siete planos y se reordenan antes de `crearGeoPuzzle`.
+- **Solver** (`skewb-2x2-solver.js`): `crearPasos` (0–3 giros de cara y uno de esquina, con los seis triángulos que separa), `buscarHaz` y el final con `crearTablas` y `codificarEsquinas` de
+  `time-machine-solver.js` (`giroTotal` ≠ 0: no es un 2x2 resoluble y el haz sigue). Cerca del resuelto, `busqueda-corta.js`.
+
 ### Time Machine (cómo está hecho, sesión «Time Machine», 29/12/2026)
 - **Estado** (`time-machine-geo.js`): 96 colores, las 24 pegatinas de un 2x2 y 24 + cara·12 + k para el sector k (en sentido horario desde arriba de la cara en la red).
 - **Solver** (`time-machine-solver.js`): `crearTablas` (distancia de las esquinas), `buscarHaz` (giros compuestos, por clases de esquinas) y `buscarCerca` (óptima hasta 5 giros).

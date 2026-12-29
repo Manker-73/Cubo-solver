@@ -94,3 +94,14 @@ Versión sin números, resuelta, con blanco arriba, verde delante y rojo a la de
 | 3 | `U f U'` | Solo dos sectores cambiados: uno rojo en la cara verde (a la derecha, justo debajo del corte) y uno verde en la roja (a la izquierda, justo encima) | [U f U'](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U%20f%20U') |
 | 4 | `U f U' r U f' U' r'` | Solo dos sectores cambiados, los dos a la izquierda y justo debajo del corte: uno rojo en la cara verde y uno verde en la roja | [U f U' r U f' U' r'](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U%20f%20U'%20r%20U%20f'%20U'%20r') |
 | 5 | Cualquiera, con los diales en múltiplos de 30° | Ninguna capa se bloquea | |
+
+## Skewb 2x2 (SuperZ)
+Resuelto, con blanco arriba, verde delante y rojo a la derecha. Vale con un vídeo en el que se vean estos giros. `URF` es la esquina de arriba a la derecha delante.
+
+| # | Giros desde el resuelto | Qué debe verse | Enlace |
+|---|---|---|---|
+| 1 | Ninguno | En cada cara, ocho triángulos: cuatro en las esquinas y cuatro que forman un rombo. Los colores, los de un cubo de la WCA | [Resuelto](https://manker-73.github.io/Cubo-solver/#/otros/skewb-2x2) |
+| 2 | `U` | Gira como un 2x2: la mitad de arriba de la cara verde pasa a rojo, con sus triángulos de centro | [U](https://manker-73.github.io/Cubo-solver/#/otros/skewb-2x2?caso=U) |
+| 3 | `URF` (120° en sentido horario mirando la esquina) | Gira medio cubo: el rombo blanco pasa a verde, el rojo a blanco y el verde a rojo. Arriba, la esquina de detrás a la izquierda sigue blanca | [URF](https://manker-73.github.io/Cubo-solver/#/otros/skewb-2x2?caso=URF) |
+| 4 | `U F' DFR' U UBR F' U UBR U' DFR'` | Solo tres triángulos de centro cambiados: uno verde arriba (delante a la derecha), uno blanco en la cara roja (abajo delante) y uno rojo en la verde (abajo a la derecha) | [Ciclo de tres](https://manker-73.github.io/Cubo-solver/#/otros/skewb-2x2?caso=U%20F'%20DFR'%20U%20UBR%20F'%20U%20UBR%20U'%20DFR') |
+| 5 | Mezclado del todo, cualquier cara y cualquier esquina | Ningún giro se bloquea (en la WonderZ, los de esquina sí) | |

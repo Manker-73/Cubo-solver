@@ -164,3 +164,47 @@ Un 2x2 con un dial de 12 sectores en cada cara, de Li Chung Man (SmaZ). Se hace 
 ## Conmutador de los consejos
 - Buscado entre los `[X d X', e]`: `U f U' r U f' U' r'` hace **dos intercambios** (F8–R8 y R1–R2) y nada más. Si R1 y R2 son del mismo color, solo se ve un sector de cada dial cambiado.
 - Orden recomendado (esquinas y después diales): el de la comunidad, por los extractos del buscador (wikiwiki.jp y un vídeo).
+
+# Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026)
+Un cubo que gira a la vez como un 2x2 y como un Skewb, sin restricciones. Id `skewb-2x2`, visible como «Skewb 2x2 (SuperZ)».
+
+## Fuentes y qué confirma cada una
+- **Rob's Puzzle Page** (leída): «Skewb + 2x2x2 (aka Super-O, SuperZ, Skew-by-2, Skewb-by-2)»; el SuperZ es «a mass-produced 2x2x2 + Skewb by Limcube», que «catches a lot»; la WonderZ,
+  «a version with internal constraints on the Skewb moves».
+- **Foro de TwistyPuzzles** (leído): t=23569, versión magnética de Vladimir Yaroslavskiy (24/4/2012); en 2014 el diseño se atribuye a Evgeniy Grigoriev, y la colocación de los imanes a
+  Yaroslavskiy. t=15591, el de Adam Cowan (diciembre de 2009). t=12189, un intento anterior (enero de 2009) que no funcionó.
+- **Museo de TwistyPuzzles** (pkey=3270): **rechaza la lectura automática**; por los extractos del buscador: inventor, Adam G. Cowan; primer ejemplar que funcionó, de Jason Smith (diciembre de
+  2009); Yaroslavskiy lo llamó «Super Z» por el Super X; en serie desde 2021. Su ficha técnica dice `C4.4 X12.12`: se lee como que cada giro separa 4 esquinas de 4 y 12 triángulos de 12, igual que el modelo.
+- **«Twisted corner parity»**: la descripción de un tutorial de YouTube (extracto del buscador) habla de ella: coincide con que una sola esquina se puede girar.
+- **Sin fuente (deducido)**: los siete cortes por el centro y las 32 piezas salen de la geometría de los dos puzzles, no de una descripción; los colores son los del cubo de la WCA. No se ha podido
+  abrir ninguna foto del SuperZ (TheCubicle responde 429).
+
+## Geometría y posiciones
+- La hipótesis de partida era correcta: siete planos por el centro, 48 pegatinas, 8 esquinas y 24 triángulos. Cada giro es una rotación del cubo y lleva los siete planos sobre sí mismos (test), así que
+  no hay bloqueos ni cambios de forma.
+- Schreier–Sims con la DBL fija: orden **7!·3⁷·24!/2**. Las esquinas, de cualquier manera, **también una sola girada**: cada giro de Skewb cambia en ±1 el giro total. El 2 es la paridad que
+  une esquinas y triángulos; con cuatro triángulos iguales por color no se nota.
+- Posiciones distintas: 7!·3⁷·24!/(4!)⁶ = **35.786.361.061.884.232.800.000** (3,58·10²²). Cifra publicada: **no se ha encontrado**.
+
+## Notación
+- Caras, como en el 2x2. Esquinas, con sus tres caras: `URF`, `URF'` (los nombres que ya usa la web). No se ha encontrado una de la comunidad. No se puede confundir con las caras ni con el Skewb de la
+  WCA (una letra). Se aceptan las tres letras en cualquier orden.
+
+## Solver
+- **La idea**: en cada cuarto de cara hay una pegatina de esquina y un triángulo. Un giro de cara lleva los cuartos enteros; uno de esquina solo separa seis triángulos. Resolver es juntar los 24
+  cuartos y acabar como un 2x2, con la tabla exacta que ya tenía la Time Machine.
+- **Haz por número de giros**: cada paso son de 0 a 3 giros de cara y uno de esquina (3.080). Se guardan los 400 con más cuartos juntos; el desempate, lo que promete el mejor paso corto siguiente.
+  Cada vez que se juntan los 24 se suma lo que falta del 2x2 y gana la suma más corta.
+- 100 estados: **24,9 giros de media, máximo 27**; ~1,04 s de media y 1,2 el peor, en un portátil. Óptima a 7 giros o menos (encuentro a mitad de camino, 4 + 3).
+- **Lo que no funcionó**: valorar los estados con distancias exactas de cada color, de parejas y de tríos de colores, o con una suma aprendida de más de 17.000 pesos: con haces de 4.000 estados no siempre llegaba
+  al final, y si llegaba, con 35–45 giros.
+- Anchura: 200 da 25,7 giros en 0,55 s; 800, 24,2 en 2,1 s.
+- **CPU ×4** (tiempo del escritorio × 4, no medido en un móvil): tablas ~2,8 s (3,7 MB la del 2x2, más 55.000 estados cercanos), scramble ~1,4 s, solución ~4,2 s con progreso y «Cancelar».
+
+## Scramble
+- Estado aleatorio exacto (χ²) con el mismo solver a anchura 120, al revés: 25,8 giros de media, máximo 29; ~0,35 s. Siempre lleva giros de los dos tipos en lo probado.
+
+## Consejos
+- Orden: esquinas como en un 2x2 y después triángulos. Deducido (al revés, las esquinas deshacen los centros), no sacado de un tutorial.
+- Una esquina girada: un giro de Skewb alrededor de ella y otra vez el 2x2 (comprobado en los tests).
+- **Ciclo de tres**: `U F' DFR' U UBR F' U UBR U' DFR'`, 10 giros. Búsqueda completa hasta 10: hay 240 y ninguno más corto. Los conmutadores [A, B] más cortos encontrados tienen 12 (`[U R U', F' UBR R]`).

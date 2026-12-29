@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · @@LINEA@@ · HTML 933,4 → 949,4 KB.
+
 > Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 906,4 → 933,4 KB.
 
 > Sesión «remates del repaso» (28/12/2026): Mastermorphix óptimo hasta 7 giros del resuelto (a 4, de 28,9 de media a 4) ✔ · los giros de la notación que casi no enseñan su capa, desde detrás o desde abajo, con un umbral medido ✔ · ampliar un dibujo no mueve nada ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 900,7 → 906,4 KB.
 
-> Sesión «repaso de lo nuevo» (28/12/2026): lo añadido desde el 23/12, revisado en cinco áreas ✔ · 13 hallazgos confirmados y arreglados (8 fallos y 5 de los tests) ✔ · ningún giro anima más de 180° en ningún puzzle ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 899,5 → 900,7 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Ninguna: la completa 52424087498 (4fbeef9, sesión «Time Machine») acabó bien. En marcha: sesión «Skewb + 2x2 (SuperZ)».
+- @@COMPLETA@@
 
 ## Situación por áreas
 
@@ -54,15 +54,16 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   (laterales a 180°); en móvil lento, tablas de 6–8 s la primera vez.
 - **Pendiente**: versiones que cambian de forma.
 
-### Otros (Clover Cube sin y con jumbling, Kilominx, Mixup Cube, Time Machine)
+### Otros (Clover Cube sin y con jumbling, Kilominx, Mixup Cube, Time Machine, Skewb 2x2)
 - **Hay**: Clover (cortes esféricos, grupo 6!⁴·2⁸, solver en dos fases con presupuesto de nodos) y Kilominx (geometría y
   notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. Clover con jumbling (`#/otros/clover-jumbling`): giros parciales, bloqueos
   con su motivo, «Girar a mano», solver en tres fases, scramble que acaba siempre deformado (~59 giros) y «Colocar piezas» (con forma de cubo).
 - **Mixup Cube** (`#/otros/mixup`): 18 huecos iguales, sin bloqueos; vuelta a la forma con distancia exacta y luego el 3x3; se pinta también deformado (3D); «Colocar piezas», con forma de cubo.
 - **Time Machine** (`#/otros/time-machine`): versión sin números; esquinas y diales a la vez con una búsqueda en haz (~65 giros, óptima a 5 o menos del resuelto); «Rellenar dial», «Colocar piezas» y girar a mano capas y diales.
-- **Limitaciones**: Time Machine no óptima, ~4 s por solución (~17 s en móvil lento, con «Cancelar»); medidas del dial a ojo. Mixup no óptimo, tablas de ~10 s en móvil lento (~8 son las del 3x3); Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
+- **Skewb 2x2 (SuperZ)** (`#/otros/skewb-2x2`): 8 esquinas y 24 triángulos, sin bloqueos; junta triángulos y esquinas con un haz y acaba con la tabla del 2x2 (~25 giros, óptima a 7 o menos del resuelto); esquinas con tres letras (`URF`).
+- **Limitaciones**: Skewb 2x2 no óptimo (~1 s; ~4 s en móvil lento); sus cortes y colores, deducidos. Time Machine no óptima, ~4 s por solución (~17 s en móvil lento, con «Cancelar»); medidas del dial a ojo. Mixup no óptimo, tablas de ~10 s en móvil lento (~8 son las del 3x3); Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
   introduce repitiendo los giros.
-- **Pendiente**: medir fps con GPU real; Time Machine, mirar los giros con uno de verdad.
+- **Pendiente**: medir fps con GPU real; Skewb 2x2, mirar los giros con uno de verdad o en un vídeo. (Time Machine, pendiente de lo mismo.)
 
 ### Siamese Cubes (Siamese 3, Siamese 6)
 - **Hay**: modelo `crearSiames` (dos 3x3 con un bloque compartido fijo; giros legales sacados de la geometría), notación
@@ -74,14 +75,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ### Tutoriales
 - **Hay**: único sitio para aprender (el modo Aprender se quitó el 22/12/2026); Tutoriales (`#/tutoriales`) (básicos de los 11 puzzles de la WCA) con 174+ algoritmos comprobados sobre el modelo, consejos de bandaged,
-  cuboides, shape mods, Clover y Time Machine, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis), y cada giro que usan, dibujado con su flecha en «Notación» (ampliable y explicado; desde detrás o desde abajo si no se vería su capa).
+  cuboides, shape mods, Clover, Time Machine y Skewb 2x2, y «Con tu cubo»; cada algoritmo con su diagrama 2D calculado (cenital, red, las dos capas del Square-1 o los centros que giran del Axis), y cada giro que usan, dibujado con su flecha en «Notación» (ampliable y explicado; desde detrás o desde abajo si no se vería su capa).
 - **Pendiente**: consejos de bandaged
   con un ejemplo de 4x4/5x5.
 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~933 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~949 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 
