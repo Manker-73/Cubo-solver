@@ -47,6 +47,7 @@ function capas(id, giro, datos) {
     if (!LADOS[a] || !LADOS[b]) throw noSe();
     return [`la arista entre la cara ${CUBO[a]} y la ${CUBO[b]}`];
   }
+  if (id === 'time-machine' && /^[a-z]\d?$/.test(letra)) return con(CUBO[letra[0].toUpperCase()], 'solo el dial de la cara');
   if (COMO[letra]) return ['el cubo entero'];
   if (CENTRALES[letra]) return [`la capa central, ${CENTRALES[letra]}`];
   const ancha = /^(\d?)([URFDLB])w$/.exec(letra);

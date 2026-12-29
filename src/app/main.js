@@ -984,7 +984,11 @@ function pintarPaleta() {
       }
     }
     b.addEventListener('click', () => {
-      st.color = i;
+      // (herramienta que se queda puesta, «Rellenar dial» de la Time Machine: un color solo cambia con qué rellena, y volver a
+      // tocarla la quita)
+      const puesta = entradaPaleta(st.color);
+      if (puesta && puesta.mantener) st.color = i < p.paleta.length ? st.color : i === st.color ? st.ultimoColor : i;
+      else st.color = i;
       if (i < p.paleta.length) st.ultimoColor = i;
       pintarPaleta();
       if (st.seleccion !== null) { st.seleccion = null; pintarEditor(); }
@@ -1554,7 +1558,7 @@ function pintarEnlaceTutorial() {
   const id = tutorialDe(st.seccion, st.p && (st.seccion === 'bandaged' ? st.vendado : st.p.id));
   a.hidden = !id;
   if (!id) return;
-  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover'].includes(id);
+  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine'].includes(id);
   a.setAttribute('href', `#/tutoriales/${id}`);
   a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
 }

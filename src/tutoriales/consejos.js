@@ -385,4 +385,85 @@ export const CONSEJOS_CLOVER = {
   fuentes: ['Grupo del Clover sin jumbling (6!⁴·2⁸), calculado en la app con Schreier–Sims (noche 19).'],
 };
 
-export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER];
+/** @type {Tutorial} */
+export const CONSEJOS_TIME_MACHINE = {
+  id: 'time-machine',
+  nombre: 'Time Machine',
+  tipo: 'consejos',
+  puzzle: 'time-machine',
+  herramienta: '#/otros/time-machine',
+  resumen: 'Un 2x2 con un dial de 12 sectores en cada cara: primero las esquinas, como en un 2x2, y después los colores de los diales, sin mover ya ninguna esquina.',
+  notacion: {
+    texto: [
+      'En mayúscula, las capas, como en un 2x2 (el dial de la cara va con ella). En minúscula, solo el dial de esa cara, sin mover las esquinas.',
+      'El número de un dial dice cuántos sectores gira, de 30° cada uno; sin número es uno. El apóstrofo, en sentido antihorario mirando esa cara de frente: f es el dial de delante 30° en sentido horario; f3\', 90° en sentido antihorario; f6, media vuelta.',
+    ],
+    giros: ['U', 'R', 'F', 'D', 'L', 'B', 'u', 'r', 'f', 'd', 'l', 'b'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["U'", 'U2', "r'", "f'", 'f3'] }],
+  },
+  partes: [{
+    titulo: 'Consejos',
+    etapas: [
+      {
+        titulo: 'En qué se diferencia de un 2x2',
+        texto: [
+          'Cada capa que giras se lleva su dial entero y, además, pasa medio dial (6 sectores) de cada una de las cuatro caras de alrededor a la siguiente. Así se mezclan los colores de los diales.',
+          'Los 12 sectores de un color son iguales: da igual cuál va en cada sitio, solo cuenta que el dial quede de un color.',
+          'Los cortes de los sectores siempre coinciden con los de las capas si los diales giran de 30° en 30°, así que ningún giro se bloquea.',
+        ],
+      },
+      {
+        titulo: 'El orden recomendado',
+        texto: [
+          'Primero las esquinas, con el método que ya uses para el 2x2 y sin mirar los diales. Después, los diales.',
+          'Así cada color de dial ya tiene su cara: la de sus esquinas. Girar un dial no mueve las esquinas, y una capa que se gira y se deshace, tampoco.',
+          'Completa los diales de uno en uno; mientras quedan varios por hacer, intercambia muchos sectores a la vez. Cuando cinco están completos, el sexto también lo está.',
+        ],
+      },
+      {
+        titulo: 'Pasar sectores de un dial a otro',
+        texto: [
+          'Gira una capa, gira un dial de alrededor y deshaz la capa. Al girar la capa, el medio dial de cada cara pasa a la siguiente; al girar entonces un dial, unos sectores salen de ese medio y entran otros en su lugar, y al deshacer cada medio vuelve a su cara con los que le han tocado.',
+          'Los sectores que se cambian son los que están al lado del corte entre las dos capas. Para elegir cuáles, coloca antes cada dial con sus propios giros.',
+          'Junta varios sectores seguidos del color que buscas antes de pasarlos: con f3 en lugar de f pasan tres de una vez.',
+        ],
+        algoritmos: [
+          { nombre: 'Un sector', alg: "U f U'", texto: 'Cambia un sector del dial de delante por uno del dial derecho. Los demás de esos dos medios diales se corren un sitio.', efecto: { cambia: { sectores: 2 }, sinCambiar: ['esquinas'] }, inicio: 'resuelto' },
+          { nombre: 'Tres sectores seguidos', alg: "U f3 U'", texto: 'Lo mismo con tres sectores seguidos de cada dial.', efecto: { cambia: { sectores: 6 }, sinCambiar: ['esquinas'] }, inicio: 'resuelto' },
+          { nombre: 'Entre dos diales opuestos', alg: 'U2 f U2', texto: 'Con media vuelta de la capa, el cambio es entre el dial de delante y el de detrás.', efecto: { cambia: { sectores: 2 }, sinCambiar: ['esquinas'] }, inicio: 'resuelto' },
+        ],
+      },
+      {
+        titulo: 'Los últimos sectores',
+        texto: [
+          'Con dos diales casi acabados ya no conviene que se corran los demás sectores. Este conmutador solo toca cuatro: cambia uno del dial de delante por uno del derecho y, dentro del dial derecho, dos vecinos entre sí. Si esos dos vecinos son del mismo color, no se nota.',
+          'Los dos sectores que se cambian están en el mismo sitio de cada dial: a la izquierda, justo debajo del corte horizontal. Los dos vecinos están a la derecha del dial derecho, justo encima de ese corte. Lleva ahí los que quieras girando los diales y, al acabar, deshaz esos giros.',
+        ],
+        algoritmos: [
+          { nombre: 'Cambiar dos sectores', alg: "U f U' r U f' U' r'", texto: 'Un sector del dial de delante por uno del derecho; todo lo demás se queda como estaba. Dos veces seguidas, todo vuelve.', efecto: { cambia: { sectores: 2 }, sinCambiar: ['esquinas'], orden: 2 }, inicio: 'resuelto' },
+        ],
+      },
+      {
+        titulo: 'Paridades',
+        texto: [
+          'No hay. Las esquinas son las de un 2x2 y los sectores de un color son iguales entre sí: cualquier reparto de los sectores se puede resolver, y pueden quedar solo dos por cambiar. Eso sí, una esquina girada sola es imposible, como en el 2x2.',
+        ],
+      },
+      {
+        titulo: 'Errores típicos',
+        texto: [
+          'Girar una capa con un dial a medias entre dos sectores: el dial frena la capa. Ajústalo antes al múltiplo de 30° más cercano.',
+          'Resolver los diales antes que las esquinas: cada giro de capa para las esquinas los vuelve a mezclar.',
+          'Olvidar deshacer la capa después de girar el dial: las esquinas se descolocan.',
+        ],
+      },
+    ],
+  }],
+  fuentes: [
+    'Diseño: Li Chung Man (SmaZ); fabricada en serie por LeFun. Ficha del puzzle en el museo de TwistyPuzzles.com.',
+    'Notación de los diales: la de la comunidad japonesa (wikiwiki.jp/rubik, «Time Machine»).',
+    'Conmutador buscado y comprobado con el modelo de la app; sin paridades, comprobado con Schreier–Sims.',
+  ],
+};
+
+export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER, CONSEJOS_TIME_MACHINE];

@@ -1,0 +1,19 @@
+{
+  "scrambles": {
+    "scrambles": 60,
+    "longitudMedia": 68.3,
+    "longitudMin": 60,
+    "longitudMax": 75,
+    "msPorScramble": 2311.9
+  },
+  "casos": 1000,
+  "fecha": "2026-12-29T00:49:12.391Z",
+  "solver": {
+    "resueltos": "60/60 (100.0%)",
+    "longitudMediaSolucion": 65.25,
+    "longitudMaxSolucion": 74,
+    "msMedioSolucion": 4488.73,
+    "msMaxSolucion": 15354.8,
+    "msInicializacion": 0.010000000009313226
+  }
+}

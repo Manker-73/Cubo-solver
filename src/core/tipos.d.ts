@@ -136,6 +136,8 @@ export interface Herramienta {
   icono: string;
   toques: 1 | 2;
   usaColor?: boolean;
+  /** Se queda puesta al elegir un color (solo cambia con qué pinta); volver a tocarla la quita. */
+  mantener?: boolean;
   titulo?: string;
 }
 
@@ -204,6 +206,8 @@ export interface Pegatina3D {
    * su distancia al borde de la pegatina (el sombreador oscurece el borde). `puntos` queda como contorno aproximado.
    */
   malla?: { posiciones: Float32Array; normales: Float32Array; borde: Float32Array };
+  /** Está encima de otra pegatina (los diales de la Time Machine): los dibujos de la notación la pintan después. */
+  encima?: boolean;
 }
 
 export interface Camara3D {
@@ -377,6 +381,8 @@ export interface ColocarPiezas {
   generadores: Movimiento[];
   /** Nombre (plural, singular) del tipo de una pieza por sus pegatinas en el resuelto; null = el genérico. */
   nombreTipo?(pegatinas: number[]): [string, string] | null;
+  /** Tras colocar una pieza de un grupo de iguales, el grupo sigue elegido para el hueco siguiente (muchas piezas iguales). */
+  repetir?: boolean;
   /** (noche 16) Nombre de una pieza por sus pegatinas en el resuelto (si no, «tipo + colores»). */
   nombrePieza?(pegatinas: number[]): string;
   /** (noche 16) Miniatura SVG de una pieza (bandeja) por sus valores en el resuelto, en lugar de sus colores. */

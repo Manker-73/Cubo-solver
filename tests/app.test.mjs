@@ -1240,7 +1240,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Shape Mods (noche 16): los disponibles y «más pronto»
   assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*más pronto/);
+  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*Time Machine.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
@@ -1875,7 +1875,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
   const { w, doc, hasta } = ctx;
   try {
     await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
-    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 15, 'quince tarjetas (11 básicos y 4 consejos)');
+    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 16, 'dieciséis tarjetas (11 básicos y 5 consejos)');
     assert.deepEqual([...w.cuboSolver.construidos()], [], 'el índice no construye puzzles');
     assert.equal(doc.getElementById('herramienta').hidden, true);
     // tutorial del 3x3
@@ -2375,6 +2375,41 @@ test('app: enlaces con un % suelto y bloques estropeados en el navegador: la app
   assert.deepEqual(tut.errores, []);
 });
 
+test('app: Time Machine: rellenar diales con la herramienta puesta, corregir un sector, girar un dial a mano y colocar sectores seguidos', { timeout: 600000 }, async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/otros/time-machine' });
+  const { w, doc, errores } = ctx;
+  const ver = (id) => doc.getElementById(id);
+  assert.equal(w.cuboSolver.estado().puzzle, 'time-machine');
+  assert.match(ver('nota-puzzle').textContent, /Li Chung Man \(SmaZ\)/);
+  const color = (k) => ver('paleta').children[k], herramienta = () => ver('paleta').querySelector('[data-herramienta="dial"]');
+  const tocar = (i) => ver('vista-editor').querySelector(`[data-i="${i}"]`).dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const puesta = () => herramienta().getAttribute('aria-checked') === 'true';
+  // la herramienta sigue puesta al elegir color: dos toques por dial
+  herramienta().click();
+  for (let f = 0; f < 6; f++) { color(5 - f).click(); assert.ok(puesta()); tocar(24 + 12 * f + 3); }
+  assert.deepEqual([...w.cuboSolver.editor()].slice(24), Array.from({ length: 72 }, (_, i) => 5 - Math.floor(i / 12)));
+  // tocarla otra vez vuelve a pintar de uno en uno, con el último color
+  herramienta().click();
+  assert.equal(puesta(), false);
+  assert.equal(color(0).getAttribute('aria-checked'), 'true');
+  tocar(30);
+  assert.equal(w.cuboSolver.editor()[30], 0);
+  assert.equal(w.cuboSolver.editor()[31], 5);
+  // girar un dial a mano lo corre un sector
+  assert.equal(ver('giros-capas').children.length, 12);
+  ver('giros-capas').querySelector('[data-capa="Dial u"]').click();
+  [...ver('giros-angulos').children].find((b) => b.dataset.giro === 'u').click();
+  assert.equal(w.cuboSolver.editor()[31], 0);
+  // colocar piezas: el color sigue elegido para el sector siguiente
+  ver('colocar-piezas').click();
+  const c = w.cuboSolver.colocar(), g = c.modelo.grupos.find((x) => x.piezas.length === 12).id;
+  c.elegirGrupo(g);
+  for (const i of [30, 31, 50]) c.tocar(i);
+  assert.equal(c.sesion.restantes(g), 9);
+  ver('colocar-cancelar').click();
+  assert.deepEqual(errores, []);
+});
+
 test('app: Clover con jumbling: en la portada y en el selector, con su nota, casos del enlace, girar a mano y resolver', { timeout: 600000 }, async (t) => {
   const caso = encodeURIComponent('UF+ BL+ UL');
   const ctx = await abrir(t, { url: `https://localhost/#/otros/clover-jumbling?caso=${caso}` });
@@ -2385,8 +2420,8 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.match(ver('nota-puzzle').textContent, /^Jumbling: .*no se puede pintar.*Girar a mano/);
   assert.doesNotMatch(ver('herramienta').textContent, /\bbeta\b/i);
   // en el selector, en la portada y como puzzle recordado de la sección
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube']);
-  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'más pronto']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine']);
+  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'más pronto']);
   assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), 'clover-jumbling');
   // el caso del enlace está en el editor
   assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);

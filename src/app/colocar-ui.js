@@ -160,7 +160,9 @@ export function abrirColocar(doc, op) {
     }
     if (sel && sel.tipo === 'grupo' && !S.colocada(h)) {
       const g = sel.g;
-      accion(() => { S.colocar(h, g); sel = { tipo: 'hueco', h }; });
+      // (Time Machine, 12 sectores iguales de cada color: el grupo sigue elegido para tocar el hueco siguiente)
+      const sigue = !!op.puzzle.colocarPiezas?.repetir && S.restantes(g) > 1;
+      accion(() => { S.colocar(h, g); if (!sigue) sel = { tipo: 'hueco', h }; });
       return;
     }
     // volver a tocar el hueco elegido lo deja de elegir

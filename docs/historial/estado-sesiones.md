@@ -2,6 +2,31 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Time Machine» (29/12/2026)
+
+Un 2x2 con un dial de 12 sectores en cada cara (Li Chung Man, SmaZ), versión sin números, en `#/otros/time-machine`. Fuentes, deducciones y decisiones: `docs/decisiones/otros.md`.
+
+### Hecho
+- **Modelo**: 96 colores; grupo 7!·3⁶·72! (Schreier–Sims), 1,86·10⁵⁸ posiciones, sin paridades ni bloqueos.
+- **Medidas** (60 casos cada una, tests en nivel completo, con la máquina cargada):
+
+  | | Media | Mínimo | Máximo | Tiempo medio |
+  |---|--:|--:|--:|--:|
+  | Scramble (estado aleatorio) | 68,3 giros | 60 | 75 | 2,3 s |
+  | Solución | 65,3 giros | – | 74 | 4,5 s (15,4 s el peor) |
+
+  Tablas: 0,7 s y 3,7 MB. A 1, 2 y 3 giros del resuelto, soluciones de 1, 2 y 3.
+- **Interfaz**: «Rellenar dial» (13 toques para los seis), una cara ampliada, «Colocar piezas» con el color que sigue elegido, girar a mano y 3D con los diales en relieve.
+- **Consejos** (`#/tutoriales/time-machine`): qué cambia, el orden, cómo pasar sectores y el conmutador `U f U' r U f' U' r'`, con diagramas y 17 giros dibujados.
+
+### Verificación
+- Tests propios (15), de las áreas y de la app, humo y tipos ✔. Huellas: solo se añade la suya.
+- **Sabotaje** (deshecho): los diales al revés y las esquinas de la capa opuesta; los dos fallan en las huellas y en los tests propios.
+- Chromium a 360/768/1280, oscuro y claro: herramienta, los 16 tutoriales y sus diagramas, sin errores ni scroll horizontal. Con la máquina cargada, «ampliar un giro» de los consejos
+  de bandaged dio dos veces 1 px de diferencia; repetido, en esta versión y en la anterior, no.
+- @ACCION@. @COMPLETA@
+- `dist/index.html`: 906,4 → 933,4 KB.
+
 ## Sesión «remates del repaso» (28/12/2026)
 
 Las tres propuestas de la segunda parte de `docs/historial/repaso-general.md`. Decisiones: `shapemods.md` y `aprender-y-tutoriales.md` en `docs/decisiones/`.
