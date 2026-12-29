@@ -59,11 +59,11 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   notación del Megaminx, estado respecto a una esquina, tres fases combinadas, ~20,8 giros); los dos, en 2D/3D. Clover con jumbling (`#/otros/clover-jumbling`): giros parciales, bloqueos
   con su motivo, «Girar a mano», solver en tres fases, scramble que acaba siempre deformado (~59 giros) y «Colocar piezas» (con forma de cubo).
 - **Mixup Cube** (`#/otros/mixup`): 18 huecos iguales, sin bloqueos; vuelta a la forma con distancia exacta y luego el 3x3; se pinta también deformado (3D); «Colocar piezas», con forma de cubo.
-- **Time Machine** (`#/otros/time-machine`): versión sin números; esquinas y diales a la vez con una búsqueda en haz (~65 giros, óptima a 5 o menos del resuelto); «Rellenar dial», «Colocar piezas» y girar a mano capas y diales.
+- **Time Machine** (`#/otros/time-machine`): versión sin números, comprobada con la física; esquinas y diales a la vez con una búsqueda en haz (~65 giros, óptima a 5 o menos del resuelto); «Rellenar dial», «Colocar piezas» y girar a mano capas y diales.
 - **Skewb 2x2 (SuperZ)** (`#/otros/skewb-2x2`): 8 esquinas y 24 triángulos, sin bloqueos; junta triángulos y esquinas con un haz y acaba con la tabla del 2x2 (~25 giros, óptima a 7 o menos del resuelto); esquinas con tres letras (`URF`).
 - **Limitaciones**: Skewb 2x2 no óptimo (~1 s; ~4 s en móvil lento); sus cortes y colores, deducidos. Time Machine no óptima, ~4 s por solución (~17 s en móvil lento, con «Cancelar»); medidas del dial a ojo. Mixup no óptimo, tablas de ~10 s en móvil lento (~8 son las del 3x3); Kilominx no óptimo; en móvil lento (CPU ×4), ~9 s hasta el primer scramble (~7 s de tablas) y ~1,7 s por solución. Clover con jumbling: no óptimo, no se pinta y sin forma de cubo solo se
   introduce repitiendo los giros.
-- **Pendiente**: medir fps con GPU real; Skewb 2x2, mirar los giros con uno de verdad o en un vídeo. (Time Machine, pendiente de lo mismo.)
+- **Pendiente**: medir fps con GPU real; Skewb 2x2, mirar los giros con uno de verdad o en un vídeo.
 
 ### Siamese Cubes (Siamese 3, Siamese 6)
 - **Hay**: modelo `crearSiames` (dos 3x3 con un bloque compartido fijo; giros legales sacados de la geometría), notación

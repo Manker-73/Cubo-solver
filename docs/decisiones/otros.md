@@ -165,6 +165,9 @@ Un 2x2 con un dial de 12 sectores en cada cara, de Li Chung Man (SmaZ). Se hace 
 - Buscado entre los `[X d X', e]`: `U f U' r U f' U' r'` hace **dos intercambios** (F8–R8 y R1–R2) y nada más. Si R1 y R2 son del mismo color, solo se ve un sector de cada dial cambiado.
 - Orden recomendado (esquinas y después diales): el de la comunidad, por los extractos del buscador (wikiwiki.jp y un vídeo).
 
+## Comprobada con la física (29/12/2026)
+- Óscar la ha comparado con la suya y **coincide**. La resuelve primero como un 2x2 y después los diales, el orden que ya recomiendan los consejos.
+
 # Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026)
 Un cubo que gira a la vez como un 2x2 y como un Skewb, sin restricciones. Id `skewb-2x2`, visible como «Skewb 2x2 (SuperZ)».
 

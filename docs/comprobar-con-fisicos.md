@@ -84,17 +84,6 @@ Con las piezas DFL, DL y DBL pegadas (vale con cinta): la barra de abajo a la iz
 
 Y los [consejos de los bandaged](https://manker-73.github.io/Cubo-solver/#/tutoriales/bandaged): ¿se entienden con el puzzle en la mano?
 
-## Time Machine
-Versión sin números, resuelta, con blanco arriba, verde delante y rojo a la derecha. Vale con un vídeo en el que se vean estos giros.
-
-| # | Giros desde el resuelto | Qué debe verse | Enlace |
-|---|---|---|---|
-| 1 | `U` | La fila de arriba de la cara verde pasa a rojo: las dos esquinas y los 6 sectores de arriba del dial. El dial blanco gira con la capa | [U](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U) |
-| 2 | `U f` (solo el dial de delante, 30° horario) | En el dial de delante, un sector rojo baja por la derecha del corte horizontal y uno verde sube por la izquierda. Las esquinas no se mueven y las capas siguen girando | [U f](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U%20f) |
-| 3 | `U f U'` | Solo dos sectores cambiados: uno rojo en la cara verde (a la derecha, justo debajo del corte) y uno verde en la roja (a la izquierda, justo encima) | [U f U'](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U%20f%20U') |
-| 4 | `U f U' r U f' U' r'` | Solo dos sectores cambiados, los dos a la izquierda y justo debajo del corte: uno rojo en la cara verde y uno verde en la roja | [U f U' r U f' U' r'](https://manker-73.github.io/Cubo-solver/#/otros/time-machine?caso=U%20f%20U'%20r%20U%20f'%20U'%20r') |
-| 5 | Cualquiera, con los diales en múltiplos de 30° | Ninguna capa se bloquea | |
-
 ## Skewb 2x2 (SuperZ)
 Resuelto, con blanco arriba, verde delante y rojo a la derecha. Vale con un vídeo en el que se vean estos giros. `URF` es la esquina de arriba a la derecha delante.
 
