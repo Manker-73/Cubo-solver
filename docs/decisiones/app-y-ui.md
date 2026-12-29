@@ -416,3 +416,19 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
 # Sesión «repaso de lo nuevo» (28/12/2026)
 - **Ctrl+Z solo con la herramienta a la vista**: el editor se conserva al salir, y en la portada o en Tutoriales se deshacía a ciegas.
 - El avance de una búsqueda abandonada no se enseña (con `file://` salía como si fuera el de la siguiente).
+
+# Sesión «controles de la solución bajo el cubo» (29/12/2026)
+- **Siete velocidades, en una lista** (`src/app/velocidad-ui.js`: `VELOCIDADES`): un botón que las recorre de una en una pide hasta seis toques.
+  Es un menú de opciones excluyentes (`menuitemradio`): flechas, Inicio, Fin y Escape. Se abre bajo la barra de los controles y, si no cabe
+  en la ventana, encima: nunca tapa los controles. La velocidad es la misma en el scramble y en la solución, y no se guarda: se abre en ×1. En
+  los tutoriales, cada algoritmo tiene la suya.
+- **Al cambiarla, nada empieza de nuevo**: el giro sigue desde la fracción del último fotograma (`cambiarDuracion` de `vista3d.js`) y la pausa,
+  desde lo que llevaba (`crearPausa`).
+- **La barra de la solución es la de siempre, cambiada de sitio** (`#barra-solucion`, justo tras el dibujo), con el giro que toca en grande y los
+  siguientes. Mientras se gira, el grande es el que se está haciendo. Alturas fijas: al reproducir no se mueve nada. En «Scramble», igual que antes.
+- **Los mensajes cambian de sitio, no se repiten** (`ubicarMensajes`): con solución o con una pregunta del Puppet Cube V2, bajo los controles; si no, tras
+  los botones del editor. Dos copias se leerían dos veces con un lector de pantalla.
+- **Colocar la página** (`verSolucion`): solo si el dibujo y los controles no se ven ya enteros. «El usuario la ha movido» es un desplazamiento
+  después de rueda, dedo, teclas o barra; comparar la posición no sirve, porque el navegador la cambia solo al quitar la solución de antes.
+  Si no cabe todo (un móvil apaisado), mandan los controles.
+- Al volver a resolver, la solución de antes se quita en el momento: seguía a la vista, sin responder, hasta que llegaba la nueva.

@@ -2,6 +2,24 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Controles de la solución bajo el cubo» (29/12/2026)
+
+Decisiones: `docs/decisiones/app-y-ui.md` y, el nombre del Skewb 2x2, `docs/decisiones/otros.md`.
+
+### Hecho
+- **Velocidades**: siete (×0,25 a ×8) en una lista, en el scramble, la solución y los tutoriales. Se pueden cambiar a mitad de un giro o de una pausa.
+- **Skewb 2x2**: sin «SuperZ» en los textos visibles. El test nuevo encontró uno más, en las fuentes de los consejos («Super Z»).
+- **Controles de la solución** pegados al dibujo, con el giro que toca y los siguientes; ahí salen también los mensajes y las preguntas del Puppet Cube V2.
+  Al resolver, la página se coloca para verlo todo, salvo que el usuario la haya movido.
+- **Arreglo**: al volver a resolver, la solución anterior seguía a la vista, sin responder, hasta que llegaba la nueva.
+
+### Verificación
+- `test:solo` (app, skewb-2x2, diseno, registro, 3d, comprobaciones), humo (102 tests) y tipos ✔. Un test de la app falló al empaquetar varias partes a la vez; repetido solo, bien.
+- `scripts/comprobar-controles.py` (nuevo, ~1 min): 3x3, 7x7, Megaminx, Square-1, Time Machine y Puppet, a 360×640, 768 y 1280, oscuro y claro: sin fallos.
+  Las preguntas del Puppet, a 360 y 1280 en oscuro. También los scripts de 3D, FTO, diseño, Bandaged (3x3 y 5x5) y Skewb 2x2.
+- `dist/index.html`: 993,2 → 1002,8 KB.
+- Action rápida 52536859231 y Pages 52536859239 ✔. Las completas 52505874463 y 52528960962, de las dos sesiones anteriores ✔. Esta no lanza otra: no toca solvers, modelos ni bloqueos.
+
 ## Sesión «Puppet Cube V2» (29/12/2026)
 
 Un 3x3 con siete de sus ocho esquinas agrandadas (MoYu), **oculto**: `#/shapemods/puppet-v2`. Fuentes y decisiones: `docs/decisiones/shapemods.md`.

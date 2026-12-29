@@ -211,3 +211,7 @@ Un cubo que gira a la vez como un 2x2 y como un Skewb, sin restricciones. Id `sk
 - Orden: esquinas como en un 2x2 y después triángulos. Deducido (al revés, las esquinas deshacen los centros), no sacado de un tutorial.
 - Una esquina girada: un giro de Skewb alrededor de ella y otra vez el 2x2 (comprobado en los tests).
 - **Ciclo de tres**: `U F' DFR' U UBR F' U UBR U' DFR'`, 10 giros. Búsqueda completa hasta 10: hay 240 y ninguno más corto. Los conmutadores [A, B] más cortos encontrados tienen 12 (`[U R U', F' UBR R]`).
+
+# Sesión «controles de la solución bajo el cubo» (29/12/2026)
+- **El Skewb 2x2 se llama así en toda la web**, sin «SuperZ» (decisión de Óscar). El nombre queda solo en estas notas, como dato de las fuentes; los créditos a
+  sus autores siguen en la nota del puzzle. La ruta no cambia. Lo comprueba `tests/diseno.test.mjs` con `tests/textos-visibles.mjs`.

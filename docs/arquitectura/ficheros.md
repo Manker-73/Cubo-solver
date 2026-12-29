@@ -115,6 +115,7 @@ src/
     reproductor.js  reproductor de una secuencia (scramble o solución): pasos animados, atrás, play/pausa
     bloqueos-ui.js  sección "Bloqueos": grupos tocando piezas (2D/3D), ejemplos, guardar, URL, firmas
     colocar-ui.js   «Colocar piezas» en pantalla completa: puzzle vacío (2D/3D), bandeja, Girar / Siguiente posición / Quitar, validación en vivo
+    velocidad-ui.js velocidades de los reproductores: la lista del botón y la pausa que se reajusta (también en los tutoriales)
     separar-ui.js   control para juntar y separar las piezas en 3D
 tests/            node --test (npm test; niveles: ver "Tests" más abajo)
   diseno.test.mjs rutas de las secciones y contraste ≥ 4,5:1 de los colores de los dos temas
@@ -167,6 +168,7 @@ scripts/
   servidor-pages.mjs  servidor estático que imita a GitHub Pages, para medir la carga
   tutoriales-square1.mjs  busca los algoritmos del tutorial del Square-1 con el solver de la app
   esperas.py      esperas de los scripts comprobar-*.py: a condiciones, nunca a un tiempo fijo
+  comprobar-controles.py  controles de la solución bajo el dibujo y lista de velocidades (seis puzzles, 360/768/1280, dos temas; ~1 min)
   comprobar-3d.py comprobación en Chromium real de la vista 3D (Playwright; capturas y FPS en docs/capturas/)
   comprobar-primer-resolver.py  un solo clic en "Resolver" nada más cargar la página (caché vacía; móvil con la CPU a ×4)
   comprobar-bloqueos.py  cubo vendado en Chromium real (escritorio y móvil, con y sin 3D)
