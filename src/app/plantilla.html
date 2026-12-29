@@ -292,6 +292,23 @@
         </div>
         <div class="vista editable flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-editor"></div>
         <div class="vista vista-3d editable relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-editor" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca para pintar</span></div>
+        <!-- La solución se sigue aquí, pegada al dibujo (sin solución, oculta): el giro que toca, los siguientes y los controles.
+             Sus alturas son fijas, para que nada salte al reproducir. Con solución, #mensajes va justo debajo (main.js, ubicarMensajes). -->
+        <div class="barra-solucion -mt-1.5 flex flex-col gap-1.5" id="barra-solucion" role="group" aria-label="Seguir la solución" hidden>
+          <div class="flex h-9 items-center gap-4">
+            <p class="m-0 flex-none font-mono text-3xl leading-9 font-medium whitespace-nowrap text-acento-texto"><span class="sr-only">Giro que toca: </span><span id="giro-actual"></span></p>
+            <p class="m-0 flex h-6 min-w-0 flex-auto flex-wrap gap-x-3 overflow-hidden font-mono text-sm leading-6 text-tenue"><span class="sr-only">Después: </span><span class="contents" id="giros-siguientes"></span></p>
+          </div>
+          <div class="reproductor relative flex items-center gap-1 sm:gap-1.5" id="rep-solucion">
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-inicio" aria-label="Ir al inicio">⇤</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-atras" aria-label="Paso anterior">‹</button>
+            <button type="button" class="boton icono principal inline-flex size-11 items-center justify-center rounded-xl border border-acento bg-acento text-lg leading-none text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover" id="r-play" aria-label="Reproducir">▶</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-adelante" aria-label="Paso siguiente">›</button>
+            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-fin" aria-label="Ir al final">⇥</button>
+            <button type="button" class="boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-xs font-medium text-tinta transition-colors enabled:hover:bg-realce" id="r-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
+          </div>
+          <p class="paso m-0 h-5 truncate text-sm leading-5 text-tenue tabular-nums" id="paso"></p>
+        </div>
         <div id="separar-editor" hidden></div>
         <div class="giros-manuales flex flex-col gap-2.5 rounded-2xl border border-linea p-3.5" id="giros-manuales" role="group" aria-labelledby="t-giros" hidden>
           <h3 class="m-0 font-display text-base font-bold" id="t-giros">Girar a mano</h3>
@@ -316,15 +333,6 @@
           <div class="fases flex flex-wrap gap-1.5" id="fases" hidden></div>
           <details class="leyenda rounded-xl border border-linea px-2.5 py-1.5 text-sm text-tenue" id="leyenda" hidden></details>
           <ol class="movs relative m-0 flex max-h-58 list-none flex-wrap gap-1.5 overflow-y-auto p-0" id="movs"></ol>
-          <div class="reproductor relative flex flex-wrap items-center gap-1.5" id="rep-solucion">
-            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-inicio" aria-label="Ir al inicio">⇤</button>
-            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-atras" aria-label="Paso anterior">‹</button>
-            <button type="button" class="boton icono principal inline-flex size-11 items-center justify-center rounded-xl border border-acento bg-acento text-lg leading-none text-acento-tinta transition-colors enabled:hover:border-acento-hover enabled:hover:bg-acento-hover" id="r-play" aria-label="Reproducir">▶</button>
-            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-adelante" aria-label="Paso siguiente">›</button>
-            <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="r-fin" aria-label="Ir al final">⇥</button>
-            <button type="button" class="boton icono velocidad inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent font-mono text-xs font-medium text-tinta transition-colors enabled:hover:bg-realce" id="r-velocidad" aria-label="Velocidad de reproducción" title="Velocidad de reproducción">×1</button>
-            <span class="paso ml-auto text-sm text-tenue tabular-nums" id="paso"></span>
-          </div>
         </div>
       </div>
     </section>

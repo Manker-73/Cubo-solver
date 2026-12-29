@@ -11,7 +11,7 @@
 # (TEMAS=oscuro o TEMAS=claro: solo ese tema; ANCHOS=360: solo ese ancho.) Capturas en docs/capturas/puppet-v2-*, resumen en docs/capturas/puppet-v2-resumen.json.
 import asyncio, json, os, subprocess, sys, time
 from playwright.async_api import async_playwright
-from esperas import HERRAMIENTA_LISTA, asentar, esperar, fotogramas, ir, solucion
+from esperas import HERRAMIENTA_LISTA, SOLUCION_A_LA_VISTA, asentar, esperar, fotogramas, ir, solucion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'file:///' + os.path.join(RAIZ, 'dist/index.html').replace('\\', '/').lstrip('/')
@@ -192,6 +192,10 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
         err = await pg.evaluate(MENSAJE_ERROR)
         if err: fallos.append(f'{clave}: {err}'); break
         if not await pg.locator('#mensajes .pregunta').count(): break
+        # la pregunta sale junto al dibujo (y los controles, si hay giros), a la vista
+        await asentar(pg)
+        e = await pg.evaluate(SOLUCION_A_LA_VISTA)
+        if e: fallos.append(f'{clave}: pregunta {preguntas + 1}: {e}')
         movs = await pg.evaluate("document.getElementById('solucion').hidden ? [] : [...document.querySelectorAll('#movs li')].map((x) => x.textContent)")
         for m in movs: real = [real[x] for x in CUBO['perms'][m]]
         if movs: await pulsar('#r-fin')

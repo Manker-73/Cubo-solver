@@ -1454,6 +1454,58 @@ test('app: lista de velocidades (siete, la actual marcada; teclado, Escape y toc
   w.close();
 });
 
+test('app: con solución, los controles, el giro que toca y los mensajes van bajo el dibujo; la página se coloca si no se ve y el usuario no la ha movido', async (t) => {
+  const ctx = await abrir(t, { url: 'https://localhost/#/wca/3x3' });
+  if (!ctx) return;
+  const { w, doc, hasta, errores } = ctx;
+  const ver = (id) => doc.getElementById(id), barra = ver('barra-solucion'), mensajes = ver('mensajes');
+  const controles = ['r-inicio', 'r-atras', 'r-play', 'r-adelante', 'r-fin', 'r-velocidad', 'paso'];
+  assert.ok(controles.every((id) => barra.contains(ver(id)) && doc.querySelectorAll('#' + id).length === 1), 'una sola barra, la de siempre');
+  assert.equal(ver('vista3d-editor').nextElementSibling, barra, 'pegada al dibujo');
+  assert.equal(barra.hidden, true, 'sin solución no se ve');
+  assert.equal(mensajes.nextElementSibling, ver('solucion'), 'sin solución, los mensajes, tras los botones');
+  // (jsdom no maqueta: el dibujo, por encima de la ventana, y los controles, dentro)
+  const raiz = doc.scrollingElement || doc.documentElement;
+  for (const id of ['vista-editor', 'vista3d-editor']) ver(id).getBoundingClientRect = () => ({ top: -300, bottom: 0 });
+  barra.getBoundingClientRect = () => ({ top: 14, bottom: 140 });
+  const resolver = () => { ver('cargar').click(); ver('resolver').click(); };
+  const resuelto = () => hasta(() => !ver('solucion').hidden || doc.querySelector('.mensaje.error'));
+  raiz.scrollTop = 1000;
+  await resolver();
+  await resuelto();
+  await hasta(() => raiz.scrollTop !== 1000);
+  assert.equal(raiz.scrollTop, 1000 - 308, 'el dibujo, arriba del todo');
+  assert.equal(barra.hidden, false);
+  assert.equal(barra.nextElementSibling, mensajes, 'con solución, los mensajes, bajo los controles');
+  assert.match(mensajes.textContent, /Estado válido/);
+  // el giro que toca y los siguientes, los de la lista
+  const lista = [...doc.querySelectorAll('#movs li')].map((x) => x.textContent), n = lista.length;
+  const enBarra = () => [ver('giro-actual').textContent, ...[...ver('giros-siguientes').children].map((x) => x.textContent)];
+  assert.deepEqual(enBarra(), lista.slice(0, 13));
+  ver('r-adelante').click();
+  assert.deepEqual(enBarra(), lista.slice(1, 14));
+  assert.equal(doc.querySelector('#movs li.actual').textContent, lista[0], 'la lista sigue marcando el paso');
+  doc.querySelectorAll('#movs li')[n - 2].click();
+  assert.deepEqual(enBarra(), lista.slice(n - 1));
+  ver('r-fin').click();
+  assert.deepEqual(enBarra(), ['Resuelto']);
+  // si el usuario mueve la página mientras se busca, no se le mueve
+  raiz.scrollTop = 1000;
+  await resolver();
+  assert.equal(barra.hidden, true, 'al volver a resolver se quita');
+  assert.equal(mensajes.nextElementSibling, ver('solucion'));
+  w.dispatchEvent(new w.Event('wheel'));
+  raiz.scrollTop = 900;
+  w.dispatchEvent(new w.Event('scroll'));
+  await resuelto();
+  await new Promise((r) => w.requestAnimationFrame(() => w.requestAnimationFrame(r)));
+  assert.equal(raiz.scrollTop, 900);
+  ver('resetear').click();
+  assert.equal(barra.hidden, true);
+  assert.deepEqual(errores, []);
+  w.close();
+});
+
 async function reproducirHastaElFinal(ctx, nombre) {
   const { doc, hasta, w } = ctx;
   // velocidad ×8 y play: avanza solo hasta "Resuelto"
@@ -2535,6 +2587,7 @@ test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con 
     await hasta(() => !ver('resolver').disabled && (doc.querySelector('#mensajes .pregunta:not([data-vieja])') || !ver('solucion').hidden), 600000);
     assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, ver('mensajes').textContent);
     const q = doc.querySelector('#mensajes .pregunta:not([data-vieja])');
+    if (q) assert.equal(ver('barra-solucion').nextElementSibling, ver('mensajes'), 'la pregunta sale bajo el dibujo');
     const movs = ver('solucion').hidden ? [] : [...doc.querySelectorAll('#movs li')].map((x) => x.textContent);
     real = p.aplicarSecuencia(real, movs);
     if (!q) break;

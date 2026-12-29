@@ -135,3 +135,13 @@ HERRAMIENTA_LISTA = """() => {
   const s = document.getElementById('scramble');
   return s.textContent.length > 0 && !s.classList.contains('generando') && !document.getElementById('cargar').disabled;
 }"""
+
+# Con solución (o con una pregunta del Puppet Cube V2): qué no se ve a la vez en la ventana, o no está pegado al dibujo ('' si todo va bien)
+SOLUCION_A_LA_VISTA = """() => {
+  const caja = (id) => document.getElementById(id).getBoundingClientRect(), cab = document.querySelector('header.cabecera');
+  const dibujo = caja(document.getElementById('vista3d-editor').hidden ? 'vista-editor' : 'vista3d-editor');
+  const barra = document.getElementById('barra-solucion').hidden ? caja('mensajes') : caja('barra-solucion');
+  const techo = ['fixed', 'sticky'].includes(getComputedStyle(cab).position) ? cab.getBoundingClientRect().height : 0;
+  return [dibujo.top < techo - 1 && `el dibujo empieza en ${dibujo.top} (techo ${techo})`, barra.bottom > innerHeight + 1 && `los controles acaban en ${barra.bottom} de ${innerHeight}`,
+    (barra.top < dibujo.bottom || barra.top > dibujo.bottom + 24) && `no están pegados: ${dibujo.bottom} y ${barra.top}`].filter(Boolean).join('; ');
+}"""

@@ -1165,7 +1165,7 @@ const preguntaALaVista = (estado) => !!st.pregunta && huellaEstado(estado) === h
 function preguntar(p, { pregunta, movimientos }, base) {
   const { pegatina, colores: opciones, posibles, lugar } = pregunta, estado = p.aplicarSecuencia(base, movimientos);
   st.pregunta = { pegatina, estado };
-  const m = mensaje('info', `Con lo que se ve, tu cubo puede estar de ${posibles.toLocaleString('es-ES')} maneras. ${movimientos.length ? 'Haz los giros de abajo: al acabar asoma una pegatina que no se sabía.' : 'Ya se ve una pegatina que falta.'} ¿De qué color es ${lugar}?`);
+  const m = mensaje('info', `Con lo que se ve, tu cubo puede estar de ${posibles.toLocaleString('es-ES')} maneras. ${movimientos.length ? 'Haz los giros: al acabar asoma una pegatina que no se sabía.' : 'Ya se ve una pegatina que falta.'} ¿De qué color es ${lugar}?`);
   const fila = document.createElement('div');
   fila.className = 'pregunta mt-2 flex flex-wrap gap-2';
   for (const c of opciones) {
@@ -1292,7 +1292,17 @@ function pintarLeyenda() {
 
 // ---------- Mensajes ----------
 function limpiarMensajes() { $('mensajes').innerHTML = ''; }
+/**
+ * Con solución (o con una pregunta del Puppet Cube V2), los mensajes van bajo el dibujo y sus controles, que es donde se está
+ * mirando; si no, tras los botones del editor. Es el mismo elemento, cambiado de sitio.
+ */
+function ubicarMensajes() {
+  const m = $('mensajes'), barra = $('barra-solucion'), arriba = !!st.sol || !!st.pregunta;
+  if (arriba && barra.nextElementSibling !== m) barra.after(m);
+  else if (!arriba && $('solucion').previousElementSibling !== m) $('solucion').before(m);
+}
 function mensaje(tipo, texto) {
+  ubicarMensajes();
   const d = document.createElement('div');
   d.className = C.MENSAJE[tipo] || C.MENSAJE.info;
   d.textContent = T(texto);
@@ -1313,9 +1323,10 @@ async function resolver() {
   const busqueda = {};
   const vigente = () => st.ocupado === busqueda;
   st.ocupado = busqueda;
+  pagina.intento = pagina.movida = false;
   let reloj = null;
   try {
-    if (st.sol) { st.editor = st.sol.base; quitarSolucion(); }
+    if (st.sol) { st.editor = st.sol.base; quitarSolucion(); pintarSolucion(); } // (la de antes, fuera mientras se busca)
     st.seleccion = null;
     limpiarMensajes();
     pintarBotonesEditor();
@@ -1394,8 +1405,36 @@ async function resolver() {
     if (vigente()) {
       soltarBusqueda();
       pintarEditor();
+      if (st.sol || st.pregunta) requestAnimationFrame(verSolucion); // (con la página ya recolocada por el navegador)
     }
   }
+}
+
+/** ¿Ha movido el usuario la página desde que pulsó «Resolver»? (un desplazamiento tras rueda, dedo, teclas o la barra) */
+const pagina = { intento: false, movida: false };
+function vigilarPagina() {
+  const intento = () => { pagina.intento = true; };
+  window.addEventListener('wheel', intento, { passive: true, capture: true });
+  window.addEventListener('touchmove', intento, { passive: true, capture: true });
+  window.addEventListener('keydown', (ev) => { if ([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'Tab'].includes(ev.key)) intento(); }, true);
+  window.addEventListener('pointerdown', (ev) => { if (ev.target === document.documentElement) intento(); }, true); // la barra de desplazamiento
+  window.addEventListener('scroll', () => { if (pagina.intento) pagina.movida = true; }, { passive: true });
+}
+/** Coloca la página para que se vean a la vez el dibujo y los controles de la solución (o la pregunta), si no se ven ya. */
+function verSolucion() {
+  if (pagina.movida || $('herramienta').hidden || !(st.sol || st.pregunta)) return;
+  const cab = document.querySelector('header.cabecera');
+  const fija = !!cab && ['fixed', 'sticky'].includes(getComputedStyle(cab).position);
+  const techo = fija ? cab.getBoundingClientRect().height : 0, suelo = window.innerHeight;
+  const arriba = $($('vista3d-editor').hidden ? 'vista-editor' : 'vista3d-editor').getBoundingClientRect().top;
+  const mensajes = $('mensajes').getBoundingClientRect().bottom;
+  const controles = st.sol ? $('barra-solucion').getBoundingClientRect().bottom : mensajes;
+  if (arriba >= techo && (st.pregunta ? mensajes : controles) <= suelo) return;
+  // el dibujo, arriba; si no cabe todo (un móvil apaisado), los controles, abajo
+  const mover = Math.max(arriba - techo - 8, controles - suelo + 8);
+  const raiz = document.scrollingElement || document.documentElement;
+  if (raiz.scrollTo) raiz.scrollTo({ top: raiz.scrollTop + mover, behavior: menosMovimiento() ? 'auto' : 'smooth' });
+  else raiz.scrollTop += mover;
 }
 
 function quitarSolucion() {
@@ -1403,6 +1442,7 @@ function quitarSolucion() {
   const habia = !!st.sol;
   if (st.pregunta) { st.pregunta = null; limpiarMensajes(); }
   st.sol = null;
+  ubicarMensajes();
   st.paso = 0;
   if (habia) pintarVistas();
 }
@@ -1420,6 +1460,8 @@ function faseDelPaso(k) {
 
 function pintarSolucion() {
   const caja = $('solucion');
+  $('barra-solucion').hidden = !st.sol;
+  ubicarMensajes();
   if (!st.sol) { caja.hidden = true; if (listasVelocidad) listasVelocidad.r.cerrar(); return; }
   caja.hidden = false;
   const n = st.sol.movimientos.length;
@@ -1478,6 +1520,9 @@ function pintarSolucion() {
   }
   const txtFase = actual && st.paso > 0 && st.paso < n ? ` · ${nombreFase(actual.nombre)}` : '';
   $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? (st.sol.pregunta ? `Mira la pegatina marcada (${n}/${n})` : `Resuelto (${n}/${n})`) : `Paso ${st.paso}/${n}${txtFase}`;
+  // el giro que toca (el que se está haciendo, si se está girando) y los que vienen
+  $('giro-actual').textContent = st.sol.movimientos[st.paso] ?? (st.sol.pregunta ? 'Mira la marca' : 'Resuelto');
+  $('giros-siguientes').replaceChildren(...st.sol.movimientos.slice(st.paso + 1, st.paso + 13).map((m) => { const s = document.createElement('span'); s.textContent = m; return s; }));
   $('r-play').textContent = repSol.reproduciendo ? '❚❚' : '▶';
   $('r-play').setAttribute('aria-label', repSol.reproduciendo ? 'Pausar' : 'Reproducir');
   if (listasVelocidad) listasVelocidad.r.pintar();
@@ -1958,5 +2003,6 @@ export function iniciar({ codigoWorker = null, scriptWorker = null } = {}) {
   });
   vigilarResolverFijo();
   vigilarCabecera();
+  vigilarPagina();
   aplicarRuta();
 }
