@@ -148,7 +148,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     await esperar(pg, '!!cuboSolver.colocar()')
     await fotogramas(pg, 40)
     await foto('colocar')
-    while True:
+    for _ in range(12):
         paso = await pg.evaluate("""(real) => { const c = cuboSolver.colocar(), s = c.seleccion(); if (!s || s.tipo !== 'hueco') return null;
           const t = c.modelo.pegatinasHueco(s.h), suyos = t.map((i) => real[i]).sort().join();
           return { h: s.h, g: c.modelo.grupos.findIndex((g) => g.colores.slice().sort().join() === suyos) }; }""", real)
@@ -167,7 +167,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
         await pulsar('#colocar-otra')
         toques += 1
     primero = True
-    while True:
+    for _ in range(60):
         i = await pg.evaluate("(() => { const s = cuboSolver.colocar().seleccion(); return s && s.tipo === 'pegatina' ? s.i : null; })()")
         if i is None: break
         if primero:
@@ -187,7 +187,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     await pulsar('#colocar-aplicar')
     await pulsar('#resolver')
     preguntas = 0
-    while True:
+    for _ in range(20):
         await esperar(pg, "!document.getElementById('resolver').disabled && (!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error, #mensajes .pregunta'))")
         err = await pg.evaluate(MENSAJE_ERROR)
         if err: fallos.append(f'{clave}: {err}'); break
