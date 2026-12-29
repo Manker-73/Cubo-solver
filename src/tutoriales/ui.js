@@ -6,7 +6,7 @@
 // Clases de Tailwind siempre enteras (tailwind.css tiene este fichero en sus @source).
 
 import { TUTORIALES, tutorial } from './indice.js';
-import { hashDe } from '../app/secciones.js';
+import { consejosVisibles, hashDe } from '../app/secciones.js';
 import { htmlConTuCubo, montarConTuCubo } from './con-tu-cubo.js';
 import { crearDiagramas, svgDiagrama } from './diagrama.js';
 import { crearDiagramasSquare1, svgDiagramaSquare1 } from './diagrama-square1.js';
@@ -23,7 +23,7 @@ import { ampliarGiro } from './ampliar-giro.js';
  * algoritmos de «Con tu cubo» (en el Worker) y la consulta de la URL (?bloqueos=…).
  * Los colores de cada puzzle (`paleta`, los personalizados si los hay) para los diagramas.
  * @typedef {{ cargarPuzzle: (id: string) => Promise<Puzzle<any>>, conBloqueos?: (p: Puzzle<any>, bloques: string[][]) => Puzzle<any>,
- *   bandaged?: ApiBandaged, consulta?: string, paleta?: (p: Puzzle<any>) => Array<{ hex: string }> }} ApiTutoriales
+ *   bandaged?: ApiBandaged, consulta?: string, ocultos?: { id: string }[], paleta?: (p: Puzzle<any>) => Array<{ hex: string }> }} ApiTutoriales
  */
 
 const BOTON = 'boton inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-borde bg-transparent px-4 text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce';
@@ -91,9 +91,11 @@ function tarjeta(t) {
 </a></li>`;
 }
 
-function htmlIndice() {
+/** @param {{ id: string }[]} ocultos puzzles sin publicar */
+function htmlIndice(ocultos) {
   const basicos = TUTORIALES.filter((t) => t.tipo === 'basico');
-  const consejos = TUTORIALES.filter((t) => t.tipo === 'consejos');
+  const visibles = consejosVisibles(ocultos); // (los de un puzzle oculto, solo por su enlace)
+  const consejos = TUTORIALES.filter((t) => t.tipo === 'consejos' && visibles.includes(t.id));
   return `<div class="flex flex-col gap-2.5">
   <a class="${VOLVER}" href="#/">${FLECHA_ATRAS}Inicio</a>
   <p class="m-0 font-mono text-sm text-acento-texto">Tutoriales</p>
@@ -274,7 +276,7 @@ function montarReproductor(caja, p, a, vista, herramienta, dibujo = p) {
  */
 export function mostrarTutoriales(contenedor, id, api) {
   if (!id) {
-    contenedor.innerHTML = htmlIndice();
+    contenedor.innerHTML = htmlIndice(api.ocultos || []);
     return 'Tutoriales';
   }
   const tt = tutorial(id);

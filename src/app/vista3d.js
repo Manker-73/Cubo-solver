@@ -9,16 +9,16 @@
 //   v.vistaInicial(); v.estadisticas(); v.destruir()
 
 import { crearEscena3D } from './escena3d.js';
-import { pegatinasDePiezas } from '../core/modelo3d.js';
+import { ejeAngulo, pegatinasDePiezas } from '../core/modelo3d.js';
 
 const VS = `
-attribute vec3 a_pos; attribute vec3 a_nor; attribute vec3 a_col; attribute float a_parte; attribute float a_res; attribute float a_bor;
+attribute vec3 a_pos; attribute vec3 a_nor; attribute vec3 a_col; attribute float a_parte; attribute float a_res; attribute float a_bor; attribute vec3 a_des;
 uniform mat4 u_proy; uniform mat3 u_vista; uniform mat3 u_rot1; uniform mat3 u_rot2; uniform vec3 u_c1; uniform vec3 u_c2;
-uniform float u_hayRes; uniform float u_modo; uniform float u_metal;
+uniform float u_hayRes; uniform float u_modo; uniform float u_metal; uniform float u_sep;
 varying vec3 v_col; varying float v_alfa; varying float v_bor;
 void main() {
   v_bor = a_bor;
-  vec3 p = a_pos; vec3 n = a_nor;
+  vec3 p = a_pos + a_des * u_sep; vec3 n = a_nor; // (Puppet Cube V2: piezas separadas)
   // (sesión «Siamese Cubes») cada parte gira alrededor de un eje que pasa por u_c1 / u_c2 (el origen, salvo en los Siamese)
   if (a_parte > 0.5 && a_parte < 1.5) { p = u_rot1 * (p - u_c1) + u_c1; n = u_rot1 * n; }
   else if (a_parte > 1.5) { p = u_rot2 * (p - u_c2) + u_c2; n = u_rot2 * n; }
@@ -110,16 +110,18 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
   let verEtiquetas = false, etiquetasDe = null;
 
   const loc = {};
-  for (const a of ['a_pos', 'a_nor', 'a_col', 'a_parte', 'a_res', 'a_bor']) loc[a] = gl.getAttribLocation(prog, a);
-  for (const u of ['u_proy', 'u_vista', 'u_rot1', 'u_rot2', 'u_c1', 'u_c2', 'u_hayRes', 'u_modo', 'u_pasada', 'u_metal']) loc[u] = gl.getUniformLocation(prog, u);
+  for (const a of ['a_pos', 'a_nor', 'a_col', 'a_parte', 'a_res', 'a_bor', 'a_des']) loc[a] = gl.getAttribLocation(prog, a);
+  for (const u of ['u_proy', 'u_vista', 'u_rot1', 'u_rot2', 'u_c1', 'u_c2', 'u_hayRes', 'u_modo', 'u_pasada', 'u_metal', 'u_sep']) loc[u] = gl.getUniformLocation(prog, u);
   const bufs = {};
-  for (const k of ['pos', 'nor', 'col', 'parte', 'res', 'bor']) bufs[k] = gl.createBuffer();
+  for (const k of ['pos', 'nor', 'col', 'parte', 'res', 'bor', 'des']) bufs[k] = gl.createBuffer();
   let nVert = 0, versionSubida = -1;
 
   let base = mirarDesde([0.62, 0.72, 1], [0, 1, 0]); // orientación de la cámara del puzzle
   let usuario = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];    // giro que añade el usuario arrastrando
   let camaraActual = null;
   let pedido = false, destruida = false, perdido = false;
+  let animVista = null; // { t0, ms, de, eje, angulo }: la vista girando sola (mirar)
+  let animSep = null; // { t0, ms, desde, hasta }: piezas separándose o juntándose
   let anim = null; // { t0, ms, desde, hasta, resolver, partes }
   const tiemposFrame = [];
   let ultimoFrame = 0;
@@ -128,6 +130,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     const b = escena.buffers();
     const put = (k, arr, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, bufs[k]); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(loc['a_' + k]); gl.vertexAttribPointer(loc['a_' + k], n, gl.FLOAT, false, 0, 0); };
     put('pos', b.pos, 3); put('nor', b.nor, 3); put('col', b.col, 3); put('parte', b.parte, 1); put('res', b.res, 1); put('bor', b.bor, 1);
+    if (b.des) put('des', b.des, 3); else { gl.disableVertexAttribArray(loc.a_des); gl.vertexAttrib3f(loc.a_des, 0, 0, 0); }
     nVert = b.n;
     versionSubida = escena.version;
   }
@@ -153,6 +156,16 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
       if (f >= 1) { const r = anim.resolver; anim = null; ultimoFrame = 0; r(); }
       else pedir();
     }
+    if (animVista) {
+      const f = Math.max(0, Math.min(1, (ahora - animVista.t0) / animVista.ms));
+      usuario = mul3(rot3(animVista.eje, animVista.angulo * (1 - (1 - f) * (1 - f))), animVista.de);
+      if (f >= 1) animVista = null; else pedir();
+    }
+    if (animSep) {
+      const f = Math.max(0, Math.min(1, (ahora - animSep.t0) / animSep.ms)), e = 1 - (1 - f) * (1 - f);
+      escena.separar(animSep.desde + (animSep.hasta - animSep.desde) * e);
+      if (f >= 1) animSep = null; else pedir();
+    }
     if (escena.version !== versionSubida || escena.colores !== coloresSubidos) { subir(); coloresSubidos = escena.colores; }
     const { w, h } = tamano();
     gl.viewport(0, 0, w, h);
@@ -161,7 +174,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(prog);
     // proyección: el puzzle (radio r) cabe con margen
-    const r = escena.geometria.radio || 1.8;
+    const r = (escena.geometria.radio || 1.8) + escena.separacion;
     const asp = w / h;
     const dist = (r * 1.08) / Math.sin(FOV / 2) / Math.min(1, asp);
     const f = 1 / Math.tan(FOV / 2), cerca = Math.max(0.01, dist - r * 2), lejos = dist + r * 2;
@@ -180,6 +193,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     gl.uniform3fv(loc.u_c2, (rots[1] && rots[1].centro) || [0, 0, 0]);
     const res = escena.resaltado;
     gl.uniform1f(loc.u_hayRes, res ? 1 : 0);
+    gl.uniform1f(loc.u_sep, escena.separacion);
     gl.uniform1f(loc.u_metal, escena.geometria.material === 'metal' ? 1 : 0);
     gl.uniform1f(loc.u_modo, res && res.modo === 'transparencia' ? 1 : 0);
     gl.disable(gl.BLEND); gl.depthMask(true);
@@ -233,6 +247,7 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
     arrastre.x = ev.clientX; arrastre.y = ev.clientY;
     if (Math.hypot(ev.clientX - arrastre.x0, ev.clientY - arrastre.y0) > 5) arrastre.movido = true;
     if (!arrastre.movido) return;
+    animVista = null;
     const k = 3.2 / Math.max(160, canvas.clientWidth);
     usuario = mul3(mul3(rot3([1, 0, 0], dy * k), rot3([0, 1, 0], dx * k)), usuario);
     ev.preventDefault();
@@ -293,12 +308,27 @@ export function crearVista3D(contenedor, { paleta, alTocar, documento } = {}) {
       pedir();
       a.resolver();
     },
+    /** (Puppet Cube V2) Aparta las piezas (0: juntas; 1: todo lo que da geometria.separable), en ms. */
+    separar(cuanto, { ms = 0 } = {}) {
+      const s = escena.geometria && escena.geometria.separable, hasta = s ? cuanto * s.distancia : 0;
+      if (ms > 0) animSep = { t0: performance.now(), ms, desde: escena.separacion, hasta }; else { animSep = null; escena.separar(hasta); }
+      pedir();
+    },
     fijarPaleta(p) { escena.fijarPaleta(p); pedir(); },
     /** Mostrar u ocultar las letras de geometria.etiquetas. */
     etiquetas(si) { if (verEtiquetas !== !!si) { verEtiquetas = !!si; pedir(); } },
     resaltar(indices, modo) { escena.resaltar(indices, modo); pedir(); },
     resaltarPiezas(piezas, modo) { escena.resaltar(piezas ? pegatinasDePiezas(escena.geometria, piezas) : null, modo); pedir(); },
-    vistaInicial() { usuario = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; pedir(); },
+    /** (Puppet Cube V2) Gira la vista hasta ver de frente lo que está hacia `v` (con lo de arriba arriba). */
+    mirar(v, { ms = 0 } = {}) {
+      const [x, y, z] = api._cam ? api._cam.desde : [0.62, 0.72, 1], s = v.map((q) => (q < 0 ? -1 : 1));
+      const hasta = mul3(mirarDesde([Math.abs(x) * s[0], Math.abs(y) * s[1], Math.abs(z) * s[2]], [0, 1, 0]), tr3(base));
+      const { eje, angulo } = ejeAngulo(mul3(hasta, tr3(usuario)));
+      if (Math.abs(angulo) < 1e-3) return;
+      if (ms > 0) animVista = { t0: performance.now(), ms, de: usuario, eje, angulo }; else usuario = hasta;
+      pedir();
+    },
+    vistaInicial() { animVista = null; usuario = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; pedir(); },
     pegatinaEn,
     /** FPS durante las animaciones (últimos ~600 fotogramas). */
     estadisticas() {

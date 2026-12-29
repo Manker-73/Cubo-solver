@@ -10,11 +10,12 @@ import { crearReproductor } from './reproductor.js';
 import { puzzleConBloqueos, claveBloqueos } from '../core/bloqueos.js';
 import { crearPanelBloqueos, bloqueosDeURL, leerBloqueosGuardados, textoDeBloqueos } from './bloqueos-ui.js';
 import { bloquesDesdeFirma } from '../puzzles/nxn-bloqueos.js';
-import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta, tutorialDe } from './secciones.js';
+import { SECCIONES, INTRO_SECCION, CATALOGOS, seccion as datosSeccion, leerRuta, hashDe, etiquetaHerramienta, tutorialDe, TUTORIALES_CONSEJOS } from './secciones.js';
 import * as C from './clases.js';
 import { crearTema } from './tema.js';
 import { htmlTarjetas, etiquetaHeroe, scrambleDeEjemplo } from './portada.js';
 import { abrirColocar, puedeColocar } from './colocar-ui.js';
+import { crearControlSeparar } from './separar-ui.js';
 import { leerAjustes, paletaEfectiva, crearRenombrador, trasladarPaleta } from './colores.js';
 import { abrirColores } from './colores-ui.js';
 
@@ -92,7 +93,8 @@ const st = {
   capaManual: null, // capa elegida en «Girar a mano» (puzzles con girosManuales)
   velocidad: 1,   // multiplicador de la reproducción
   seleccion: null, // primer toque de una herramienta de dos toques
-  sol: null,       // { movimientos, base, ms }
+  sol: null,       // { movimientos, base, ms, pregunta }
+  pregunta: null,  // (Puppet Cube V2) pegatina por la que se pregunta: { pegatina, colores, estado } (estado: en el que se ve)
   paso: 0,
   timer: null,
   ocupado: null,     // búsqueda de solución en marcha para lo que se ve (una marca propia de cada una) o null
@@ -194,7 +196,23 @@ function pintarModos() {
   $('sin-3d').hidden = !st.p || st.webgl; // (sin puzzle, como en la portada, no hace falta saberlo)
   $('centrar-previa').hidden = !usar3D('previa');
   $('centrar-editor').hidden = !usar3D('editor');
+  pintarSeparar('previa');
+  pintarSeparar('editor');
 }
+// ---------- Separar piezas (Puppet Cube V2) ----------
+const controlSeparar = { previa: null, editor: null };
+/** Enseña el control si las piezas del puzzle se separan, y deja la vista como diga (juntas mientras se reproduce). */
+function pintarSeparar(cual) {
+  const caja = $(`separar-${cual}`), v = st.v3d[cual];
+  const vale = !!v && usar3D(cual) && !!v.escena.geometria && !!v.escena.geometria.separable;
+  caja.hidden = !vale;
+  if (!vale) return;
+  const mover = (valor, ms) => { if (v._separado !== valor) { v._separado = valor; v.separar(valor, { ms: menosMovimiento() ? 0 : ms }); } };
+  if (!controlSeparar[cual]) controlSeparar[cual] = crearControlSeparar(document, caja, { alCambiar: (_valor, ms) => { controlSeparar[cual].ms = ms; pintarSeparar(cual); controlSeparar[cual].ms = 380; } });
+  const c = controlSeparar[cual], rep = cual === 'previa' ? repScr : repSol;
+  mover(rep.reproduciendo ? 0 : c.valor, c.ms ?? 380);
+}
+const menosMovimiento = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function cambiarModo(cual, modo) {
   if (cual === 'previa') { repScr.cancelar(); st.modo.previa = modo; } else {
     repSol.cancelar();
@@ -394,6 +412,7 @@ function abrirEditorColocar() {
       st.editorCargado = null;
       limpiarMensajes();
       if (v.resultado === 'sin-comprobar') mensaje('aviso', 'Estado introducido sin comprobar del todo: puedes intentar resolverlo.');
+      else if (p.colocarPiezas.guiado && estado.some((c) => c < 0)) mensaje('ok', 'Estado introducido: hay piezas que no se ven. Pulsa «Resolver» y te llevará hasta donde asoman.');
       else mensaje('ok', 'Estado introducido y válido: pulsa «Resolver».');
       pintarEditor();
       $('resolver').focus({ preventScroll: true });
@@ -504,7 +523,8 @@ async function seleccionar(id) {
   st.scramble = [];
   st.estadoScramble = null;
   st.pasoScramble = 0;
-  for (const v of Object.values(st.v3d)) if (v) { v.vistaInicial(); v.resaltar(null); }
+  for (const [cual, v] of Object.entries(st.v3d)) if (v) { v.vistaInicial(); v.resaltar(null); v._separado = 0; v.separar(0); if (controlSeparar[cual]) controlSeparar[cual].poner(0); }
+  st.pregunta = null;
   st.color = 0;
   st.ultimoColor = 0;
   st.vista = p.vistasEditor ? p.vistasEditor[0].id : null;
@@ -531,8 +551,10 @@ async function seleccionar(id) {
   // la pista de la vista 3D del editor: en el 4x4 y el 5x5 vendados no se pinta
   const pista = document.querySelector('#vista3d-editor .pista-3d');
   if (pista) pista.textContent = p.avisoPintar ? 'Arrastra para girarlo' : 'Arrastra para girarlo · toca para pintar';
-  $('nota-puzzle').hidden = !p.nota;
-  $('nota-puzzle').textContent = p.nota || '';
+  // (un puzzle oculto avisa de que está en pruebas; al publicarlo, el aviso se va solo)
+  const nota = [OCULTOS.some((e) => e.id === id) ? 'En pruebas: todavía no está publicado y puede cambiar.' : '', p.nota || ''].filter(Boolean).join(' ');
+  $('nota-puzzle').hidden = !nota;
+  $('nota-puzzle').textContent = nota;
   $('tipo-scramble').textContent = p.tipoScramble || '';
   $('nuevo').disabled = false;
   pintarLeyenda();
@@ -1056,7 +1078,7 @@ function pintarGirosManuales(apagado) {
   }
   const giros = $('giros-angulos');
   giros.innerHTML = '';
-  $('giros-texto').textContent = !elegida ? p.textoGirosManuales || `${capas.filter((c) => !c.motivo).length} de ${capas.length} aristas libres. Elige una para ver en qué ángulos puede parar.` : elegida.motivo || `${elegida.nombre}: elige el ángulo.`;
+  $('giros-texto').textContent = !elegida ? p.textoGirosManuales || `${capas.filter((c) => !c.motivo).length} de ${capas.length} aristas libres. Elige una para ver en qué ángulos puede parar.` : elegida.motivo || (elegida.giros.some((g) => g.motivo) ? `${elegida.nombre}: elige el giro. Los apagados chocan; tócalos para saber con qué.` : `${elegida.nombre}: elige el ángulo.`);
   for (const g of elegida ? elegida.giros : []) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1064,9 +1086,11 @@ function pintarGirosManuales(apagado) {
     b.dataset.giro = g.mov;
     b.textContent = g.etiqueta;
     b.title = g.mov;
-    b.setAttribute('aria-label', `Girar ${g.mov}`);
+    b.setAttribute('aria-label', `Girar ${g.mov}${g.motivo ? ' (bloqueado)' : ''}`);
     b.disabled = apagado;
-    b.addEventListener('click', () => girarAMano(g.mov));
+    // (Puppet Cube V2) bloqueado solo en ese sentido: se puede tocar, y dice qué choca
+    if (g.motivo) { b.className = C.GIRO_BLOQUEADO; b.title = g.motivo; b.setAttribute('aria-disabled', 'true'); }
+    b.addEventListener('click', () => { if (g.motivo) $('giros-texto').textContent = T(g.motivo); else girarAMano(g.mov); });
     giros.appendChild(b);
   }
   if (foco) {
@@ -1120,6 +1144,38 @@ function estadoMostrado() {
   return st.p.aplicarSecuencia(st.sol.base, st.sol.movimientos.slice(0, st.paso));
 }
 
+/** (Puppet Cube V2) ¿Se ve ya la pegatina por la que se pregunta? */
+const preguntaALaVista = (estado) => !!st.pregunta && huellaEstado(estado) === huellaEstado(st.pregunta.estado);
+/**
+ * (Puppet Cube V2) Con piezas que no se ven, la solución lleva hasta donde asoma una pegatina y pregunta de qué color es: al
+ * decirlo, se sigue desde ahí.
+ */
+function preguntar(p, { pregunta, movimientos }, base) {
+  const { pegatina, colores: opciones, posibles, lugar } = pregunta, estado = p.aplicarSecuencia(base, movimientos);
+  st.pregunta = { pegatina, estado };
+  const m = mensaje('info', `Con lo que se ve, tu cubo puede estar de ${posibles.toLocaleString('es-ES')} maneras. ${movimientos.length ? 'Haz los giros de abajo: al acabar asoma una pegatina que no se sabía.' : 'Ya se ve una pegatina que falta.'} ¿De qué color es ${lugar}?`);
+  const fila = document.createElement('div');
+  fila.className = 'pregunta mt-2 flex flex-wrap gap-2';
+  for (const c of opciones) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = C.BOTON_PEQUENO;
+    b.dataset.color = String(c);
+    b.innerHTML = `<i class="inline-block size-4 rounded-[3px] border border-black/45" style="background:${pal()[c].hex}" aria-hidden="true"></i>`;
+    b.append(T(p.paleta[c].nombre));
+    b.addEventListener('click', () => {
+      if (ocupado() || !st.pregunta) return;
+      recordar();
+      quitarSolucion();
+      st.editor = p.pintar(estado, pegatina, c);
+      pintarEditor();
+      resolver();
+    });
+    fila.appendChild(b);
+  }
+  m.appendChild(fila);
+}
+
 function pintarEditor() {
   const p = st.p;
   pintarBotonesEditor();
@@ -1151,8 +1207,9 @@ function pintarEditor() {
       if (st.seleccion != null) {
         const sel = vista.geometria.pegatinas.find((q) => q.indice === st.seleccion);
         v.resaltar(sel ? vista.geometria.pegatinas.map((q, k) => (q.pieza === sel.pieza ? k : -1)).filter((k) => k >= 0) : null);
-      } else if (v.escena.resaltado && v._resalteEditor) v.resaltar(null);
-      v._resalteEditor = st.seleccion != null;
+      } else if (preguntaALaVista(mostrado)) v.resaltar(vista.geometria.pegatinas.flatMap((q, k) => (q.indice === st.pregunta.pegatina ? [k] : [])));
+      else if (v.escena.resaltado && v._resalteEditor) v.resaltar(null);
+      v._resalteEditor = st.seleccion != null || preguntaALaVista(mostrado);
     }
   } else {
     $('vista-editor').innerHTML = p.renderizar(mostrado, { editable, editables, seleccion: st.seleccion, vista: st.vista, etiquetas: !!st.sol, paleta: pal() });
@@ -1299,14 +1356,16 @@ async function resolver() {
       (r.errores.length ? r.errores : ['No se pudo resolver.']).forEach((e) => mensaje('error', e));
       return;
     }
+    if (r.pregunta) preguntar(p, r, estado);
+    if (r.pregunta && !r.movimientos.length) return;
     if (r.movimientos.length === 0) {
       mensaje('ok', 'El puzzle ya está resuelto.');
       return;
     }
-    st.sol = { movimientos: r.movimientos, base: estado, ms: r.ms, fases: r.fases || null, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
+    st.sol = { movimientos: r.movimientos, base: estado, ms: r.ms, fases: r.fases || null, pregunta: !!r.pregunta, vendado: p.bloqueos ? { estrategia: r.estrategia, detalle: r.detalle, sinBloqueos: r.sinBloqueos } : null };
     st.paso = 0;
     pintarVistas();
-    mensaje('ok', 'Estado válido. Sigue la solución paso a paso con los controles.');
+    if (!r.pregunta) mensaje('ok', 'Estado válido. Sigue la solución paso a paso con los controles.');
   } catch (err) {
     if (!vigente()) return;
     limpiarMensajes();
@@ -1325,6 +1384,7 @@ async function resolver() {
 function quitarSolucion() {
   repSol.cancelar();
   const habia = !!st.sol;
+  if (st.pregunta) { st.pregunta = null; limpiarMensajes(); }
   st.sol = null;
   st.paso = 0;
   if (habia) pintarVistas();
@@ -1400,7 +1460,7 @@ function pintarSolucion() {
     if (top < ol.scrollTop || top > ol.scrollTop + ol.clientHeight - li.offsetHeight) ol.scrollTop = Math.max(0, top - ol.clientHeight / 2);
   }
   const txtFase = actual && st.paso > 0 && st.paso < n ? ` · ${nombreFase(actual.nombre)}` : '';
-  $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? `Resuelto (${n}/${n})` : `Paso ${st.paso}/${n}${txtFase}`;
+  $('paso').textContent = st.paso === 0 ? `Inicio · ${n} pasos` : st.paso === n ? (st.sol.pregunta ? `Mira la pegatina marcada (${n}/${n})` : `Resuelto (${n}/${n})`) : `Paso ${st.paso}/${n}${txtFase}`;
   $('r-play').textContent = repSol.reproduciendo ? '❚❚' : '▶';
   $('r-play').setAttribute('aria-label', repSol.reproduciendo ? 'Pausar' : 'Reproducir');
   $('r-velocidad').textContent = `×${st.velocidad}`;
@@ -1541,7 +1601,7 @@ async function mostrarTutoriales(id, navegacion, consulta = '') {
   }
   if (turno !== turnoTutoriales || st.seccion !== 'tutorials') return;
   const dentro = document.createElement('div');
-  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques), bandaged: apiBandaged, consulta, paleta: (p) => paletaEfectiva(p.paleta, leerAjustes(p.id)) });
+  const titulo = T.mostrar(dentro, id, { cargarPuzzle, conBloqueos: (p, bloques) => puzzleConBloqueos(p, bloques), bandaged: apiBandaged, consulta, ocultos: OCULTOS, paleta: (p) => paletaEfectiva(p.paleta, leerAjustes(p.id)) });
   if (titulo === null) { reemplazarURL('#/tutoriales'); mostrarTutoriales(null, navegacion); return; }
   caja.replaceChildren(dentro);
   document.title = `${titulo} · Cubo-solver`;
@@ -1558,7 +1618,7 @@ function pintarEnlaceTutorial() {
   const id = tutorialDe(st.seccion, st.p && (st.seccion === 'bandaged' ? st.vendado : st.p.id));
   a.hidden = !id;
   if (!id) return;
-  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine', 'skewb-2x2'].includes(id);
+  const consejos = TUTORIALES_CONSEJOS.includes(id);
   a.setAttribute('href', `#/tutoriales/${id}`);
   a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
 }

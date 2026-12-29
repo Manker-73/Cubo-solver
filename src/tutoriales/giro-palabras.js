@@ -52,6 +52,7 @@ function capas(id, giro, datos) {
   }
   if (id === 'time-machine' && /^[a-z]\d?$/.test(letra)) return con(CUBO[letra[0].toUpperCase()], 'solo el dial de la cara');
   if (COMO[letra]) return ['el cubo entero'];
+  if (id === 'puppet-v2' && CENTRALES[letra]) return [`la capa del medio, vista desde ${{ M: 'la izquierda', E: 'abajo', S: 'delante' }[letra]}`];
   if (CENTRALES[letra]) return [`la capa central, ${CENTRALES[letra]}`];
   const ancha = /^(\d?)([URFDLB])w$/.exec(letra);
   if (ancha) return con(LADOS[ancha[2]], `las ${ancha[1] && ancha[1] !== '2' ? { 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis' }[ancha[1]] || ancha[1] : 'dos'} capas`);
@@ -68,7 +69,8 @@ export function giroEnPalabras(id, giro, datos) {
   const partes = datos.flechas.map((f, i) => {
     const grados = Math.round(Math.abs(f.angulo) * 180 / Math.PI);
     // (horario, visto desde fuera de la capa: ángulo negativo alrededor del eje que sale de ella)
-    const sentido = grados === 180 ? '' : f.angulo < 0 ? 'horario' : 'antihorario';
+    // (en el Puppet Cube V2 una media vuelta puede estar bloqueada hacia un lado: se dice cuál es)
+    const sentido = grados === 180 && id !== 'puppet-v2' ? '' : f.angulo < 0 ? 'horario' : 'antihorario';
     const cuanto = FRACCION[grados] || `${grados}°`;
     const entero = COMO[letra] && id !== 'square1';
     return {

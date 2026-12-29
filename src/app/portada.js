@@ -7,7 +7,8 @@
 // Sin estado: lo llama main.js (pintarPortada) y lo prueban los tests.
 
 import { movimientosAleatorios } from '../core/scramble.js';
-import { TUTORIALES_BASICOS, TUTORIALES_CONSEJOS } from './secciones.js';
+import { OCULTOS } from '../puzzles/index.js';
+import { TUTORIALES_BASICOS, consejosVisibles } from './secciones.js';
 
 /** @import { Seccion } from '../core/tipos.js' */
 
@@ -134,7 +135,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  */
 export function puzzlesDeSeccion(id, { registro, pronto, bandaged }) {
   // Tutorials (sesión «Tutorials»): los puzzles con tutorial y los consejos; el contador, las guías
-  if (id === 'tutorials') return { nombres: ['2x2–7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'Consejos'], masPronto: false, contador: `${TUTORIALES_BASICOS.length + TUTORIALES_CONSEJOS.length} guías` };
+  if (id === 'tutorials') return { nombres: ['2x2–7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'Consejos'], masPronto: false, contador: `${TUTORIALES_BASICOS.length + consejosVisibles(OCULTOS).length} guías` };
   const nombres = id === 'bandaged' ? bandaged.map((b) => b.url) : registro.filter((p) => p.categoria === id).map((p) => p.nombre);
   return { nombres, masPronto: pronto.some((p) => p.categoria === id), contador: '' };
 }

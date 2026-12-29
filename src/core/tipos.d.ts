@@ -98,6 +98,11 @@ export interface ResolverOk {
   sinBloqueos?: { longitud: number; optima: boolean };
   /** Estrategia B: posiciones de la solución en las que se vuelve a la geometría resuelta. */
   vueltasGeometria?: number[];
+  /**
+   * (Puppet Cube V2) Hay piezas que no se ven: los movimientos llevan solo hasta donde asoma `pegatina` (índice del estado, tras
+   * hacerlos), y hay que decir de qué color es. `posibles`: estados que encajan con lo que se sabe.
+   */
+  pregunta?: { pegatina: number; colores: number[]; posibles: number; lugar: string };
 }
 
 export interface ResolverError {
@@ -152,7 +157,8 @@ export interface AccionEditor {
 export interface GiroManual {
   nombre: string;
   motivo?: string;
-  giros: Array<{ mov: Movimiento; etiqueta: string }>;
+  /** motivo (Puppet Cube V2): por qué no se puede ese giro, cuando depende del sentido. */
+  giros: Array<{ mov: Movimiento; etiqueta: string; motivo?: string }>;
 }
 
 export interface VistaEditor {
@@ -206,6 +212,10 @@ export interface Pegatina3D {
    * su distancia al borde de la pegatina (el sombreador oscurece el borde). `puntos` queda como contorno aproximado.
    */
   malla?: { posiciones: Float32Array; normales: Float32Array; borde: Float32Array };
+  /** (Puppet Cube V2) Hacia dónde se aparta su pieza al separar las piezas (`Geometria3D.separable`). */
+  desplazar?: Vec3;
+  /** (Puppet Cube V2) Tamaño de la pegatina respecto a su cara (si no, el de siempre): las tapadas, más pequeñas. */
+  encoger?: number;
   /** Está encima de otra pegatina (los diales de la Time Machine): los dibujos de la notación la pintan después. */
   encima?: boolean;
 }
@@ -235,6 +245,8 @@ export interface Geometria3D {
   etiquetas?: Etiqueta3D[] | null;
   /** (noche 16) 'metal': puzzle de un solo color (shape mods): luz con más contraste entre caras y brillo. */
   material?: 'metal';
+  /** (Puppet Cube V2) Sus piezas se pueden separar para ver lo que tapan: hasta qué distancia, y las varillas que las unen a su hueco. */
+  separable?: { distancia: number; varillas: Array<{ de: Vec3; hacia: Vec3; con: number }> };
 }
 
 /** Lo que devuelve `vista3D`: la geometría (mismo objeto mientras no cambie la forma) y los colores. */
@@ -400,6 +412,28 @@ export interface ColocarPiezas {
    * pegatina): los sitios que no son la casa de ninguna pieza son huecos extra, que pueden quedarse vacíos.
    */
   sitios?: EstadoPegatinas;
+  /** (Puppet Cube V2) Hay piezas que no se ven: primero las esquinas, luego los colores que se ven, y lo demás se deduce o queda sin saber. */
+  guiado?: {
+    analizar(estado: EstadoPegatinas): AnalisisGuiado;
+    /** Dónde está una pegatina: «la arista UL, por la izquierda (cara L)». */
+    lugar(pegatina: number): string;
+    /** Pieza que se pone sola al abrir (sus pegatinas, en su casa) y cómo sujetar el puzzle para que esté ahí. */
+    primera: number[];
+    instrucciones: string;
+  };
+}
+
+/** Lo que se sabe de un estado a medias (−1 = no se sabe). */
+export interface AnalisisGuiado {
+  errores: string[];
+  /** Estados que encajan (0 si faltan esquinas o es imposible). */
+  posibles: number;
+  /** Colores que puede tener cada pegatina de arista o centro (null si faltan esquinas). */
+  colores: number[][] | null;
+  /** Con lo que solo admite un color, puesto. */
+  estado: EstadoPegatinas;
+  /** Pegatinas que se ven por fuera y aún no se saben. */
+  porDecir: number[];
 }
 
 export interface PiezaColocar {

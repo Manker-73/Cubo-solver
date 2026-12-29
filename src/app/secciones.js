@@ -33,15 +33,17 @@ export const SECCIONES = [
  * comprueba que coincide con el contenido.
  */
 export const TUTORIALES_BASICOS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto'];
-export const TUTORIALES_CONSEJOS = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine', 'skewb-2x2'];
+export const TUTORIALES_CONSEJOS = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine', 'skewb-2x2', 'puppet-v2'];
+/** Los consejos que se enseñan: los de un puzzle oculto (OCULTOS del registro) solo se enlazan desde su página. @param {{ id: string }[]} ocultos */
+export const consejosVisibles = (ocultos) => TUTORIALES_CONSEJOS.filter((id) => !ocultos.some((e) => e.id === id));
 
 /**
  * Tutorial o consejos de un puzzle de una herramienta (el id de #/tutoriales/<id>), o null si no tiene.
  * @param {string} seccionId @param {string | null | undefined} puzzle id del registro
  */
 export function tutorialDe(seccionId, puzzle) {
+  if (puzzle && seccionId !== 'bandaged' && TUTORIALES_CONSEJOS.includes(puzzle)) return puzzle;
   if (seccionId === 'bandaged' || seccionId === 'cuboids' || seccionId === 'shapemods') return seccionId;
-  if (puzzle && TUTORIALES_CONSEJOS.includes(puzzle)) return puzzle;
   return puzzle && TUTORIALES_BASICOS.includes(puzzle) ? puzzle : null;
 }
 

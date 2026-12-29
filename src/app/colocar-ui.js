@@ -11,6 +11,7 @@
 
 import { crearModeloColocar, crearSesionColocar } from '../core/colocar.js';
 import { crearVista3D } from './vista3d.js';
+import { SEPARACION, crearControlSeparar } from './separar-ui.js';
 import { BOTON, BOTON_PEQUENO, BOTON_PRINCIPAL, CONMUTADOR_BOTON, MENSAJE } from './clases.js';
 
 // Clases de Tailwind (enteras; sesión «herramientas con el estilo nuevo»): botones de la bandeja y líneas del mensaje.
@@ -43,7 +44,7 @@ const LINEA = { error: 'error m-0 font-medium text-error', ok: 'ok m-0 font-medi
  * }} OpcionesColocar
  *   paleta y renombrar (sesión «colores personalizados»): colores con los que se dibuja y nombres de
  *   color del usuario en los textos; solo presentación.
- * @typedef {{ tipo: 'hueco', h: number } | { tipo: 'grupo', g: number } | { tipo: 'bloque', b: number } | null} Seleccion
+ * @typedef {{ tipo: 'hueco', h: number } | { tipo: 'grupo', g: number } | { tipo: 'bloque', b: number } | { tipo: 'pegatina', i: number } | null} Seleccion
  */
 
 /** ¿Se pueden colocar piezas en este puzzle? @param {Puzzle<unknown> | null | undefined} p */
@@ -71,8 +72,56 @@ export function abrirColocar(doc, op) {
   const paleta = op.paleta || p.paleta;
   const cpz = op.base.colocarPiezas;
   const miniatura = cpz && cpz.miniatura ? cpz.miniatura.bind(cpz) : null;
+  // ---------- con piezas que no se ven (Puppet Cube V2; colocarPiezas.guiado) ----------
+  // Primero las esquinas, hueco a hueco; con las ocho puestas se sabe qué queda a la vista, y se pregunta por esos colores. Lo que se
+  // deduce se pone solo y lo demás se queda sin saber (−1): al resolver se pregunta cuando asoma.
+  const G = cpz && cpz.guiado ? cpz.guiado : null;
+  /** Colores dichos de pegatinas sueltas, y las que se han dado por no vistas. @type {Map<number, number>} */
+  let dichas = new Map();
+  /** @type {Set<number>} */
+  let sinVer = new Set();
+  /** Qué deshace cada «Deshacer»: un cambio de la sesión (null) o los colores que había. @type {Array<{ dichas: Map<number, number>, sinVer: Set<number> } | null>} */
+  let pasos = [];
+  /** Lo colocado más los colores dichos (sin una pegatina, para volver a elegirla). @param {number} [sin] */
+  const estadoG = (sin = -1) => S.estado().map((c, i) => (c >= 0 ? c : i !== sin ? dichas.get(i) ?? -1 : -1));
+  /** @type {{ clave: string, a: import('../core/tipos.js').AnalisisGuiado } | null} */
+  let analisis = null;
+  function analizarG() {
+    const e = estadoG(), clave = e.join();
+    if (!analisis || analisis.clave !== clave) analisis = { clave, a: /** @type {NonNullable<typeof G>} */ (G).analizar(e) };
+    return analisis.a;
+  }
+  /** Pegatinas a la vista por las que falta preguntar. */
+  const porPreguntar = () => analizarG().porDecir.filter((i) => !sinVer.has(i));
+  const esquinasPuestas = () => { const f = M.piezas.filter((x) => x.pegatinas.length === 3 && !S.colocada(x.id)); return !f.length; };
+  /** ¿Se puede aplicar? Todo colocado o, con el modo guiado, las esquinas y nada imposible. */
+  const listo = () => (G ? esquinasPuestas() && analizarG().posibles > 0 : S.completo());
+  const estadoFinal = () => (G ? analizarG().estado : S.estado());
+  /** El hueco de esquina siguiente sin poner, o la pegatina siguiente por la que preguntar. */
+  function siguienteG() {
+    const h = M.piezas.find((x) => x.pegatinas.length === 3 && !S.colocada(x.id));
+    if (h) { sel = { tipo: 'hueco', h: h.id }; verHueco(h.id); return; }
+    const l = porPreguntar();
+    sel = l.length ? { tipo: 'pegatina', i: l[0] } : null;
+    if (l.length) verPegatina(l[0]);
+  }
+  /** @param {number} i @param {number | null} c null: no la veo */
+  function decir(i, c) {
+    pasos.push({ dichas: new Map(dichas), sinVer: new Set(sinVer) });
+    if (c === null) { sinVer.add(i); dichas.delete(i); } else { dichas.set(i, c); sinVer.delete(i); }
+    aviso = null;
+    siguienteG();
+    pintar();
+    comprobar();
+  }
+  /** Gira la vista 3D hacia un hueco o una pegatina que quede detrás. @param {number[]} v */
+  function mirarHacia(v) { if (v3d && modo === '3d') v3d.mirar(v, { ms: 350 }); }
+  /** @param {number} h */
+  function verHueco(h) { const q = ultimaVista && ultimaVista.geometria.pegatinas.find((x) => x.indice === M.pegatinasHueco(h)[0]); if (q && q.desplazar) mirarHacia(q.desplazar); }
+  /** @param {number} i */
+  function verPegatina(i) { const q = ultimaVista && ultimaVista.geometria.pegatinas.find((x) => x.indice === i); if (q) mirarHacia(q.normal.map((x) => x || 1)); }
   /** @type {'2d' | '3d'} */
-  let modo = op.modo === '3d' && op.webgl ? '3d' : '2d';
+  let modo = (op.modo === '3d' || (op.base.colocarPiezas && op.base.colocarPiezas.guiado)) && op.webgl ? '3d' : '2d';
   /** @type {Seleccion} */
   let sel = null;
   /** @type {{ estado: string, v: Validacion | null, pendiente: boolean }} */
@@ -102,7 +151,7 @@ export function abrirColocar(doc, op) {
       <button type="button" class="${BOTON}" id="colocar-cancelar">Cancelar</button>
     </header>
     <div class="colocar-cuerpo grid min-h-0 grid-rows-[minmax(160px,1fr)_minmax(0,46dvh)] overflow-hidden min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] min-[900px]:grid-rows-none [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:grid-cols-[minmax(0,1fr)_minmax(320px,45%)] [@media(min-width:600px)_and_(max-width:899px)_and_(orientation:landscape)]:grid-rows-none">
-      <div class="colocar-vistas flex min-h-0 px-4 pt-2 max-[420px]:px-3 max-[420px]:pt-1.5 min-[900px]:p-4">
+      <div class="colocar-vistas flex min-h-0 flex-col px-4 pt-2 max-[420px]:px-3 max-[420px]:pt-1.5 min-[900px]:p-4">
         <div class="vista editable colocar-2d flex size-full min-h-0 flex-auto items-center justify-center rounded-2xl bg-lienzo p-1.5" id="colocar-2d"></div>
         <div class="vista vista-3d editable colocar-3d relative size-full min-h-0 flex-auto overflow-hidden rounded-2xl bg-lienzo" id="colocar-3d" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca un hueco</span></div>
       </div>
@@ -128,6 +177,13 @@ export function abrirColocar(doc, op) {
     if (r) r.call(raiz).catch(() => { /* sin permiso: se queda la capa fija */ });
   } catch { /* */ }
 
+  // (con el puzzle separado se ven y se tocan las piezas de dentro)
+  const cajaSeparar = doc.createElement('div');
+  cajaSeparar.hidden = true;
+  $('colocar-3d').after(cajaSeparar);
+  const separar = G ? crearControlSeparar(doc, cajaSeparar, { valor: SEPARACION, alCambiar: (valor, ms) => { if (v3d) v3d.separar(valor, { ms }); } }) : null;
+  if (separar) cajaSeparar.classList.add('mt-1', 'shrink-0');
+
   /** @type {ReturnType<typeof crearVista3D> | null} */
   let v3d = null;
   /** @type {Vista3D | null} */
@@ -137,12 +193,19 @@ export function abrirColocar(doc, op) {
   /** @param {() => unknown} f */
   function accion(f) {
     aviso = null;
+    const antes = G ? S.estado().join() : '';
     try {
       f();
       if (sel && sel.tipo === 'hueco') { const c = S.colocada(sel.h); if (c && c.bloque < 0) ultimaPieza = sel.h; }
     } catch (err) {
       aviso = /** @type {Error} */ (err).message;
       tipoAviso = 'error';
+    }
+    if (G && S.estado().join() !== antes) {
+      pasos.push(null);
+      // lo colocado manda sobre los colores dichos
+      S.estado().forEach((c, i) => { if (c >= 0) dichas.delete(i); });
+      if (!sel || (sel.tipo === 'hueco' && !S.colocada(sel.h))) siguienteG();
     }
     const puestas = S.autoRellenar();
     if (puestas.length && !aviso) { aviso = puestas.length === 1 ? 'Se ha colocado sola una pieza que no tenía alternativa.' : `Se han colocado solas ${puestas.length} piezas que no tenían alternativa.`; tipoAviso = 'info'; }
@@ -153,6 +216,13 @@ export function abrirColocar(doc, op) {
   function tocar(i) {
     const h = M.huecoDePegatina[i];
     if (h < 0) return;
+    // (modo guiado) con las esquinas puestas, de lo que se ve se dice el color; lo demás se coloca como siempre
+    if (G && esquinasPuestas() && !(sel && sel.tipo === 'grupo') && !S.colocada(h) && (analizarG().porDecir.includes(i) || dichas.has(i))) {
+      sel = sel && sel.tipo === 'pegatina' && sel.i === i ? null : { tipo: 'pegatina', i };
+      aviso = null;
+      pintar();
+      return;
+    }
     if (sel && sel.tipo === 'bloque') {
       const b = sel.b;
       accion(() => { S.colocarBloque(b, h); sel = { tipo: 'hueco', h }; });
@@ -225,14 +295,33 @@ export function abrirColocar(doc, op) {
     });
   }
   function quitar() { if (sel && sel.tipo === 'hueco') { const h = sel.h; accion(() => S.quitar(h)); } }
-  function deshacer() { accion(() => { if (!S.deshacer()) throw new Error('No hay nada que deshacer.'); }); }
-  function vaciar() { sel = null; accion(() => S.vaciar()); }
+  function deshacer() {
+    if (!G) { deshacerSesion(); return; }
+    const x = pasos.pop();
+    if (x === undefined) return;
+    if (x) { ({ dichas, sinVer } = x); aviso = null; siguienteG(); pintar(); comprobar(); return; }
+    const n = pasos.length;
+    sel = null;
+    deshacerSesion();
+    pasos.length = n;
+    pintar();
+  }
+  function deshacerSesion() { accion(() => { if (!S.deshacer()) throw new Error('No hay nada que deshacer.'); }); }
+  function vaciar() { sel = null; dichas = new Map(); sinVer = new Set(); accion(() => S.vaciar()); if (G) { pasos = []; empezarG(); } }
+  /** Pone la pieza de referencia y elige el primer hueco. */
+  function empezarG() {
+    const h = M.huecoDePegatina[/** @type {NonNullable<typeof G>} */ (G).primera[0]];
+    S.colocar(h, M.piezas[h].grupo);
+    pasos = [];
+    siguienteG();
+    pintar();
+  }
 
   // ---------- validación en vivo ----------
   function comprobar() {
     const ver = ++versionValidacion;
-    if (!S.completo()) { validacion = { estado: '', v: null, pendiente: false }; pintarEstado(); return; }
-    const e = S.estado();
+    if (!listo()) { validacion = { estado: '', v: null, pendiente: false }; pintarEstado(); return; }
+    const e = estadoFinal();
     validacion = { estado: JSON.stringify(e), v: null, pendiente: true };
     pintarEstado();
     op.validar(e).then((v) => {
@@ -258,7 +347,7 @@ export function abrirColocar(doc, op) {
     pintarContexto();
     pintarBandeja();
     pintarEstado();
-    $('colocar-deshacer').toggleAttribute('disabled', !S.puedeDeshacer());
+    $('colocar-deshacer').toggleAttribute('disabled', G ? !pasos.length : !S.puedeDeshacer());
     for (const b of raiz.querySelectorAll('#colocar-modo button')) {
       const bt = /** @type {HTMLButtonElement} */ (b);
       bt.setAttribute('aria-pressed', String(bt.dataset.modo === modo));
@@ -267,6 +356,7 @@ export function abrirColocar(doc, op) {
   }
   /** Pegatinas a resaltar: las del hueco elegido (o del bloque entero). */
   function resaltadas() {
+    if (sel && sel.tipo === 'pegatina') return [sel.i];
     if (!sel || sel.tipo !== 'hueco') return null;
     const c = S.colocada(sel.h);
     if (c && c.bloque >= 0) {
@@ -276,7 +366,7 @@ export function abrirColocar(doc, op) {
     return M.pegatinasHueco(sel.h);
   }
   function pintarVista() {
-    const colores = S.colores();
+    const colores = G ? analizarG().estado : S.colores();
     const enB = S.bloqueEnPosicion();
     const res = resaltadas();
     const c2 = $('colocar-2d'), c3 = $('colocar-3d');
@@ -286,13 +376,16 @@ export function abrirColocar(doc, op) {
         if (!v3d) { modo = '2d'; op.webgl = false; }
       }
     }
+    cajaSeparar.hidden = !separar || modo !== '3d' || !v3d;
     if (modo === '3d' && v3d) {
       c2.hidden = true; c3.hidden = false;
       const vista = p.bloqueEnPosicion
         ? /** @type {(e: EstadoPegatinas, o: { bloqueEnPosicion: Int16Array }) => Vista3D} */ (/** @type {unknown} */ (p.vista3D))(colores, { bloqueEnPosicion: enB })
         : /** @type {(e: EstadoPegatinas) => Vista3D} */ (p.vista3D)(colores);
+      const primera = !ultimaVista;
       ultimaVista = vista;
       v3d.mostrar(vista);
+      if (primera && separar) v3d.separar(separar.valor);
       if (res) {
         const set = new Set(res);
         v3d.resaltar(vista.geometria.pegatinas.map((q, k) => (q.indice != null && set.has(q.indice) ? k : -1)).filter((k) => k >= 0), 'brillo');
@@ -329,17 +422,56 @@ export function abrirColocar(doc, op) {
     $('colocar-bandeja').classList.toggle('max-[899px]:hidden', si);
   }
 
+  /** Modo guiado: lo que hay que decir de una pegatina que se ve, o qué falta. Devuelve si ya lo ha dicho todo. @param {HTMLElement} cont @param {HTMLElement} ayuda */
+  function pintarGuia(cont, ayuda) {
+    const g = /** @type {NonNullable<typeof G>} */ (G);
+    if (sel && sel.tipo === 'pegatina') {
+      const i = sel.i, colores = (g.analizar(estadoG(i)).colores || [])[i] || [];
+      ayuda.textContent = R(`¿De qué color es ${g.lugar(i)}? Es la marcada.`);
+      const fila = doc.createElement('div');
+      fila.className = 'colocar-colores flex flex-wrap gap-2';
+      fila.setAttribute('role', 'group');
+      fila.setAttribute('aria-label', 'Color de la pegatina marcada');
+      for (const c of colores) {
+        const b = doc.createElement('button');
+        b.type = 'button';
+        b.className = PIEZA.normal;
+        b.dataset.color = String(c);
+        b.setAttribute('aria-pressed', String(dichas.get(i) === c));
+        b.innerHTML = `<i class="inline-block size-5 rounded-[3px] border border-black/45" style="background:${paleta[c].hex}" aria-hidden="true"></i><span>${esc(R(paleta[c].nombre))}</span>`;
+        b.addEventListener('click', () => decir(i, c));
+        fila.appendChild(b);
+      }
+      const nada = doc.createElement('button');
+      nada.type = 'button';
+      nada.className = BOTON;
+      nada.id = 'colocar-no-veo';
+      nada.textContent = 'No lo veo';
+      nada.addEventListener('click', () => decir(i, null));
+      fila.appendChild(nada);
+      cont.appendChild(fila);
+      return true;
+    }
+    if (sel) return false;
+    const a = esquinasPuestas() ? analizarG() : null;
+    if (!a || a.errores.length) return false;
+    ayuda.textContent = a.posibles === 1 ? 'Ya se sabe dónde está cada pieza.' : porPreguntar().length ? 'Toca una pegatina gris que se vea en tu cubo y di su color.' : 'Lo que queda en gris no se ve en tu cubo. Si sabes alguna, tócala; si no, déjala así.';
+    return true;
+  }
+
   function pintarContexto() {
     const cont = $('colocar-contexto');
     const ayuda = $('colocar-ayuda');
     cont.innerHTML = '';
     contextoConLista(false);
+    if (G && pintarGuia(cont, ayuda)) return;
     if (!sel) {
       ayuda.textContent = M.bloques.some((b) => S.colocacionBloque(b.id) < 0)
         ? 'Empieza por los bloques: elige uno en la bandeja y toca un hueco que vaya a ocupar. Luego, las piezas sueltas: toca un hueco gris y elige la pieza.'
         : 'Toca un hueco gris del puzzle y elige qué pieza va ahí (o elige primero la pieza en la bandeja).';
       return;
     }
+    if (sel.tipo === 'pegatina') return;
     if (sel.tipo === 'grupo' || sel.tipo === 'bloque') {
       ayuda.textContent = sel.tipo === 'grupo' ? `Toca un hueco para la ${M.grupos[sel.g].nombre}.` : `Toca un hueco para el bloque ${M.bloques[sel.b].nombre}.`;
       return;
@@ -385,6 +517,7 @@ export function abrirColocar(doc, op) {
       fila.appendChild(b);
     };
     const n = S.disposiciones(h);
+    if (G) boton('colocar-otra', 'Siguiente →', !esquinasPuestas() || porPreguntar().length > 0, () => { aviso = null; siguienteG(); pintar(); }, 'Pasar a lo siguiente que falta');
     boton('colocar-girar', 'Girar', n > 1, girar, enBloque ? 'Otra orientación del bloque que pasa por este hueco' : 'Otra orientación de la pieza');
     if (enBloque) boton('colocar-siguiente', 'Siguiente posición', S.posicionesBloque(c.bloque) > 1, siguiente, 'Otra posición en la que cabe el bloque entero');
     // una pieza fija sin alternativa (centro del 3x3) volvería sola a su sitio: no se quita
@@ -425,8 +558,11 @@ export function abrirColocar(doc, op) {
         l.appendChild(b);
       }
     }
+    // (modo guiado) las que ya se sabe dónde están por los colores dichos no hay que colocarlas
+    const sabidas = new Set();
+    if (G) { const e = analizarG().estado; for (const x of M.piezas) { const c = x.pegatinas.map((i) => e[i]); if (c.every((y) => y >= 0)) sabidas.add(c.slice().sort().join()); } }
     for (const t of M.tipos) {
-      const gs = M.grupos.filter((g) => g.tipo === t.id);
+      const gs = M.grupos.filter((g) => g.tipo === t.id && !sabidas.has(g.colores.slice().sort().join()));
       if (!gs.length) continue;
       const quedan = gs.reduce((a, g) => a + S.restantes(g.id), 0);
       if (!quedan) continue;
@@ -454,18 +590,33 @@ export function abrirColocar(doc, op) {
     }
   }
 
+  function faltanG() {
+    const n = M.piezas.filter((x) => x.pegatinas.length === 3 && !S.colocada(x.id)).length;
+    if (n) return `${n === 1 ? 'Falta 1 esquina' : `Faltan ${n} esquinas`}`;
+    const c = porPreguntar().length;
+    return c ? `${c === 1 ? 'Falta 1 color' : `Faltan ${c} colores`} a la vista` : 'Listo';
+  }
   function pintarEstado() {
     const f = S.faltan();
     const partes = [];
     if (f.bloques) partes.push(`${f.bloques} bloque${f.bloques === 1 ? '' : 's'}`);
     if (f.piezas) partes.push(`${f.piezas} pieza${f.piezas === 1 ? '' : 's'}`);
-    $('colocar-faltan').textContent = partes.length ? `Faltan ${partes.join(' y ')}` : 'Todo colocado';
+    if (G) $('colocar-faltan').textContent = faltanG();
+    else $('colocar-faltan').textContent = partes.length ? `Faltan ${partes.join(' y ')}` : 'Todo colocado';
     const m = $('colocar-mensaje');
     /** @type {Array<{ tipo: string, texto: string }>} */
     const lineas = [];
     if (aviso) lineas.push({ tipo: tipoAviso, texto: aviso });
     const r = resultado();
-    if (S.completo()) {
+    if (G) {
+      const a = analizarG();
+      for (const e of a.errores) lineas.push({ tipo: 'error', texto: e });
+      if (listo() && r === 'valido' && a.posibles > 1) {
+        const n = porPreguntar().length;
+        lineas.push({ tipo: n ? 'info' : 'ok', texto: `Con lo que has puesto, tu cubo puede estar de ${a.posibles.toLocaleString('es-ES')} maneras. ${n ? 'Di también los colores que se ven y quedarán menos.' : 'Pulsa «Aplicar y salir» y «Resolver»: te llevará hasta donde asome lo que falta y te preguntará.'}` });
+      }
+    }
+    if (listo() && !(G && r === 'valido' && analizarG().posibles > 1)) {
       if (validacion.pendiente) lineas.push({ tipo: 'info', texto: 'Comprobando si este estado es posible…' });
       else if (r === 'valido') lineas.push({ tipo: 'ok', texto: 'Estado válido: se puede llegar a él desde el puzzle resuelto. Pulsa «Aplicar y salir» y luego «Resolver».' });
       else if (r === 'imposible') {
@@ -482,10 +633,10 @@ export function abrirColocar(doc, op) {
     }
     m.hidden = !lineas.length;
     m.className = MENSAJE[lineas.some((l) => l.tipo === 'error') ? 'error' : lineas.some((l) => l.tipo === 'aviso') ? 'aviso' : lineas.some((l) => l.tipo === 'ok') ? 'ok' : 'info'] + ' colocar-mensaje flex flex-col gap-0.5';
-    m.dataset.resultado = S.completo() && !validacion.pendiente ? r : '';
+    m.dataset.resultado = listo() && !validacion.pendiente ? r : '';
     m.innerHTML = lineas.map((l) => `<p class="${LINEA[l.tipo] || LINEA.info}">${esc(R(l.texto))}</p>`).join('');
     const aplicar = /** @type {HTMLButtonElement} */ ($('colocar-aplicar'));
-    aplicar.disabled = !S.completo() || validacion.pendiente || !r || r === 'imposible';
+    aplicar.disabled = !listo() || validacion.pendiente || !r || r === 'imposible';
   }
 
   // ---------- eventos ----------
@@ -523,9 +674,9 @@ export function abrirColocar(doc, op) {
   let abierto = true;
   function aplicar() {
     const r = resultado();
-    if (!S.completo() || !validacion.v || r === 'imposible' || !r) return;
+    if (!listo() || !validacion.v || r === 'imposible' || !r) return;
     const v = validacion.v;
-    const estado = v.estado || S.estado();
+    const estado = v.estado || estadoFinal();
     cerrar(true);
     op.alAplicar(estado, v);
   }
@@ -545,6 +696,7 @@ export function abrirColocar(doc, op) {
 
   pintar();
   accion(() => { /* colocar solas las piezas fijas (centros del 3x3…) */ });
+  if (G) { empezarG(); aviso = G.instrucciones; tipoAviso = 'info'; pintarEstado(); }
   /** @type {HTMLElement} */ ($('colocar-titulo')).focus({ preventScroll: true });
 
   return {
@@ -565,6 +717,8 @@ export function abrirColocar(doc, op) {
     resultado: () => (validacion.pendiente ? '' : resultado()),
     seleccion: () => sel,
     ultimaVista: () => ultimaVista,
+    /** Modo guiado (null si el puzzle no lo tiene). */
+    guiado: G && { decir, porPreguntar, siguiente: () => { siguienteG(); pintar(); }, analisis: analizarG, estado: estadoFinal, separar },
     /** @param {number} h */
     elegirHueco: (h) => tocar(M.pegatinasHueco(h)[0]),
   };

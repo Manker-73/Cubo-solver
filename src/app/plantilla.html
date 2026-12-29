@@ -250,6 +250,7 @@
       </div>
       <div class="vista flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-scramble"></div>
       <div class="vista vista-3d relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-scramble" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo</span></div>
+      <div id="separar-previa" hidden></div>
       <div class="reproductor reproductor-scramble -mt-1 flex flex-wrap items-center gap-1.5" id="rep-scramble">
         <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-inicio" aria-label="Scramble: ir al inicio (resuelto)">⇤</button>
         <button type="button" class="boton icono inline-flex size-11 items-center justify-center rounded-xl border border-borde bg-transparent text-lg leading-none text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed disabled:border-dashed disabled:text-tenue" id="s-atras" aria-label="Scramble: movimiento anterior">‹</button>
@@ -291,6 +292,7 @@
         </div>
         <div class="vista editable flex min-h-45 items-center justify-center rounded-2xl bg-lienzo p-2.5" id="vista-editor"></div>
         <div class="vista vista-3d editable relative h-[clamp(250px,72vw,380px)] overflow-hidden rounded-2xl bg-lienzo" id="vista3d-editor" hidden><span class="pista-3d pointer-events-none absolute bottom-2 left-2.5 text-xs text-tenue">Arrastra para girarlo · toca para pintar</span></div>
+        <div id="separar-editor" hidden></div>
         <div class="giros-manuales flex flex-col gap-2.5 rounded-2xl border border-linea p-3.5" id="giros-manuales" role="group" aria-labelledby="t-giros" hidden>
           <h3 class="m-0 font-display text-base font-bold" id="t-giros">Girar a mano</h3>
           <div class="grid grid-cols-4 gap-2 sm:grid-cols-6" id="giros-capas"></div>

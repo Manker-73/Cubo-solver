@@ -539,4 +539,90 @@ export const CONSEJOS_SKEWB_2X2 = {
   ],
 };
 
-export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER, CONSEJOS_TIME_MACHINE, CONSEJOS_SKEWB_2X2];
+/** @type {Tutorial} */
+export const CONSEJOS_PUPPET_V2 = {
+  id: 'puppet-v2',
+  nombre: 'Puppet Cube V2',
+  tipo: 'consejos',
+  puzzle: 'puppet-v2',
+  herramienta: '#/shapemods/puppet-v2',
+  resumen: 'Un 3x3 con siete esquinas agrandadas que chocan entre ellas: primero, como un 2x2 hasta recuperar el cubo; después, aristas y centros con las capas del medio.',
+  notacion: {
+    texto: [
+      'La del 3x3 de dentro, con la esquina pequeña arriba, delante y a la derecha: U, D, R, L, F y B, y las capas del medio, M (gira como L), E (como D) y S (como F).',
+      'El sentido importa. U2 es media vuelta en sentido horario y U2\', en sentido antihorario: acaban igual, pero muchas veces solo se puede una.',
+    ],
+    giros: ['U', "U'", 'U2', "U2'", 'R', 'F', 'D', 'L', 'B', 'M', "M'", 'M2', 'E', 'S'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["R'", "R2'", "F'", 'F2', "F2'"] }],
+  },
+  partes: [{
+    titulo: 'Consejos',
+    etapas: [
+      {
+        titulo: 'Por qué se bloquea',
+        texto: [
+          'Dentro hay un 3x3 normal. Siete de sus esquinas llevan un bloque pegado que sobresale: tres de 2x2, tres en L y uno que ocupa un rincón entero. La octava es la pequeña.',
+          'Los bloques de una capa y los de la contraria se encuentran a la altura de la capa del medio, por fuera del 3x3. Al girar una capa, sus bloques recorren un arco: si en medio hay un bloque de la otra, chocan. Por eso puede faltar sitio hacia un lado y sobrar hacia el otro.',
+          'Las capas del medio (M, E y S) no llevan ninguna esquina: giran siempre, en cualquier posición.',
+        ],
+      },
+      {
+        titulo: 'Cómo ver qué lado está libre',
+        texto: [
+          'Mira la capa que quieres girar de frente y busca los huecos en el borde de la capa del medio. El bloque puede avanzar hasta el primer bloque de la otra capa; si justo a su lado ya hay uno, hacia ahí no gira.',
+          'Prueba sin fuerza. Si nota un tope, no es que esté duro: es que va hacia el otro lado.',
+          'Girar una capa o girar la contraria cambia la forma igual. Si R solo puede ir en sentido horario, L también.',
+          'Casi siempre queda libre el giro que deshace el último. En «Girar a mano», los sentidos que chocan salen tachados; al tocarlos se dice con qué bloque.',
+        ],
+      },
+      {
+        titulo: 'El orden recomendado',
+        texto: [
+          'Primero, la forma. Olvida las aristas y los centros y piensa solo en las ocho esquinas, como en un 2x2: hay que devolver cada bloque a su rincón hasta que vuelva a ser un cubo.',
+          'Después, las aristas y los centros. Con el cubo recuperado se mueven con M, E y S y algún giro de cara que se deshace, sin perder la forma.',
+          'Al revés no sirve: al recolocar las esquinas se mezcla otra vez todo lo de dentro.',
+        ],
+      },
+      {
+        titulo: 'Con forma de cubo, pero con bloques cambiados',
+        texto: [
+          'Los tres bloques de 2x2 son iguales de forma, y los tres en L también. Puedes tener un cubo perfecto con dos cambiados de sitio: se ve porque los colores de una cara no casan.',
+          'Estos algoritmos cambian dos bloques y vuelven a dejar el cubo. Mueven también aristas, así que úsalos antes de ocuparte de ellas.',
+        ],
+        algoritmos: [
+          { nombre: 'Dos bloques de 2x2', alg: "U2' R' F2' R F' R' F2' R2' U' R' U'", texto: 'Cambia el de arriba a la izquierda delante por el de arriba a la derecha detrás.', efecto: { cambia: { esquinas: 2, aristas: 4 }, sinCambiar: ['centros'] }, inicio: 'resuelto' },
+          { nombre: 'Dos bloques en L', alg: "R' F' U2' F2 R' U' F U' F2 U", texto: 'Cambia el de abajo a la izquierda delante por el de arriba a la izquierda detrás.', efecto: { cambia: { esquinas: 2, aristas: 9 }, sinCambiar: ['centros'] }, inicio: 'resuelto' },
+        ],
+      },
+      {
+        titulo: 'Aristas y centros',
+        texto: [
+          'En un cubo entero hay tres aristas y tres centros que no se ven, así que conviene ir asomándolos con M, E y S. Lleva primero los centros a sus colores y después las aristas del bloque más grande; al final quedan las de la capa de la esquina pequeña.',
+          'Los cuatro algoritmos mueven solo tres aristas de arriba. Para usarlos con otras, súbelas antes con capas del medio, haz el algoritmo y deshaz esos giros en orden contrario. También puedes sujetar el cubo con otra cara arriba.',
+          'Con las esquinas en su sitio, nunca quedan dos aristas cambiadas ni una sola volteada: si lo parece, mira los centros.',
+        ],
+        algoritmos: [
+          { nombre: 'Tres aristas', alg: "M2 U' M U2 M' U' M2", texto: 'Izquierda → derecha → delante → izquierda. La de detrás no se mueve.', efecto: { cambia: { aristas: 3 }, sinCambiar: ['esquinas', 'centros'], orden: 3 }, inicio: 'resuelto' },
+          { nombre: 'Tres aristas, al revés', alg: "M2 U M U2 M' U M2", texto: 'El mismo ciclo en sentido contrario.', efecto: { cambia: { aristas: 3 }, sinCambiar: ['esquinas', 'centros'], orden: 3 }, inicio: 'resuelto' },
+          { nombre: 'Tres aristas, dos volteadas', alg: "M U M' U2 M U M'", texto: 'El mismo recorrido que el primero, y se voltean la que llega delante y la que llega a la izquierda.', efecto: { cambia: { aristas: 3 }, sinCambiar: ['esquinas', 'centros'] }, inicio: 'resuelto' },
+          { nombre: 'Tres aristas, dos volteadas, al revés', alg: "M U' M' U2 M U' M'", texto: 'En sentido contrario: se voltean la que llega delante y la que llega a la derecha.', efecto: { cambia: { aristas: 3 }, sinCambiar: ['esquinas', 'centros'] }, inicio: 'resuelto' },
+        ],
+      },
+      {
+        titulo: 'Errores típicos',
+        texto: [
+          'Forzar un giro bloqueado: los bloques pueden saltar y el cubo queda en una forma a la que no se llega girando.',
+          'Colocar aristas antes de tener el cubo: se pierden en cuanto muevas un bloque.',
+          'Buscar una pieza que no asoma. Si no la encuentras, está debajo de un bloque: gira una capa del medio.',
+        ],
+      },
+    ],
+  }],
+  fuentes: [
+    'Puzzle: MoYu, 2020. Una tienda da a Guan Yang como autor del diseño, pero no se ha podido confirmar.',
+    'Método en cinco pasos: Vincenzo Nardozza, «Solving Rubik\'s Cubes» (viXra 2201.0038, versión 3), sección 11. De ahí son los cuatro algoritmos de aristas, explicados con otras palabras.',
+    'Los cambios de bloques, buscados con el modelo de la app: son los más cortos sin contar las aristas. Todos los algoritmos están comprobados con sus bloqueos.',
+  ],
+};
+
+export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER, CONSEJOS_TIME_MACHINE, CONSEJOS_SKEWB_2X2, CONSEJOS_PUPPET_V2];

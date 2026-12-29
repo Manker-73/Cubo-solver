@@ -122,7 +122,7 @@ for (const t of TUTORIALES) {
         const cortas = corto.replace(/, visto desde (detrás|abajo)$/, '').split(', ');
         datos.flechas.forEach((f, i) => {
           // el pie del dibujo: los grados y el sentido de su flecha
-          const grados = Math.round(Math.abs(f.angulo) * 180 / Math.PI), sentido = grados === 180 || /^[xyz]/.test(g) ? '' : f.angulo < 0 ? ' horario' : ' antihorario';
+          const grados = Math.round(Math.abs(f.angulo) * 180 / Math.PI), sentido = (grados === 180 && puzzle !== 'puppet-v2') || /^[xyz]/.test(g) ? '' : f.angulo < 0 ? ' horario' : ' antihorario';
           if (cortas[i].replace(/^(arriba|abajo) /, '') !== `${grados}°${sentido}`) fallos.push(`${puzzle} ${g}: al pie «${corto}»`);
           // y el nombre de la capa, hacia donde está de verdad
           const capa = largo.split('; ')[i].split(/, (?:un|dos|tres|cinco|media)/)[0];

@@ -38,6 +38,8 @@ export const CHIP_PRONTO = 'chip-pronto inline-flex min-h-11 items-center gap-2 
 export const CHIP_PEQUENO = 'chip pequeno inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-linea bg-superficie px-3 font-mono text-sm font-medium text-tinta transition-colors hover:border-borde aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:text-acento-tinta';
 /** Una capa de «Girar a mano» (Clover con jumbling); la bloqueada, con borde discontinuo. */
 export const CAPA_MANUAL = 'capa-manual inline-flex min-h-11 items-center justify-center rounded-lg border border-borde bg-superficie px-2 font-mono text-sm font-medium text-tinta transition-colors enabled:hover:bg-realce disabled:cursor-not-allowed data-[bloqueada=true]:border-dashed data-[bloqueada=true]:text-tenue data-[bloqueada=true]:line-through aria-pressed:border-acento aria-pressed:bg-acento-suave';
+/** (Puppet Cube V2) Un giro bloqueado solo en ese sentido: apagado, pero se puede tocar para saber por qué. */
+export const GIRO_BLOQUEADO = 'boton pequeno bloqueado inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-borde bg-transparent px-3 text-sm font-medium text-tenue line-through';
 /** Opción de la longitud del scramble práctico de los vendados (radio). */
 export const OPCION_LONGITUD = 'opcion-longitud inline-flex min-h-11 items-center rounded-lg border border-borde bg-superficie px-3 font-mono text-sm font-medium text-tinta tabular-nums transition-colors hover:bg-realce aria-checked:border-acento aria-checked:bg-acento aria-checked:text-acento-tinta';
 

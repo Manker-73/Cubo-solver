@@ -173,11 +173,13 @@ export const PUZZLES_PRONTO = [
 
 /**
  * Puzzles en beta: con su enlace directo (#/<sección>/<id>) pero fuera de REGISTRO, así que no salen en la portada ni en el
- * selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO. Ahora no hay ninguno (el Clover con jumbling, el
- * primero, se publicó el 23/12/2026); una entrada lleva su categoría: conCategoria('others', [{ id, nombre, … }]).
+ * selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO. Mientras esté aquí, su página
+ * avisa de que está en pruebas y sus consejos no salen en la lista de Tutoriales (el Clover con jumbling, el primero, se publicó el 23/12/2026); una entrada lleva su categoría: conCategoria('others', [{ id, nombre, … }]).
  * @type {EntradaRegistro[]}
  */
-export const OCULTOS = [];
+export const OCULTOS = conCategoria('shapemods', [
+  { id: 'puppet-v2', nombre: 'Puppet Cube V2', costeScramble: 3500, capacidades: TODAS, crear: async () => (await import('./puppet-v2.js')).default },
+]);
 
 /**
  * Bandaged Cubes (noche 13): los puzzles que se pueden vendar, con su nombre en la URL
