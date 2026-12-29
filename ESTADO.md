@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «notación con flechas» (28/12/2026): cada giro de los tutoriales, dibujado con su capa a color y su flecha, ampliable y explicado: 94 → 294 dibujos ✔ · test que exige que no falte ninguno y los compara con el modelo ✔ · tests de tutoriales, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · HTML 887,8 → 899,5 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa 52351003571 (`gh run view 52351003571`), lanzada sobre dac294e («remates del repaso»).
+- Ninguna: la suite completa 52351003571 («remates del repaso», dac294e) acabó bien. Empieza la sesión «Time Machine» (29/12/2026).
 
 ## Situación por áreas
 
