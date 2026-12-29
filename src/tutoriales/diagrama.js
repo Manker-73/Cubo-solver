@@ -206,6 +206,8 @@ export function crearDiagramas(p) {
       const llegan = (/** @type {number} */ k) => piezas[k].pegatinas.map((i) => s0[r[i]]).sort((a, b) => a - b).join();
       const libres = afectadas.filter((k) => !siguiente.has(k) && !marcas.some((m) => m.pieza === k));
       // (las que se cambian por otra igual ya tienen su marca: no son origen de nada que se vea)
+      // (Time Machine: del revés, para que las flechas de varios sectores seguidos queden paralelas y no una sobre otra)
+      if (p.id === 'time-machine') libres.reverse();
       for (const k of sinOrigen) {
         const j = libres.findIndex((y) => colores(y) === llegan(k));
         if (j >= 0) siguiente.set(libres.splice(j, 1)[0], k);
@@ -449,7 +451,7 @@ export function svgDiagrama(D, datos, opciones = {}) {
   // grosor de las flechas: proporcional al tamaño de las pegatinas
   const lados = [...centros.values()].map((c) => c.lado).filter((x) => x > 0).sort((a, b) => a - b);
   // (en la red, las pegatinas salen más pequeñas en el mismo hueco: flechas algo más gruesas para que se lean)
-  const t = (lados[Math.floor(lados.length / 2)] || 1) * (datos.vista === 'red' ? 0.17 : 0.11);
+  const t = (lados[Math.floor(lados.length / 2)] || 1) * (datos.vista === 'red' && D.p.id !== 'time-machine' ? 0.17 : 0.11);
   let extra = '';
   const rep = (/** @type {number} */ k) => {
     const pz = D.piezas[k];

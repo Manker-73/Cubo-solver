@@ -154,13 +154,16 @@ function crearMalla() {
 const entre = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 /** Trozo de anillo (o de disco, con r0 = 0) entre dos ángulos: arriba y paredes de color; los cortes, negros (borde 0). */
 function trozo(/** @type {ReturnType<typeof crearMalla>} */ M, /** @type {number} */ f, /** @type {number} */ t0, /** @type {number} */ t1, /** @type {number} */ r0, /** @type {number} */ r1, /** @type {number} */ partes) {
-  const n = NORMAL[f], dt = BORDE / r1;
-  const ts = [t0, t0 + dt, ...entre(t0 + dt, t1 - dt, partes).slice(1), t1];
-  const lado = (/** @type {number} */ r, /** @type {number} */ t) => Math.min(t - t0, t1 - t) * r;
-  const rs = r0 > 0 ? [r0, r0 + BORDE, r1 - BORDE, r1] : [0, 0.12, 0.25, r1 - BORDE, r1];
-  M.rejilla(rs, ts, (r, t) => punto(f, r, t, ALTO), () => n, (r, t) => Math.min(r0 > 0 ? r - r0 : 9, r1 - r, lado(r, t)));
+  const n = NORMAL[f];
+  // v: 0 y partes + 2, los cortes; 1 y partes + 1, a BORDE de ellos (a cualquier radio, para que la línea negra tenga el mismo
+  // grueso en todo el corte)
+  const fin = partes + 2, vs = entre(0, fin, fin);
+  const angulo = (/** @type {number} */ r, /** @type {number} */ v) => { const d = BORDE / Math.max(r, 0.071); return v === 0 ? t0 : v === fin ? t1 : t0 + d + ((t1 - t0 - 2 * d) * (v - 1)) / partes; };
+  const lado = (/** @type {number} */ v) => (v === 0 || v === fin ? 0 : BORDE);
+  const rs = r0 > 0 ? [r0, r0 + BORDE, r1 - BORDE, r1] : [0, 0.071, 0.25, r1 - BORDE, r1];
+  M.rejilla(rs, vs, (r, v) => punto(f, r, angulo(r, v), ALTO), () => n, (r, v) => Math.min(r0 > 0 ? r - r0 : r, r1 - r, lado(v)));
   const radial = (/** @type {number} */ t) => punto(f, 1, t, 0);
-  if (r0 > 0) M.rejilla([1, 1 + BORDE, ALTO - BORDE, ALTO], ts, (z, t) => punto(f, r1, t, z), (_, t) => radial(t), (z, t) => Math.min(z - 1, ALTO - z, lado(r1, t)));
+  if (r0 > 0) M.rejilla([1, 1 + BORDE, ALTO - BORDE, ALTO], vs, (z, v) => punto(f, r1, angulo(r1, v), z), (_, v) => radial(angulo(r1, v)), (z, v) => Math.min(z - 1, ALTO - z, lado(v)));
   for (const [t, s] of [[t0, -1], [t1, 1]]) M.rejilla([1, ALTO], [r0, r1], (z, r) => punto(f, r, t, z), () => punto(f, s, t + Math.PI / 2, 0), () => 0);
 }
 /** Pieza (esquina) de cada pegatina del 2x2: por el signo de su posición. */
@@ -188,8 +191,8 @@ function crearGeometria() {
   for (let f = 0; f < 6; f++) for (let k = 0; k < 12; k++) {
     const M = crearMalla(), t0 = k * PASO, t1 = t0 + PASO;
     trozo(M, f, t0, t1, R0, R1, 2);
-    const puntos = [[R0, t0], [R1, t0], [R1, t1], [R0, t1]].map(([r, t]) => punto(f, r, t, ALTO));
-    pegatinas.push({ puntos, normal: NORMAL[f], centro: punto(f, (R0 + R1) / 2, t0 + PASO / 2, ALTO), indice: DIAL(f) + k, pieza: `d${f}.${k}`, malla: M.malla() });
+    const puntos = [[R0, t0], [R1, t0], [R1, t1], [R0, t1]].map(([r, t]) => punto(f, r, t, 1));
+    pegatinas.push({ puntos, normal: NORMAL[f], centro: punto(f, (R0 + R1) / 2, t0 + PASO / 2, ALTO), indice: DIAL(f) + k, pieza: `d${f}.${k}`, malla: M.malla(), encima: true });
   }
   return /** @type {Geometria3D} */ ({ pegatinas, radio: 1.74, camara: CAMARA_CUBO });
 }
@@ -231,8 +234,8 @@ export function formasCara(f, cx, cy) {
   for (let q = 0; q < 4; q++) {
     // la esquina de la cara: por el borde del anillo, hasta el lado, el vértice y el otro lado
     const i = f * 4 + CUADRANTE.indexOf(q), t = (q * Math.PI) / 2, t2 = t + Math.PI / 2;
-    res.push([i, `d="M${xy(R1, t)}A${arco(R1)} ${arco(R1)} 0 0 1 ${xy(R1, t2)}L${xy(1, t2)}L${xy(Math.SQRT2, t + Math.PI / 4)}L${xy(1, t)}Z"`]);
-    res.push([i, `d="M${xy(0, 0)}L${xy(R0, t)}A${arco(R0)} ${arco(R0)} 0 0 1 ${xy(R0, t + Math.PI / 2)}Z"`]);
+    // (dos trozos, uno a cada lado del dial, y una sola pegatina: un solo elemento)
+    res.push([i, `d="M${xy(R1, t)}A${arco(R1)} ${arco(R1)} 0 0 1 ${xy(R1, t2)}L${xy(1, t2)}L${xy(Math.SQRT2, t + Math.PI / 4)}L${xy(1, t)}ZM${xy(0, 0)}L${xy(R0, t)}A${arco(R0)} ${arco(R0)} 0 0 1 ${xy(R0, t2)}Z"`]);
   }
   for (let k = 0; k < 12; k++) {
     const a = k * PASO, b = a + PASO;

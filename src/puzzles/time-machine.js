@@ -91,7 +91,7 @@ export default definirPuzzle({
   id: 'time-machine',
   nombre: 'Time Machine',
   capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-  nota: 'Un 2x2 con un dial de 12 sectores en cada cara. Gira como un 2x2 y, además, cada dial gira por su cuenta de 30° en 30°; al girar una capa, los diales de las cuatro caras de alrededor le dan medio dial al siguiente. Lo diseñó Li Chung Man (SmaZ) y lo fabrica en serie LeFun. Esta es la versión sin números: los 12 sectores de un color son iguales.',
+  nota: 'Un 2x2 con un dial de 12 sectores en cada cara. Gira como un 2x2 y, además, cada dial gira por su cuenta de 30° en 30°; al girar una capa, cada dial de las cuatro caras de alrededor le pasa medio dial al siguiente. Lo diseñó Li Chung Man (SmaZ) y lo fabrica en serie LeFun. Esta es la versión sin números: los 12 sectores de un color son iguales. Para pintarla deprisa, «Rellenar dial» pinta los 12 de una cara de un toque; después, corrige sueltos los que no lo sean.',
   descripcion: 'Resuelve las esquinas y los diales a la vez: junta colores de varios diales en cada giro de capa. No es óptima, salvo a 5 giros o menos del resuelto.',
   tipoScramble: 'estado aleatorio',
   costeScramble: 2500,
@@ -118,7 +118,7 @@ export default definirPuzzle({
   pegatinasEditables: () => RESUELTO.map((_, i) => i),
   vistasEditor: [{ id: 'red', nombre: 'Red' }].concat(CARAS.map((/** @type {string} */ c) => ({ id: c, nombre: c }))),
   herramientas: [
-    { id: 'dial', nombre: 'Rellenar dial', icono: '◎', toques: 1, usaColor: true, titulo: 'Toca un sector para pintar los 12 de su dial con el último color elegido' },
+    { id: 'dial', nombre: 'Rellenar dial', icono: '◎', toques: 1, usaColor: true, mantener: true, titulo: 'Elige color y toca una cara: pinta los 12 sectores de su dial. Tócala otra vez para volver a pintar de uno en uno' },
   ],
   /** @param {EstadoPegatinas} e @param {string} id @param {number[]} indices @param {{ color?: number }} [contexto] */
   usarHerramienta(e, id, indices, contexto = {}) {
@@ -126,6 +126,12 @@ export default definirPuzzle({
     const f = caraDe(indices[0]), r = e.slice();
     r.fill(contexto.color ?? 0, DIAL(f), DIAL(f) + 12);
     return r;
+  },
+  // DBL fija, como en el 2x2; los 12 sectores de cada color son iguales: un solo grupo de la bandeja, con su contador
+  colocarPiezas: {
+    generadores: ['U', 'R', 'F', 'u', 'r', 'f', 'd', 'l', 'b'],
+    repetir: true, // (al colocar un sector, su color sigue elegido para el siguiente)
+    nombreTipo: (t) => (t.length === 3 ? ['Esquinas', 'esquina'] : ['Sectores de los diales', 'sector']),
   },
   inicializar() {
     const t0 = performance.now(), yaEstaba = tablasListas();

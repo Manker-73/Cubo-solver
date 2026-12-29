@@ -149,6 +149,14 @@ test('azar: Mixup Cube, reparto de los scrambles', { timeout: 3600000 }, async (
   comprobarEstados(p, generar(N, p.estadoAleatorio));
 });
 
+test('azar: Time Machine, reparto de los scrambles', { timeout: 3600000 }, async () => {
+  // (que el scramble deja ese estado, en time-machine.test.mjs)
+  const p = await cargarPuzzle('time-machine');
+  // la DBL no se mueve en el scramble, y con D, L y B sí: cómo se sujeta no es parte del azar, y se sortea aparte
+  const sujetar = rngConSemilla(SEMILLA + 1);
+  comprobarEstados(p, generar(N, (rng) => aplicarPerm(p.estadoAleatorio(rng), elegir(sujetar, p.timeMachine.rotaciones))));
+});
+
 for (const id of ['siamese3', 'siamese6']) {
   test(`azar: Siamese (${id}), reparto de los scrambles`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id), S = p.siames, base = p.estadoResuelto();

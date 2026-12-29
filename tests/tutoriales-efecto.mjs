@@ -34,6 +34,7 @@ const TIPO_PUZZLE = {
   'superfloppy-imitacion': { 2: 'centros', 3: 'aristas', 4: 'esquinas' },
   fto: { 1: 'triángulos', 2: 'aristas', 4: 'esquinas' },
   clover: { 1: 'pétalos', 2: 'hojas' },
+  'time-machine': { 1: 'sectores', 3: 'esquinas' },
 };
 
 /**

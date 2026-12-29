@@ -65,7 +65,7 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     datos = {}
     await ir(pg, BASE + '#/')
     chips = await pg.evaluate("""[...document.querySelectorAll('article[data-seccion="others"] ul li')].map((x) => x.textContent)""")
-    if chips != ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'más pronto']: fallos.append(f'{clave}: portada: {chips}')
+    if chips != ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'más pronto']: fallos.append(f'{clave}: portada: {chips}')
     if await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'): fallos.append(f'{clave}: scroll horizontal (portada)')
     await pg.locator('article[data-seccion="others"]').scroll_into_view_if_needed()
     await asentar(pg)

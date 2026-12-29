@@ -127,6 +127,8 @@ function flechaDeParte(parte, foto, cam, caras) {
   /** Radio de la capa a esa altura: lo más lejos del eje que llega. @param {number} h */
   const radioEn = (h) => {
     let r = 0;
+    // (una capa plana, sin nada a los lados: los diales de la Time Machine)
+    if (max - min < 1e-6) return Math.max(...parte.pegatinas.flatMap((k) => pegs[k].puntos.map((q) => { const a = resta(q, centro); return Math.hypot(...resta(a, por(eje, punto(a, eje)))); })));
     for (const k of parte.pegatinas) {
       const q = pegs[k].puntos;
       for (let i = 0; i < q.length; i++) {
@@ -207,7 +209,7 @@ export function svgGiro(p, datos, opciones = {}) {
   const todos = [];
   const caras = pegatinas.map((q, k) => ({ q, k, prof: q.puntos.reduce((a, v) => a + punto(v, cam.z), 0) / q.puntos.length }))
     .filter((c) => seVe(c.q, cam))
-    .sort((a, b) => a.prof - b.prof);
+    .sort((a, b) => Number(!!a.q.encima) - Number(!!b.q.encima) || a.prof - b.prof);
   for (const { q, k } of caras) {
     const pts = q.puntos.map((v) => proyectar(cam, v));
     todos.push(...pts);
