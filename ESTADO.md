@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «repaso de lo nuevo» (28/12/2026): lo añadido desde el 23/12, revisado en cinco áreas ✔ · 13 hallazgos confirmados y arreglados (8 fallos y 5 de los tests) ✔ · ningún giro anima más de 180° en ningún puzzle ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 899,5 → 900,7 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Completa 52424087498 (4fbeef9, sesión «Time Machine»), lanzada: comprobar cómo acabó.
+- Ninguna: la completa 52424087498 (4fbeef9, sesión «Time Machine») acabó bien. En marcha: sesión «Skewb + 2x2 (SuperZ)».
 
 ## Situación por áreas
 
