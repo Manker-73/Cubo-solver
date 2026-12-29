@@ -1,0 +1,11 @@
+{
+  "scrambles": {
+    "scrambles": 100,
+    "longitudMedia": 25.79,
+    "longitudMin": 22,
+    "longitudMax": 29,
+    "msPorScramble": 373.53
+  },
+  "casos": 1000,
+  "fecha": "2026-12-29T10:34:52.540Z"
+}

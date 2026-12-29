@@ -466,4 +466,77 @@ export const CONSEJOS_TIME_MACHINE = {
   ],
 };
 
-export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER, CONSEJOS_TIME_MACHINE];
+/** @type {Tutorial} */
+export const CONSEJOS_SKEWB_2X2 = {
+  id: 'skewb-2x2',
+  nombre: 'Skewb 2x2 (SuperZ)',
+  tipo: 'consejos',
+  puzzle: 'skewb-2x2',
+  herramienta: '#/otros/skewb-2x2',
+  resumen: 'Gira como un 2x2 y como un Skewb: primero las esquinas, como en un 2x2, y después los triángulos de centro de tres en tres, sin mover ya ninguna esquina.',
+  notacion: {
+    texto: [
+      'Con una letra, las caras, como en un 2x2: U, R, F, D, L y B; con \' al revés y con 2, media vuelta.',
+      'Con tres letras, los giros de Skewb: el nombre de una esquina son las tres caras que se juntan en ella. URF gira medio cubo alrededor de la esquina de arriba a la derecha delante, un tercio de vuelta en sentido horario mirándola de frente; URF\', al revés.',
+      'No es la notación del Skewb de la WCA: allí R, U, L y B son esquinas y aquí son caras.',
+    ],
+    giros: ['U', "U'", 'U2', 'R', 'F', 'D', 'L', 'B', 'URF', "URF'", 'UFL', 'UBR', 'DFR', 'ULB', 'DLF', 'DRB', 'DBL'],
+    otros: [{ titulo: 'Los demás giros de los algoritmos', plegado: true, giros: ["R'", 'R2', "F'", "UBR'", "DFR'"] }],
+  },
+  partes: [{
+    titulo: 'Consejos',
+    etapas: [
+      {
+        titulo: 'En qué se diferencia de un 2x2 y de un Skewb',
+        texto: [
+          'Cada cara tiene cuatro triángulos en las esquinas, que son de las ocho esquinas, y otros cuatro que forman un rombo: los centros. En un Skewb ese rombo es una sola pieza; aquí son cuatro triángulos sueltos, y los cuatro de un color son iguales.',
+          'Un giro de cara mueve cada esquina con los tres triángulos que tiene al lado. Un giro de esquina mueve rombos enteros y separa algunos triángulos de su esquina: es lo que mezcla los centros.',
+          'Las esquinas pueden ir a cualquier sitio. En un Skewb hay dos grupos de cuatro que nunca se mezclan; aquí los giros de cara los juntan.',
+          'Todos los cortes pasan por el centro del cubo, así que ningún giro se bloquea.',
+        ],
+      },
+      {
+        titulo: 'El orden recomendado',
+        texto: [
+          'Primero las ocho esquinas, con el método que ya uses para el 2x2 y sin mirar los triángulos. Después, los triángulos, con ciclos de tres que dejan las esquinas como estaban.',
+          'Así cada triángulo ya sabe a qué cara va: la de sus esquinas. Al revés no conviene, porque resolver las esquinas vuelve a mover los centros.',
+        ],
+      },
+      {
+        titulo: 'Una esquina girada',
+        texto: [
+          'Al resolver las esquinas como un 2x2 puede quedar una sola girada, algo imposible en un 2x2. No falta ninguna pieza ni está mal montado: los giros de Skewb cambian el giro total de las esquinas.',
+          'Se arregla con un giro de Skewb alrededor de esa misma esquina, en el sentido que la deje bien. Otras tres esquinas cambian de sitio, pero lo que queda ya es un 2x2 normal: resuelve las esquinas otra vez.',
+        ],
+      },
+      {
+        titulo: 'Los triángulos de centro',
+        texto: [
+          'Con las esquinas bien, usa el ciclo de tres. Lleva antes a sus tres sitios los triángulos que quieras mover, con los giros que hagan falta, haz el ciclo y deshaz esos giros en orden contrario.',
+          'Elige siempre un ciclo que deje bien al menos uno de los tres; cuando se pueda, dos o los tres.',
+          'Si solo quedan dos triángulos cambiados entre sí, sirve el mismo ciclo: usa como tercero otro triángulo que sea del mismo color que uno de los dos. Como son iguales, no se nota que se ha movido.',
+        ],
+        algoritmos: [
+          { nombre: 'Tres centros', alg: "U F' DFR' U UBR F' U UBR U' DFR'", texto: 'Delante, abajo a la derecha → arriba, delante a la derecha → derecha, abajo delante → vuelta al primero. Nada más cambia.', efecto: { cambia: { centros: 3 }, sinCambiar: ['esquinas'], orden: 3 }, inicio: 'resuelto' },
+          { nombre: 'Tres centros, al revés', alg: "DFR U UBR' U' F UBR' U' DFR F U'", texto: 'El mismo ciclo en sentido contrario.', efecto: { cambia: { centros: 3 }, sinCambiar: ['esquinas'], orden: 3 }, inicio: 'resuelto' },
+          { nombre: 'Dos parejas', alg: "F' U2 F DFR U R2 U' DFR'", texto: 'Cambia el de arriba (delante a la derecha) por el de la derecha (arriba detrás), y el de delante (arriba a la izquierda) por el de detrás que está abajo, en el lado derecho del cubo.', efecto: { cambia: { centros: 4 }, sinCambiar: ['esquinas'], orden: 2 }, inicio: 'resuelto' },
+        ],
+      },
+      {
+        titulo: 'Errores típicos',
+        texto: [
+          'Empezar un giro sin acabar el anterior: los siete cortes tienen que estar alineados. Si se atasca, ajusta la última cara o esquina antes de forzar.',
+          'Leer una letra suelta como en el Skewb de la WCA: aquí es siempre una cara.',
+          'Creer que está mal montado por una esquina girada: aquí es posible.',
+        ],
+      },
+    ],
+  }],
+  fuentes: [
+    'Nombre y versiones: museo de TwistyPuzzles.com («Super Z (Skewb + 2x2x2)»), su foro y Rob\'s Puzzle Page. En serie, LimCube.',
+    'Notación de las esquinas: de esta web; no se ha encontrado una de la comunidad.',
+    'Ciclo de tres centros buscado con el modelo de la app: no hay ninguno de menos de 10 giros que deje las esquinas quietas.',
+  ],
+};
+
+export const CONSEJOS = [CONSEJOS_VENDADOS, CONSEJOS_CUBOIDES, CONSEJOS_SHAPEMODS, CONSEJOS_CLOVER, CONSEJOS_TIME_MACHINE, CONSEJOS_SKEWB_2X2];

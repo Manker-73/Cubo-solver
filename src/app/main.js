@@ -1558,7 +1558,7 @@ function pintarEnlaceTutorial() {
   const id = tutorialDe(st.seccion, st.p && (st.seccion === 'bandaged' ? st.vendado : st.p.id));
   a.hidden = !id;
   if (!id) return;
-  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine'].includes(id);
+  const consejos = ['bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine', 'skewb-2x2'].includes(id);
   a.setAttribute('href', `#/tutoriales/${id}`);
   a.textContent = consejos ? 'Consejos para resolverlo →' : `Tutorial del ${st.p ? st.p.nombre : id} →`;
 }

@@ -121,6 +121,8 @@ export const REGISTRO = conCategoria('wca', [
   { id: 'mixup', nombre: 'Mixup Cube', costeScramble: 2300, capacidades: TODAS, crear: async () => (await import('./mixup.js')).default },
   // (sesión «Time Machine», 29/12/2026) un 2x2 con un dial de 12 sectores en cada cara; docs/decisiones/otros.md
   { id: 'time-machine', nombre: 'Time Machine', costeScramble: 2500, capacidades: TODAS, crear: async () => (await import('./time-machine.js')).default },
+  // (sesión «Skewb + 2x2 (SuperZ)», 29/12/2026) gira por las caras y por las esquinas; docs/decisiones/otros.md
+  { id: 'skewb-2x2', nombre: 'Skewb 2x2 (SuperZ)', costeScramble: 1500, capacidades: TODAS, crear: async () => (await import('./skewb-2x2.js')).default },
 ]));
 
 /**

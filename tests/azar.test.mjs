@@ -157,6 +157,14 @@ test('azar: Time Machine, reparto de los scrambles', { timeout: 3600000 }, async
   comprobarEstados(p, generar(N, (rng) => aplicarPerm(p.estadoAleatorio(rng), elegir(sujetar, p.timeMachine.rotaciones))));
 });
 
+test('azar: Skewb 2x2 (SuperZ), reparto de los scrambles', { timeout: 3600000 }, async () => {
+  // (que el scramble deja ese estado, en skewb-2x2.test.mjs)
+  const p = await cargarPuzzle('skewb-2x2');
+  // la DBL no se mueve en el scramble: cómo se sujeta no es parte del azar, y se sortea aparte
+  const sujetar = rngConSemilla(SEMILLA + 1);
+  comprobarEstados(p, generar(N, (rng) => aplicarPerm(p.estadoAleatorio(rng), elegir(sujetar, p.geo.rotaciones))));
+});
+
 for (const id of ['siamese3', 'siamese6']) {
   test(`azar: Siamese (${id}), reparto de los scrambles`, { timeout: 3600000 }, async () => {
     const p = await cargarPuzzle(id), S = p.siames, base = p.estadoResuelto();

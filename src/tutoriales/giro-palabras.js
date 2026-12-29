@@ -15,6 +15,8 @@ const COMO = { x: 'R', y: 'U', z: 'F' };
 const CENTRALES = { M: 'entre la izquierda y la derecha', E: 'entre la de arriba y la de abajo', S: 'entre la de delante y la de detrás' };
 /** @type {Record<string, string>} */
 const SKEWB = { R: 'de abajo a la derecha detrás', U: 'de arriba a la izquierda detrás', L: 'de abajo a la izquierda delante', B: 'de abajo a la izquierda detrás' };
+/** Una esquina del cubo por sus tres caras (Skewb 2x2): URF, «de arriba a la derecha delante». @param {string} e */
+const esquina = (e) => `${CUBO[e.includes('U') ? 'U' : 'D']} a la ${e.includes('R') ? 'derecha' : 'izquierda'} ${e.includes('F') ? 'delante' : 'detrás'}`;
 /** @type {Record<string, string>} */
 const MEGAMINX = {
   ...CUBO, BR: 'de detrás a la derecha', BL: 'de detrás a la izquierda', DR: 'de abajo a la derecha', DL: 'de abajo a la izquierda',
@@ -40,6 +42,7 @@ function capas(id, giro, datos) {
   const letra = giro.replace(/[2']+$/, '');
   if (id === 'pyraminx') return /[a-z]/.test(letra) ? con(LADOS[letra.toUpperCase()], 'solo la punta') : con(LADOS[letra], 'las dos capas del vértice');
   if (id === 'skewb') return con(SKEWB[letra], 'medio puzzle, alrededor de la esquina');
+  if (id === 'skewb-2x2' && letra.length === 3) return con(esquina(letra), 'medio puzzle, alrededor de la esquina');
   if (id === 'megaminx' || id === 'kilominx') return con(MEGAMINX[letra], 'la cara');
   if (id === 'fto') return con(FTO[letra], 'la cara');
   if (id.startsWith('clover')) {

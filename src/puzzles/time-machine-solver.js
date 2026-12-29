@@ -84,8 +84,8 @@ export function crearTablas() {
   }
   return (tablas = { perm, ori, dist });
 }
-/** Coordenadas de las esquinas de un estado con la DBL en su sitio. @param {EstadoPegatinas} e */
-function codificarEsquinas(e) {
+/** Coordenadas de las esquinas de un estado con la DBL en su sitio (también las usa el Skewb 2x2). @param {EstadoPegatinas} e */
+export function codificarEsquinas(e) {
   const p = [], o = [];
   for (const h of OTRAS) {
     const c = ESQUINAS[h].map((i) => e[i]);
@@ -96,7 +96,7 @@ function codificarEsquinas(e) {
   }
   let y = 0;
   for (let i = 5; i >= 0; i--) y = y * 3 + o[i];
-  return { p: indice(p), o: y };
+  return { p: indice(p), o: y, giroTotal: o.reduce((a, x) => a + x, 0) % 3 };
 }
 
 // ---------- valor de un estado ----------

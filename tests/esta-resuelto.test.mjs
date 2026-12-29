@@ -82,7 +82,7 @@ function rotacionesDe(p) {
 // Cuántas orientaciones del puzzle entero cuentan como resuelto. Los demás no se pueden dar girados enteros: hay algo fijo
 // (la mitad común de los siameses, las esquinas escondidas del Clover) o su estado va respecto a una sujeción.
 const ROTACIONES = {
-  '2x2': 24, '3x3': 24, '4x4': 24, '5x5': 24, '6x6': 24, '7x7': 24, skewb: 24, fto: 24, pyraminx: 12, megaminx: 60, kilominx: 60, mixup: 24, 'time-machine': 24,
+  '2x2': 24, '3x3': 24, '4x4': 24, '5x5': 24, '6x6': 24, '7x7': 24, skewb: 24, fto: 24, pyraminx: 12, megaminx: 60, kilominx: 60, mixup: 24, 'time-machine': 24, 'skewb-2x2': 24,
   '3x3x1': 8, '3x3x2': 8, '2x2x3': 8, '2x2x4': 8, '3x3x4': 8, '3x3x5': 8,
 };
 const SIN_ROTACIONES = ['square1', 'superfloppy', 'superfloppy-imitacion', 'mirror', 'fisher', 'windmill', 'axis', 'mastermorphix', 'pyramorphix', 'siamese3', 'siamese6', 'clover', 'clover-jumbling'];

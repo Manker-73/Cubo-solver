@@ -304,7 +304,7 @@ test('3D: piezas para resaltar (número de piezas y pegatinas de una pieza)', ()
     // (noche 19) Clover: 24 pétalos + 12 hojas + el plástico de los cortes entre piezas de dentro sin pegatinas
     clover: 37,
     'clover-jumbling': 45, // con las 8 esquinas escondidas
-    kilominx: 20, mixup: 26, 'time-machine': 80,
+    kilominx: 20, mixup: 26, 'time-machine': 80, 'skewb-2x2': 32,
     // (sesión «Siamese Cubes») 26 + 26 cubitos menos los compartidos, contados una vez, y menos los del bloque que no se
     // ven (el del medio de la barra del Siamese 3; los dos del medio del bloque de 3x2 del Siamese 6)
     siamese3: 48, siamese6: 44 };
