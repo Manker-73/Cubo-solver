@@ -94,7 +94,8 @@ src/
     shapemod2-solver.js shape mods con un 2x2 por dentro (Pyramorphix): distancia de todas las posiciones (BFS) y solución óptima
     puppet-v2.js     Puppet Cube V2 (oculto): validador, scramble de estado aleatorio, girar a mano por sentidos, colocar guiado y preguntas
     puppet-geo.js    Puppet: unidades de cada esquina, giros y bloqueos según el sentido
-    puppet-solver.js Puppet: formas alcanzables, tabla de lazos y búsqueda
+    puppet-solver.js Puppet: formas alcanzables, tabla de lazos y búsqueda (scrambles)
+    puppet-dentro.js Puppet: la solución en dos fases, con los mínimos giros de cara
     puppet-parcial.js Puppet: repartos posibles con piezas que no se ven y giros hasta que asoman
     puppet-vista.js  Puppet: vista 3D, junta y separada, y miniaturas de las piezas
   tutoriales/     (fto.js: el del FTO; su método, probado en tests/tutorial-fto.test.mjs) sección «Tutoriales» (bundle aparte; ver estructura-de-archivos.md)

@@ -289,3 +289,18 @@ Id `puppet-v2`, en `OCULTOS`: solo por su enlace (`#/shapemods/puppet-v2`). Publ
 - **Vista separada**: genérica (`Geometria3D.separable`, `desplazar` y `encoger` en las caras). Las esquinas se alejan en diagonal unidas a su hueco por una varilla; lo tapado se dibuja más pequeño.
   Al reproducir se junta sola. En «Colocar piezas» se abre separada, y lo que se pregunta se marca en rosa sin apagar lo demás.
 - **`colocarPiezas.guiado`** (esquinas, colores que se ven, «no lo veo»), también genérico: el puzzle dice qué falta y la app lo pide.
+
+# Sesión «Puppet Cube V2, soluciones cómodas» (29/12/2026)
+Óscar lo probó con el suyo: al girar una cara, las esquinas agrandadas arrastran a veces la capa del medio, y una solución que lo mezcla todo ya no vale. Prefiere una más larga que se pueda seguir. Sustituye a la anterior.
+- **Dos fases** (`puppet-dentro.js`). 1, «Esquinas»: los giros justos hasta el cubo, solo con R L U D F B; si se arrastra algo, no importa. 2, «Aristas y centros»: los mínimos giros de cara y, a igualdad, los menos de M, E y S.
+- **Elegir la fase 1**: en cada paso vale una capa o la contraria (misma forma, otro reparto dentro), así que hay miles de caminos igual de cortos. Se miran hasta 200.000 y se queda el que deja la fase 2 más corta: de 7,5 giros de cara a 5,1 de media.
+- **Tabla de la fase 2**: entre dos caras, M, E y S solo corren tres anillos de cuatro aristas, y correrlos antes o después no cambia los giros de cara. Se guarda una clase de cada 64×64 (y eje, y espejo): 658.585 huellas, 2,1 MB, ~1 s, hasta 5 giros de cara; más allá se busca hacia delante.
+  Los centros van aparte: se cuadran al final, eligiendo cómo se hacen los giros de M, E y S. Dos clases con la misma huella solo hacen mirar de más: nunca esconden una solución más corta.
+- **Una sola capa fuera de su sitio cada vez**, y deshacerla después: **compensa**. Dejando deformarlo más hay unas 2 veces más posiciones a 5 giros de cara (762.433 frente a 368.579), y cada giro multiplica por ~18: el ahorro es de medio giro como mucho (estimado). A cambio, todo queda libre siempre y el cubo casi formado.
+- **Mínimos**: los giros de cara de la fase 2 lo son entre los caminos con una sola capa fuera. Los de M, E y S, entre las soluciones que caben en 1,5 M de nodos.
+- **La parada**: `resolver` devuelve `parada` y la app se para ahí, gira la vista hacia la esquina pequeña (lo de dentro solo se ve por sus tres caras) y pregunta si coincide. Al corregir, «Colocar piezas» se abre con las esquinas puestas y lo que se ve; se cambia lo que no sea igual. Lo tapado se da por no sabido en cuanto se cambia algo.
+  Seguir reproduciendo sin contestar vale como un «sí».
+- **Con las esquinas basta** para empezar (`basta` en `AnalisisGuiado`). Las preguntas tras la parada solo giran M, E y S.
+- **No funcionó**: elegir qué capa girar para mirar por lo que más aclara, en vez de por lo que más enseña: las mismas preguntas (6,3) y más giros (3,6 frente a 2,1). Quedan casi las mismas que antes (6,4 frente a 6,6): hay seis aristas de las que se ve un solo lado y tres tapadas, y eso hay que preguntarlo.
+- **Cerca del resuelto puede dar un rodeo**: tras `L' F' E` lo corto sería deshacer E primero, pero la fase 1 no usa M, E ni S: 13 giros. Es el precio de separar las fases, y se deja así (topes propios en `tests/cercanos.test.mjs`).
+- **El buscador de antes** (`resolverMarco` y sus lazos) queda solo para los scrambles, que no cambian.

@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Puppet Cube V2, soluciones cómodas» (29/12/2026): dos fases, esquinas solo con giros de cara y luego lo de dentro con los mínimos (~5) ✔ · parada para comprobar y corregir lo arrastrado ✔ · bastan las esquinas para empezar ✔ · peor caso, de ~12 s a ~1 s ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 1002,8 → 1016,2 KB.
+
 > Sesión «Controles de la solución bajo el cubo» (29/12/2026): velocidades ×0,25, ×0,5 y ×0,75, en una lista, y se cambian a mitad de un giro ✔ · «Skewb 2x2», sin «SuperZ» ✔ · controles, giro que toca y mensajes pegados al dibujo, y la página se coloca al resolver ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · sin completa (no toca solvers) · HTML 993,2 → 1002,8 KB.
 
 > Sesión «Puppet Cube V2» (29/12/2026): un 3x3 con siete esquinas agrandadas, en Shape Mods, **oculto** (solo por su enlace) ✔ · bloqueos según el sentido, iguales que en un modelo aparte ✔ · scramble de estado aleatorio y solución (~22 giros, ~1,5 s) ✔ · vista separada y «Colocar piezas» guiado, con piezas sin ver ✔ · consejos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 949,4 → 993,2 KB.
 
-> Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 933,4 → 949,4 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Nada pendiente. (En marcha: sesión «Puppet Cube V2, soluciones cómodas», 29/12/2026.)
+- Suite completa [52554605977](https://github.com/Manker-73/Cubo-solver/actions/runs/52554605977), lanzada en la sesión del Puppet con soluciones cómodas.
 
 ## Situación por áreas
 
@@ -43,8 +43,8 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
 - **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto: el Mastermorphix, óptimo hasta 7); medidas supuestas (no publicadas) en el Windmill y el Mastermorphix
   (redondeado a ojo, solo en 3D; cortes a 1/5); pintar no cambia la forma.
-- **Puppet Cube V2** (`#/shapemods/puppet-v2`), **oculto**, en pruebas (`OCULTOS`): bloqueos según el sentido (`R2` y `R2'`), ~22 giros no óptimos; con el cubo formado y lo de dentro mezclado, más largas (~28) y lentas (hasta ~12 s); diseñador sin confirmar.
-- **Pendiente**: que Óscar compare el Puppet con el suyo y decida si sale; en los demás, búsqueda con los centros dentro (~25 giros).
+- **Puppet Cube V2** (`#/shapemods/puppet-v2`), **oculto**, en pruebas (`OCULTOS`): bloqueos según el sentido (`R2` y `R2'`); solución en dos fases (~23,5 giros; en la segunda, ~5 de cara) con una parada para corregir lo arrastrado; ~0,1 s, ~1 s la peor; diseñador sin confirmar.
+- **Pendiente**: que Óscar pruebe las dos fases del Puppet con el suyo y decida si sale; en los demás, búsqueda con los centros dentro (~25 giros).
 
 ### Cuboides (3x3x1 Floppy, 3x3x2 Domino, 2x2x3 Tower, 2x2x4, 3x3x4, 3x3x5, Super Floppy)
 - **Hay**: modelo genérico `crearCuboide` (también con piezas iguales), cifras de Jaap comprobadas donde las hay, pintar y
@@ -83,7 +83,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 ### App, diseño, carga y build
 - **Hay**: portada y herramientas con Tailwind v4 (un único `@theme`, temas claro y oscuro), secciones con nombres y rutas
   en español, colores personalizados por puzzle, WebGL propio, un solo script para página y Worker, registro perezoso,
-  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~1003 KB).
+  fuentes recortadas; Pages en varios ficheros con hash, `dist/index.html` en un solo fichero (~1016 KB).
 - **Limitaciones**: con `file://`, dejar un puzzle mientras se resuelve hace esperar al siguiente; primer pintado en frío de Pages ~0,37 s más tarde que el HTML único; maquetar la portada es lo que más CPU gasta en móvil.
 - **Pendiente**: service worker / PWA.
 

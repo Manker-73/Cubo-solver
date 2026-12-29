@@ -2,6 +2,42 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Puppet Cube V2, soluciones cómodas» (29/12/2026)
+
+Decisiones: `docs/decisiones/shapemods.md`. Sigue **oculto**.
+
+### Hecho
+- **Dos fases** con una parada: las esquinas, solo con giros de cara; con el cubo formado, aristas y centros con los mínimos giros de cara. Sustituye a la solución anterior.
+- **Parada**: la reproducción se para, enseña el lado donde se ve lo de dentro y pregunta si coincide; corregir no pide las esquinas otra vez.
+- **Meter un cubo mezclado**: bastan las esquinas; lo demás se pide con el cubo formado.
+- Aviso de sujetar la capa del medio (página, mensajes de cada fase y consejos) y consejos en el orden de las dos fases.
+
+### Medidas (este PC)
+| | Antes | Ahora |
+|---|---|---|
+| Giros en total, media / máximo | 22,4 / 27 (43 casos) | 23,5 / 29 (627 casos) |
+| Fase 1: de cara · de M, E y S | 13,2 / 18 · 1,5 / 3 | 11,7 / 18 · 0 |
+| Fase 2: de cara · de M, E y S | 4,3 / 6 · 3,5 / 5 | 5,1 / 7 · 6,8 / 11 |
+| Tiempo, media / peor | 1,1 / 3,3 s | 0,06 / 1,0 s |
+| Cubo formado y lo de dentro mezclado: giros | 27,9 / 35 (sesión anterior) | 16,7 de media: 7,5 / 8 de cara y 9,2 / 13 de M, E y S (311 casos) |
+| … tiempo | hasta 12,5 s (sesión anterior) | 0,17 / 1,0 s |
+| Meter un cubo mezclado: antes de empezar | 7 esquinas y 14 colores | 7 esquinas |
+| … con el cubo formado | — | 14 colores |
+| … preguntas, media / máximo | 6,4–6,6 / 9 | 6,3–6,4 / 9 |
+| … giros para ir mirando | 3,4 / 7, también de cara | 2,1 / 3, solo de M, E y S |
+
+- Tablas: 15,7 → 17,8 MB; ~2 s aquí, ~8 s con CPU ×4 (calculado, no medido).
+- `dist/index.html`: 1002,8 → 1016,2 KB.
+
+### Verificación
+- `test:solo` (app, puppet-v2, tutoriales, colocar, cancelación), humo (102) y tipos ✔, sin cambios en `tests/huellas.json`. Tests nuevos: fase 1 sin M, E ni S; nunca más de una capa fuera en la fase 2;
+  nunca más giros de cara que un camino conocido; arrastres al azar en la fase 1, corregidos en la parada; el orden de los consejos.
+- `scripts/comprobar-puppet-v2.py` (recorrido entero) a 360, 768 y 1280, oscuro y claro, y `comprobar-controles.py` con el Puppet: sin fallos.
+- Los tests encontraron cuatro cosas, ya arregladas: el texto nuevo había ido a los consejos del Time Machine, una secuencia de ejemplo en un texto, la búsqueda que no miraba si se cancelaba y dos giros donde bastaba uno.
+  La Action rápida 52552746296 falló por esto último.
+- Action rápida 52554588469 y Pages 52554588446 ✔. Completa 52554605977, lanzada sin esperarla.
+- Pendiente: que Óscar pruebe las dos fases con el suyo. Tablas con CPU ×4, solo calculadas.
+
 ## Sesión «Controles de la solución bajo el cubo» (29/12/2026)
 
 Decisiones: `docs/decisiones/app-y-ui.md` y, el nombre del Skewb 2x2, `docs/decisiones/otros.md`.
