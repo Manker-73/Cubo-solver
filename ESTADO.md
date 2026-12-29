@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
-> Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · @ACCION@ · completa lanzada · HTML 906,4 → 933,4 KB.
+> Sesión «Time Machine» (29/12/2026): un 2x2 con un dial de 12 sectores en cada cara, en Otros ✔ · 1,86·10⁵⁸ posiciones, sin paridades (Schreier–Sims) ✔ · scramble de estado aleatorio (~68 giros) y solución de ~65 ✔ · consejos con su conmutador ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 906,4 → 933,4 KB.
 
 > Sesión «remates del repaso» (28/12/2026): Mastermorphix óptimo hasta 7 giros del resuelto (a 4, de 28,9 de media a 4) ✔ · los giros de la notación que casi no enseñan su capa, desde detrás o desde abajo, con un umbral medido ✔ · ampliar un dibujo no mueve nada ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 900,7 → 906,4 KB.
 
 > Sesión «repaso de lo nuevo» (28/12/2026): lo añadido desde el 23/12, revisado en cinco áreas ✔ · 13 hallazgos confirmados y arreglados (8 fallos y 5 de los tests) ✔ · ningún giro anima más de 180° en ningún puzzle ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 899,5 → 900,7 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- @COMPLETA@
+- Completa 52424087498 (4fbeef9, sesión «Time Machine»), lanzada: comprobar cómo acabó.
 
 ## Situación por áreas
 

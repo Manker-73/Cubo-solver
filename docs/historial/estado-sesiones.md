@@ -24,7 +24,7 @@ Un 2x2 con un dial de 12 sectores en cada cara (Li Chung Man, SmaZ), versión si
 - **Sabotaje** (deshecho): los diales al revés y las esquinas de la capa opuesta; los dos fallan en las huellas y en los tests propios.
 - Chromium a 360/768/1280, oscuro y claro: herramienta, los 16 tutoriales y sus diagramas, sin errores ni scroll horizontal. Con la máquina cargada, «ampliar un giro» de los consejos
   de bandaged dio dos veces 1 px de diferencia; repetido, en esta versión y en la anterior, no.
-- @ACCION@. @COMPLETA@
+- Action rápida 52424076440 ✔ (antes, en la rama: 52421860935 falló porque un test fijaba 15 tarjetas en Tutoriales; corregido, 52423112292 ✔); Pages 52424076586 ✔. Completa 52424087498, lanzada. La de la sesión anterior, 52351003571 ✔.
 - `dist/index.html`: 906,4 → 933,4 KB.
 
 ## Sesión «remates del repaso» (28/12/2026)
