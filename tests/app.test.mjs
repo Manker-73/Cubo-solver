@@ -2537,7 +2537,7 @@ test('app: Skewb 2x2: nota, notación, girar a mano una cara y una esquina, una 
   assert.deepEqual(errores, []);
 });
 
-test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con su motivo, colocar guiado con piezas sin ver, y preguntas hasta resolverlo', { timeout: 3600000 }, async (t) => {
+test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con su motivo, empezar solo con las esquinas, la parada entre las dos fases, corregir lo arrastrado y preguntas hasta resolverlo', { timeout: 3600000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/puppet-v2' });
   const { w, doc, hasta, errores } = ctx;
   const ver = (id) => doc.getElementById(id), p = await cargarPuzzle('puppet-v2');
@@ -2572,16 +2572,41 @@ test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con 
     for (let v = 0; v < 3 && c.modelo.pegatinasHueco(s.h).some((i) => c.sesion.estado()[i] !== real[i]); v++) ver('colocar-girar').click();
     if (!ver('colocar-otra').disabled) ver('colocar-otra').click();
   }
-  for (let k = 0; k < 40; k++) {
-    const s = c.seleccion();
-    if (!s || s.tipo !== 'pegatina') break;
-    assert.ok(!tapadas(real).has(s.i), 'solo pide lo que se ve');
-    doc.querySelector(`#colocar-contexto button[data-color="${real[s.i]}"]`).click();
-  }
-  assert.ok(c.guiado.analisis().posibles > 1);
+  // con las esquinas basta: no pide ningún color, aunque deja ponerlos
+  assert.equal(c.seleccion(), null);
+  assert.ok(ver('colocar-mas'));
+  assert.match(ver('colocar-ayuda').textContent, /Con las esquinas basta/);
   await hasta(() => !ver('colocar-aplicar').disabled); // (lo valida el Worker)
   ver('colocar-aplicar').click();
   ver('resolver').click();
+  const movimientos = () => [...doc.querySelectorAll('#movs li')].map((x) => x.textContent);
+  const lista = () => hasta(() => !ver('resolver').disabled && !ver('solucion').hidden, 600000);
+  await lista();
+  // fase 1: solo giros de cara, y se para con el cubo formado
+  assert.match(ver('mensajes').textContent, /Fase 1 de 2.*sujeta la capa del medio/);
+  assert.ok(movimientos().length && !movimientos().some((m) => /^[MES]/.test(m)));
+  real = p.aplicarSecuencia(real, movimientos());
+  assert.equal(p.puppet.distancia(real), 0);
+  ver('r-fin').click();
+  assert.match(ver('mensajes').textContent, /Ya tienes el cubo\. Ahora di/);
+  assert.match(ver('paso').textContent, /Cubo formado/);
+  assert.equal(ver('parada-si'), null);
+  ver('parada-no').click();
+  // las esquinas ya están; pide los colores que se ven y, al aplicar, sigue solo
+  const decirColores = (d) => {
+    for (let k = 0; k < 40; k++) {
+      const s = d.seleccion();
+      if (!s || s.tipo !== 'pegatina') return k;
+      assert.ok(!tapadas(real).has(s.i), 'solo pide lo que se ve');
+      doc.querySelector(`#colocar-contexto button[data-color="${real[s.i]}"]`).click();
+    }
+    return -1;
+  };
+  const d = w.cuboSolver.colocar();
+  assert.ok(decirColores(d) > 8);
+  assert.ok(d.guiado.analisis().posibles > 1);
+  await hasta(() => !ver('colocar-aplicar').disabled);
+  ver('colocar-aplicar').click();
   for (let k = 0; ; k++) {
     assert.ok(k < 15);
     await hasta(() => !ver('resolver').disabled && (doc.querySelector('#mensajes .pregunta:not([data-vieja])') || !ver('solucion').hidden), 600000);
@@ -2599,6 +2624,38 @@ test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con 
     q.querySelector(`button[data-color="${real[i]}"]`).click();
   }
   assert.ok(p.estaResuelto(real), 'el cubo de la mano acaba resuelto');
+  // con todo dicho: las dos fases, con la parada en medio; si coincide, se sigue; si no, se corrige lo que se ve
+  ver('resetear').click();
+  for (const m of ['U', 'R', 'M', 'E']) boton(m, m).click();
+  real = editor();
+  ver('resolver').click();
+  await lista();
+  const todos = movimientos(), en = p.puppet.distancia(real);
+  assert.ok(todos.length > en);
+  ver('r-fin').click();
+  assert.equal(w.cuboSolver.estado().paso ?? en, en);
+  assert.match(ver('mensajes').textContent, /¿Coincide lo de dentro\?/);
+  ver('parada-si').click();
+  assert.match(ver('mensajes').textContent, /Fase 2 de 2.* giros? de cara y \d+ de M, E y S/);
+  ver('r-fin').click();
+  assert.match(ver('paso').textContent, /Resuelto/);
+  ver('resolver').click();
+  await lista();
+  ver('r-fin').click();
+  // en la mano se ha arrastrado S en el último giro de la fase 1
+  real = p.aplicarMovimiento(p.aplicarSecuencia(real, movimientos().slice(0, en)), 'S');
+  ver('parada-no').click();
+  const x = w.cuboSolver.colocar(), dibujado = x.guiado.estado();
+  assert.equal(x.guiado.analisis().posibles, 1, 'sin cambiar nada, vale lo dibujado');
+  const mal = dibujado.map((_, i) => i).filter((i) => dibujado[i] !== real[i] && !tapadas(real).has(i));
+  assert.ok(mal.length > 2);
+  for (const i of mal) { x.tocar(i); doc.querySelector(`#colocar-contexto button[data-color="${real[i]}"]`).click(); }
+  assert.ok(x.guiado.analisis().posibles >= 1);
+  assert.ok(x.guiado.estado().every((c, i) => c < 0 || c === real[i]));
+  await hasta(() => !ver('colocar-aplicar').disabled);
+  ver('colocar-aplicar').click();
+  await hasta(() => !ver('resolver').disabled && (!!doc.querySelector('#mensajes .pregunta') || !ver('solucion').hidden), 600000);
+  assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, ver('mensajes').textContent);
   // la lista de Tutoriales no los enseña; su enlace, sí
   w.location.hash = '#/tutoriales';
   await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);

@@ -36,10 +36,13 @@ LISTA = """(marco) => {
 MEDIDA_BOTON = "(s) => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return [r.width, r.height, b.scrollWidth > b.clientWidth].join(); }"
 # Reproduce 60 fotogramas y dice las posiciones distintas del dibujo, los controles, el paso y la lista
 QUIETO = """async () => {
-  const vistas = new Set();
+  const vistas = new Set(), si = document.getElementById('parada-si');
+  if (si) si.click();
   document.getElementById('r-play').click();
   for (let k = 0; k < 60; k++) {
     await new Promise(requestAnimationFrame);
+    // (Puppet Cube V2) entre las dos fases se para sola y pregunta: lo que hay bajo el mensaje baja, y ya no se está reproduciendo
+    if (document.querySelector('#mensajes .parada')) return [...vistas];
     vistas.add(['vista3d-editor', 'vista-editor', 'giro-actual', 'r-play', 'r-velocidad', 'paso', 'mensajes', 'resolver', 'movs'].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.top, id === 'r-play' ? r.left : 0].join(':'); }).join(' '));
   }
   document.getElementById('r-play').click();

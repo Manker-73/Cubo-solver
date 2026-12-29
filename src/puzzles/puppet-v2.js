@@ -129,7 +129,9 @@ function resolver(e, op = {}) {
     if (!movimientos) throw new Error('Puppet: giro bloqueado en la solución.');
     const fases = [{ nombre: 'Esquinas', grupo: 'geometria', inicio: 0, fin: en }];
     if (movimientos.length > en) fases.push({ nombre: 'Aristas y centros', grupo: 'permutacion', inicio: en, fin: movimientos.length });
-    return { ok: true, movimientos, fases, ms: ms(), parada: { en, faltan: !sabido } };
+    // (con el cubo formado, lo de dentro se ve por las tres caras de la esquina pequeña)
+    const cubo = movimientos.slice(0, en).reduce((x, m) => aplicarPerm(x, permDe(m)), e), mira = SITIO_ESQUINA[esquinasDe(cubo).indexOf(0)];
+    return { ok: true, movimientos, fases, ms: ms(), parada: { en, faltan: !sabido, mira } };
   }
   if (!sabido) {
     // con el cubo formado, solo M, E y S; de lo que asoma, se pregunta por lo que más aclara

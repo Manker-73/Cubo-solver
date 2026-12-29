@@ -4,9 +4,9 @@
 #   - oculto: no está en la portada, en el selector ni en la lista de Tutoriales; su página avisa de que está en pruebas y enlaza sus consejos;
 #   - vista junta y separada, resuelto y mezclado (capturas); al reproducir se junta sola;
 #   - girar a mano: un sentido bloqueado dice qué choca y no gira; uno libre, sí;
-#   - resolver un scramble y reproducirlo (tiempos y fps);
-#   - «Colocar piezas» con un cubo mezclado, como lo haría una persona: las esquinas, los colores que se ven y lo demás sin decir;
-#     «Resolver» lleva hasta donde asoma cada pieza, pregunta, y al final lo resuelve;
+#   - resolver un scramble y reproducirlo (tiempos y fps): se para con el cubo formado a preguntar si coincide lo de dentro; corregirlo se abre con las esquinas puestas;
+#   - «Colocar piezas» con un cubo mezclado, como lo haría una persona: solo las esquinas; en la parada, los colores que se ven; lo demás se pregunta
+#     donde asoma, y al final lo resuelve;
 #   - sin errores de consola, sin scroll horizontal, botones de 44 px o más.
 # (TEMAS=oscuro o TEMAS=claro: solo ese tema; ANCHOS=360: solo ese ancho.) Capturas en docs/capturas/puppet-v2-*, resumen en docs/capturas/puppet-v2-resumen.json.
 import asyncio, json, os, subprocess, sys, time
@@ -140,6 +140,28 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
     datos['fps'] = await pg.evaluate("(() => { const s = cuboSolver.vista3D('editor').estadisticas(); return s && { fps: Math.round(s.fps), msMax: Math.round(s.msMax) }; })()")
     await asentar(pg)
     await foto('solucion', '#panel-resolver')
+    # al reproducir se para sola entre las dos fases
+    await esperar(pg, "!!document.querySelector('#parada-si')")
+    await asentar(pg)
+    if await pg.evaluate("document.getElementById('r-play').textContent") != '▶': fallos.append(f'{clave}: no se para entre las dos fases')
+    datos['fase1'] = await pg.evaluate("document.querySelectorAll('#movs li.hecho, #movs li.actual').length")
+    e = await pg.evaluate(SOLUCION_A_LA_VISTA)
+    if e: fallos.append(f'{clave}: parada: {e}')
+    await foto('parada', '#panel-resolver')
+    await medidas('parada', '#panel-resolver')
+    await pulsar('#parada-no')
+    await esperar(pg, '!!cuboSolver.colocar()')
+    await fotogramas(pg, 40)
+    if await pg.evaluate('cuboSolver.colocar().guiado.analisis().posibles') != 1: fallos.append(f'{clave}: corregir no empieza con lo dibujado')
+    await pg.evaluate("(() => { const c = cuboSolver.colocar(); for (const i of [4, 13, 22, 31, 40, 49]) { c.tocar(i); const s = c.seleccion(); if (s && s.tipo === 'pegatina') break; } })()")
+    await fotogramas(pg, 40)
+    await foto('colocar-corregir')
+    await medidas('corregir', '#colocar')
+    await pulsar('#colocar-cancelar')
+    await pulsar('#parada-si')
+    if 'Fase 2 de 2' not in await pg.text_content('#mensajes'): fallos.append(f'{clave}: no dice que empieza la fase 2')
+    await asentar(pg)
+    await foto('fase2', '#panel-resolver')
     await pulsar('#r-fin')
     if not await pg.evaluate('window.cuboSolver.resuelto()'): fallos.append(f'{clave}: la solución no deja el puzzle resuelto')
     # colocar piezas, con el cubo de CUBO en la mano
@@ -166,6 +188,29 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
         if await pg.locator('#colocar-otra').is_disabled(): break
         await pulsar('#colocar-otra')
         toques += 1
+    # con las esquinas basta
+    if not await pg.locator('#colocar-mas').count(): fallos.append(f'{clave}: no dice que con las esquinas basta')
+    datos['toques'] = toques
+    await esperar(pg, "!document.getElementById('colocar-aplicar').disabled")
+    await fotogramas(pg, 30)
+    await foto('colocar-final')
+    e = await pg.evaluate('cuboSolver.colocar().guiado.estado()')
+    if any(c >= 0 and c != real[k] for k, c in enumerate(e)): fallos.append(f'{clave}: lo deducido no es lo que hay')
+    await pulsar('#colocar-aplicar')
+    await pulsar('#resolver')
+    await solucion(pg)
+    movs = await pg.evaluate("[...document.querySelectorAll('#movs li')].map((x) => x.textContent)")
+    if any(m[0] in 'MES' for m in movs): fallos.append(f'{clave}: M, E o S en la fase 1')
+    await asentar(pg)
+    await foto('fase1', '#panel-resolver')
+    for m in movs: real = [real[x] for x in CUBO['perms'][m]]
+    await pulsar('#r-fin')
+    await asentar(pg)
+    await foto('cubo-formado', '#panel-resolver')
+    await pulsar('#parada-no')
+    await esperar(pg, '!!cuboSolver.colocar()')
+    await fotogramas(pg, 40)
+    toques = 0
     primero = True
     for _ in range(60):
         i = await pg.evaluate("(() => { const s = cuboSolver.colocar().seleccion(); return s && s.tipo === 'pegatina' ? s.i : null; })()")
@@ -177,15 +222,12 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
             await medidas('colores', '#colocar')
         await pulsar(f'#colocar-contexto button[data-color="{real[i]}"]')
         toques += 1
-    datos['toques'] = toques
+    datos['colores'] = toques
     await esperar(pg, "!document.getElementById('colocar-aplicar').disabled")
     await fotogramas(pg, 30)
-    await foto('colocar-final')
+    await foto('colocar-dentro')
     datos['posibles'] = await pg.evaluate('cuboSolver.colocar().guiado.analisis().posibles')
-    e = await pg.evaluate('cuboSolver.colocar().guiado.estado()')
-    if any(c >= 0 and c != real[k] for k, c in enumerate(e)): fallos.append(f'{clave}: lo deducido no es lo que hay')
     await pulsar('#colocar-aplicar')
-    await pulsar('#resolver')
     preguntas = 0
     for _ in range(20):
         await esperar(pg, "!document.getElementById('resolver').disabled && (!document.getElementById('solucion').hidden || document.querySelector('#mensajes .mensaje.error, #mensajes .pregunta'))")

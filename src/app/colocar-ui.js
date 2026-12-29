@@ -41,7 +41,7 @@ const LINEA = { error: 'error m-0 font-medium text-error', ok: 'ok m-0 font-medi
  *   alCambiarModo?: (modo: '2d' | '3d') => void,
  *   paleta?: ColorPaleta[],
  *   renombrar?: (texto: string) => string,
- *   inicial?: { estado: EstadoPegatinas, corregir: boolean } | null,
+ *   inicial?: { estado: EstadoPegatinas, corregir: boolean, mira: number[] } | null,
  * }} OpcionesColocar
  *   inicial (modo guiado): las esquinas ya puestas y, de lo demás, lo que se ve; corregir: el usuario cambia lo que no coincida.
  *   paleta y renombrar (sesión «colores personalizados»): colores con los que se dibuja y nombres de
@@ -189,11 +189,11 @@ export function abrirColocar(doc, op) {
 
   // (en 2D no se ve la forma: con el modo guiado, solo 3D si la hay)
   if (G && op.webgl) $('colocar-modo').style.display = 'none';
-  // (con el puzzle separado se ven y se tocan las piezas de dentro)
+  // (con el puzzle separado se ven y se tocan las piezas de dentro; con el cubo ya formado, junto, para compararlo con el de la mano)
   const cajaSeparar = doc.createElement('div');
   cajaSeparar.hidden = true;
   $('colocar-3d').after(cajaSeparar);
-  const separar = G ? crearControlSeparar(doc, cajaSeparar, { valor: SEPARACION, alCambiar: (valor, ms) => { if (v3d) v3d.separar(valor, { ms }); } }) : null;
+  const separar = G ? crearControlSeparar(doc, cajaSeparar, { valor: op.inicial ? 0 : SEPARACION, alCambiar: (valor, ms) => { if (v3d) v3d.separar(valor, { ms }); } }) : null;
   if (separar) cajaSeparar.classList.add('shrink-0');
   if (G) { const x = $('colocar-3d').querySelector('.pista-3d'); if (x) x.classList.add('max-[420px]:hidden'); }
 
@@ -343,6 +343,7 @@ export function abrirColocar(doc, op) {
       pasos = [];
       siguienteG();
       pintar();
+      if (!sel) mirarHacia(op.inicial.mira);
       comprobar();
       return;
     }
@@ -666,7 +667,7 @@ export function abrirColocar(doc, op) {
     }
     if (listo() && !(G && r === 'valido' && analizarG().posibles > 1)) {
       if (validacion.pendiente) lineas.push({ tipo: 'info', texto: 'Comprobando si este estado es posible…' });
-      else if (r === 'valido') lineas.push({ tipo: 'ok', texto: 'Estado válido: se puede llegar a él desde el puzzle resuelto. Pulsa «Aplicar y salir» y luego «Resolver».' });
+      else if (r === 'valido') lineas.push({ tipo: 'ok', texto: op.inicial ? 'Encaja. Pulsa «Aplicar y salir» y la solución seguirá desde aquí.' : 'Estado válido: se puede llegar a él desde el puzzle resuelto. Pulsa «Aplicar y salir» y luego «Resolver».' });
       else if (r === 'imposible') {
         lineas.push({ tipo: 'error', texto: 'Este estado no es posible:' });
         const errores = (validacion.v && validacion.v.errores) || [];

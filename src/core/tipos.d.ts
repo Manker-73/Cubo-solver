@@ -105,9 +105,9 @@ export interface ResolverOk {
   pregunta?: { pegatina: number; colores: number[]; posibles: number; lugar: string };
   /**
    * (Puppet Cube V2) Tras `en` giros hay que pararse a mirar si lo de dentro coincide con lo dibujado. `faltan`: no se sabía cómo estaba, así
-   * que la solución acaba ahí y hay que decirlo para seguir.
+   * que la solución acaba ahí y hay que decirlo para seguir. `mira`: desde dónde se ve (hacia fuera).
    */
-  parada?: { en: number; faltan: boolean };
+  parada?: { en: number; faltan: boolean; mira: Vec3 };
 }
 
 export interface ResolverError {

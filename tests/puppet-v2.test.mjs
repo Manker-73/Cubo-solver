@@ -325,11 +325,15 @@ test('Puppet: con lo que se ve por fuera, o solo con las esquinas, primero la fa
     let e = k % 2 ? visto(real) : real.map((c, i) => (ESQUINAS.flat().includes(i) ? c : -1));
     if (!esquinasBien(real)) {
       const r = p.resolver(e);
-      assert.deepEqual(r.parada, { en: p.puppet.distancia(real), faltan: true });
+      const { mira } = r.parada;
+      assert.deepEqual(r.parada, { en: p.puppet.distancia(real), faltan: true, mira });
       assert.equal(r.movimientos.length, r.parada.en);
       assert.ok(!r.movimientos.some(esMedio));
       real = seguir(real, r.movimientos, 'fase 1, sin saber lo de dentro');
       assert.ok(esquinasBien(real));
+      // lo de dentro se ve justo por las tres caras hacia las que se gira la vista
+      const caras = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]].map((v) => v.some((x, j) => x && x === mira[j]));
+      CENTROS.forEach((i, j) => assert.equal(tapadas(real).has(i), !caras[j]));
       // con el cubo formado solo quedan tapados tres centros y tres aristas
       const t = tapadas(real);
       assert.equal(CENTROS.filter((i) => t.has(i)).length, 3);

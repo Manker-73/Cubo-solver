@@ -390,7 +390,7 @@ function pintarBotonesEditor() {
   pintarGirosManuales(no);
   pintarBotonColocar();
 }
-/** @param {{ estado: number[], corregir: boolean } | null} [inicial] (Puppet Cube V2) con lo que ya se sabe puesto; al aplicar, se resuelve */
+/** @param {{ estado: number[], corregir: boolean, mira: number[] } | null} [inicial] (Puppet Cube V2) con lo que ya se sabe puesto; al aplicar, se resuelve */
 function abrirEditorColocar(inicial = null) {
   const p = st.p;
   // shape mods (noche 16): se colocan piezas sobre un puzzle adaptador (estado = marcas) y al aplicar se
@@ -1205,6 +1205,9 @@ function pintarParada() {
   if (x.dicho === toca) return;
   x.dicho = toca;
   limpiarMensajes();
+  // (lo de dentro solo se ve por las caras de la esquina pequeña)
+  const v = toca === 'parada' ? vista3D('editor') : null;
+  if (v) v.mirar(x.mira, { ms: menosMovimiento() ? 0 : 350 });
   const n = st.sol.movimientos.length;
   if (toca === 'fase1') { mensaje('ok', `Fase 1 de 2, las esquinas: ${x.en} ${x.en === 1 ? 'giro' : 'giros'} de cara. Al girar cada una, sujeta la capa del medio para que no se vaya con ella. Si aun así se mueve, sigue: se corrige al final de la fase.`); return; }
   if (toca === 'fase2') {
@@ -1223,7 +1226,7 @@ function pintarParada() {
     fila.appendChild(b);
   };
   if (!x.faltan && n > x.en) boton('parada-si', 'Sí, coincide', () => { x.vista = true; pintarParada(); });
-  boton('parada-no', x.faltan ? 'Poner aristas y centros' : 'No, corregirlo', () => { if (!ocupado()) abrirEditorColocar({ estado: estadoMostrado(), corregir: !x.faltan }); });
+  boton('parada-no', x.faltan ? 'Poner aristas y centros' : 'No, corregirlo', () => { if (!ocupado()) abrirEditorColocar({ estado: estadoMostrado(), corregir: !x.faltan, mira: x.mira }); });
   m.appendChild(fila);
 }
 
