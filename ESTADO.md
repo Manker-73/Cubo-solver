@@ -15,7 +15,7 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 > Sesión «Skewb + 2x2 (SuperZ)» (29/12/2026): gira por las caras y por las esquinas, en Otros ✔ · 3,58·10²² posiciones, una esquina sola se puede girar (Schreier–Sims) ✔ · scramble de estado aleatorio (~26 giros) y solución de ~25 en ~1 s ✔ · consejos con su ciclo de tres ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 933,4 → 949,4 KB.
 
 ## Comprobación pendiente al empezar la próxima sesión
-- Nada pendiente.
+- Nada pendiente. (En marcha: sesión «Puppet Cube V2, soluciones cómodas», 29/12/2026.)
 
 ## Situación por áreas
 
