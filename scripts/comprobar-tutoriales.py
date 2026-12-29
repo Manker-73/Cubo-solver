@@ -22,6 +22,7 @@ OUT = os.path.join(RAIZ, 'docs/capturas')
 ANCHOS = [360, 768, 1280]
 TEMAS = ['oscuro', 'claro']
 IDS = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7', 'pyraminx', 'skewb', 'square1', 'megaminx', 'fto', 'bandaged', 'cuboids', 'shapemods', 'clover', 'time-machine', 'skewb-2x2', 'puppet-v2']
+OCULTOS = ['puppet-v2']  # (en pruebas: con su enlace, pero sin tarjeta en la lista)
 
 PAGINA = """() => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden'; };
@@ -63,7 +64,7 @@ async def main():
                 r = await pag.evaluate(PAGINA)
                 construidos = await pag.evaluate('() => [...window.cuboSolver.construidos()]')
                 clave = f'{ancho}-{tema}'
-                if r['tarjetas'] != len(IDS): resumen['fallos'].append(f'{clave} índice: {r["tarjetas"]} tarjetas')
+                if r['tarjetas'] != len(IDS) - len(OCULTOS): resumen['fallos'].append(f'{clave} índice: {r["tarjetas"]} tarjetas')
                 if construidos: resumen['fallos'].append(f'{clave} índice: construye {construidos}')
                 if r['scroll']: resumen['fallos'].append(f'{clave} índice: scroll horizontal')
                 if r['pequenos']: resumen['fallos'].append(f'{clave} índice: pequeños {r["pequenos"]}')

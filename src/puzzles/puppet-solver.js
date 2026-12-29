@@ -509,6 +509,11 @@ function giroEje(eje, q) {
 /** Nodos que se gastan en acortar la solución (y no milisegundos: igual en cualquier máquina). Sin ninguna, se sigue hasta dar con ella. */
 export const PRESUPUESTO = { nodos: 2_000_000 };
 /**
+ * Cerca del cubo, los caminos se parecen mucho entre ellos y aciertan bastante menos (hasta 100 millones de nodos). Si con la forma a
+ * menos de LEJOS giros no sale nada en esos nodos, se aleja ALEJAR giros y sigue desde ahí: algo más larga, pero mucho antes.
+ */
+const CERCA = { LEJOS: 12, ALEJAR: 4, NODOS: 4_000_000 };
+/**
  * Pasos del marco que resuelven ese estado, los menos que encuentra con el presupuesto.
  * @param {{ forma: number, aristas: Uint8Array, centros: number }} s
  * @param {{ nodos?: number, alProgreso?: (f: number) => void }} [opciones]
@@ -520,7 +525,9 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
   if (dist[s.forma] === 255) throw new Error('Puppet: forma no alcanzable.');
   const HONDO = 64, ar = new Uint8Array(HONDO * 12), cam = new Uint8Array(HONDO);
   ar.set(s.aristas, 0);
-  let nodos = 0, mejor = Infinity, agotado = false;
+  let nodos = 0, mejor = Infinity, agotado = false, corta = Infinity;
+  /** @type {number[]} giros con los que se ha alejado antes de buscar */
+  const antes = [];
   miradas = 0;
   /** @type {number[]} */
   let camino = [];
@@ -528,7 +535,7 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
   /** Un camino que acaba en el cubo: si su reparto es de un lazo, es una solución. @param {number} n @param {number} c @param {Uint8Array} e */
   function llegar(n, c, e) {
     const l = partirLazo(e, c, Math.min(2 * HONDURA, mejor - 1 - n));
-    if (l) { mejor = n + l.coste; lazo = l; camino = [...cam.subarray(0, n)]; }
+    if (l) { mejor = n + l.coste; lazo = l; camino = [...antes, ...cam.subarray(0, n)]; }
   }
   /**
    * @param {number} n profundidad (giros) @param {number} forma @param {number} c centros
@@ -550,7 +557,7 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
         const h = o.tipo < 2 ? mover(forma, eje, o.k) : forma;
         if (dist[h] > togo - 1) continue;
         if ((++nodos & 32767) === 0) { siCancelada(); if (alProgreso) alProgreso(nodos / (nodos + tope)); }
-        if (nodos >= tope && mejor < Infinity) { agotado = true; return; }
+        if (nodos >= (mejor < Infinity ? tope : corta)) { agotado = true; return; }
         const de = o.de, c2 = o.rot[c];
         for (let k = 0; k < 12; k++) { const x = de[k]; ar[a + k] = ar[b + (x >> 1)] ^ (x & 1); }
         cam[n] = g;
@@ -563,8 +570,23 @@ export function resolverMarco(s, { nodos: tope = PRESUPUESTO.nodos, alProgreso }
       }
     }
   }
-  for (let giros = dist[s.forma]; giros < mejor && giros < HONDO - 1 && !agotado; giros++) {
-    if (giros === 0) llegar(0, s.centros, s.aristas); else bajar(0, s.forma, s.centros, giros, -1);
+  let { forma, centros } = s;
+  for (;;) {
+    corta = dist[forma] < CERCA.LEJOS ? nodos + CERCA.NODOS : Infinity;
+    for (let giros = dist[forma]; giros < mejor && giros < HONDO - 1 && !agotado; giros++) {
+      if (giros === 0) llegar(0, centros, ar.slice(0, 12)); else bajar(0, forma, centros, giros, -1);
+    }
+    if (mejor < Infinity) break;
+    agotado = false;
+    for (let k = 0; k < CERCA.ALEJAR; k++) {
+      // de los giros de fuera que más alejan, uno (siempre el mismo con el mismo estado); en el eje del anterior, solo si no hay otro
+      const ult = antes.length ? OPS[antes[antes.length - 1]].eje : -1, todos = OPS.flatMap((o, g) => (o.tipo < 2 && puede(legales(forma, o.eje), o.k) ? [{ g, h: mover(forma, o.eje, o.k) }] : []));
+      const otros = todos.filter((x) => OPS[x.g].eje !== ult), l = otros.length ? otros : todos;
+      const lejos = Math.max(...l.map((x) => dist[x.h])), mejores = l.filter((x) => dist[x.h] === lejos), { g, h } = mejores[(forma + k) % mejores.length], { de, rot } = OPS[g], era = ar.slice(0, 12);
+      for (let i = 0; i < 12; i++) ar[i] = era[de[i] >> 1] ^ (de[i] & 1);
+      centros = rot[centros]; forma = h;
+      antes.push(g);
+    }
   }
   // el lazo «a y luego b al revés» da ese reparto desde el resuelto: la vuelta es b y luego a al revés
   const { a, b } = lazo, vuelta = [...caminoMitad(b), ...caminoMitad(a).reverse().map((g) => INVERSO[g])];

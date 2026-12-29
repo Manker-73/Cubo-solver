@@ -136,7 +136,7 @@ test('Puppet: scrambles y soluciones, giro a giro y sin ninguno bloqueado; el sc
   }
   const media = (l) => +(l.reduce((a, b) => a + b, 0) / l.length).toFixed(1);
   guardarResultado('puppet-v2', { n, scramble: { media: media(s), max: Math.max(...s) }, solucion: { media: media(r), max: Math.max(...r) } });
-  assert.ok(Math.max(...s, ...r) <= 30);
+  assert.ok(Math.max(...s, ...r) <= 45);
   probarScrambles(p, 1, 2);
 });
 
@@ -154,6 +154,19 @@ test('Puppet: cerca del cubo, con capas del medio movidas, da enseguida una solu
     const m = [];
     while (m.length < n) { const x = elegir(rng, libres(e).filter((y) => y[0] !== m.at(-1)?.[0])); m.push(x); e = p.aplicarMovimiento(e, x); }
     probar(m);
+  }
+});
+
+test('Puppet: con el cubo ya formado y lo de dentro mezclado (o casi), no se eterniza: se aleja y sigue desde ahí', { timeout: 3600000 }, () => {
+  // (sin alejarse, hasta 100 millones de nodos)
+  const rng = rngConSemilla(7);
+  for (let k = 0; k < casosPor(12, 2); k++) {
+    let e;
+    do { const a = alMarco(p.estadoAleatorio(rng)); e = desdeMarco(alMarco(k % 2 ? ap("U R2 F") : e0).forma, a.aristas, a.centros); } while (!p.puppet.analizar(e).posibles);
+    const { nodos } = resolverMarco(alMarco(e)), r = p.resolver(e);
+    assert.ok(nodos < 6e7, `${nodos} nodos`);
+    assert.ok(p.estaResuelto(seguir(e, r.movimientos, 'lo de dentro')));
+    assert.ok(r.movimientos.length <= 45);
   }
 });
 
