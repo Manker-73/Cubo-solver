@@ -74,7 +74,7 @@ Y un scramble de la app entero: que deje lo mismo que la imagen.
 - **Mastermorphix** ([abrir](https://manker-73.github.io/Cubo-solver/#/shapemods/mastermorphix)): el redondeo y el tamaño de los centros de cara (cortes a 1/5) están puestos a ojo.
   ¿Se parecen a los del tuyo? ¿Están los cuatro colores en el mismo orden (el del Pyraminx)?
 
-## Puppet Cube V2 (oculto)
+## Puppet Cube V2
 Sujeto con la esquina pequeña arriba, delante y a la derecha; amarillo arriba, naranja delante y azul a la derecha. Sin forzar ningún giro. `U2'` es media vuelta antihoraria.
 
 | # | Giros desde el resuelto | Qué debe pasar | Enlace |

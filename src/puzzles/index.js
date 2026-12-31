@@ -104,6 +104,8 @@ export const REGISTRO = conCategoria('wca', [
   shapeModTetraedro('mastermorphix', 'Mastermorphix', 1 / 5, 3, 900, [0, 1, 2, 3], 3.5),
   // (el Pyramorphix de Óscar lleva el verde y el rojo al revés que el Mastermorphix)
   shapeModTetraedro('pyramorphix', 'Pyramorphix', 0, 2, 200, [1, 0, 2, 3]),
+  // (sesión «Puppet Cube V2», 29/12/2026) un 3x3 con siete esquinas agrandadas, con modelo propio; docs/decisiones/shapemods.md
+  { id: 'puppet-v2', nombre: 'Puppet Cube V2', costeScramble: 3500, capacidades: TODAS, crear: async () => (await import('./puppet-v2.js')).default },
 ])).concat(conCategoria('siamese', [
   // Siamese Cubes (sesión «Siamese Cubes», 20/12/2026): dos 3x3 que comparten un bloque fijo (siames.js). El cubo B es
   // el A desplazado en la rejilla (x de L a R, y de D a U, z de F a B). Colores (U R F D L B): los del Siamese 3 de Óscar; el
@@ -174,12 +176,10 @@ export const PUZZLES_PRONTO = [
 /**
  * Puzzles en beta: con su enlace directo (#/<sección>/<id>) pero fuera de REGISTRO, así que no salen en la portada ni en el
  * selector, ni se precargan. Publicar uno es mover su entrada a REGISTRO. Mientras esté aquí, su página
- * avisa de que está en pruebas y sus consejos no salen en la lista de Tutoriales (el Clover con jumbling, el primero, se publicó el 23/12/2026); una entrada lleva su categoría: conCategoria('others', [{ id, nombre, … }]).
+ * avisa de que está en pruebas y sus consejos no salen en la lista de Tutoriales (ahora, ninguno: el Clover con jumbling se publicó el 23/12/2026 y el Puppet Cube V2, el 31/12/2026); una entrada lleva su categoría: conCategoria('others', [{ id, nombre, … }]).
  * @type {EntradaRegistro[]}
  */
-export const OCULTOS = conCategoria('shapemods', [
-  { id: 'puppet-v2', nombre: 'Puppet Cube V2', costeScramble: 3500, capacidades: TODAS, crear: async () => (await import('./puppet-v2.js')).default },
-]);
+export const OCULTOS = [];
 
 /**
  * Bandaged Cubes (noche 13): los puzzles que se pueden vendar, con su nombre en la URL

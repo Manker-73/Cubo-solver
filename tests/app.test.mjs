@@ -1241,7 +1241,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
   assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
   // Shape Mods (noche 16): los disponibles y «más pronto»
-  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*más pronto/);
+  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*Puppet Cube V2.*más pronto/);
   // Others (noche 19): el Clover Cube y «más pronto»
   assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*Time Machine.*Skewb 2x2.*más pronto/);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
@@ -1761,7 +1761,7 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks: scramble, cargar, resolver
   await herramientaLista(ctx, 'shapemods', 'mirror');
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix', 'Puppet Cube V2']);
   // (sesión «shape mods con colores») Fisher, Windmill y Axis ya están: queda un anuncio genérico
   assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
   assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
@@ -2537,15 +2537,18 @@ test('app: Skewb 2x2: nota, notación, girar a mano una cara y una esquina, una 
   assert.deepEqual(errores, []);
 });
 
-test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con su motivo, empezar solo con las esquinas, la parada entre las dos fases, corregir lo arrastrado y preguntas hasta resolverlo', { timeout: 3600000 }, async (t) => {
+test('app: Puppet Cube V2: en el selector, la portada y Tutoriales; sentidos bloqueados con su motivo, empezar solo con las esquinas, la parada entre las dos fases, corregir lo arrastrado y preguntas hasta resolverlo', { timeout: 3600000 }, async (t) => {
   const ctx = await abrir(t, { url: 'https://localhost/#/shapemods/puppet-v2' });
   const { w, doc, hasta, errores } = ctx;
   const ver = (id) => doc.getElementById(id), p = await cargarPuzzle('puppet-v2');
   assert.equal(w.cuboSolver.estado().puzzle, 'puppet-v2');
-  // ni en el selector, ni en la portada, ni en la lista de Tutoriales
-  assert.doesNotMatch(ver('selector').textContent, /Puppet/);
-  assert.doesNotMatch(ver('secciones-disponibles').textContent, /Puppet/);
-  assert.match(ver('nota-puzzle').textContent, /^En pruebas: .*MoYu/);
+  // en el selector, en la portada y como puzzle recordado de la sección; sin aviso de pruebas, y con el de sujetar la capa del medio
+  assert.equal(chipDe(doc, 'Puppet Cube V2').getAttribute('aria-pressed'), 'true');
+  assert.ok([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="shapemods"] ul li')].some((x) => x.textContent === 'Puppet Cube V2'));
+  assert.equal(w.localStorage.getItem('cubo-solver:puzzle:shapemods'), 'puppet-v2');
+  assert.match(ver('nota-puzzle').textContent, /MoYu/);
+  assert.doesNotMatch(ver('herramienta').textContent, /en pruebas|publicado/i);
+  assert.match(ver('desc-solver').textContent, /sujeta la capa del medio/);
   assert.ok(doc.querySelector('#herramienta a[href="#/tutoriales/puppet-v2"]'));
   // girar a mano: tras U, R solo en horario; el otro sentido dice qué choca y no gira
   const boton = (capa, giro) => { ver('giros-capas').querySelector(`[data-capa="${capa}"]`).click(); return [...ver('giros-angulos').children].find((b) => b.dataset.giro === giro); };
@@ -2656,10 +2659,10 @@ test('app: Puppet Cube V2 (oculto): solo por su enlace; sentidos bloqueados con 
   ver('colocar-aplicar').click();
   await hasta(() => !ver('resolver').disabled && (!!doc.querySelector('#mensajes .pregunta') || !ver('solucion').hidden), 600000);
   assert.equal(doc.querySelector('#mensajes .mensaje.error'), null, ver('mensajes').textContent);
-  // la lista de Tutoriales no los enseña; su enlace, sí
+  // sus consejos, en la lista de Tutoriales y con su enlace de siempre
   w.location.hash = '#/tutoriales';
   await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
-  assert.doesNotMatch(ver('tutoriales').textContent, /Puppet/);
+  assert.ok(doc.querySelector('.tarjeta-tutorial[data-tutorial="puppet-v2"]'));
   w.location.hash = '#/tutoriales/puppet-v2';
   await hasta(() => /viXra/i.test(ver('tutoriales').textContent));
   assert.deepEqual(errores, []);

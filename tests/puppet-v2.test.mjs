@@ -1,4 +1,4 @@
-// Puppet Cube V2 (oculto, en pruebas): lo que Óscar comprobó con el suyo, los giros libres contra un modelo aparte, las formas,
+// Puppet Cube V2: lo que Óscar comprobó con el suyo, los giros libres contra un modelo aparte, las formas,
 // el grupo de aristas y centros, scrambles y soluciones giro a giro (con los bloqueos y su sentido), validador, lo que no
 // se ve, la vista separada y que no aparece en ninguna lista.
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { ordenGrupo } from '../src/core/grupo.js';
 import { aplicarPerm } from '../src/core/perm.js';
 import { crearEscena3D } from '../src/app/escena3d.js';
 import { CONSEJOS_PUPPET_V2 } from '../src/tutoriales/consejos.js';
-import { consejosVisibles, TUTORIALES_CONSEJOS } from '../src/app/secciones.js';
+import { consejosVisibles } from '../src/app/secciones.js';
 import { ARISTAS, CAPAS, CENTROS, ESQUINAS, UNIDADES, bloqueo, leerGiro, nombreGiro, permDe, tapadas } from '../src/puzzles/puppet-geo.js';
 import { N_FORMAS, ROT_CENTROS, alMarco, MARCO_INICIAL, aGiros, desdeMarco, distanciaForma, medidas, repartoFormas, resolverMarco } from '../src/puzzles/puppet-solver.js';
 import { HONDO, medidasDentro, resolverDentro } from '../src/puzzles/puppet-dentro.js';
@@ -25,13 +25,11 @@ const ap = (texto, e = e0) => p.aplicarSecuencia(e, p.parsear(texto));
 const bloqueados = (e) => p.girosManuales(e).flatMap((c) => c.giros.filter((g) => g.motivo).map((g) => g.mov)).sort().join(' ');
 const libres = (e, capas = TODAS) => capas.flatMap((c) => CUARTOS.filter((q) => !bloqueo(e, c, q)).map((q) => nombreGiro(c, q)));
 
-test('Puppet: oculto: con su entrada en OCULTOS (Shape Mods), y sin salir en el registro ni entre los consejos', () => {
-  const e = OCULTOS.find((x) => x.id === 'puppet-v2');
-  assert.equal(e.categoria, 'shapemods');
-  assert.ok(!REGISTRO.some((x) => x.id === 'puppet-v2'));
-  assert.ok(TUTORIALES_CONSEJOS.includes('puppet-v2'));
-  assert.ok(!consejosVisibles(OCULTOS).includes('puppet-v2'));
-  assert.ok(consejosVisibles([]).includes('puppet-v2'), 'publicarlo es mover su entrada');
+test('Puppet: publicado: el último de Shape Mods en el registro, y sus consejos en la lista', () => {
+  assert.equal(REGISTRO.filter((x) => x.categoria === 'shapemods').at(-1).id, 'puppet-v2');
+  assert.ok(!OCULTOS.some((x) => x.id === 'puppet-v2'));
+  assert.ok(consejosVisibles(OCULTOS).includes('puppet-v2'));
+  assert.ok(!consejosVisibles([{ id: 'puppet-v2' }]).includes('puppet-v2'), 'los de un puzzle oculto no salen');
   assert.match(p.nota, /MoYu/);
 });
 

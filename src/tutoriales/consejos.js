@@ -274,7 +274,7 @@ export const CONSEJOS_SHAPEMODS = {
       {
         titulo: 'En qué se diferencia',
         texto: [
-          'El mecanismo es el de un 3x3, así que todo lo del 3x3 vale. Lo que cambia es cómo se ven las piezas: en el Mirror Blocks (de un color) solo se distinguen por su forma; en Fisher, Windmill y Axis, la forma de las caras deja de ser un cuadrado y las piezas no están donde esperas. El Mastermorphix es un 3x3 con forma de tetraedro y cuatro colores; el Pyramorphix, un 2x2 con esa misma forma.',
+          'El mecanismo es el de un 3x3, así que todo lo del 3x3 vale. Lo que cambia es cómo se ven las piezas: en el Mirror Blocks (de un color) solo se distinguen por su forma; en Fisher, Windmill y Axis, la forma de las caras deja de ser un cuadrado y las piezas no están donde esperas. El Mastermorphix es un 3x3 con forma de tetraedro y cuatro colores; el Pyramorphix, un 2x2 con esa misma forma. El Puppet Cube V2 tiene sus propios consejos, porque sus bloques chocan.',
           'Algunos centros dejan ver su orientación (como en un «supercubo»): un cubo puede tener todas las piezas bien y un centro girado.',
         ],
       },

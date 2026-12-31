@@ -1,7 +1,7 @@
 # Comprobación en Chromium real del Puppet Cube V2 (Python + Playwright + Chrome).
 #   npm run build && python scripts/comprobar-puppet-v2.py
 # 360, 768 y 1280 px × oscuro / claro (a 360, táctil y CPU ×4):
-#   - oculto: no está en la portada, en el selector ni en la lista de Tutoriales; su página avisa de que está en pruebas y enlaza sus consejos;
+#   - publicado: está en la portada, en el selector y en la lista de Tutoriales; su página no dice que esté en pruebas y enlaza sus consejos;
 #   - vista junta y separada, resuelto y mezclado (capturas); al reproducir se junta sola;
 #   - girar a mano: un sentido bloqueado dice qué choca y no gira; uno libre, sí;
 #   - resolver un scramble y reproducirlo (tiempos y fps): se para con el cubo formado a preguntar si coincide lo de dentro; corregirlo se abre con las esquinas puestas;
@@ -72,19 +72,19 @@ async def comprobar(b, ancho, opts, cpu, tema, errores, fallos, resumen):
         return await pg.evaluate("(c) => cuboSolver.vista3D(c).escena.separacion", cual)
 
     datos = {}
-    # oculto
+    # publicado
     await ir(pg, BASE + '#/')
-    if 'Puppet' in await pg.evaluate('document.body.innerText'): fallos.append(f'{clave}: sale en la portada')
+    if 'Puppet Cube V2' not in await pg.text_content('#secciones-disponibles article[data-seccion="shapemods"] ul'): fallos.append(f'{clave}: no sale en la portada')
     await ir(pg, BASE + '#/tutoriales')
     await esperar(pg, "document.querySelectorAll('.tarjeta-tutorial').length > 0")
-    if 'Puppet' in await pg.evaluate('document.body.innerText'): fallos.append(f'{clave}: sale en la lista de Tutoriales')
+    if not await pg.locator('.tarjeta-tutorial[data-tutorial="puppet-v2"]').count(): fallos.append(f'{clave}: no sale en la lista de Tutoriales')
     t0 = time.time()
     await ir(pg, BASE + '#/shapemods/puppet-v2')
     await pg.wait_for_function("() => window.cuboSolver && window.cuboSolver.estado().puzzle === 'puppet-v2'")
     await pg.wait_for_function(HERRAMIENTA_LISTA)
     datos['primerScramble_s'] = round(time.time() - t0, 1)
-    if 'En pruebas' not in await pg.text_content('#nota-puzzle'): fallos.append(f'{clave}: no avisa de que está en pruebas')
-    if 'Puppet' in await pg.text_content('#selector'): fallos.append(f'{clave}: sale en el selector')
+    if 'En pruebas' in await pg.text_content('#nota-puzzle'): fallos.append(f'{clave}: todavía dice que está en pruebas')
+    if 'Puppet' not in await pg.text_content('#selector .chip[aria-pressed="true"]'): fallos.append(f'{clave}: no sale en el selector')
     if await pg.get_attribute('#enlace-tutorial', 'href') != '#/tutoriales/puppet-v2': fallos.append(f'{clave}: no enlaza sus consejos')
     # el editor, resuelto: junto y separado
     await pg.locator('#vista3d-editor').scroll_into_view_if_needed()
