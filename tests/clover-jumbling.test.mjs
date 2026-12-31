@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { cargarPuzzle, entradaDe, OCULTOS, REGISTRO, PUZZLES_PRONTO } from '../src/puzzles/index.js';
+import { cargarPuzzle, entradaDe, OCULTOS, REGISTRO } from '../src/puzzles/index.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { ordenGrupo } from '../src/core/grupo.js';
 import { comprobarGiro3D } from '../src/core/modelo3d.js';
@@ -24,7 +24,7 @@ test('Clover con jumbling: publicado en el registro, justo después del Clover C
   const e = REGISTRO.find((x) => x.id === 'clover-jumbling');
   assert.equal(entradaDe('clover-jumbling'), e);
   assert.equal(REGISTRO[REGISTRO.indexOf(e) - 1].id, 'clover');
-  assert.ok(![...OCULTOS, ...PUZZLES_PRONTO].some((x) => /jumbling/.test(x.id + x.nombre)));
+  assert.ok(!OCULTOS.some((x) => /jumbling/.test(x.id + x.nombre)));
   assert.deepEqual([p.nombre, p.categoria, p.costeScramble, p.capacidades], [e.nombre, e.categoria, e.costeScramble, e.capacidades]);
   // lo que hay que saber: qué es el jumbling, que no se pinta y cómo se introduce un cubo deformado
   assert.match(p.nota, /^Jumbling: .*no se puede pintar.*Colocar piezas.*deformado.*Girar a mano/);

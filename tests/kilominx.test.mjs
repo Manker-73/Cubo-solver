@@ -3,7 +3,7 @@
 // scrambles de estado aleatorio, solver (cada solución aplicada giro a giro), tablas y «Colocar piezas».
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cargarPuzzle, REGISTRO, PUZZLES_PRONTO } from '../src/puzzles/index.js';
+import { cargarPuzzle, REGISTRO } from '../src/puzzles/index.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { ordenGrupo } from '../src/core/grupo.js';
 import { invertir, paridad, aplicarPerm } from '../src/core/perm.js';
@@ -21,9 +21,8 @@ const fact = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; 
 /** Giros al azar (sin buscar nada). */
 const alAzar = (rng, n) => Array.from({ length: n }, () => MOVS_CARA[Math.floor(rng() * 48)]);
 
-test('Kilominx: registro (Otros) y ya no se anuncia como pronto', () => {
+test('Kilominx: registro (Otros)', () => {
   assert.equal(REGISTRO.find((e) => e.id === 'kilominx').categoria, 'others');
-  assert.ok(!PUZZLES_PRONTO.some((e) => e.id === 'kilominx'));
 });
 
 test('Kilominx: geometría y notación (60 pegatinas, 20 esquinas, 48 giros)', () => {

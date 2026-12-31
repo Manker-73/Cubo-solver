@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { SECCIONES, leerRuta, hashDe, disponible, etiquetaHerramienta, tutorialDe } from '../src/app/secciones.js';
 import * as CLASES from '../src/app/clases.js';
 import { htmlTarjetas, puzzlesDeSeccion, etiquetaHeroe, scrambleDeEjemplo, ESTILO_TARJETA, BOTON_SECCION } from '../src/app/portada.js';
-import { REGISTRO, PUZZLES_PRONTO, BANDAGED } from '../src/puzzles/index.js';
+import { REGISTRO, BANDAGED } from '../src/puzzles/index.js';
 import { rngConSemilla } from '../src/core/rng.js';
 import { buscarRedundancia } from '../src/core/scramble.js';
 
@@ -347,7 +347,7 @@ test('diseño: las clases de color que usan la portada, la cabecera y el pie tie
 
 // ---------- Portada (sesión «portada nueva»): tarjetas a partir de los datos ----------
 test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin construir puzzles)', () => {
-  const datos = { secciones: SECCIONES, registro: REGISTRO, pronto: PUZZLES_PRONTO, bandaged: BANDAGED, hashDe };
+  const datos = { secciones: SECCIONES, registro: REGISTRO, bandaged: BANDAGED, hashDe };
   const { disponibles, bloqueadas } = htmlTarjetas(datos);
   for (const s of SECCIONES) {
     if (s.estado === 'disponible') {
@@ -362,11 +362,10 @@ test('diseño: las tarjetas de la portada salen de SECCIONES y del registro (sin
   assert.equal(puzzlesDeSeccion('wca', datos).nombres.length, 11);
   assert.ok(puzzlesDeSeccion('wca', datos).nombres.includes('FTO'));
   assert.deepEqual(puzzlesDeSeccion('bandaged', datos).nombres, ['3x3', '4x4', '5x5']);
-  assert.equal(puzzlesDeSeccion('cuboids', datos).masPronto, false);
-  // (noche 19) Others: el Clover Cube, el Kilominx y más pronto
   assert.deepEqual(puzzlesDeSeccion('others', datos).nombres, ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
-  assert.equal(puzzlesDeSeccion('others', datos).masPronto, true);
-  assert.equal(puzzlesDeSeccion('wca', datos).masPronto, false);
+  // nada anunciado: solo los puzzles que hay
+  assert.doesNotMatch(disponibles, /pronto|próximamente/i);
+  assert.equal(bloqueadas, '');
   assert.doesNotMatch(bloqueadas, /<a |<button|tabindex|href=/, 'una sección bloqueada no se puede abrir');
   // todos los botones iguales: ni subrayados ni otro estilo; con el texto casi negro sobre blanco (≥ 4,5:1, en PARES_TW)
   assert.equal((disponibles.match(/class="tarjeta-seccion /g) || []).length, SECCIONES.filter((s) => s.estado === 'disponible').length);
@@ -453,6 +452,17 @@ test('diseño: ningún texto visible con «vendado», con «SuperZ» ni con los 
   const malos = (lista) => lista.filter(({ texto }) => /vendad[oa]s?/i.test(texto) && /\s/.test(texto) || /\b(Tutorials|Cuboids|Others)\b/.test(texto)).length;
   assert.equal(malos(cadenasJS("// un comentario vendado\nconst a = 'vendado'; const b = `En el ${n} vendado`; const c = \"Abrir Cuboids\"; /* Others */")), 2);
   assert.equal(malos(textosHTML('<!-- Tutorials --><p title="Cubos vendados">Tutorials</p><script>x("Others")</script>')), 2);
+});
+
+// Nada de lo que viene se anuncia (31/12/2026): ni «más pronto» ni «· pronto» ni «en camino» en los textos visibles. («Próximamente»
+// solo está en la tarjeta de una sección bloqueada, y no hay ninguna: lo comprueba el test de las tarjetas.)
+test('diseño: ningún texto visible anuncia lo que viene («pronto»)', async () => {
+  const { anuncios, ANUNCIO, cadenasJS, textosHTML } = await import('./textos-visibles.mjs');
+  assert.deepEqual(anuncios(), []);
+  // el detector los encuentra (que no pase por no mirar), y no confunde un «pronto» normal
+  const n = (lista) => lista.filter(({ texto }) => ANUNCIO.test(texto)).length;
+  assert.equal(n(cadenasJS("// más pronto\nconst a = 'Axis · más pronto', b = `${c}${p.nombre} · pronto`, d = 'demasiado pronto para girar', e = 'pronto';")), 3);
+  assert.equal(n(textosHTML('<!-- más pronto --><p title="Kilominx: próximamente">Más en camino: ya vienen</p><i>Pronto</i>')), 3);
 });
 
 // Diagramas de los algoritmos (sesión «diagramas de los algoritmos»): las piezas que el algoritmo no toca, en un gris

@@ -128,21 +128,20 @@ const ESTILO_NEUTRO = {
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
 
 /**
- * Puzzles que enseña la tarjeta de una sección: los del registro de su categoría (Bandaged: 3x3, 4x4 y 5x5) y si hay
- * más anunciados (PUZZLES_PRONTO).
+ * Puzzles que enseña la tarjeta de una sección: los del registro de su categoría (Bandaged: 3x3, 4x4 y 5x5).
  * @param {string} id
- * @param {{ registro: { id: string, nombre: string, categoria?: string }[], pronto: { categoria?: string }[], bandaged: { url: string }[] }} datos
+ * @param {{ registro: { id: string, nombre: string, categoria?: string }[], bandaged: { url: string }[] }} datos
  */
-export function puzzlesDeSeccion(id, { registro, pronto, bandaged }) {
+export function puzzlesDeSeccion(id, { registro, bandaged }) {
   // Tutorials (sesión «Tutorials»): los puzzles con tutorial y los consejos; el contador, las guías
-  if (id === 'tutorials') return { nombres: ['2x2–7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'Consejos'], masPronto: false, contador: `${TUTORIALES_BASICOS.length + consejosVisibles(OCULTOS).length} guías` };
+  if (id === 'tutorials') return { nombres: ['2x2–7x7', 'Pyraminx', 'Skewb', 'Square-1', 'Megaminx', 'Consejos'], contador: `${TUTORIALES_BASICOS.length + consejosVisibles(OCULTOS).length} guías` };
   const nombres = id === 'bandaged' ? bandaged.map((b) => b.url) : registro.filter((p) => p.categoria === id).map((p) => p.nombre);
-  return { nombres, masPronto: pronto.some((p) => p.categoria === id), contador: '' };
+  return { nombres, contador: '' };
 }
 
 /**
  * HTML de las tarjetas de la portada.
- * @param {{ secciones: Seccion[], registro: { id: string, nombre: string, categoria?: string }[], pronto: { categoria?: string }[], bandaged: { url: string }[], hashDe: (r: { seccion: string }) => string }} datos
+ * @param {{ secciones: Seccion[], registro: { id: string, nombre: string, categoria?: string }[], bandaged: { url: string }[], hashDe: (r: { seccion: string }) => string }} datos
  * @returns {{ disponibles: string, bloqueadas: string }}
  */
 export function htmlTarjetas(datos) {
@@ -151,9 +150,8 @@ export function htmlTarjetas(datos) {
   for (const s of datos.secciones) {
     if (s.estado === 'disponible') {
       const e = ESTILO_TARJETA[s.id] || ESTILO_NEUTRO;
-      const { nombres, masPronto, contador } = puzzlesDeSeccion(s.id, datos);
-      const chips = nombres.map((n) => `<li class="rounded-lg px-3 py-1.5 ${e.chip}">${esc(n)}</li>`).join('')
-        + (masPronto ? '<li class="rounded-lg border border-dashed border-current px-3 py-1.5">más pronto</li>' : '');
+      const { nombres, contador } = puzzlesDeSeccion(s.id, datos);
+      const chips = nombres.map((n) => `<li class="rounded-lg px-3 py-1.5 ${e.chip}">${esc(n)}</li>`).join('');
       disponibles += `<article class="flex flex-col rounded-3xl p-6 sm:p-8 ${e.tarjeta}" data-seccion="${esc(s.id)}" aria-labelledby="t-tarjeta-${esc(s.id)}">
   <div class="flex items-start justify-between gap-4">
     <h3 class="nombre font-display text-2xl font-bold tracking-tight sm:text-3xl" id="t-tarjeta-${esc(s.id)}">${esc(s.nombre)}</h3>

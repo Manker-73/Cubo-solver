@@ -3,7 +3,7 @@
 // (tablas, scrambles de estado aleatorio, validación y búsquedas) va a un Web
 // Worker a través de motor.js, con el hilo principal como alternativa.
 
-import { REGISTRO, OCULTOS, PUZZLES_PRONTO, BANDAGED, cargarPuzzle, entradaDe, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
+import { REGISTRO, OCULTOS, BANDAGED, cargarPuzzle, entradaDe, existePuzzle, puzzleCargado, puzzlesConstruidos } from '../puzzles/index.js';
 import { crearMotor } from './motor.js';
 import { crearVista3D, hayWebGL } from './vista3d.js';
 import { crearReproductor } from './reproductor.js';
@@ -471,7 +471,7 @@ function pintarSelector() {
     b.type = 'button';
     b.className = C.CHIP + (puedeResolver(p) ? ' con-solver' : '');
     b.setAttribute('aria-pressed', String(!!st.p && st.p.id === p.id));
-    b.title = puedeResolver(p) ? 'Scramble, validador y solucionador' : 'Scramble (solucionador próximamente)';
+    b.title = puedeResolver(p) ? 'Scramble, validador y solucionador' : 'Scramble (sin solucionador)';
     b.innerHTML = `<span class="${puedeResolver(p) ? C.PUNTO.conSolver : C.PUNTO.sinSolver}" aria-hidden="true"></span>${p.nombre}`;
     b.addEventListener('click', () => {
       if (yaElegido(p.id)) return;
@@ -479,15 +479,6 @@ function pintarSelector() {
       seleccionar(p.id);
     });
     nav.appendChild(b);
-  }
-  // puzzles anunciados: chip bloqueado, no es un botón ni se puede elegir
-  for (const p of PUZZLES_PRONTO.filter((x) => x.categoria === sec)) {
-    const c = document.createElement('span');
-    c.className = C.CHIP_PRONTO;
-    c.dataset.pronto = p.id;
-    c.title = `${p.nombre}: próximamente`;
-    c.innerHTML = `${CANDADO}${p.nombre} · pronto`;
-    nav.appendChild(c);
   }
 }
 
@@ -563,7 +554,6 @@ async function seleccionar(id) {
   pintarBotonColores();
   const activo = puedeResolver(p);
   $('editor').classList.toggle('desactivado', !activo);
-  $('proximamente').hidden = activo;
   $('desc-solver').textContent = activo ? T(p.descripcion || '') : '';
   // la pista de la vista 3D del editor: en el 4x4 y el 5x5 vendados no se pinta
   const pista = document.querySelector('#vista3d-editor .pista-3d');
@@ -1360,7 +1350,7 @@ async function resolver() {
   // resolviendo, se dice.
   if (!p) { mensaje('info', 'Cargando la aplicación… vuelve a pulsar en un momento.'); return; }
   if (ocupado()) { mensaje('info', 'Ya se está calculando la solución: aparecerá aquí al terminar.'); return; }
-  if (!puedeResolver(p)) { mensaje('error', 'Este puzzle aún no tiene solucionador.'); return; }
+  if (!puedeResolver(p)) { mensaje('error', 'Este puzzle no tiene solucionador.'); return; }
   // si se cambia de puzzle (aunque se vuelva a este) o de estado, la respuesta no se muestra (soltarBusqueda)
   const busqueda = {};
   const vigente = () => st.ocupado === busqueda;
@@ -1605,7 +1595,6 @@ async function copiar(texto, boton) {
 }
 
 // ---------- Secciones y navegación ----------
-const CANDADO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const tema = crearTema({ boton: () => $('tema'), texto: () => $('tema-texto') });
 
 /** Vuelve arriba de la página (sin window.scrollTo, que jsdom no tiene). */
@@ -1789,7 +1778,7 @@ function parametroScramble() {
  * Nada de esto construye un puzzle (el registro es perezoso) ni crea un contexto WebGL.
  */
 function pintarPortada() {
-  const { disponibles, bloqueadas } = htmlTarjetas({ secciones: SECCIONES, registro: REGISTRO, pronto: PUZZLES_PRONTO, bandaged: BANDAGED, hashDe });
+  const { disponibles, bloqueadas } = htmlTarjetas({ secciones: SECCIONES, registro: REGISTRO, bandaged: BANDAGED, hashDe });
   $('secciones-disponibles').innerHTML = disponibles;
   $('secciones-bloqueadas').innerHTML = bloqueadas;
   $('portada-etiqueta').textContent = etiquetaHeroe(SECCIONES);

@@ -202,7 +202,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 ```
 #/                    portada: titular, una tarjeta por sección (SECCIONES), «Cómo funciona»
 #/como-funciona       portada con el foco en «Cómo funciona» (igual #/puzzles y #/funciones, sesión «portada nueva»)
-#/wca[/<id>]          WCA Puzzles: la herramienta con el selector (puzzles con categoria 'wca' + PUZZLES_PRONTO bloqueados)
+#/wca[/<id>]          WCA Puzzles: la herramienta con el selector (puzzles con categoria 'wca')
 #/cuboids[/<id>]      Cuboids (noche 15): igual, con la categoria 'cuboids' (secciones de catálogo: CATALOGOS en secciones.js)
 #/shapemods[/<id>]    Shape Mods (noche 16): igual, con la categoria 'shapemods'
 #/others[/<id>]       Others (noche 19): igual, con la categoria 'others' (Clover Cube, sin y con jumbling, Kilominx, Mixup Cube, Time Machine y Skewb 2x2)
@@ -276,7 +276,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
   propias: `contenedor` (1200 px y los márgenes de las herramientas), `stagger-*`, `sombra-cubo` y `diferido` (`content-visibility: auto` en las partes de la portada bajo la primera pantalla).
 - **Maquetación**: `.app` es una columna a todo el ancho (cabecera, `main`, pie); el ancho y los márgenes que tenía
   los tiene `.seccion-herramienta`. La cabecera es fija al bajar solo en la portada.
-- **`portada.js`**: `htmlTarjetas({ secciones, registro, pronto, bandaged, hashDe })` → el HTML de las tarjetas
+- **`portada.js`**: `htmlTarjetas({ secciones, registro, bandaged, hashDe })` → el HTML de las tarjetas
   (disponibles: `article[data-seccion]` con su `a.tarjeta-seccion`; bloqueadas: `li.tarjeta-bloqueada` sin nada
   enfocable), `ESTILO_TARJETA` (color y dibujo por sección; neutro para una sección nueva), `puzzlesDeSeccion`,
   `etiquetaHeroe` y `scrambleDeEjemplo(rng)`. `main.js` (`pintarPortada`) lo vuelca en `#secciones-disponibles` y
@@ -306,7 +306,7 @@ tal cual, se buscan las identidades de los centros sueltos que lo hacen alcanzab
 - Las herramientas (WCA Puzzles, Bandaged Cubes, Cuboids, Shape Mods: un solo DOM) usan las clases de Tailwind con
   los colores con significado. Los componentes que también crea el código están en **`src/app/clases.js`** como
   cadenas enteras: `BOTON`, `BOTON_PRINCIPAL`, `BOTON_PEQUENO`, `BOTON_ICONO(_PRINCIPAL)`, `BOTON_VELOCIDAD`,
-  `BOTON_TEXTO`, `CHIP`, `PUNTO`, `CHIP_PRONTO`, `CHIP_PEQUENO`, `OPCION_LONGITUD`, `CAMPO`, `PANEL`, `TITULO_PANEL`,
+  `BOTON_TEXTO`, `CHIP`, `PUNTO`, `CHIP_PEQUENO`, `OPCION_LONGITUD`, `CAMPO`, `PANEL`, `TITULO_PANEL`,
   `CONMUTADOR_BOTON`, `ETIQUETA`, `MENSAJE[tipo]`, `FASE[tono|actual]` y `MOV[tono|actual]` (con `tonoFase(clave)`:
   el color de cada fase), `COLOR`, `HERRAMIENTA`, `AVISO`, `BLOQUE`… La plantilla copia las
   mismas cadenas (lo comprueba `tests/diseno.test.mjs`); `colocar-ui.js` y `colores-ui.js` tienen sus mapas propios

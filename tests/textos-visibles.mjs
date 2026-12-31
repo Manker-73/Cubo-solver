@@ -87,8 +87,11 @@ export const VENDADO = /vendad[oa]s?/i;
 /** El Skewb 2x2 se llama así en la web (el otro nombre, solo en docs/decisiones/otros.md, como dato de las fuentes). */
 export const SUPERZ = /super[\s-]?z\b/i;
 
-/** Textos visibles que no deberían estar: [{ fichero, linea, texto }]. */
-export function textosProhibidos() {
+/** Anuncios de lo que viene: «más pronto», «Más puzzles · pronto», «Pronto», «próximamente», «Más en camino» (no «Colócalas pronto»). */
+export const ANUNCIO = /(?:\bmás|·)\s+pronto\b|^\s*pronto\s*$|próximamente|más en camino|próxima versión/i;
+
+/** Textos visibles que cumplen `malo`: [{ fichero, linea, texto }]. @param {(texto: string) => boolean} malo */
+function textosQue(malo) {
   /** @type {{ fichero: string, linea: number, texto: string }[]} */
   const malos = [];
   // (el build escribe la cabecera del HTML: su meta description también se ve, en los buscadores)
@@ -96,14 +99,19 @@ export function textosProhibidos() {
     const s = fs.readFileSync(f, 'utf8');
     const lista = f.endsWith('.html') ? textosHTML(s) : cadenasJS(s);
     for (const { texto, linea } of lista) {
-      if (NOMBRES_ANTIGUOS.test(texto) || SUPERZ.test(texto) || (VENDADO.test(texto) && /\s/.test(texto.replace(/\$\{[^}]*\}/g, 'x')))) malos.push({ fichero: path.relative(raiz, f).replace(/\\/g, '/'), linea, texto: texto.slice(0, 140) });
+      if (malo(texto)) malos.push({ fichero: path.relative(raiz, f).replace(/\\/g, '/'), linea, texto: texto.slice(0, 140) });
     }
   }
   return malos;
 }
 
+/** Textos visibles con nombres que ya no se usan. */
+export const textosProhibidos = () => textosQue((texto) => NOMBRES_ANTIGUOS.test(texto) || SUPERZ.test(texto) || (VENDADO.test(texto) && /\s/.test(texto.replace(/\$\{[^}]*\}/g, 'x'))));
+/** Textos visibles que anuncian lo que viene (menos el de la tarjeta de una sección bloqueada: no hay ninguna). */
+export const anuncios = () => textosQue((texto) => ANUNCIO.test(texto) && !texto.includes('tarjeta-bloqueada'));
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const malos = textosProhibidos();
+  const malos = [...textosProhibidos(), ...anuncios()];
   for (const m of malos) console.log(`${m.fichero}:${m.linea}: ${m.texto}`);
   console.log(`${malos.length} textos`);
 }

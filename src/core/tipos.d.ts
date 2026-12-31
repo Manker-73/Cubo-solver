@@ -575,13 +575,6 @@ export interface EntradaBandaged {
   id: string;
 }
 
-/** Puzzle anunciado que aún no existe (el selector lo muestra bloqueado). */
-export interface PuzzlePronto {
-  id: string;
-  nombre: string;
-  categoria: Categoria;
-}
-
 export interface Seccion {
   id: string;
   nombre: string;

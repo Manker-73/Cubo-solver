@@ -35,8 +35,6 @@ export const PUNTO = {
   conSolver: 'punto size-1.5 rounded-full bg-ok in-aria-pressed:bg-acento-tinta',
   sinSolver: 'punto size-1.5 rounded-full bg-tenue opacity-50 in-aria-pressed:bg-acento-tinta',
 };
-/** Chip de un puzzle anunciado (no se puede elegir), como «más pronto» en las tarjetas. */
-export const CHIP_PRONTO = 'chip-pronto inline-flex min-h-11 items-center gap-2 rounded-lg border border-dashed border-borde px-3 font-mono text-sm font-medium text-tenue';
 /** Chip pequeño (las caras que se pueden ampliar en el editor). */
 export const CHIP_PEQUENO = 'chip pequeno inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-linea bg-superficie px-3 font-mono text-sm font-medium text-tinta transition-colors hover:border-borde aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:text-acento-tinta';
 /** Una capa de «Girar a mano» (Clover con jumbling); la bloqueada, con borde discontinuo. */

@@ -19,7 +19,7 @@
 // 3x3 de esta lista envuelto por puzzleConBloqueos; el 4x4 y el 5x5 vendados (noche 13), los de esta lista
 // con el estado de identidades (nxn-identidad.js), en BANDAGED.
 
-/** @import { Categoria, Capacidades, EntradaRegistro, EntradaBandaged, PuzzleRegistrado, PuzzlePronto, Puzzle, EstadoPegatinas } from '../core/tipos.js' */
+/** @import { Categoria, Capacidades, EntradaRegistro, EntradaBandaged, PuzzleRegistrado, Puzzle, EstadoPegatinas } from '../core/tipos.js' */
 
 /** @type {Capacidades} */
 const TODAS = { scramble: true, validar: true, resolver: true, editar: true };
@@ -163,15 +163,6 @@ function shapeModTetraedro(id, nombre, corte, mecanismo, costeScramble, orden = 
     }),
   };
 }
-
-/** Puzzles anunciados que aún no existen: el selector los muestra bloqueados ("pronto"). */
-/** @type {PuzzlePronto[]} */
-export const PUZZLES_PRONTO = [
-  // (sesión «shape mods con colores»: Fisher, Windmill y Axis ya están, y el Mastermorphix y el Pyramorphix; queda un anuncio genérico para los que vengan)
-  { id: 'mas-shapemods', nombre: 'Más shape mods', categoria: 'shapemods' },
-  // Otros: el Clover Cube (sin y con jumbling) y el Kilominx ya están; los demás, pronto
-  { id: 'mas-others', nombre: 'Más puzzles', categoria: 'others' },
-];
 
 /**
  * Puzzles en beta: con su enlace directo (#/<sección>/<id>) pero fuera de REGISTRO, así que no salen en la portada ni en el

@@ -4,7 +4,7 @@
 // con el puzzle reorientado al azar (comparado con un BFS independiente sobre los colores) y rechazos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { todosLosPuzzles, PUZZLES_PRONTO } from '../src/puzzles/index.js';
+import { todosLosPuzzles } from '../src/puzzles/index.js';
 // (registro perezoso, sesión «carga más rápida»: los puzzles se construyen al pedirlos; aquí, todos)
 const PUZZLES = await todosLosPuzzles();
 const obtenerPuzzle = (id) => PUZZLES.find((p) => p.id === id);
@@ -32,7 +32,6 @@ const JAAP = {
 test('cuboides: registro (categoría cuboids, ids y anunciados)', () => {
   for (const p of TODOS) assert.equal(p.categoria, 'cuboids', p.id);
   assert.deepEqual(PUZZLES.filter((p) => p.categoria === 'cuboids').map((p) => p.id), ['3x3x1', '3x3x2', '2x2x3', '2x2x4', '3x3x4', '3x3x5', 'superfloppy', 'superfloppy-imitacion']); // (+ Super Floppy, su propio modelo)
-  assert.equal(PUZZLES_PRONTO.filter((p) => p.categoria === 'cuboids').length, 0);
 });
 
 test('cuboides: geometría, giros legales (90° solo en capas de sección cuadrada) y rotaciones', () => {

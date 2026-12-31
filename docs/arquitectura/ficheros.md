@@ -28,7 +28,7 @@ src/
     busqueda-corta.js  estados a muy pocos giros del resuelto: solución más corta por encuentro a mitad de camino (NxN y FTO)
     cortes-esfericos.js  CORTES ESFÉRICOS (noche 19): cubo cortado por esferas; firma de un punto, regiones de las caras (pegatinas) y trozos de las esferas (plástico) teselados con recorte implícito, normales, distancia al borde, centros simétricos
   puzzles/        un módulo por puzzle
-    index.js        REGISTRO: la única lista de puzzles (con su `categoria`: sección de la app) y PUZZLES_PRONTO (anunciados)
+    index.js        REGISTRO: la única lista de puzzles (con su `categoria`: sección de la app) y OCULTOS (en pruebas, solo por su enlace; ahora ninguno)
     nxn.js          cubos NxN (modelo de pegatinas, notación, dibujo, scramble aleatorio, simplificación de capas)
     nxn-piezas.js   NxN: piezas y órbitas (esquinas, aristas centrales, wings, centros) deducidas de la geometría
     nxn-grupo.js    NxN: demostración de las restricciones (Schreier–Sims + paridades por órbita)

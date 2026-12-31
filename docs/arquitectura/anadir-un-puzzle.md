@@ -128,7 +128,7 @@ puzzle no necesita saber nada del Worker, pero su estado debe poder copiarse con
 - **La solución** (`puppet-dentro.js`): `resolverEsquinas` (fase 1, solo giros de cara) y `resolverDentro` (fase 2, los mínimos de cara). `resolver` devuelve `parada: { en, faltan, mira }` y la app se para ahí (`pintarParada` en `main.js`; `inicial` en `colocar-ui.js`).
 - **Con piezas sin ver** (`puppet-parcial.js`): `analizar` (cuántos repartos y qué colores), `porDecir` y `hastaVer`. `resolver` devuelve `pregunta` y la app la hace.
 - **Para otros puzzles**: `GiroManual.giros[].motivo` (un sentido bloqueado, tachado, con su porqué), `Geometria3D.separable` (vista separada; el control, en `separar-ui.js`), `colocarPiezas.guiado` y `ResolverOk.pregunta`.
-- **Oculto**: los tests genéricos recorren también `OCULTOS` (`todosConOcultos` de `tests/util.mjs`); `consejosVisibles` deja sus consejos fuera de la lista.
+- **Mientras estuvo oculto** (hasta el 31/12/2026): los tests genéricos recorren también `OCULTOS` (`todosConOcultos` de `tests/util.mjs`); `consejosVisibles` deja sus consejos fuera de la lista.
 
 ### Skewb 2x2 (cómo está hecho, sesión «Skewb + 2x2 (SuperZ)», 29/12/2026)
 - **Estado** (`skewb-2x2-geo.js`): 48 colores; 0–23, las pegatinas de esquina en el orden del 2x2, y 24 + q, el triángulo de centro junto a la pegatina q. Los polígonos salen de `construirPegatinas`

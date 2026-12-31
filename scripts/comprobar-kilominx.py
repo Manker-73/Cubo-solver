@@ -3,7 +3,7 @@
 # (CHROME=ruta del ejecutable; por defecto el Chrome instalado.)
 #
 # En escritorio 1280 / móvil 390 (táctil, CPU ×4) × oscuro / claro × 3D / 2D:
-#   - portada: la tarjeta «Otros» es un enlace con el Kilominx y «más pronto»; un toque la abre y el selector lleva al Kilominx;
+#   - portada: la tarjeta «Otros» es un enlace con el Kilominx, sin «pronto»; un toque la abre y el selector lleva al Kilominx;
 #   - Kilominx: Nuevo scramble, Cargar, Resolver, reproducir (en 3D: capturas a mitad de giro) y hasta «Resuelto»; la solución deja el puzzle resuelto;
 #   - pintar: un toque con otro color en una pegatina (2D: en la red; 3D: en el modelo) cambia el estado y el
 #     validador lo rechaza con un mensaje;
@@ -52,7 +52,7 @@ async def comprobar(b, dispositivo, opts, cpu, tema, modo, errores, fallos, resu
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/otros"]'); const art = a.closest('article') || a;
       return { texto: art.textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
-    if 'Kilominx' not in tarjeta['texto'] or 'más pronto' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
+    if 'Kilominx' not in tarjeta['texto'] or 'pronto' in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Otros' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Otros sigue bloqueada')
     if modo == '3d':
         await pg.locator('a.tarjeta-seccion[href="#/otros"]').scroll_into_view_if_needed()

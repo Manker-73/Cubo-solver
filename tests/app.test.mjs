@@ -137,9 +137,7 @@ test('app: sin Worker, construye, carga y resuelve un scramble en cada puzzle co
     assert.ok(doc.getElementById('scramble').textContent.length > 0, nombre + ': scramble vacío');
     assert.equal(doc.getElementById('nota-scramble').hidden, nombre !== 'Megaminx', nombre + ': indicación bajo la vista previa');
     const conSolver = chip.classList.contains('con-solver');
-    assert.equal(doc.getElementById('proximamente').hidden, conSolver, nombre + ': aviso "próximamente"');
-    if (nombre === 'Square-1') assert.ok(conSolver, 'el Square-1 ya no está "próximamente"');
-    if (!conSolver) continue;
+    assert.ok(conSolver, nombre + ': con solucionador');
     doc.getElementById('cargar').click();
     doc.getElementById('resolver').click();
     await hasta(() => !doc.getElementById('solucion').hidden || doc.querySelector('.mensaje.error'));
@@ -307,7 +305,6 @@ test('app: cubos grandes (4x4 y 5x5): vistas, rellenar cara, fases y reproducci�
   for (const nombre of ['4x4', '5x5']) {
     const N = +nombre[0];
     await elegirPuzzle(ctx, nombre);
-    assert.equal(doc.getElementById('proximamente').hidden, true, `${nombre}: ya no está "próximamente"`);
     assert.equal(doc.querySelectorAll('#vista-editor .pegatina').length, 6 * N * N);
     // vista de una cara ampliada: solo se dibujan las N² pegatinas de esa cara
     doc.querySelector('#vistas-editor [data-vista="F"]').click();
@@ -369,7 +366,6 @@ test('app: Megaminx — vistas, rellenar cara, deshacer, leyenda, etapas y repro
   const { w, doc, hasta, errores } = ctx;
   const tocar = (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await elegirPuzzle(ctx, 'Megaminx');
-  assert.equal(doc.getElementById('proximamente').hidden, true, 'el Megaminx ya no está "próximamente"');
   // vista previa del scramble: siempre con los centros en su sitio (blanco arriba, verde delante),
   // con la indicación de cómo sujetar el puzzle
   const centrosDe = (sel) => CENTROS_MEGA.map((i) => doc.querySelector(`${sel} polygon[data-i="${i}"]`).getAttribute('fill'));
@@ -1240,10 +1236,10 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.deepEqual(chips(tarjetas[1]), ['3x3', '4x4', '5x5']);
   // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
   assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
-  // Shape Mods (noche 16): los disponibles y «más pronto»
-  assert.match(tarjeta(tarjetas[2]).textContent, /Mirror.*Fisher.*Windmill.*Axis.*Mastermorphix.*Pyramorphix.*Puppet Cube V2.*más pronto/);
-  // Others (noche 19): el Clover Cube y «más pronto»
-  assert.match(tarjeta(tarjetas[4]).textContent, /Clover Cube.*Clover Cube con jumbling.*Kilominx.*Mixup Cube.*Time Machine.*Skewb 2x2.*más pronto/);
+  // Shape Mods (noche 16) y Otros (noche 19): los que hay, sin anunciar más
+  assert.deepEqual(chips(tarjetas[2]), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix', 'Puppet Cube V2']);
+  assert.deepEqual(chips(tarjetas[4]), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
+  assert.doesNotMatch(doc.getElementById('portada').textContent, /pronto|próximamente|en camino/i);
   // Siamese Cubes (sesión «Siamese Cubes»): los dos
   assert.deepEqual(chips(tarjetas[5]), ['Siamese 3', 'Siamese 6']);
   // etiqueta del titular: las secciones disponibles; scramble del titular: 3x3, 20 movimientos sin redundancias
@@ -1261,8 +1257,6 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
     assert.match(x.textContent, /Próximamente/);
     assert.ok(x.querySelector('svg'), 'candado');
   }
-  // «Más en camino» (antes, una tarjeta aparte): ahora en la introducción de «01 · Puzzles»
-  assert.match(doc.getElementById('puzzles-intro').textContent, /Más en camino/);
   // Un clic en una sección bloqueada no navega
   if (bloq.length) bloq[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await espera(100);
@@ -1279,11 +1273,8 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.deepEqual([...doc.querySelectorAll('#paneles section.panel')].map((e) => e.id), ['panel-scramble', 'panel-resolver', 'panel-bloqueos']);
   assert.equal(doc.querySelector('#selector .chip[aria-pressed="true"]').textContent, '3x3');
   // FTO (noche 12): ya no está bloqueado; es un chip normal, como los demás
-  assert.equal(doc.querySelector('#selector .chip-pronto'), null);
-  assert.equal(doc.querySelector('#selector [data-pronto]'), null);
   const fto = chipDe(doc, 'FTO');
   assert.equal(fto.tagName, 'BUTTON');
-  assert.doesNotMatch(fto.textContent, /pronto/);
   // Elegir un puzzle cambia la URL (#/wca/<id>)
   chipDe(doc, 'Pyraminx').click();
   await herramientaLista(ctx, 'wca', 'pyraminx');
@@ -1701,7 +1692,6 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3 / 2x2x4 / 3x3x4 / 3x3x
   assert.deepEqual(ordenPaneles(doc), ['panel-scramble', 'panel-resolver']);
   // selector: todos, sin anunciados
   assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
-  assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 0);
   const MOVS = { '3x3x1': /^[RLFB]$/, '3x3x2': /^(U['2]?|[RLFB]2)$/, '2x2x3': /^([UD]['2]?|[RF]2)$/,
     '2x2x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x5': /^(2?[UD]['2]?|[RLFB]2)$/ };
   const toques = {};
@@ -1762,9 +1752,7 @@ test('app: Shape Mods (portada, rutas, Mirror Blocks: scramble, cargar, resolver
   await esperaHash(ctx, /^#\/shapemods\/mirror$/);
   assert.equal(doc.getElementById('t-seccion').textContent, 'Shape Mods');
   assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix', 'Puppet Cube V2']);
-  // (sesión «shape mods con colores») Fisher, Windmill y Axis ya están: queda un anuncio genérico
-  assert.equal(doc.querySelectorAll('#selector .chip-pronto').length, 1);
-  assert.match(doc.getElementById('selector').textContent, /Más shape mods · pronto/);
+  assert.equal(doc.getElementById('selector').children.length, 7, 'solo los puzzles que hay: ningún anuncio');
   const MOVS = /^([URFDLB]['2]?)$/;
   const toques = {};
   for (const [id, nombre] of [['mirror', 'Mirror Blocks']]) {
@@ -2679,7 +2667,7 @@ test('app: Clover con jumbling: en la portada y en el selector, con su nota, cas
   assert.doesNotMatch(ver('herramienta').textContent, /\bbeta\b/i);
   // en el selector, en la portada y como puzzle recordado de la sección
   assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
-  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2', 'más pronto']);
+  assert.deepEqual([...doc.querySelectorAll('#secciones-disponibles article[data-seccion="others"] ul li')].map((x) => x.textContent), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
   assert.equal(w.localStorage.getItem('cubo-solver:puzzle:others'), 'clover-jumbling');
   // el caso del enlace está en el editor
   assert.match(ver('mensajes').textContent, /Caso del enlace cargado en el editor: UF\+ BL\+ UL/);

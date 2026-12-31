@@ -3,7 +3,7 @@
 # (CHROME=ruta del ejecutable; por defecto el Chrome instalado.)
 #
 # En escritorio 1280 / móvil 390 (táctil) × oscuro / claro × 2D / 3D:
-#   - portada: la tarjeta «Shape Mods» es un enlace con los dos puzzles y «más pronto»; un toque la abre;
+#   - portada: la tarjeta «Shape Mods» es un enlace con sus puzzles, sin «pronto»; un toque la abre;
 #   - para cada uno: elegir el chip (#/shapemods/<id>), Nuevo scramble, Cargar, Resolver,
 #     un giro a mitad de animación, hasta «Resuelto»; la solución deja el puzzle resuelto;
 #   - «Colocar piezas»: se abre en pantalla completa con la forma de cada pieza en la bandeja; Cancelar;
@@ -60,7 +60,7 @@ async def comprobar(b, dispositivo, opts, tema, modo, errores, fallos, resumen):
     tarjeta = await pg.evaluate("""() => { const a = document.querySelector('a.tarjeta-seccion[href="#/shapemods"]');
       return { texto: (a.closest('article') || a).textContent, tema: document.documentElement.dataset.theme, bloqueadas: [...document.querySelectorAll('.tarjeta-bloqueada .nombre')].map((x) => x.textContent) }; }""")
     if tarjeta['tema'] != tema: fallos.append(f'{clave}: tema {tarjeta["tema"]}')
-    if 'más pronto' not in tarjeta['texto'] or 'Ghost' in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
+    if 'pronto' in tarjeta['texto'] or 'Puppet' not in tarjeta['texto'] or 'Ghost' in tarjeta['texto'] or 'Axis' not in tarjeta['texto']: fallos.append(f'{clave}: tarjeta {tarjeta["texto"]}')
     if 'Shape Mods' in tarjeta['bloqueadas']: fallos.append(f'{clave}: Shape Mods sigue bloqueada')
     if modo == '3d':
         await pg.screenshot(path=f'{OUT}/shapemods-portada-{dispositivo}-{tema}.jpg', quality=70, type='jpeg', full_page=False)
