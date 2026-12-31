@@ -6,7 +6,7 @@
 #     «despues», cada enlace para entrar en una sección es un botón igual que el de WCA Puzzles (mismas clases, mismo
 #     alto), ≥ 44 px, con contraste ≥ 4,5:1 y foco visible;
 #   - con «despues», cada sección (#/wca, #/bandaged, #/shapemods, #/cuboides, #/otros, #/tutoriales): sin scroll
-#     horizontal, sin errores de consola y sin «vendad» ni los nombres en inglés en el texto visible; y las rutas
+#     horizontal, sin errores de consola, sin anuncios de lo que viene ni los huecos que dejarían, y sin «vendad» ni los nombres en inglés en el texto visible; y las rutas
 #     antiguas (#/cuboids, #/others, #/tutorials, con subrutas y parámetros) acaban en las nuevas, y las del
 #     modo Aprender (?aprender=…&etapa=…), en el tutorial de su puzzle.
 # Resumen en docs/capturas/secciones-es.json.
@@ -30,6 +30,26 @@ APRENDER = [(f'#/wca/{p}?aprender={m}&etapa=Cruz', f'#/tutoriales/{p}') for p, m
     ('2x2', 'ortega'), ('3x3', 'cfop'), ('4x4', 'cfop'), ('5x5', 'principiantes'), ('pyraminx', 'principiantes'), ('skewb', 'principiantes'), ('square1', 'principiantes')]] + [
     ('#/wca/fto?aprender=x', '#/tutoriales/fto'), ('#/wca?aprender=cfop', '#/tutoriales')]
 PROHIBIDO = re.compile(r'vendad|\bTutorials\b|\bCuboids\b|\bOthers\b|modo aprender|\bpracticar', re.I)
+
+ANUNCIO = re.compile(r'(?:más|·)\s+pronto\b|próximamente|más en camino', re.I)
+# Lo que quedaría de un anuncio quitado: una fila de tarjetas que no llega a los bordes, sitio de más bajo la última, o un chip vacío.
+HUECOS = """() => {
+  const r = (e) => e.getBoundingClientRect(), malos = [];
+  const red = document.querySelector('#portada nav.secciones');
+  if (red.offsetParent) {
+    const filas = new Map(), g = r(red);
+    for (const a of red.querySelectorAll('article')) { const k = Math.round(r(a).top); filas.set(k, [...(filas.get(k) || []), r(a)]); }
+    for (const f of filas.values()) {
+      f.sort((a, b) => a.left - b.left);
+      if (Math.abs(f[0].left - g.left) > 1 || Math.abs(f.at(-1).right - g.right) > 1 || f.some((x, i) => i && x.left - f[i - 1].right > 17)) malos.push('hueco en una fila de tarjetas');
+    }
+    if (g.bottom - Math.max(...[...filas.values()].flat().map((x) => x.bottom)) > 1) malos.push('hueco bajo las tarjetas');
+  }
+  for (const e of document.querySelectorAll('#portada nav.secciones li, #selector > *')) if (!e.textContent.trim()) malos.push('chip vacío');
+  const s = document.getElementById('selector');
+  if (s.offsetParent && s.children.length && Math.abs(r(s).bottom - Math.max(...[...s.children].map((x) => r(x).bottom))) > 1) malos.push('hueco bajo el selector');
+  return malos;
+}"""
 
 BOTONES = """() => {
   // (los colores de Tailwind v4 vienen en oklch(): se pasan a sRGB pintándolos en un canvas)
@@ -87,8 +107,12 @@ async def main():
                         if r['scroll']: resumen['fallos'].append(f'{clave} {h}: scroll horizontal')
                         m = PROHIBIDO.findall(r['texto'] + ' ' + r['titulo'])
                         if m: resumen['fallos'].append(f'{clave} {h}: textos antiguos {sorted(set(m))}')
-                        if ancho == 1280 and h != '#/':
-                            await pag.screenshot(path=os.path.join(OUT, f'secciones-es-{h.strip("#/").replace("/", "-")}-{tema}.jpg'), quality=70)
+                        # (31/12/2026) nada anuncia lo que viene, y las tarjetas y el selector no dejan huecos
+                        m = ANUNCIO.findall(r['texto'])
+                        if m: resumen['fallos'].append(f'{clave} {h}: anuncia lo que viene {sorted(set(m))}')
+                        for x in await pag.evaluate(HUECOS): resumen['fallos'].append(f'{clave} {h}: {x}')
+                        if h != '#/' and (ancho == 1280 or h in ('#/shapemods', '#/cuboides', '#/otros', '#/tutoriales')):
+                            await pag.screenshot(path=os.path.join(OUT, f'secciones-es-{h.strip("#/").replace("/", "-")}-{ancho}-{tema}.jpg'), quality=70)
                     for vieja, nueva in ANTIGUAS:
                         await ir(pag, BASE + '#/')
                         await ir(pag, BASE + vieja)

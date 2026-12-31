@@ -1960,7 +1960,7 @@ test('app: Tutorials (índice, tutorial, ver, caso, enlaces antiguos de Aprender
   const { w, doc, hasta } = ctx;
   try {
     await hasta(() => doc.querySelectorAll('.tarjeta-tutorial').length > 0);
-    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 17, 'diecisiete tarjetas (11 básicos y 6 consejos)');
+    assert.equal(doc.querySelectorAll('.tarjeta-tutorial').length, 18, 'dieciocho tarjetas (11 básicos y 7 consejos)');
     assert.deepEqual([...w.cuboSolver.construidos()], [], 'el índice no construye puzzles');
     assert.equal(doc.getElementById('herramienta').hidden, true);
     // tutorial del 3x3
