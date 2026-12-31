@@ -240,7 +240,7 @@ export const CONSEJOS_CUBOIDES = {
         titulo: 'Paridades',
         texto: [
           'En el Domino y la Tower, un cuarto de vuelta de U o D mueve las piezas de esa capa en un ciclo de cuatro, así que pueden quedar dos piezas cambiadas solas, algo imposible en un 3x3. No es un error: se arregla con algoritmos como los de arriba.',
-          'El Super Floppy cambia de forma con sus giros de 90°: primero devuélvelo a la forma de cuadrado, como el Square-1.',
+          'El Super Floppy cambia de forma con sus giros de 90°: primero devuélvelo a la forma de cuadrado, como el Square-1. Un lado que se queda sin esquinas no gira; en el Super Floppy V2 giran siempre los cuatro.',
         ],
       },
       {

@@ -62,7 +62,7 @@ PUZZLES = {
     'pyramorphix': ('#/shapemods/pyramorphix', 'Pyramorphix'),
     # (noche 19) PUZZLES=noche19: Super Floppy (esquinas por sus 12 sitios; los demás, vacíos) y Clover Cube
     'superfloppy': ('#/cuboides/superfloppy', 'Super Floppy'),
-    'superfloppy-imitacion': ('#/cuboides/superfloppy-imitacion', 'Super Floppy (imitación)'),
+    'superfloppy-imitacion': ('#/cuboides/superfloppy-imitacion', 'Super Floppy V2'),
     'clover': ('#/otros/clover', 'Clover Cube'),
     # (sesión «Kilominx») PUZZLES=kilominx, las 8 combinaciones
     'kilominx': ('#/otros/kilominx', 'Kilominx'),

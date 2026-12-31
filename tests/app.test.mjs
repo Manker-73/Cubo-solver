@@ -1235,7 +1235,7 @@ test('app: navegación entre secciones (portada, WCA Puzzles con #/wca/<id>, Ban
   assert.match(tarjeta(tarjetas[0]).textContent, /11 puzzles/);
   assert.deepEqual(chips(tarjetas[1]), ['3x3', '4x4', '5x5']);
   // Cuboids (noche 15; los tres grandes, sesión «cuboides 2x2x4, 3x3x4 y 3x3x5»): todos disponibles
-  assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
+  assert.deepEqual(chips(tarjetas[3]), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy V2']);
   // Shape Mods (noche 16) y Otros (noche 19): los que hay, sin anunciar más
   assert.deepEqual(chips(tarjetas[2]), ['Mirror Blocks', 'Fisher Cube', 'Windmill Cube', 'Axis Cube', 'Mastermorphix', 'Pyramorphix', 'Puppet Cube V2']);
   assert.deepEqual(chips(tarjetas[4]), ['Clover Cube', 'Clover Cube con jumbling', 'Kilominx', 'Mixup Cube', 'Time Machine', 'Skewb 2x2']);
@@ -1691,7 +1691,7 @@ test('app: Cuboids (portada, rutas, 3x3x1 / 3x3x2 / 2x2x3 / 2x2x4 / 3x3x4 / 3x3x
   assert.equal(doc.getElementById('panel-bloqueos').hidden, true);
   assert.deepEqual(ordenPaneles(doc), ['panel-scramble', 'panel-resolver']);
   // selector: todos, sin anunciados
-  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy (imitación)']);
+  assert.deepEqual([...doc.querySelectorAll('#selector .chip')].map((c) => c.textContent), ['3x3x1 Floppy', '3x3x2 Domino', '2x2x3 Tower', '2x2x4', '3x3x4', '3x3x5', 'Super Floppy', 'Super Floppy V2']);
   const MOVS = { '3x3x1': /^[RLFB]$/, '3x3x2': /^(U['2]?|[RLFB]2)$/, '2x2x3': /^([UD]['2]?|[RF]2)$/,
     '2x2x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x4': /^(2?[UD]['2]?|[RLFB]2)$/, '3x3x5': /^(2?[UD]['2]?|[RLFB]2)$/ };
   const toques = {};

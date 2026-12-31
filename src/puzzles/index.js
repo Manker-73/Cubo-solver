@@ -77,8 +77,8 @@ export const REGISTRO = conCategoria('wca', [
   // Super Floppy (sesión «carga con caché + Super Floppy»): 3x3x1 con giros de 90° que lo deforman; modelo propio
   // (la forma cambia, como en el Square-1), no crearCuboide. Fuente: Jaap's Puzzle Page (floppy2.htm).
   { id: 'superfloppy', nombre: 'Super Floppy', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).default },
-  // La imitación (sesión «mantenimiento: pendientes pequeños»): sin el bloqueo de los lados sin esquinas (Jaap, misma página)
-  { id: 'superfloppy-imitacion', nombre: 'Super Floppy (imitación)', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).crearSuperFloppy({ id: 'superfloppy-imitacion', nombre: 'Super Floppy (imitación)', bloqueo: false }) },
+  // El V2 (la imitación de la que habla Jaap; el id, el de siempre, por los enlaces; sesión «mantenimiento: pendientes pequeños»): sin el bloqueo de los lados sin esquinas (Jaap, misma página)
+  { id: 'superfloppy-imitacion', nombre: 'Super Floppy V2', costeScramble: 400, capacidades: TODAS, crear: async () => (await import('./super-floppy.js')).crearSuperFloppy({ id: 'superfloppy-imitacion', nombre: 'Super Floppy V2', bloqueo: false }) },
 ])).concat(conCategoria('shapemods', [
   // Shape Mods (noche 16): un 3x3 por dentro (planos de corte a ±corte en los tres ejes del mecanismo) con
   // otro cuerpo por fuera. Otro shape mod = otra definición de cortes. Fuentes y supuestos: DECISIONES.md.

@@ -26,7 +26,7 @@ DISPOSITIVOS = [
     ('movil', dict(viewport={'width': 360, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)),
 ]
 # (sesión «carga con caché + Super Floppy»: + el Super Floppy, con la forma que cambia y lados bloqueados)
-CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('2x2x4', '2x2x4'), ('3x3x4', '3x3x4'), ('3x3x5', '3x3x5'), ('superfloppy', 'Super Floppy'), ('superfloppy-imitacion', 'Super Floppy (imitación)')]
+CUBOIDES = [('3x3x1', '3x3x1 Floppy'), ('3x3x2', '3x3x2 Domino'), ('2x2x3', '2x2x3 Tower'), ('2x2x4', '2x2x4'), ('3x3x4', '3x3x4'), ('3x3x5', '3x3x5'), ('superfloppy', 'Super Floppy'), ('superfloppy-imitacion', 'Super Floppy V2')]
 if os.environ.get('CUBOIDES'): CUBOIDES = [c for c in CUBOIDES if c[0] in os.environ['CUBOIDES'].split(',')]
 LISTO = HERRAMIENTA_LISTA
 

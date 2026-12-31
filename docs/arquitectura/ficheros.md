@@ -67,7 +67,7 @@ src/
     cuboide-3x3x4.js  3x3x4: solver de dos fases con la fase 2 entera tabulada (12,9 M casillas)
     cuboide-3x3x5.js  3x3x5: solver de dos fases con una tabla de fase 1 compartida por simetría entre capas
     cuboide-solver.js cuboides: solver óptimo (tabla exacta por BFS o IDA* con bases de patrones) desde el resuelto y sus rotaciones del grupo
-    super-floppy.js Super Floppy (oficial y, sin el bloqueo, la imitación: crearSuperFloppy): 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
+    super-floppy.js Super Floppy (y, sin el bloqueo, el V2: crearSuperFloppy): 3x3x1 con giros de 90° (forma que cambia, lados bloqueados), BFS completo, solver óptimo, 3D/2D, pintar y colocar (noche 19)
     clover.js       Clover Cube (noche 19), sin jumbling: 48 pegatinas, 12 giros de arista de 180°, validador, solver en dos fases con presupuesto de nodos, 3D con malla, 2D con arcos
     clover-datos.js Clover: palabras de la fase 2 (generado por scripts/clover-datos.mjs)
     clover-jumbling.js  Clover con jumbling: puzzle, scramble, validador, vista 3D por postura, «Colocar piezas»

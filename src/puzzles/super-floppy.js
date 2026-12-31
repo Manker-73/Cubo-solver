@@ -8,7 +8,7 @@
 //    lado 90°, sus esquinas pasan a estar encima y debajo de su arista: el puzzle se deforma).
 //  - Giros: R, L, F y B (90°, 180° y −90°; cada uno cuenta 1, como en la tabla de Jaap). En la versión oficial
 //    (la de Okamoto, `superfloppy`) un lado sin ninguna esquina —solo su arista— está bloqueado por el
-//    mecanismo y no gira. La imitación no lo tiene (Jaap): es otro puzzle del registro, con el mismo modelo y sin
+//    mecanismo y no gira. La imitación no lo tiene (Jaap): es el Super Floppy V2, otro puzzle del registro, con el mismo modelo y sin
 //    el bloqueo (crearSuperFloppy({ bloqueo: false }); sesión «mantenimiento: pendientes pequeños»).
 //  - Espacio: 12·11·10·9 · 4⁴ = 3.041.280 posiciones (Jaap; el BFS completo de inicializar() lo comprueba) y
 //    número de Dios 15 (giros de cara; Jaap); en la imitación, las mismas posiciones y 13.
@@ -464,7 +464,7 @@ export function crearSuperFloppy({ id, nombre, bloqueo }) {
     id,
     nombre,
     capacidades: { scramble: true, validar: true, resolver: true, editar: true },
-    descripcion: `Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. ${bloqueo ? 'Un lado sin ninguna esquina no gira (versión oficial).' : 'Todos los lados giran siempre, también los que solo tienen su arista (imitación, sin el bloqueo de la versión oficial).'} Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1).`,
+    descripcion: `Floppy 3x3x1 con giros de 90°: las esquinas pasan encima y debajo de las aristas. ${bloqueo ? 'Un lado que se queda sin esquinas no gira; en el V2 giran siempre los cuatro.' : 'Los cuatro lados giran siempre; en el Super Floppy, uno que se queda sin esquinas no gira.'} Solución óptima con R, L, F, B (90°, 180° y −90°; cada giro cuenta 1).`,
     tipoScramble: 'estado aleatorio',
     costeScramble: 400,
     avisoInicializacion: 'Calculando las 3.041.280 posiciones del Super Floppy…',

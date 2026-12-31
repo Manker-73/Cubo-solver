@@ -56,12 +56,19 @@ test('Super Floppy: BFS completo = la tabla publicada (3.041.280 posiciones, nú
   assert.equal(+media.toFixed(4), 9.8558);
 });
 
-// ---------- La imitación (sesión «mantenimiento: pendientes pequeños»): sin el bloqueo ----------
+// ---------- El V2, la imitación de Jaap (sesión «mantenimiento: pendientes pequeños»): sin el bloqueo ----------
 const im = await cargarPuzzle('superfloppy-imitacion');
 // Jaap, misma página: la imitación en giros de cara (máximo 13, media 9,0040; las mismas 3.041.280 posiciones)
 const JAAP_IMITACION = [1, 12, 90, 584, 3301, 15536, 64935, 226464, 602629, 1027956, 861916, 230224, 7600, 32];
 
-test('Super Floppy (imitación): todos los lados giran; el oficial sigue bloqueando los suyos', () => {
+test('Super Floppy V2: su nombre, y la diferencia explicada en la descripción de los dos, sin «imitación»', () => {
+  assert.equal(im.nombre, 'Super Floppy V2');
+  assert.match(p.descripcion, /Un lado que se queda sin esquinas no gira; en el V2 giran siempre los cuatro\./);
+  assert.match(im.descripcion, /Los cuatro lados giran siempre; en el Super Floppy, uno que se queda sin esquinas no gira\./);
+  for (const x of [p, im]) assert.doesNotMatch(JSON.stringify([x.nombre, x.descripcion, x.nota, x.leyendaNotacion?.()]), /imitaci/i);
+});
+
+test('Super Floppy V2: todos los lados giran; el oficial sigue bloqueando los suyos', () => {
   const e = im.aplicarSecuencia(im.estadoResuelto(), ['R', "L'"]); // F y B, sin esquinas
   for (const m of SF.movimientos) assert.ok(im.sePuedeGirar(e, m), m);
   assert.equal(p.sePuedeGirar(e, 'F'), false);
@@ -77,7 +84,7 @@ test('Super Floppy (imitación): todos los lados giran; el oficial sigue bloquea
   for (const m of ['R', "L'", 'L2']) assert.deepEqual(im.aplicarMovimiento(e, m), p.aplicarMovimiento(e, m), m);
 });
 
-test('Super Floppy (imitación): BFS completo = la tabla publicada (número de Dios 13); la del oficial no cambia', () => {
+test('Super Floppy V2: BFS completo = la tabla publicada (número de Dios 13); la del oficial no cambia', () => {
   im.inicializar();
   p.inicializar();
   const d = im.superFloppy.distribucion();
@@ -87,7 +94,7 @@ test('Super Floppy (imitación): BFS completo = la tabla publicada (número de D
   assert.deepEqual(SF.distribucion(), JAAP);
 });
 
-test('Super Floppy (imitación): scrambles exactos, solver óptimo giro a giro y rechazos', () => {
+test('Super Floppy V2: scrambles exactos, solver óptimo giro a giro y rechazos', () => {
   const r = probarScrambles(im, 1, CASOS);
   const s = probarSolver(im, { semilla: 2 });
   const rng = rngConSemilla(4);
