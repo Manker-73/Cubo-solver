@@ -2,6 +2,22 @@
 > Historial completo de noches y sesiones, de la más reciente a la más antigua (antes en [ESTADO.md](../../ESTADO.md)).
 > Cada sesión nueva añade su sección justo debajo de este aviso. Texto movido sin cambios.
 
+## Sesión «Publicar el Puppet» (31/12/2026, rápida)
+
+Decisiones: `docs/decisiones/shapemods.md`, `app-y-ui.md` y `cuboides.md`.
+
+### Hecho
+- **Puppet Cube V2 publicado**: el último de Shape Mods en el registro; sale en el selector, la portada, los textos de la sección y Tutoriales. `OCULTOS` queda vacío. Misma ruta.
+- **Sin anuncios de lo que viene**: fuera `PUZZLES_PRONTO`, su tipo y su chip, los «más pronto» de `secciones.js`, «Más en camino» de la portada y el «Próximamente» del panel «Resolver».
+- **Super Floppy V2**, antes «Super Floppy (imitación)»; la diferencia, en la descripción de los dos y en los consejos. Mismo id y misma ruta.
+
+### Verificación
+- Áreas shapemods, puppet-v2, cuboides, registro, app, diseno, colores, comprobaciones y tutoriales, humo (104) y tipos ✔, sin cambios en `tests/huellas.json`. Un fallo, ya arreglado: un test contaba 17 tarjetas en Tutoriales y ahora son 18.
+- Tests nuevos: ningún texto visible anuncia lo que viene (con sabotaje) y la diferencia entre los dos Super Floppy.
+- Chromium: `comprobar-secciones-es.py` (ahora busca también anuncios y huecos en las tarjetas y el selector; todas las secciones a 360, 768 y 1280, oscuro y claro), `comprobar-tutoriales.py`, `comprobar-diseno.py`,
+  `comprobar-puppet-v2.py`, y `comprobar-cuboides.py` y `comprobar-shapemods.py` con dos puzzles cada uno (los dos Super Floppy; Mirror y Pyramorphix): sin fallos.
+- `dist/index.html`: 1016,2 → 1015,2 KB. Action rápida 53005788603 y Pages 53005788429 ✔. Sin completa: no se tocan solvers, modelos ni bloqueos.
+
 ## Sesión «Puppet Cube V2, soluciones cómodas» (29/12/2026)
 
 Decisiones: `docs/decisiones/shapemods.md`. Sigue **oculto**.

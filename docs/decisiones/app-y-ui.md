@@ -432,3 +432,7 @@ puzzle con el nombre del registro (sin esperar a construirlo); en Bandaged, 3x3/
   después de rueda, dedo, teclas o barra; comparar la posición no sirve, porque el navegador la cambia solo al quitar la solución de antes.
   Si no cabe todo (un móvil apaisado), mandan los controles.
 - Al volver a resolver, la solución de antes se quita en el momento: seguía a la vista, sin responder, hasta que llegaba la nueva.
+
+# Sesión «Publicar el Puppet» (31/12/2026)
+- **La web no anuncia lo que viene**: ni «pronto», ni «Más en camino», ni «Próximamente» en «Resolver» (todos los puzzles tienen solucionador). `PUZZLES_PRONTO` desaparece. Lo vigila `tests/diseno.test.mjs` con `ANUNCIO` (`tests/textos-visibles.mjs`), que no confunde un «pronto» normal.
+- **Las secciones bloqueadas siguen existiendo en el código** (`estado: 'bloqueada'`, tarjeta con candado y «Próximamente»): es otro mecanismo, también del router, y no hay ninguna, así que no se ve.

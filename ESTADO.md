@@ -1,4 +1,4 @@
-# Estado del proyecto (29/12/2026)
+# Estado del proyecto (31/12/2026)
 
 Situación actual por áreas. El detalle de cada noche y sesión (qué se hizo, medidas, verificación) está en
 [docs/historial/estado-sesiones.md](docs/historial/estado-sesiones.md), de la más reciente a la más antigua; las
@@ -8,14 +8,14 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
 
 ## Últimas sesiones (líneas de progreso)
 
+> Sesión «Publicar el Puppet» (31/12/2026, rápida): Puppet Cube V2 publicado ✔ · fuera todos los «pronto» ✔ · «Super Floppy V2», antes «(imitación)» ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · sin completa (no toca solvers) · HTML 1016,2 → 1015,2 KB.
+
 > Sesión «Puppet Cube V2, soluciones cómodas» (29/12/2026): dos fases, esquinas solo con giros de cara y luego lo de dentro con los mínimos (~5) ✔ · parada para comprobar y corregir lo arrastrado ✔ · bastan las esquinas para empezar ✔ · peor caso, de ~12 s a ~1 s ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 1002,8 → 1016,2 KB.
 
 > Sesión «Controles de la solución bajo el cubo» (29/12/2026): velocidades ×0,25, ×0,5 y ×0,75, en una lista, y se cambian a mitad de un giro ✔ · «Skewb 2x2», sin «SuperZ» ✔ · controles, giro que toca y mensajes pegados al dibujo, y la página se coloca al resolver ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · sin completa (no toca solvers) · HTML 993,2 → 1002,8 KB.
 
-> Sesión «Puppet Cube V2» (29/12/2026): un 3x3 con siete esquinas agrandadas, en Shape Mods, **oculto** (solo por su enlace) ✔ · bloqueos según el sentido, iguales que en un modelo aparte ✔ · scramble de estado aleatorio y solución (~22 giros, ~1,5 s) ✔ · vista separada y «Colocar piezas» guiado, con piezas sin ver ✔ · consejos ✔ · tests de las áreas, humo, tipos, build y Chromium ✔ · Action rápida ✔ y Pages ✔ · completa lanzada · HTML 949,4 → 993,2 KB.
-
 ## Comprobación pendiente al empezar la próxima sesión
-- Suite completa [52554605977](https://github.com/Manker-73/Cubo-solver/actions/runs/52554605977), lanzada en la sesión del Puppet con soluciones cómodas.
+- Nada: la completa 52554605977 (commit `58ff7b0`) acabó bien.
 
 ## Situación por áreas
 
@@ -38,18 +38,18 @@ sesión, su sección va al principio del historial y aquí solo se actualiza lo 
   aristas y dos parejas de esquinas existen pero no salen cortos.
 - **Pendiente**: «Con tu cubo» para 4x4/5x5.
 
-### Shape Mods (Mirror Blocks, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix)
+### Shape Mods (Mirror Blocks, Fisher, Windmill, Axis, Mastermorphix, Pyramorphix, Puppet Cube V2)
 - **Hay**: modelo genérico `crearShapeMod`, orientaciones que se ven deducidas de forma y colores, Kociemba + fase de
   centros, pintar, «Colocar piezas», 2D/3D; tetraedros: piezas iguales y un 2x2 por dentro (solver óptimo, tabla completa).
 - **Limitaciones**: soluciones de ~29–36 giros (salvo Mirror y Pyramorphix, y cerca del resuelto: el Mastermorphix, óptimo hasta 7); medidas supuestas (no publicadas) en el Windmill y el Mastermorphix
   (redondeado a ojo, solo en 3D; cortes a 1/5); pintar no cambia la forma.
-- **Puppet Cube V2** (`#/shapemods/puppet-v2`), **oculto**, en pruebas (`OCULTOS`): bloqueos según el sentido (`R2` y `R2'`); solución en dos fases (~23,5 giros; en la segunda, ~5 de cara) con una parada para corregir lo arrastrado; ~0,1 s, ~1 s la peor; diseñador sin confirmar.
-- **Pendiente**: que Óscar pruebe las dos fases del Puppet con el suyo y decida si sale; en los demás, búsqueda con los centros dentro (~25 giros).
+- **Puppet Cube V2** (`#/shapemods/puppet-v2`), publicado el 31/12/2026 tras probarlo Óscar con el suyo: bloqueos según el sentido (`R2` y `R2'`); solución en dos fases (~23,5 giros; en la segunda, ~5 de cara) con una parada para corregir lo arrastrado; ~0,1 s, ~1 s la peor; diseñador sin confirmar.
+- **Pendiente**: en todos menos el Puppet, búsqueda con los centros dentro (~25 giros).
 
 ### Cuboides (3x3x1 Floppy, 3x3x2 Domino, 2x2x3 Tower, 2x2x4, 3x3x4, 3x3x5, Super Floppy)
 - **Hay**: modelo genérico `crearCuboide` (también con piezas iguales), cifras de Jaap comprobadas donde las hay, pintar y
   «Colocar piezas»; solver óptimo salvo en el 3x3x4 (~20,3 giros) y el 3x3x5 (~22,5), en dos fases con progreso y
-  «Cancelar»; Super Floppy, oficial y de imitación (sin bloqueo), con modelo propio y BFS completo; scrambles del
+  «Cancelar»; Super Floppy y Super Floppy V2 (sin bloqueo; id `superfloppy-imitacion`), con modelo propio y BFS completo; scrambles del
   3x3x1 de 3 giros o más.
 - **Limitaciones**: 2x2x4 y 3x3x5 solo en la versión que no cambia de forma
   (laterales a 180°); en móvil lento, tablas de 6–8 s la primera vez.

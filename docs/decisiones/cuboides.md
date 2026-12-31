@@ -273,3 +273,6 @@ Descartado: nada de lo que señaló.
 # Sesión «repaso de lo nuevo» (28/12/2026)
 - **Los giros con ' son −90°, no 270°** en el modelo 3D de los cuboides y del Super Floppy: el resultado es el mismo y la animación va por el camino
   corto. `tests/vista3d.test.mjs` recorre todos los puzzles: ningún giro anima más de 180° y acaba en el estado del modelo.
+
+# Sesión «Publicar el Puppet» (31/12/2026)
+- **«Super Floppy (imitación)» se llama «Super Floppy V2»** en todo lo que se ve. El id `superfloppy-imitacion` y su ruta no cambian: los usan los enlaces y lo guardado en el navegador. «La imitación» queda solo en comentarios y aquí, porque así la llama Jaap.

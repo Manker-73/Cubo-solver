@@ -304,3 +304,7 @@ Id `puppet-v2`, en `OCULTOS`: solo por su enlace (`#/shapemods/puppet-v2`). Publ
 - **No funcionó**: elegir qué capa girar para mirar por lo que más aclara, en vez de por lo que más enseña: las mismas preguntas (6,3) y más giros (3,6 frente a 2,1). Quedan casi las mismas que antes (6,4 frente a 6,6): hay seis aristas de las que se ve un solo lado y tres tapadas, y eso hay que preguntarlo.
 - **Cerca del resuelto puede dar un rodeo**: tras `L' F' E` lo corto sería deshacer E primero, pero la fase 1 no usa M, E ni S: 13 giros. Es el precio de separar las fases, y se deja así (topes propios en `tests/cercanos.test.mjs`).
 - **El buscador de antes** (`resolverMarco` y sus lazos) queda solo para los scrambles, que no cambian.
+
+# Sesión «Publicar el Puppet» (31/12/2026)
+- **Publicado**: Óscar lo probó con el suyo y lo da por bueno. Su entrada pasa de `OCULTOS` al final de Shape Mods en `REGISTRO`. El aviso de pruebas se va solo; el de sujetar la capa del medio se queda en la descripción.
+- **`OCULTOS` se conserva, vacío**, con su aviso y sus tests, para otra vez.
